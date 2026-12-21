@@ -157,7 +157,7 @@ const FieldSim=((R,A,W,B)=>{
   const score=f.standing+s.support*3+medals.length*2
   return {solved,live,medals,score,accuracy:Math.min(100,Math.round(s.hits*100/Math.max(1,s.shots))),rank:score>35?3:score>18?2:score>5?1:0}
  }
- function valid(s){
+ function valid(s,catalog=null){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)
   const count=x=>Number.isSafeInteger(x)&&x>=0
   const coord=o=>obj(o)&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Math.abs(o.x)<600&&Math.abs(o.z)<5000
@@ -165,15 +165,15 @@ const FieldSim=((R,A,W,B)=>{
   try{
    if(!s||s.episode!==0||s.fieldVersion!==1||s.schema!==R.SCHEMA||!['field','endless'].includes(s.mode)||s.over!==false)return false
    if(!safeIndex(s.lane,8)||!numericList(s.axes,3,2)||!s.axes.every(count)||!numericList(s.elapsed,8)||!Number.isFinite(s.played)||R.active(s)>s.played+.001)return false
-   if(!coord(s.start)||!['y','pitch','yaw'].every(k=>Number.isFinite(s.start[k]))||A.nearest(s.start.x,s.start.z).reach>.81||!Number.isFinite(s.hp)||s.hp<=0||s.hp>100)return false
+   if(!coord(s.start)||!['y','pitch','yaw'].every(k=>Number.isFinite(s.start[k]))||(!catalog&&A.nearest(s.start.x,s.start.z).reach>.81)||!Number.isFinite(s.hp)||s.hp<=0||s.hp>100)return false
    const f=s.field
-   if(!obj(f)||!Object.hasOwn(climates,f.climate)||!Object.hasOwn(phases,f.phase)||!A.byId[f.region]||!numericList(f.visits,8)||!obj(f.civilians)||!obj(f.decisions))return false
+   if(!obj(f)||!Object.hasOwn(climates,f.climate)||!Object.hasOwn(phases,f.phase)||!(catalog?catalog[s.lane]?.id===f.region:A.byId[f.region])||!numericList(f.visits,8)||!obj(f.civilians)||!obj(f.decisions))return false
    if(!numericList(s.fronts,8,4)||!numericList(s.services,8,3)||!numericList(s.remote,3,4)||!s.fronts.every(count)||!safeIndex(s.order,8))return false
    if(![s.direct.history,s.direct.last,s.log,s.news,s.journal,s.freed,s.liberated,s.dispatch,s.recording].every(Array.isArray))return false
    if(![s.direct,s.vehicles,s.vehicles.active||{},s.gear,s.body,s.roster,s.people,s.guards,s.waves,s.broken,s.scars,s.surface,s.done,s.ledger,s.seen,s.crates,s.scanned,s.evidence,s.chatter,s.killed,s.choices].every(obj))return false
    for(const [id] of R.squad){
     const a=s.roster[id]
-    if(a.id!==id||!a.joined||a.down||!Number.isFinite(a.hp)||a.hp<=0||a.hp>100||!Number.isFinite(a.morale)||!Array.isArray(s.people[id].visits)||a.at&&!coord(a.at))return false
+    if(a.id!==id||(!catalog&&!a.joined)||a.down||!Number.isFinite(a.hp)||a.hp<=0||a.hp>100||!Number.isFinite(a.morale)||!Array.isArray(s.people[id].visits)||a.at&&!coord(a.at))return false
    }
    for(const q of challenge){
     const a=s.puzzles[q.id]

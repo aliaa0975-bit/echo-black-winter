@@ -59,7 +59,7 @@ function havenCast(G){
   let i=R.squad.findIndex(o=>o[1]===q.id)
   if(i<0)return
   const [id]=R.squad[i],member=G.state.roster[id]
-  let o=member.at||q.focus
+  let o=member.at||(G.native?p:q.focus)
   if(joined&&dist(o,p)>45&&!member.down&&![1,4].includes(G.state.order))o=p
   let spot=G.slip(o,5,.38)||o
   if(G.field&&joined)spot=flankSlot(i,!member.at||dist(spot,p)<1.3?p:spot)
@@ -186,10 +186,11 @@ function havenCast(G){
   G.input(1);G.training?.achieve('order')
  }
  function contact(a){
+  if(G.native&&G.state.field.peace)return null
   let closest=null,value=a.ally?.id==='reed'?23:40
   for(let b of bots){
    if(b.hp<=0||b.surrendered)continue
-   const d=dist(a.position,b.position),isThreat=b.alert||b.under>clock||b.unit.backup
+   const d=dist(a.position,b.position),isThreat=b.alert||b.under>clock||b.unit?.backup||G.native&&!woods&&b.seen
    if(!isThreat||d>value||d>28*(G.weather?.sight||1)+8)continue
    if(!G.line(from(a.position,1.37-.39*a.duck),to(b.position,1.3-.41*b.duck),false))continue
    closest=b;value=d

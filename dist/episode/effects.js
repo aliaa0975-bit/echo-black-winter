@@ -162,12 +162,12 @@ function havenEffects(G){
   let w=G.weather
   if(!w)return
   if(G.prefs.noFlash){flash.visible=false;jet.visible=false}
-  if(G.land){
+  if(G.land?.M){
    let frost=G.land.M
    frost.clad.color.setHex(w.wetness>.65?0x404749:0x4e5459)
    frost.fabric.color.setHex(w.snow>.7?0x8e8268:0x796c55)
    frost.lamp.color.setHex(G.state.noPower?0x57544b:0xffdc9c)
   }
  }
- G.ambient={reset,tick,draw,footprint,trace}
+ G.ambient={reset,tick,draw,footprint,trace,set visible(v){root.visible=v}}
 }

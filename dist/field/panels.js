@@ -3,7 +3,7 @@
 function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert,bind,binding}){
  const R=HavenRules,F=FieldSim,A=ColdAtlas,S=HavenSettings,o=G.prefs,U=G.local,L=G.text
  const go=page=>()=>G.show(page)
- const area=i=>U(F.places[i].slice(1))
+ const area=i=>U((G.places||F.places)[i].slice(1))
  const date=ms=>new Date(ms).toLocaleString(o.lang==='ar'?'ar-IQ-u-nu-latn':'en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
  const number=x=>String(x).padStart(2,'0')
  const stamp=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(number).join(':')
@@ -71,6 +71,18 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
    else choose(m,key,ar,en,choices,true)
   }
  }
+ function options(){
+  const m=title(L('خيارات اللعب','Game options'))
+  const n=duo(m)
+  show(n,'settings',L('الإعدادات','Settings'),'tuning')
+  show(n,'saves',L('ملفات الحفظ','Saved games'),'save')
+  btn(n,'drill',L('تدريب في الغابة','Forest drill'),()=>G.start('drill'),'target')
+  const more=G.latest('endless')
+  btn(n,'endless',modeName('endless'),()=>more?G.start('endless',more):G.show('restart','endless'),'endless','row',more?L('تابع','Resume'):'')
+  line(m,L('صعوبة اللعب','Difficulty'))
+  axes(grid(m))
+  small(m,L('تُطبّق اختياراتك عند بدء لعب جديد. تحتفظ كل نقطة حفظ بدرجات الصعوبة الخاصة بها.','Applies to new games. Checkpoints retain their difficulty.'))
+ }
  function home(){
   const panel=el(content,'section','home')
   const heading=el(panel,'div','heading')
@@ -98,7 +110,8 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   const name=mode||'field',prev=G.latest(name)
   const m=title(L('تجربة جديدة','New run'),prev?L('تبدأ من جديد ويُستبدل الحفظ التلقائي لهذا الوضع فقط. يبقى حفظك اليدوي.','This replaces the automatic save for this mode. Your manual save is kept.'):'',true)
   axes(m)
-  choose(m,'area','منطقة البداية','Starting sector',F.places.map((_,i)=>area(i)),true)
+  const list=G.places||F.places
+  choose(m,'area','منطقة البداية','Starting sector',list.map((_,i)=>area(i)),true)
   if(name==='field')check(m,'quiet','ابدأ بلا اشتباك','Start in peace')
   btn(m,'new',modeName(name),()=>G.start(name),'play','row primary')
   if(prev)btn(m,'export',L('تنزيل الحفظ السابق','Download previous save'),()=>G.exportSave(name),'save')
@@ -107,19 +120,24 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   const m=title(L('ملفات الحفظ','Saved games'),L('الحفظ مرتبط بهذا المتصفح. نزّل نسخة حتى تنقلها بين أجهزتك.','Saves stay in this browser. Export a copy to move it between devices.'))
   for(const name of ['field','endless']){
    line(m,modeName(name))
-   let present=false
+   const exports=[]
    for(const slot of ['auto','manual']){
     const rec=G.latest(name,slot)
     if(!rec)continue
-    present=true
+    exports.push(slot)
     const text=slot==='auto'?L('تلقائي','Automatic'):L('يدوي','Manual')
     const row=btn(m,'load-'+name+'-'+slot,text+'  ·  '+area(rec.data.lane),()=>G.start(name,rec),'play','row',stamp(rec.data.played))
     row.title=date(rec.date)
     small(m,date(rec.date)+'  ·  '+U(rank[rec.data.axes[0]])+'  /  '+U(levels[rec.data.axes[2]]))
    }
    const group=duo(m)
-   if(present)btn(group,'export-'+name,L('تنزيل الحفظ','Export save'),()=>G.exportSave(name),'save')
-   btn(group,'new-'+name,L('بدء جديد','Start new'),()=>G.show('restart',name),'plus')
+   for(const slot of exports){
+    const auto=slot==='auto'
+    if(!G.native&&!auto)continue
+    const label=auto?L('تنزيل الحفظ التلقائي','Export autosave'):L('تنزيل الحفظ اليدوي','Export manual save')
+    btn(group,'export-'+name+(auto?'':'-manual'),label,()=>G.exportSave(name,slot),'save')
+   }
+   if(!G.native||name==='endless')btn(group,'new-'+name,L('بدء جديد','Start new'),()=>G.show('restart',name),'plus')
   }
   line(m,L('نقل التقدم','Transfer'))
   btn(m,'import',L('استيراد ملف','Import a file'),()=>$('importFile').click(),'file')
@@ -143,8 +161,8 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   axes(a,run?G.state.axes:null)
   if(!run){
    const start=duo(m)
-   choose(start,'area','الموقع','Starting sector',F.places.map((_,i)=>area(i)),true)
-   check(start,'quiet','ميدان بلا اشتباك','Peaceful field')
+   if(!G.native)choose(start,'area','الموقع','Starting sector',F.places.map((_,i)=>area(i)),true)
+   check(start,'quiet','إيقاف الاشتباكات عند البداية','Start with combat paused')
    choose(start,'climate','الطقس','Weather',F.climates);choose(start,'phase','الوقت','Time',F.phases)
   }else if(!G.training.on)show(m,'field',L('أدوات الميدان والطقس','Field tools & weather'),'tuning')
   small(m,L('تثبت مستويات القتال والألغاز والواقعية مع كل حفظ. التغييرات تخصّ التجارب الجديدة.','Difficulty and realism stay with a save. Changes apply to new runs.'))
@@ -195,6 +213,7 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   btn(n,'resume',L('متابعة اللعب','Resume'),G.resume,'play','row primary')
   if(!drill)show(n,'field',L('أدوات الميدان','Field tools'),'tuning')
   show(n,'orders',L('أوامر الفرقة','Squad orders'),'squad')
+  if(G.native&&!drill)show(n,'desk',L('الإمدادات','Supply post'),'pack')
   if(!drill){
    show(n,'map',L('خريطة الحرب','War map'),'map')
    show(n,'bag',L('حقيبة المعدات','Equipment'),'pack')
@@ -208,7 +227,11 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   }
   show(n,'settings',L('الإعدادات','Settings'),'tuning')
   btn(n,'exit',drill?L('إنهاء التدريب','End training'):L('احفظ واخرج','Save & exit'),()=>G.home(true),'exit')
-  if(!drill&&G.cast.wounded().length)show(n,'leave',L('الخروج بلا حفظ','Exit without saving'),'exit')
+  if(G.native&&!drill){
+   const rec=G.latest(st.mode)
+   if(rec)btn(n,'retry',L('إعادة من نقطة الحفظ','Restart checkpoint'),()=>G.restart(rec),'replay')
+  }
+  if(!drill&&(G.native||G.cast.wounded().length))show(n,'leave',L('الخروج بلا حفظ','Exit without saving'),'exit')
  }
  function leave(){
   const m=title(L('مغادرة الميدان','Leave field'),L('سيضيع ما حققته بعد آخر نقطة حفظ.','Progress since your last checkpoint will be lost.'),true)
@@ -231,7 +254,7 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
    toggle(n,'peace',L('إيقاف الاشتباكات','Ceasefire'),f.peace,v=>{G.field.peace(v);redraw()})
    btn(n,'resupply',L('تجديد المؤن','Resupply'),()=>{G.resume();G.supply()},'pack')
   }
-  show(n,'map',L('الانتقال بين المناطق','Travel'),'map')
+  show(n,'map',L('المناطق والسيطرة','Sectors & control'),'map')
   show(n,'puzzles',L('الألغاز','Puzzles'),'puzzle')
   if(!f.peace){
    btn(n,'patrol',L('استدعاء دورية','Call patrol'),()=>{G.resume();G.director.deploy(st,true)},'squad')
@@ -242,9 +265,11 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   const rides=[['bike','دراجة نارية','Motorcycle'],['ambulance','إسعاف','Ambulance'],['relief','إمدادات','Relief truck'],
    ['coach','حافلة','Coach'],['flyover','طائرة','Flyover']]
   if(!f.peace)rides.push(['armour','مدرّعة معادية','Enemy armour'])
-  if(st.lane===4)rides.push(['train','قطار','Train'])
-  if(st.lane===5)rides.push(['boat','قارب','Boat'])
-  if(st.lane===6)rides.push(['second','قطار الجسر','Bridge train'])
+  if(G.native){
+   if(!city&&stage>=2)rides.push(['boat','قارب','Boat'])
+  }else if(st.lane===4)rides.push(['train','قطار','Train'])
+  if(!G.native&&st.lane===5)rides.push(['boat','قارب','Boat'])
+  if(!G.native&&st.lane===6)rides.push(['second','قطار الجسر','Bridge train'])
   for(const [id,ar,en] of rides){
    btn(traffic,id,L(ar,en),()=>{
     if(!G.field.transport(id))return alert(L('جرّب على طريق مفتوح','Try on an open road'))
@@ -252,7 +277,8 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
     if(id==='bike')notify(L('اقترب من الدراجة واضغط «اركب»','Move closer to the motorcycle and choose Ride'),3)
    },'','row').disabled=id==='bike'&&G.horizon.riding
   }
-  small(m,L('تُقاد الدراجة. تمرّ بقية المركبات قرب مركز القطاع. تجد القطار عند السكة والقارب في حوض السفن.','Ride the motorcycle. Other traffic passes near the sector centre. Find trains at the rail yard and a boat at the shipyard.'))
+  if(G.native)small(m,L('اختر طريقاً مفتوحاً لاستدعاء المركبات. القارب متاح قرب الرصيف.','Call vehicles on an open road. Boats are available near the quay.'))
+  else small(m,L('تُقاد الدراجة. تمرّ بقية المركبات قرب مركز القطاع. تجد القطار عند السكة والقارب في حوض السفن.','Ride the motorcycle. Other traffic passes near the sector centre. Find trains at the rail yard and a boat at the shipyard.'))
   const quick=duo(m)
   btn(quick,'photo',L('التصوير','Photo mode'),()=>G.capture.start(),'camera')
   btn(quick,'replay',L('الإعادة','Replay'),()=>G.capture.start(true),'replay')
@@ -260,6 +286,13 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
  function orders(){
   const st=G.state
   const m=title(L('أوامر الغراب','Raven orders')),n=duo(m)
+  if(G.native&&!G.training.on){
+   const joined=st.field.squad
+   btn(n,'team',joined?L('تابع بمفردك','Continue solo'):L('استدعِ الفرقة','Call in squad'),()=>{
+    if(G.squad(!joined))redraw()
+   },'squad','row primary')
+   if(!joined)small(n,L('اختيار أمر يستدعي الفرقة وينفّذه.','An order calls in the squad and directs them.'))
+  }
   for(const [i,text] of R.orders.entries()){
    const b=btn(n,'order-'+i,U(text),()=>command(i),'','row'+(st.order===i?' selected':''),i+1)
    b.setAttribute('aria-pressed',String(st.order===i))
@@ -331,8 +364,8 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   const st=G.state,v=st.fronts[i],here=st.lane===i
   const m=title(area(i),U(R.statuses[v]),true)
   if(G.horizon.riding)small(m,L('انزل من الدراجة للانتقال.','Dismount before travel.'))
-  else if(!here)btn(m,'travel',L('الانتقال إلى القطاع','Travel to sector'),()=>G.travel(i),'map','row primary')
-  else{
+  else if(!here&&(!G.native||G.endless))btn(m,'travel',L('الانتقال إلى القطاع','Travel to sector'),()=>G.travel(i),'map','row primary')
+  else if(here){
    btn(m,'track',L('تتبّع مركز الإمداد','Track supply post'),()=>{
     st.field.focus=st.field.focus==='desk'?'zone':'desk'
     G.ui.toggleCompass();G.resume()
@@ -344,7 +377,7 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   label(m,L('القتال','Combat'),stamp(st.elapsed[i]))
   if(st.field.decisions[i])label(m,L('الإمداد','Shipment'),st.field.decisions[i]==='clinic'?L('العيادة','Clinic'):L('الورشة','Workshop'))
   line(m,L('المواقع المكتشفة','Discovered sites'))
-  for(const q of A.places)if(q.lane===i&&st.seen[q.id]&&q.name){
+  for(const q of (G.native?EchoRange.sites:A.places))if(q.lane===i&&st.seen[q.id]&&q.name){
    label(m,L(q.name,q.english),Math.round(Math.hypot(q.x-c.position.x,q.z-c.position.z))+L(' م',' m'))
   }
  }
@@ -439,7 +472,7 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   line(m,L('الأحداث الأخيرة','Recent events'))
   const actions={flag:['تغيّرت السيطرة','Control changed'],weather:['تبدّل الطقس','Weather changed'],rescue:['نجدة','Aid'],contact:['انتهاء مواجهة','Contact ended'],wounded:['إصابة','Wounded'],fire:['إطلاق','Fire'],hit:['إصابة هدف','Hit'],sentry:['إصابة هدف','Hit'],photo:['صورة','Snapshot']}
   for(const x of st.recording){
-   const q=A.byId[x.site]
+   const q=(G.native?EchoRange.byId:A.byId)[x.site]
    if(!q||!actions[x.type])continue
    label(m,U(actions[x.type])+'  ·  '+L(q.name,q.english),stamp(x.at))
   }
@@ -459,6 +492,6 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
   const m=title(L('اكتمل التدريب','Training complete'),L('أتممت الدروس الخمسة. لم يتغيّر حفظ الميدان.','All five lessons complete. Your field saves were untouched.'),true)
   btn(m,'finish',L('عودة إلى القائمة','Main menu'),()=>G.home(),'done','row primary')
  }
- return {home,restart,saves,confirmImport,settings,access,audio,controls,pause,leave,failure,field,orders,bag,desk,map,sector,
+ return {home,options,restart,saves,confirmImport,settings,access,audio,controls,pause,leave,failure,field,orders,bag,desk,map,sector,
   puzzles,puzzle,journal,report,archive,practice,graduated,lesson,slider}
 }

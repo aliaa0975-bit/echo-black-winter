@@ -2,14 +2,14 @@
 function havenDrill(G){
  const p=c.position
  const lessons=[
-  ['move','اخرج من الثكنة إلى الساحة','Walk out of the barracks'],
+  G.native?['move','تقدّم على درب الصنوبر','Advance along the pine trail']:['move','اخرج من الثكنة إلى الساحة','Walk out of the barracks'],
   ['fire','صوّب نحو لوحة الرمي وأطلق','Aim at the range board and fire'],
   ['reload','أعد التلقيم','Reload your pistol'],
   ['order','افتح أوامر الفرقة وأعطِ ميلر أمراً','Open Orders and give Miller a command'],
   ['file','اقترب من لوحة الرمي وافحص الشارة','Walk to the board and inspect the badge']
  ]
  let on=false,i=0,target=null,hitAt=-10
- const aim=new V(),out=new V(-.52,1.2,-8.3)
+ const aim=new V(),out=new V(-.52,1.2,G.native?185.2:-8.3)
  function board(){
   const group=new T.Group()
   box(0,1.49,0,1.55,1.85,.11,0x563d29,group)
@@ -25,11 +25,12 @@ function havenDrill(G){
   const st=G.state
   // The instructor is already with us. Keep the story untouched.
   st.roster.miller.joined=true
-  st.roster.miller.at={x:-1.5,z:-4.5}
+  st.roster.miller.at={x:-1.5,z:G.native?188.9:-4.5}
  }
  function ready(){
   if(!target)target=board()
-  const spot=G.slip({x:-.52,z:-15},3)||{x:0,z:-15}
+  const z=G.native?180.25:-15
+  const spot=G.slip({x:G.native?0:-.52,z},3)||{x:0,z}
   target.position.set(spot.x,0,spot.z)
   target.visible=true
   target.updateMatrixWorld(true)
@@ -52,7 +53,7 @@ function havenDrill(G){
   return true
  }
  function tick(dt){
-  if(i===0&&p.z<-6.2)achieve('move')
+  if(i===0&&p.z<(G.native?185.65:-6.2))achieve('move')
   if(i===2&&(loading||rounds===equipped().capacity))achieve('reload')
   if(kit.pistol<18)kit.pistol=36
   if(kit.ak<36)kit.ak=60

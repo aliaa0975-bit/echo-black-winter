@@ -30,17 +30,31 @@ const HavenSettings=(()=>{
 })()
 function havenPersonal(G){
  const R=HavenRules,S=HavenSettings
- G.prefs=S.load(G.db)
+ const prefKey=G.native?'echo.range.prefs.v1':S.key
+ const prefsDb=G.native?{getItem(){return G.db?.getItem(prefKey)}}:G.db
+ G.prefs=S.load(prefsDb)
+ if(G.native){
+  let initial=true
+  try{initial=!prefsDb.getItem()}catch{}
+  if(initial)Object.assign(G.prefs,{fov:62,area:0,score:0,volume:1,motion:1,hud:'full'})
+  const o=G.prefs
+  for(const key of ['combat','puzzle','realism'])if(![0,1,2].includes(o[key]))o[key]=1
+  if(!Number.isInteger(o.area)||!EchoRange.sites[o.area])o.area=0
+  if(!Object.hasOwn(FieldSim.climates,o.climate))o.climate='auto'
+  if(!Object.hasOwn(FieldSim.phases,o.phase))o.phase='auto'
+  for(const key of ['volume','fx','speech','score','motion'])o[key]=clamp(o[key],0,1)
+  o.font=clamp(o.font,.9,1.35);o.look=clamp(o.look,.3,2.2);o.fov=clamp(o.fov,49,89)
+ }
  if(typeof PortDub==='undefined')G.prefs.dub='en'
  G.text=(ar,en)=>G.prefs.lang==='en'?en:ar
  G.local=x=>x?G.text(x[0],x[1]):''
  G.level=R.profile(G.state)
- G.fieldOfView=ratio=>clamp(G.prefs.fov+(ratio<1?12:0),49,96)
+ G.fieldOfView=ratio=>clamp(G.prefs.fov+(ratio<1?(G.native?16:12):0),49,96)
  G.binding=name=>(G.prefs.controls[name]||'').replace(/^(Key|Digit)/,'')
  G.setPreferences=()=>{
   let o=G.prefs
-  try{G.db?.setItem(S.key,JSON.stringify(o))}catch{}
-  let d=document.documentElement
+  try{G.db?.setItem(prefKey,JSON.stringify(o))}catch{}
+  let d=G.native?$('rangePanels'):document.documentElement
   d.lang=o.lang==='en'?'en':'ar-IQ'
   d.dir=G.text('rtl','ltr')
   d.style?.setProperty?.('--reader',String(o.font))
@@ -55,7 +69,15 @@ function havenPersonal(G){
   G.motion=o.reduced?Math.min(.23,o.motion):o.motion
   G.assist=o.hud==='full'?0:o.hud==='compact'?1:o.hud==='bare'?2:G.state.axes[2]
   d.dataset.immersion=String(G.assist)
-  resolution=o.quality==='lite'?1:o.quality==='fine'?(touch?1.43:1.78):(touch?1.15:1.46)
+  if(G.native){
+   const h=$('hud').classList
+   for(const k of ['contrast','noFlash','speakers','lefty','reduced'])h.toggle(k,o[k])
+   h.toggle('noHints',!o.tips);h.toggle('dimUse',!o.outlines)
+   h.toggle('minimal',G.assist===2);h.toggle('compact',G.assist===1)
+   if(G.quality===o.quality){resize();return}
+   G.quality=o.quality
+  }
+  resolution=o.quality==='lite'?(G.native&&touch?.84:1):o.quality==='fine'?(touch?1.43:1.78):(touch?1.15:1.46)
   resize()
  }
  G.debugVisibility=()=>{if(!G.prefs.hands)G.hideHands=true}

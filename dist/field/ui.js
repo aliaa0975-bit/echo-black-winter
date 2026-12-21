@@ -92,9 +92,9 @@ function fieldInterface(G){
   else if(reason==='objective'||reason==='auto')notify(L('تم الحفظ تلقائياً','Checkpoint saved'),1.8,'good')
  }
  function front(lane,n){
-  notify(U(F.places[lane].slice(1))+'  ·  '+U(R.statuses[n]),2.4,n===3?'danger':n===2?'':'good')
+  notify(G.native?U(G.places[lane].slice(1))+'  ·  '+U(R.statuses[n]):U(F.places[lane].slice(1))+'  ·  '+U(R.statuses[n]),2.4,n===3?'danger':n===2?'':'good')
  }
- const news=m=>notify(L('إذاعة هافن  ·  ','Haven radio  ·  ')+m,3.6)
+ const news=m=>notify(L('اللاسلكي  ·  ','Radio  ·  ')+m,3.6)
  function direction(pt,kind){
   if(!o.visual||!pt)return
   const angle=Math.atan2(pt.x-p.x,p.z-pt.z)+yaw
@@ -104,8 +104,11 @@ function fieldInterface(G){
   const action=kind==='blast'?L('انفجار','Blast'):L('إطلاق','Fire')
   txt('warning',arrow+'  '+action)
  }
- const modeName=name=>name==='field'?L('ميدان التجارب','Proving ground'):name==='endless'?L('الحرب المستمرة','Endless war'):L('تدريب الفرقة','Squad training')
- const command=i=>{G.resume();G.cast.setOrder(i)}
+ const modeName=name=>name==='field'?(G.native?L('خطّ الصمت','Line of Silence'):L('ميدان التجارب','Proving ground')):name==='endless'?L('الحرب المستمرة','Endless war'):L('تدريب الفرقة','Squad training')
+ const command=i=>{
+  if(G.native&&!G.training.on&&!G.state.field.squad)G.squad(true)
+  G.resume();G.cast.setOrder(i)
+ }
  function rebind(e){
   if(!rebinding)return false
   e.preventDefault()
@@ -144,6 +147,14 @@ function fieldInterface(G){
  function refresh(){
   $('language').textContent=L('EN','عربي')
   $('language').lang=L('en','ar')
+  if(G.native){
+   const bind=(id,name)=>$(id).querySelector('kbd').textContent=G.binding(name)
+   bind('use','interact');bind('mute','can');bind('grenade','grenade')
+   $('pause').setAttribute('aria-label',L('إيقاف مؤقت','Pause')+' · '+G.binding('pause'))
+   $('sheet').setAttribute('aria-label',L('خيارات اللعب','Game options'))
+   $('rangeOptions').hidden=false
+   return
+  }
   document.title=L('صدى | الشتاء الأسود · ميدان التجارب','ECHO | Black Winter · Proving ground')
   sym('full',document.fullscreenElement?'small':'full',L('ملء الشاشة','Full screen'))
   sym('pause','pause',L('إيقاف مؤقت','Pause')+' · '+G.binding('pause'))
@@ -157,10 +168,19 @@ function fieldInterface(G){
   $('hud').setAttribute('aria-label',L('اللعب','In game'))
   refreshAfter=-1
  }
+ function resetClock(){
+  refreshAfter=compassUntil=warningUntil=-1
+  if(G.native){$('warning').hidden=true;$('bearing').hidden=true}
+ }
  function hud(dt){
   if(clock<refreshAfter&&dt)return
   refreshAfter=clock+.074
   const st=G.state,f=st.field,drill=G.training.on
+  if(G.native){
+   $('warning').hidden=clock>warningUntil||!o.visual
+   G.hud(clock<compassUntil,panels.lesson(G.training.step))
+   return
+  }
   const target=G.field.locate(),v=G.field.interaction(),q=G.field.site(),w=G.weather
   const guide=G.assist!==2||drill||clock<compassUntil||f.zoneTime<5||!!G.cast.wounded().length
   $('bearing').hidden=$('mission').hidden=!guide
@@ -206,6 +226,11 @@ function fieldInterface(G){
    o.lang=o.lang==='ar'?'en':'ar';G.setPreferences();refresh();redraw()
   }
   $('importFile').onchange=e=>{G.importSave(e.target.files[0]);e.target.value=''}
+  if(G.native){
+   $('rangeOptions').onclick=()=>{if(!entering&&!demo&&!run)G.show('options')}
+   $('rangeContinue').onclick=()=>G.continue()
+   refresh();return
+  }
   $('squad').onclick=()=>G.show('orders')
   $('pack').onclick=()=>G.show('bag')
   $('fieldMap').onclick=()=>G.show('map')
@@ -245,5 +270,49 @@ function fieldInterface(G){
   txt('position',age.toFixed(1)+' / '+Number($('seek').max).toFixed(1))
   txt('toggle',paused?L('تشغيل','Play'):L('توقّف','Pause'))
  }
- G.ui={init,open,close,notify,news,direction,front,saved,alert,starting,refresh,hud,rebind,command,toggleCompass,photo,scrub}
+ G.ui={init,open,close,resetClock,notify,news,direction,front,saved,alert,starting,refresh,hud,rebind,command,toggleCompass,photo,scrub}
+}
+
+// Both layouts route remapped keys through the same touch actions.
+function fieldInput(G,locked){
+ const moveKeys={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}
+ const binding=code=>Object.keys(G.prefs.controls).find(k=>G.prefs.controls[k]===code)
+ G.key=e=>{
+  if(G.ui.rebind(e))return true
+  if(e.ctrlKey||e.altKey||e.metaKey||locked())return true
+  const code=e.code,k=binding(code)
+  if(G.photograph){G.capture.key(e);return true}
+  if(G.overlay){
+   if(!e.repeat&&code==='Escape'&&G.overlay!=='home'){e.preventDefault();G.back()}
+   else if(G.overlay==='orders'&&!e.repeat&&/^Digit[1-8]$/.test(code))G.ui.command(Number(code.slice(-1))-1)
+   return true
+  }
+  if(!run)return !demo
+  if(k||code==='Escape')e.preventDefault()
+  if(e.repeat)return true
+  if(G.training.on&&['map','bag','book','photo','heal','grenade'].includes(k))return true
+  if(k==='pause'||code==='Escape')G.pause()
+  else if(!k){if(code==='Digit1'||code==='Digit2')changeWeapon(code==='Digit2')}
+  else if(moveKeys[k])keys[moveKeys[k]]=true
+  else if(k==='fire')held=queued=true
+  else if(k==='zoom')focusGun(true)
+  else if(k==='interact')useNearby()
+  else if(k==='reload')reload()
+  else if(k==='switch')changeWeapon()
+  else if(k==='crouch')$('crouch').click()
+  else if(k==='grenade')throwGrenade()
+  else if(k==='can')toggleCan()
+  else if(k==='heal')G.field.useGear('med')
+  else if(k==='compass')G.ui.toggleCompass()
+  else if(k==='photo')G.capture.start(false)
+  else if(['orders','bag','book','map'].includes(k))G.show(k==='book'?'journal':k)
+  return true
+ }
+ G.keyup=e=>{
+  const k=binding(e.code)
+  if(G.photograph)G.capture.key(e,true)
+  if(k==='fire'){held=false;if(loading)queued=false}
+  if(k==='zoom'&&!G.overlay)focusGun(false)
+  if(moveKeys[k])keys[moveKeys[k]]=false
+ }
 }

@@ -247,6 +247,16 @@ function havenTraffic(G){
  function spawnMotion(type,q,restored){
   const st=G.state,point=q.focus||q
   let x=point.x,z=point.z,y=0,yaw=0
+  if(G.native){
+   const road=restored||G.transportRoute(type)
+   if(!road)return null
+   ;({x,z,y,yaw}=road)
+   const data={type,x,z,y,yaw,key:q.id,at:st.played,duration:14,depart:false,health:18,...road}
+   things.set(type,data)
+   const model=get(type)
+   model.position.set(x,y,z);model.rotation.y=yaw;model.visible=true
+   return data
+  }
   if(type==='train'){x=23.194;z=-1996;y=.279}
   if(type==='second'){x=10.227;z=-2961;y=.277;yaw=PI}
   if(type==='boat'){x=44.23;z=-2411;y=-3.118;yaw=PI}
@@ -273,6 +283,7 @@ function havenTraffic(G){
   }
   if(!q||things.has(type))return
   const data=spawnMotion(type,q)
+  if(!data)return false
   if(type==='train'||type==='second')clip('ep_train',.518,.58,1,.14)
   if(type==='armour'){
    data.duration=220;data.health=Math.ceil(15*G.level.health)
@@ -280,6 +291,7 @@ function havenTraffic(G){
   }
   if(type==='truck')clip('ep_horn',.15,-.38,.96)
   if(type==='ambulance'||type==='coach'||type==='relief')clip('ep_horn',.321,.48)
+  return true
  }
  function release(type){
   const o=models.get(type)
@@ -339,7 +351,7 @@ function havenTraffic(G){
   const collision=ray.intersectObject(o,true)[0]
   if(!collision||hit&&hit.distance<collision.distance)return false
   G.state.hits++
-  d.health-=sidearm?2:1
+  d.health=Math.max(0,d.health-(sidearm?2:1))
   located('ep_ric1',collision.point,.45)
   puff(collision.point,new V(.02,.63,.11),.497,.46)
   if(d.health<=0){
@@ -414,7 +426,16 @@ function havenTraffic(G){
    if(!obj)continue
    const travel=m.depart?st.played-m.depart:0
    const q=A.byId[m.key]
-   if(type==='second'){
+   if(G.native){
+    if(t>m.duration&&type!=='armour'){release(type);continue}
+    const u=ease(t,0,type==='armour'?3:m.duration)
+    v.z=m.z-Math.cos(m.yaw)*u*m.travel;v.x=m.x-Math.sin(m.yaw)*u*m.travel
+    if(type==='boat'){v.y=m.y+.12*Math.sin(clock*1.73);obj.rotation.z=.02*Math.sin(clock*1.5)}
+    if(type==='armour'){
+     if(m.health>0)strike(m)
+     else if(clock>impactAt){puff(v.clone().setY(2),new V(0,1.69,.23),1.91,3.57);impactAt=clock+.28}
+    }
+   }else if(type==='second'){
     v.z=m.z-84*(1-ease(t,0,13))
     if(p.z< -3320)release(type)
    }else if(type==='train'||type==='boat'){
@@ -462,7 +483,13 @@ function havenTraffic(G){
    if(type!=='truck'&&dist<44&&m.health>0&&(!G.busPoint||dist<near(G.busPoint)))G.busPoint=v
   }
   bike(st)
-  if(clock>nextSite){
+  if(G.native){
+   const spot=G.flagSpot
+   if(!spot){flag.parent.visible=false;return}
+   flag.parent.position.set(spot.x,G.floor(spot),spot.z)
+   flag.parent.visible=!G.room(spot.x,spot.z)&&near(spot)<38
+   if(hue!==st.fronts[st.lane])claim(st.lane,st.fronts[st.lane])
+  }else if(clock>nextSite){
    let item=!G.field&&B.optional.find(e=>!st.optional[e.id]?.done&&near(A.byId[e.site])<37)
    if(item){
     const a=G.story.sidePoint(item),o=get('letter')

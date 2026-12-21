@@ -274,46 +274,7 @@ function createField(){
   firstFrame++;G.ui.hud(dt)
   return false
  }
- const moveKeys={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}
- const binding=code=>Object.keys(G.prefs.controls).find(k=>G.prefs.controls[k]===code)
- G.key=e=>{
-  if(G.ui.rebind(e))return true
-  if(e.ctrlKey||e.altKey||e.metaKey||loadingField)return true
-  const code=e.code,k=binding(code)
-  if(G.photograph){G.capture.key(e);return true}
-  if(G.overlay){
-   if(!e.repeat&&code==='Escape'&&G.overlay!=='home'){e.preventDefault();G.back()}
-   else if(G.overlay==='orders'&&!e.repeat&&/^Digit[1-8]$/.test(code))G.ui.command(Number(code.slice(-1))-1)
-   return true
-  }
-  if(!run)return true
-  if(k||code==='Escape')e.preventDefault()
-  if(e.repeat)return true
-  if(G.training.on&&['map','bag','book','photo','heal','grenade'].includes(k))return true
-  if(k==='pause'||code==='Escape')G.pause()
-  else if(!k){if(code==='Digit1'||code==='Digit2')changeWeapon(code==='Digit2')}
-  else if(moveKeys[k])keys[moveKeys[k]]=true
-  else if(k==='fire')held=queued=true
-  else if(k==='zoom')focusGun(true)
-  else if(k==='interact')useNearby()
-  else if(k==='reload')reload()
-  else if(k==='switch')changeWeapon()
-  else if(k==='crouch')$('crouch').click()
-  else if(k==='grenade')throwGrenade()
-  else if(k==='can')toggleCan()
-  else if(k==='heal')G.field.useGear('med')
-  else if(k==='compass')G.ui.toggleCompass()
-  else if(k==='photo')G.capture.start(false)
-  else if(['orders','bag','book','map'].includes(k))G.show(k==='book'?'journal':k)
-  return true
- }
- G.keyup=e=>{
-  const k=binding(e.code)
-  if(G.photograph)G.capture.key(e,true)
-  if(k==='fire'){held=false;if(loading)queued=false}
-  if(k==='zoom')focusGun(false)
-  if(moveKeys[k])keys[moveKeys[k]]=false
- }
+ fieldInput(G,()=>loadingField)
  G.init=()=>{
   G.ui.init();G.home()
   function background(){

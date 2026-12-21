@@ -13,9 +13,12 @@ const reels=[
  // PCM copies of the original AK microphones, action and reflections.
  {file:'ak37',ext:'wav',size:971564,cues:akTimes,get:()=>akBank,set:b=>akBank=b}
 ]
+let extraReel=null
 if(typeof ColdAudio!=='undefined'){
  Object.assign(clips,ColdAudio.cues)
- reels.push({file:'cold38',size:ColdAudio.size,cues:ColdAudio.cues,get:()=>coldBank,set:b=>coldBank=b})
+ extraReel={file:'cold38',size:ColdAudio.size,cues:ColdAudio.cues,get:()=>coldBank,set:b=>coldBank=b}
+ // Optional squad lines should never block the original four reels on iOS.
+ if(!document.getElementById('rangePanels'))reels.push(extraReel)
 }
 
 function limitWait(work,ms){

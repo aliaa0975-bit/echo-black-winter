@@ -43,5 +43,5 @@ if __name__ == "__main__":
     args = cli.parse_args()
     handler = functools.partial(Assets, directory=str(ROOT))
     with GameServer((args.bind, args.port), handler) as server:
-        print(f"Black Winter at http://{args.bind}:{args.port}/field.html", flush=True)
+        print(f"ECHO at http://{args.bind}:{args.port}/", flush=True)
         server.serve_forever()

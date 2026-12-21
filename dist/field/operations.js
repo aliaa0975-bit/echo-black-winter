@@ -6,6 +6,11 @@ function fieldOperations(G){
  const site=()=>A.byId[G.state.field.region]
  const doors=[],probe=new V()
  let scan=0,quietUntil=0,nextNews=0,saveAt=0,desk=null,sign=null
+ if(G.native){
+  // Native levels keep their existing doors, ammunition and action target.
+  G.supply=supply;G.field={useGear,weather,bike,idle}
+  return
+ }
  function canUse(o,range=2.65,y=1.13){
   return o&&gap(o)<range&&Math.abs(p.y-G.floor(o)-1.37)<1.3&&G.line(p,probe.set(o.x,G.floor(o)+y,o.z),true,.74)
  }

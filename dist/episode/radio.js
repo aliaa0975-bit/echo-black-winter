@@ -121,7 +121,7 @@ function valleyRadio(G){
   const bearing=f=>((f.x-p.x)*Math.cos(yaw)-(f.z-p.z)*Math.sin(yaw))/Math.max(1,Math.hypot(p.x-f.x,p.z-f.z))
   bed('fire',f?.22*fx/(1+(dMin/4.11)**1.93):0,f?.83*bearing(f):0,12100/(1+.087*dMin))
   let river=ease(-p.z,2700,2860)*(1-ease(-p.z,3282,3424))
-  const harbor=Math.max(...['pier','ferry','slip','dock'].map(id=>{
+  const harbor=G.native?(!city?ease(-p.z,67,80):0):Math.max(...['pier','ferry','slip','dock'].map(id=>{
    let pier=ColdAtlas.byId[id]
    return 1-ease(Math.hypot(pier.x-p.x,pier.z-p.z),16,113)
   }))

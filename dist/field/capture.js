@@ -14,15 +14,25 @@ function fieldCapture(G){
   log.unshift({type,id,at:Math.floor(G.state.played),site:G.state.field.region})
   if(log.length>66)log.length=66
  }
- function scene(){
+ // Landed, settled bodies keep the same skeleton pose. Reuse their pose
+ // across samples so a second near a cleared street costs only one copy.
+ const still=new WeakMap()
+ function scene(full=false){
   const transforms=new Map()
   const add=o=>{
    if(!o||transforms.has(o))return
    transforms.set(o,[o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w])
   }
   for(const a of actors()){
-   add(a);add(a.rifle);add(a.head)
-   for(const bone of a.skin.skeleton.bones)add(bone)
+   add(a);add(a.rifle);add(a.head);add(a.root)
+   if(!full&&a.landed&&!a.drop){
+    let cached=still.get(a)
+    if(!cached){
+     cached=[]
+     for(const bone of a.skin.skeleton.bones){add(bone);cached.push([bone,transforms.get(bone)])}
+     still.set(a,cached)
+    }else for(const [bone,v] of cached)if(!transforms.has(bone))transforms.set(bone,v)
+   }else for(const bone of a.skin.skeleton.bones)add(bone)
   }
   for(const [kind] of G.horizon.things)add(G.horizon.get(kind))
   return {t:clock,transforms,pos:c.position.clone(),rot:c.quaternion.clone(),sun:sun.intensity,sky:skylight.intensity}
@@ -45,13 +55,13 @@ function fieldCapture(G){
  function start(replay=false){
   if(!run||G.failure||live)return
   if(replay&&time()<.1){G.ui.alert(L('تحرّك في الميدان قبل الإعادة','Move in the field to record a replay'));return}
-  live=scene();paused=false;age=0;fov=c.fov;pan=tilt=0;light=1;drag=null;controls.clear()
+  live=scene(true);paused=false;age=0;fov=c.fov;pan=tilt=0;light=1;drag=null;controls.clear()
   cam.position.copy(live.pos);cam.quaternion.copy(live.rot)
   cam.rotation.order='YXZ'
   G.show('photo')
+  record('photo')
   G.photograph=true;G.replaying=replay
   G.ui.photo(replay,time())
-  record('photo')
  }
  function stop(returnToMenu=true){
   if(!live)return
@@ -101,7 +111,7 @@ function fieldCapture(G){
   cam.aspect=c.aspect;cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld(true)
   sun.intensity=live.sun*light;skylight.intensity=live.sky*light
   G.land.visibility(cam.position,false,cam)
-  animateActors(cam);r.render(s,cam)
+  animateActors(cam);G.drawLook?.(0);r.render(s,cam);G.restoreLook?.()
  }
  function move(x,y,z){
   const v=cam.position.clone()
