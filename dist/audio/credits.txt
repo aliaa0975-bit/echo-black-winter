@@ -1,0 +1,92 @@
+صدى • ECHO V37
+الصوت الأصلي للكلاشنكوف محفوظ كما هو. نداءات الميدان واللاسلكي
+بالإنكليزية، بأصوات اصطناعية أُنشئت للعبة. التسجيلات التي أرسلها
+صاحب المشروع تبقى خاضعة لحقوق أصحابها.
+
+AK-47 • ak37.wav
+The 15 PCM cues for the AK are unchanged sample for sample from ECHO V36.
+The V30 left and right reports, reload and chamber action were derived from
+the owner's gameplay capture ending in 23-18-12. Earlier work included
+alignment, gain balancing, filtering and resampling. Separate action cues
+for the patrols use the existing ECHO magazine and bolt recordings.
+The suppressor uses the original in-game synthesis and the same recordings.
+The two AK reflection cues also come from the existing ECHO mix.
+
+Credits retained for source material in the original ECHO effects mix
+• kurt, Gunshots, CC0
+  https://opengameart.org/content/gunshots
+• Vincent Sevedge (Tabasco), Gunshot Sounds, 2009, CC BY 3.0
+  https://opengameart.org/content/gunshot-sounds
+• Michel Baradari (apollo-music.de), CC BY 3.0
+  https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots
+  https://opengameart.org/content/2-high-quality-explosions
+  https://creativecommons.org/licenses/by/3.0/
+• Tanner Iskra, U.S. Marines, public domain
+  https://commons.wikimedia.org/wiki/File:AK-47_-_Live_Fire_Day_2_at_Platinum_Eagle.ogv
+• Sgt. Ryan Ahmed and Sgt. Trenton Pallone, U.S. Army, public domain
+  https://commons.wikimedia.org/wiki/File:Rifle,_M320,_and_Sniper_Live_Fire_Exercise_(953746).webm
+Earlier mix work included filtering, pitch changes, transient and echo
+layers, and short excerpts of handling from the owner's gameplay captures.
+
+Radio and field dialogue • control-en37.mp3
+173 original English callouts written for ECHO. Fictional synthetic voices
+were generated locally using Qwen3-TTS-12Hz-1.7B-VoiceDesign. No voice
+cloning. The model weights are not distributed with the game.
+https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+The game includes newly designed radio tones, channel noise, compression,
+voice processing, distance filtering and stereo reflections.
+
+Field and equipment • action37.mp3 and horizon37.mp3
+Source excerpts from the owner's recent uploads, edited for play. These
+are sound designs. The pistol uses an M&P9 recording for ECHO's P19.
+The AK weapon continues to use the dedicated PCM reel credited above.
+• 01  M4 sound effect | أصوات سلاح M4 للمونتاج
+  Handling from 02.100–05.261 and distant fire from 10.540–13.800.
+• 02  أصوات أسلحة منوعة | guns sound effect
+  M&P9 and slide 41.205–44.369. Short room tails derived from the pistol
+  and AKMS material at 46.510–48.435. Pickup and mechanism cues include
+  02.428–02.836 and 18.454–18.831.
+• 03  أصوات حرب للمونتاج | مؤثرات قنابل ورشاشات
+  Fighting, vehicle and distant impact layers from 00.566–22.498.
+Original footage and audio retain their respective rights. The owner
+provided the material for this project. Check permissions before any
+further redistribution. No third-party rights are granted here.
+
+New environment, handling and impact recordings
+Individual takes cut, filtered, retimed, pitch shifted or mixed with
+newly generated effects for ECHO. The following sources are CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+• OwlishMedia (owlstorm), Sound Effects Pack
+  https://opengameart.org/content/sound-effects-pack
+• pauliuw, Dog Sounds
+  https://opengameart.org/content/dog-sounds
+• qubodup, 15 Vocal Male Strain/Hurt/Pain/Jump sounds
+  https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
+• Badre-Eddine, Hurt & Death sound effect for Character
+  https://opengameart.org/content/hurt-death-sound-effect-for-character
+• TinyWorlds, Different Steps on Wood, Stone, Leaves, Gravel and Mud
+  https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+• Till Behrend via TinyWorlds, Glass Break
+  https://opengameart.org/content/glass-break
+• HaelDB, Footsteps Leather, Cloth, Armor
+  https://opengameart.org/content/footsteps-leather-cloth-armor
+• rubberduck, 25 CC0 Mud SFX
+  https://opengameart.org/content/25-cc0-mud-sfx
+• IgnasD, Wind
+  https://opengameart.org/content/wind
+
+Distant burst
+Lucas Hopkins, U.S. Marine Corps, 18 January 2017. Public domain.
+Marines fire foreign weapons as part of pre-deployment training (B-Roll)
+https://www.dvidshub.net/video/506875/marines-fire-foreign-weapons-part-pre-deployment-training-b-roll
+https://commons.wikimedia.org/wiki/File:Marines_fire_foreign_weapons_as_part_of_pre-deployment_training_(B-Roll).ogv
+Audio excerpt 13.352–15.076. Trimmed, downmixed, high-pass filtered,
+level matched and spatialized. No endorsement is implied.
+
+Aircraft
+“F-35 passing by” by Ingo Hoffmann, licensed under CC BY 2.0.
+https://commons.wikimedia.org/wiki/File:F-35_passing_by.webm
+https://creativecommons.org/licenses/by/2.0/
+Audio excerpt 02.600–16.620 seconds. Changes include downmixing to mono,
+filtering, level matching, fades, MP3 encoding and stereo movement in game.
+The aircraft model, visual effects and timing are original to ECHO.

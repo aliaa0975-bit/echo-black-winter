@@ -1,0 +1,15 @@
+.openai/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.bundle
+*.save.json
+*.tar.gz
+*.docx
+*.bak
+node_modules/
+coverage/
+__pycache__/
+.DS_Store

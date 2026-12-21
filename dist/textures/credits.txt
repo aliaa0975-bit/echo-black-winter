@@ -1,0 +1,29 @@
+Poly Haven textures, CC0 1.0 https://polyhaven.com/license
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/concrete_panels
+https://polyhaven.com/a/cracked_concrete_wall
+https://polyhaven.com/a/rusty_metal_02
+https://polyhaven.com/a/rusty_painted_metal
+https://polyhaven.com/a/wood_planks_dirt
+https://polyhaven.com/a/worn_plaster_wall
+https://polyhaven.com/a/worn_asphalt
+https://polyhaven.com/a/kloppenheim_06 (dusk panorama, CC0)
+https://polyhaven.com/a/broken_brick_wall
+https://polyhaven.com/a/broken_wall
+https://polyhaven.com/a/concrete_debris
+https://polyhaven.com/a/concrete_floor_damaged_01
+https://polyhaven.com/a/blue_plaster_weathered
+https://polyhaven.com/a/brown_planks_04
+
+V31 • Forest textures and plant cards
+Poly Haven, CC0 1.0 https://polyhaven.com/license
+Converted to local WebP. Plant cards combine the source color and opacity.
+https://polyhaven.com/a/forest_ground_04 (trail color and OpenGL normal)
+https://polyhaven.com/a/forest_leaves_03 (leaf litter)
+https://polyhaven.com/a/bark_brown_02
+https://polyhaven.com/a/mossy_rock
+https://polyhaven.com/a/mossy_stone_wall
+https://polyhaven.com/a/fern_02
+https://polyhaven.com/a/fir_tree_01 (twig)
+https://polyhaven.com/a/grass_medium_01
+https://polyhaven.com/a/shrub_01

@@ -1,0 +1,13 @@
+Infantry adapted for this game from Mixamo via Three.js Soldier.glb. Reposed, retargeted and equipped in Echo. Source https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/Soldier.glb
+AK-47 geometry, surface shader, walnut grain, wear map and glove meshes created for Echo V30. Motion and wear were matched to the owner’s reference video.
+Vehicle bodies and damage geometry created for Echo.
+Walk and Run joint curves retargeted from the Soldier.glb asset credited above.
+
+V31 • Pine trail and sidearm
+P19 slide, sights, barrel, grip, separate magazines, cartridges, gloved hand
+poses, forearms and magazine and slide animations were built for Echo after
+studying the owner's gameplay recording. The enemy's rifle is derived from
+the V30 AK above. Patrol poses, hand attachments, foot placement, helmets,
+fabric shader, building shells, sentry booth, checkpoint, lorry, undergrowth
+placement, tree meshes and road details are original additions to this game.
+Plant, wood and stone texture attribution is in ../textures/credits.txt.
