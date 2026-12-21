@@ -153,7 +153,7 @@ function createCampaign(){
  G.resumeOverlay=()=>{
   if(!run||G.failure)return
   if(G.overlay==='photo')G.capture.stop()
-  if(G.overlay==='puzzle'&&R.required(G.state))return
+  if(!G.training.on&&G.overlay==="puzzle"&&R.required(G.state))return
   G.overlay=G.previous=G.detail=originPage=null;G.ui.close();release()
   if(G.film.active){G.ui.cinematic(true);return}
   G.setPreferences()

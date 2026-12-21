@@ -315,6 +315,7 @@ function havenStory(G){
   }
  }
  function locate(full=false){
+  if(G.training?.on)return G.training.locate()
   const st=G.state,next=R.current(st),m=st.direct.event
   const target=st.escort?A.byId[st.escort.to]:sectorGoal(st)
   if(!full&&view&&clock<refreshAt&&target===view.original)return view

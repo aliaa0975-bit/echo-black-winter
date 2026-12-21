@@ -41,7 +41,7 @@ function havenCast(G){
   for(let m of [guests,alive]){for(let a of m.values())remove(a);m.clear()}
   assistAt=scanAt=civTick=-1;nextCry=-20;nearby=null
  }
- G.extras=()=>[...alive.values(),...guests.values(),...(G.film?.actors||[])]
+ G.extras=()=>[...alive.values(),...guests.values(),...(G.film?.actors||[]),...(G.capture?.extras||[])]
  function createMate(q,joined=true){
   let i=R.squad.findIndex(o=>o[1]===q.id)
   if(i<0)return
@@ -96,14 +96,16 @@ function havenCast(G){
  function closestDown(){
   return wounded().find(a=>dist(a.position,p)<3.1&&G.line(p,to(a.position,.77),true,.65))
  }
- function exposeMate(a,n){
+ function exposeMate(a,n,dir=null){
   if(!a||a.ally.down||!a.reunited||clock<G.protectedUntil||G.busy()||a.lastHurt>clock)return
   const o=a.ally
   a.lastHurt=clock+.47
   o.hp=Math.max(0,o.hp-n);o.morale=clamp(o.morale-.034,.06,1)
   a.hp=Math.max(1,o.hp);a.flinch=.89;a.under=clock+.71
   a.struckAt=clock;a.struckSide=a.flank;a.lowStrike=false;a.directHit=false
-  a.zone=rand()<.63?'chest':'leg';a.salvo=0
+  a.zone=rand()<.63?'chest':'leg';a.salvo=0;a.lowStrike=a.zone==='leg'
+  a.impulse=dir?dir.clone().applyAxisAngle(upAxis,-a.rotation.y).normalize():new V(.23*a.flank,-.08,-.92)
+  a.struckSide=Math.sign(a.impulse.x)||a.flank
   if(o.hp>0)return
   o.down=([62,51,41][G.state.axes[0]]);o.injuries++
   a.target=null;a.flash.visible=false
@@ -140,7 +142,7 @@ function havenCast(G){
    let o=to(m.position,1.19-.43*m.duck)
    let t=clamp(cue.subVectors(o,start).dot(dir),0,length)
    if(cue.copy(start).addScaledVector(dir,t).distanceToSquared(o)>.447*.447)continue
-   exposeMate(m,Math.max(2,Math.round((b.power||7)*.64)))
+   exposeMate(m,Math.max(2,Math.round((b.power||7)*.64)),dir)
    located('impactBody',m.position,.26)
    return true
   }

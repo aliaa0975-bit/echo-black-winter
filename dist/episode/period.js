@@ -165,6 +165,7 @@ function havenPeriod(G){
   a.updateMatrixWorld(true)
  }
  G.suppressModel=a=>{
+  if(G.capture?.suppress(a))return true
   if(G.film?.intro&&!a.castRole)return true
   let q=a.period
   if(!q)return false
