@@ -92,6 +92,11 @@ assert(liftSeen)
 for(let name of ['walk','run','aim','hide','call','load','leap'])assert(states.has(name),name)
 assert(reports.length>=15&&loadedAt.length>=3)
 assert(loadedAt[0][1]<loadedAt[1][1]&&loadedAt[1][1]<loadedAt[2][1])
+// A different step cadence can leave a legitimate line in progress at
+// the end of the fixed-length sample. Wait for its actual end before
+// starting the isolated voice-interruption test. Keep overlap checks on.
+for(let i=0;i<200&&clock<previousVoice;i++)runFrames(1)
+assert(clock>=previousVoice)
 let left=bots[0]
 voiceUntil=0;lastCall='';squadReply=null;saidAt.clear();left.restVoice=0;left.reportAfter=left.breathUntil=0
 assert(callout(left,'gate'))

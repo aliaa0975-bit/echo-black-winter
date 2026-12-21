@@ -4610,13 +4610,264 @@ function soldier(a){
  }
  shoulderRifle(a,0,0)
 }
-const gaitCycles=[[[0.0372,0.0042,0.0097,-0.257,0.5224,0.1932,-0.0068,0.1334,-0.5027,1.0853,0.7695,-0.0353,0.2344],[0.0475,0.0056,0.011,-0.1409,0.4135,0.1816,-0.0592,0.1343,-0.5199,0.844,0.5023,0.0736,0.1978],[0.0496,0.0075,0.0125,-0.0483,0.3428,0.1802,-0.1085,0.1353,-0.4901,0.5142,0.2379,0.1931,0.1689],[0.0408,0.0099,0.013,-0.003,0.3637,0.199,-0.156,0.1375,-0.5263,0.3262,-0.0042,0.306,0.1732],[0.0245,0.012,0.0117,0.0417,0.3944,0.2235,-0.2062,0.1373,-0.5993,0.2538,-0.2522,0.3952,0.1887],[0.0065,0.0147,0.0107,0.0998,0.4114,0.2331,-0.261,0.1378,-0.6759,0.2723,-0.451,0.4458,0.1992],[-0.0073,0.0183,0.0108,0.1644,0.4118,0.2671,-0.3136,0.1425,-0.6855,0.2822,-0.4262,0.449,0.1877],[-0.0169,0.0231,0.0071,0.236,0.4067,0.3527,-0.3685,0.1541,-0.6533,0.2877,-0.2118,0.4226,0.1641],[-0.0206,0.0302,0.0002,0.3169,0.3761,0.5124,-0.4199,0.1727,-0.6188,0.3048,0.0281,0.3889,0.1445],[-0.0259,0.0379,-0.0055,0.2989,0.499,0.79,-0.4468,0.196,-0.6355,0.4257,0.2118,0.35,0.1323],[-0.0331,0.0446,-0.0086,0.1849,0.7288,1.2175,-0.4324,0.2161,-0.6931,0.6655,0.2121,0.2893,0.1322],[-0.0358,0.0505,-0.0104,0.018,1.0255,1.4933,-0.3928,0.2549,-0.6901,0.785,0.2122,0.234,0.1322],[-0.0323,0.0549,-0.0109,-0.1511,1.252,1.5261,-0.3324,0.2858,-0.6515,0.8374,0.2122,0.1811,0.1322],[-0.0209,0.0565,-0.0107,-0.3031,1.365,1.4155,-0.2605,0.2959,-0.58,0.8281,0.2122,0.1288,0.1322],[-0.0062,0.0554,-0.0108,-0.4373,1.3975,1.2394,-0.1825,0.2925,-0.4896,0.7805,0.2122,0.0767,0.1322],[0.0072,0.0523,-0.012,-0.5547,1.3825,1.0019,-0.1009,0.2828,-0.3897,0.7162,0.2123,0.0223,0.1322],[0.0192,0.0493,-0.0124,-0.6539,1.3174,0.7258,-0.012,0.2682,-0.2785,0.6297,0.2124,-0.0337,0.1322],[0.0261,0.0467,-0.0103,-0.7351,1.204,0.4434,0.0879,0.2502,-0.1684,0.5411,0.2121,-0.0893,0.1322],[0.0272,0.0439,-0.0067,-0.7856,1.0316,0.2157,0.1971,0.2301,-0.0645,0.4617,0.2118,-0.1441,0.1323],[0.0247,0.0403,-0.0033,-0.7762,0.7809,-0.0049,0.3014,0.2096,0.0427,0.3739,0.2206,-0.1984,0.134],[0.0163,0.0366,-0.0009,-0.7122,0.5208,-0.2211,0.368,0.19,0.1298,0.3265,0.2403,-0.2521,0.1376],[0.0078,0.0329,0.0021,-0.5978,0.2323,-0.3251,0.403,0.1723,0.2414,0.227,0.2601,-0.3045,0.1411],[-0.0061,0.0272,0.0036,-0.6129,0.2825,-0.2489,0.3938,0.1567,0.3226,0.2017,0.3129,-0.3601,0.1488],[-0.0175,0.0201,0.0015,-0.6655,0.4285,-0.0647,0.3723,0.1488,0.366,0.255,0.436,-0.4138,0.1649],[-0.0262,0.0127,-0.001,-0.7006,0.591,0.0885,0.3283,0.1407,0.3491,0.404,0.6619,-0.4526,0.1893],[-0.0333,0.0057,-0.0029,-0.7101,0.709,0.1703,0.2831,0.1351,0.2443,0.6308,1.092,-0.446,0.2077],[-0.0332,-0.0014,-0.0033,-0.6901,0.7927,0.1934,0.2304,0.1334,0.09,0.9227,1.4305,-0.4153,0.2474],[-0.0273,-0.0066,-0.0004,-0.6465,0.824,0.1923,0.1826,0.1335,-0.0795,1.1724,1.5234,-0.3594,0.2843],[-0.0148,-0.0075,0.0032,-0.5774,0.8047,0.1913,0.1364,0.1335,-0.2319,1.3108,1.4151,-0.2911,0.3017],[0.0021,-0.0047,0.0055,-0.4859,0.7455,0.1908,0.0881,0.1336,-0.3548,1.3283,1.2539,-0.2156,0.2947],[0.0205,-0.0001,0.0074,-0.3773,0.6487,0.1911,0.0402,0.1336,-0.4469,1.2498,1.0333,-0.1312,0.2701]],[[-0.0505,0.006,0.0198,-0.5075,1.1522,0.2034,-0.0535,0.1344,-0.806,2.3515,1.7568,-0.1314,0.5334],[-0.0416,0.008,0.014,-0.2445,1.0327,0.2015,-0.2078,0.1348,-1.0184,2.2528,1.309,-0.0512,0.4842],[-0.0142,0.0067,0.0096,0.0573,0.7599,0.3184,-0.3476,0.15,-1.1227,2.0157,0.8501,0.0446,0.4275],[0.0099,0.0045,0.0044,0.204,0.6861,0.7499,-0.4323,0.1954,-1.1391,1.6851,0.4256,0.1621,0.3722],[0.0321,0.0036,-0.0024,0.2333,0.7384,1.2254,-0.4681,0.2449,-1.0809,1.3076,0.0313,0.2785,0.3244],[0.0417,0.0031,-0.0065,0.2552,0.8879,1.4088,-0.5149,0.3275,-0.9713,0.8782,-0.2493,0.3957,0.2769],[0.0416,0.0029,-0.0149,0.168,1.1721,1.6574,-0.5062,0.4054,-0.756,0.4125,-0.4246,0.4463,0.2224],[0.0254,0.004,-0.019,0.0088,1.4944,1.8932,-0.4479,0.4588,-0.6865,0.4079,-0.3751,0.3968,0.1716],[-0.0066,0.0035,-0.0169,-0.2173,1.8256,2.0239,-0.351,0.4849,-0.7441,0.6933,0.1324,0.3157,0.1403],[-0.033,0.0002,-0.0023,-0.5129,2.0749,1.9927,-0.2325,0.4835,-0.743,1.0146,0.2067,0.1752,0.1335],[-0.0565,-0.0087,0.0069,-0.8231,2.1976,1.7329,-0.1196,0.4589,-0.6337,1.2042,0.2077,0.0184,0.1336],[-0.0559,-0.0168,0.0098,-1.0264,2.1167,1.2857,-0.0247,0.4155,-0.4049,1.1746,0.2083,-0.1374,0.1335],[-0.0325,-0.0154,0.0121,-1.1041,1.8796,0.8312,0.0751,0.3618,-0.0815,0.9023,0.214,-0.2892,0.1338],[0.0017,-0.0124,0.0085,-1.0936,1.5169,0.4179,0.2019,0.3083,0.1434,0.7075,0.5489,-0.3961,0.1766],[0.0272,-0.0069,0.0037,-0.9955,1.0681,0.0839,0.3307,0.2626,0.2274,0.683,1.0834,-0.4487,0.2256],[0.0431,-0.0065,-0.0024,-0.8609,0.7175,-0.2071,0.3916,0.2296,0.2498,0.8041,1.2952,-0.4926,0.3021],[0.0479,-0.0095,-0.0102,-0.8026,0.5643,-0.423,0.4164,0.2126,0.2164,1.0168,1.5392,-0.5083,0.3868],[0.0418,-0.0103,-0.0107,-0.671,0.3353,-0.3671,0.4156,0.1812,0.0341,1.4328,1.8118,-0.4492,0.4707],[0.023,-0.0083,-0.008,-0.6615,0.4481,-0.1487,0.3591,0.1526,-0.0954,1.7416,1.9936,-0.3935,0.5284],[-0.0085,-0.0013,-0.0043,-0.7094,0.776,0.2113,0.2531,0.1336,-0.2478,2.0124,2.0975,-0.3249,0.5539],[-0.0361,0.0025,0.0089,-0.6669,1.0619,0.2053,0.1,0.134,-0.5101,2.2479,2.0467,-0.225,0.5539]]]
-// Sample measured joint angles by distance covered; blend to side steps,
- // braced aiming and crouching instead of speeding up the entire skeleton.
-function gaitAt(frames,phase,channel){
- let x=(phase-Math.floor(phase))*frames.length,i=Math.floor(x)
- return T.MathUtils.lerp(frames[i][channel],frames[(i+1)%frames.length][channel],x-i)
+// Infantry locomotion. One beat is a single step. A boot in stance is a
+// world-space contact; the next contact is predicted only for the free leg.
+// Turning, stopping and sidestepping use the same skeleton as forward travel.
+const nearAngle=(r,a)=>r+Math.atan2(Math.sin(a-r),Math.cos(a-r))
+function startGait(a){
+ const {x,z}=a.position,yaw=a.rotation.y
+ const variation=Math.sin(a.home*2.78+a.voice*2.04)
+ const first=variation>0?1:0
+ const f={x,z,yaw,bearing:0,beat:0,rate:0,next:first,move:0,dash:0,flight:0,load:0,
+  width:.114,step:0,settled:true,variation:1+.029*variation,adjust:0,air:false,first}
+ for(const leg of a.legs){
+  const j=leg.j
+  leg.step={x:x+Math.cos(yaw)*.114*j,z:z-Math.sin(yaw)*.114*j,yaw:yaw+.055*j,
+   tilt:0,rise:0,t:0,swing:0,contact:0,duty:1,run:0,weight:1,arc:0,drive:0}
+  leg.planted=null
+ }
+ return a.paceState=f
 }
+function footfall(a,l,dist){
+ const v=l.step
+ if(dist>17||a.high||a.jump||v.drive<.12||a.duck>.5)return
+ const sound=expedition&&expedition.bridge(a.position)?'ep_deck'+a.voice:
+  woods&&(expedition?expedition.onSoil(a.position):a.position.z>141)?'leaf'+Math.floor(fieldNoise()*6):'boot'+a.voice
+ const level=(.146+.128*v.run+.038*v.drive)*(1-.48*a.duck)
+ located(sound,new V(v.x,a.position.y+.07,v.z),level,.968+.074*fieldNoise()+l.j*.017)
+}
+function paceInfantry(a,dt,travel,side,forward,dist){
+ const p=a.position,heading=a.rotation.y,mag=travel/Math.max(.00001,dt)
+ let f=a.paceState
+ // Respawns, teleports, vaults and jumps must not pull an old foot across town.
+ if(!f||Math.hypot(p.x-f.x,p.z-f.z)>.62||f.air&&!a.jump)f=startGait(a)
+ f.air=!!a.jump
+ const turn=Math.abs(nearAngle(f.yaw,heading)-f.yaw)/Math.max(.00001,dt)
+ f.x=p.x;f.z=p.z;f.yaw=heading
+ const lateral=side*2.6,longitudinal=forward*2.6
+ const moving=mag>.116&&dt>0&&!a.high&&!a.jump
+ const pivot=turn>.63&&dt>0&&!a.high&&!a.jump
+ const active=moving||pivot
+ const speed=clamp(mag,0,4.55)
+ const surge=ease(speed,1.5,2.84)
+ const stride=clamp((speed+.16*Math.min(3,turn))/1.03,0,1)
+ const decay=1-Math.exp(-dt*12)
+ f.move+=(stride-f.move)*decay
+ f.dash+=(surge-f.dash)*decay
+ // Let the pelvis follow the path, but keep the shoulders free to aim.
+ // A back step keeps the knees facing the target. Do not flip when a
+ // nearly lateral velocity changes sign by a few centimetres per second.
+ let bearing=0
+ if(moving){
+  const sideAngle=Math.atan2(lateral,Math.abs(longitudinal)+.001)
+  const reverse=ease(-longitudinal,.06,Math.max(.34,Math.abs(lateral)*.89))
+  bearing=sideAngle*(.63+.287*surge-.146*a.ready)*(1-1.93*reverse)
+ }
+ const yawStep=clamp((bearing-f.bearing)*(1-Math.exp(-dt*10)),-4.46*dt,4.46*dt)
+ f.bearing+=yawStep
+ const aim=heading+f.bearing,rx=Math.cos(aim),rz=-Math.sin(aim)
+ const vx=a.velocity,vz=a.advance,along=-vx*rz+vz*rx,across=vx*rx+vz*rz
+ // Walking includes double support. Running includes a short free-flight
+ // interval. Both rates follow measured displacement, not rendered frames.
+ const reverse=ease(-along,.22,1.1)
+ const duty=.549-.217*surge+.016*ease(Math.abs(across),.35,1.45)
+ // Keep stance within the reach of the two legs even on a reverse step.
+ const frequency=clamp(Math.max(Math.min(2.85,turn*.81),(1.18+.586*speed+.236*surge+.16*Math.abs(across)+.082*Math.min(turn,3))*f.variation,
+  speed*duty/(.344-.034*reverse)),1.17,3.89)
+ const beat=dt*(active?frequency:Math.max(2.51,f.rate))
+ f.rate=frequency
+ f.width=.112-.022*f.move-.014*f.dash+.038*ease(Math.abs(across),.22,.92)+.017*a.ready+.018*a.duck
+ // Foot placement in actor space. Moving laterally calls for a wider, shorter
+ // step. Moving in a straight line draws the boots under the centre of mass.
+ let push=clamp(along*duty/frequency,-.308,.347+.008*surge)
+ const lead=clamp(across*duty/frequency,-.086,.086)
+ const loaded=a.ready*(1-.78*f.move)
+ let brace=.037*(1-f.move)+.062*loaded+.235*a.duck
+ const anchor=(l,seconds,axis)=>{
+  let sideways=l.j*f.width+lead
+  let fore=push+l.j*brace
+  return axis?(p.z+vz*seconds+rz*sideways+rx*fore):(p.x+vx*seconds+rx*sideways-rz*fore)
+ }
+ if(a.jump){f.move=0;f.dash=0;return f}
+ if(!active)f.adjust=Math.max(0,f.adjust-dt)
+ if(active&&f.settled){
+  f.settled=false;f.beat=1
+  if(Math.abs(across)>.41)f.next=across>0?1:0
+ }
+ f.beat+=beat
+ let landing=0,air=1
+ const live=a.legs[0].step.swing||a.legs[1].step.swing
+ if(!active&&!live){
+  f.settled=true
+  if(!a.high&&f.adjust<=0){
+   let index=-1,err=.117
+   for(let i=0;i<2;i++){
+    const l=a.legs[i],q=l.step
+    let value=Math.hypot(anchor(l,0,0)-q.x,anchor(l,0,1)-q.z)+.11*Math.abs(nearAngle(aim,q.yaw)-aim)
+    if(value>err){index=i;err=value}
+   }
+   if(index!==-1){f.next=index;f.beat=1;f.adjust=.156}
+  }
+ }
+ const free=a.legs[f.next],q=free.step
+ if(f.beat>=1&&!q.swing&&(active||!live&&f.adjust>.15)){
+  f.beat=active&&!f.settled?Math.min(f.beat-1,.2):0
+  q.swing=active?2-2*duty:.478
+  q.t=f.beat-beat;q.toX=null;q.run=surge;q.originX=q.x;q.originZ=q.z;q.from=q.yaw;q.startTilt=q.tilt
+  q.drive=active?Math.max(stride,pivot?.36:0):.041
+  q.arc=active?.024+.027*stride+.178*surge-.012*reverse:.026
+  q.duty=2*duty
+  f.next=1-f.next;f.step++
+ }
+ for(let l of a.legs){
+  const q=l.step,j=l.j
+  if(q.swing){
+   q.t+=beat
+   const u=clamp(q.t/q.swing,0,1)
+   const time=(q.swing-q.t)/frequency
+   const x=anchor(l,Math.max(0,time),0),z=anchor(l,Math.max(0,time),1)
+   const w=u*u*(3-2*u)
+   // Track new steering early in swing; avoid dragging the boot away at
+   // touchdown, for example when the soldier stops for a short burst.
+   const adjust=q.toX===null?1:1-Math.exp(-dt*(3+28*(1-u)))
+   q.toX=adjust===1?x:q.toX+(x-q.toX)*adjust
+   q.toZ=adjust===1?z:q.toZ+(z-q.toZ)*adjust
+   q.x=q.originX+(q.toX-q.originX)*w
+   q.z=q.originZ+(q.toZ-q.originZ)*w
+   q.yaw=q.from+(nearAngle(q.from,aim+.052*j)-q.from)*w
+   const arc=Math.sin(u*Math.PI),h=arc*arc
+   q.rise=q.arc*h*(1+.31*Math.cos(Math.PI*u))
+   const direction=clamp(along/.91,-.235,1),rear=.345+.57*q.run
+   q.tilt=q.startTilt*(1-ease(u,0,.42))+
+    q.drive*direction*(rear*ease(u,0,.33)*(1-ease(u,.34,.78))-.19*ease(u,.66,.94))
+   if(u>=1){
+    q.contact=q.t-q.swing;q.swing=0;q.rise=0
+    q.strike=q.tilt
+    footfall(a,l,dist)
+   }
+  }
+  if(!q.swing){
+   const t=q.contact/q.duty
+   const roll=(.403+.122*q.run)*q.drive*clamp(along/1.15,-.39,1)
+   q.tilt=(q.strike||0)*(1-ease(t,0,.28))+roll*ease(t,.63,1)
+   q.rise=0
+   q.contact+=beat
+   if(!active)q.tilt*=1-ease(t,.7,1)
+   landing=Math.max(landing,ease(t,0,.23)*(1-ease(t,.27,.82)))
+   air=0
+  }else air=Math.min(air,clamp(q.rise/.067,0,1))
+ }
+ f.flight=air
+ // The upper body oscillates at the same frequency as the plant sequence.
+ if(active||live)a.stride=(f.step+Math.min(1,f.beat)+(f.first||0))*Math.PI
+ f.load=landing
+ return f
+}
+
+// Solve the two rigid segments in pelvis space. The knee plane follows
+// the toes, never the free leg's lateral excursion. The desired boot angle
+// is independent of the shin angle so that heel and toe can roll naturally.
+function floorUnderBoot(a,leg,i){
+ const bones=a.skin.skeleton.boneInverses,index=i?9:6
+ const shin=soleShin.multiplyMatrices(leg.knee.matrixWorld,bones[index]).elements
+ const boot=soleBoot.multiplyMatrices(leg.boot.matrixWorld,bones[index+1]).elements
+ let y=Infinity
+ for(const sample of soleSamples[i]){
+  const x=sample[0],h=sample[1],z=sample[2],w=sample[3]
+  const u=boot[1]*x+boot[5]*h+boot[9]*z+boot[13]
+  const v=shin[1]*x+shin[5]*h+shin[9]*z+shin[13]
+  y=Math.min(y,u+(v-u)*w)
+ }
+ return y-a.position.y
+}
+const gaitIK=(()=>{
+ const thigh=.365,shin=Math.hypot(.407,.01),bendOffset=Math.atan2(.01,.407)
+ const reach=thigh+shin-.0042,sideAxis=new V(),hinge=new V(),ray=new V()
+ const desired=new V(),upper=new V(),matrix=new T.Matrix4()
+ const inv=new T.Quaternion(),bootQ=new T.Quaternion(),footAngles=new T.Euler(0,0,0,'YXZ')
+ function solve(a,l,q,i){
+  const {hip,knee,boot}=l
+  const root=a.root
+  desired.set(q.localX,q.high,q.localZ).sub(root.position).applyQuaternion(inv)
+  desired.y/=root.scale.y
+  ray.subVectors(desired,hip.position)
+  const distance=clamp(ray.length(),.088,reach)
+  ray.normalize()
+  const yaw=root.rotation.y+.33*(q.angle-root.rotation.y)+.064*l.j
+  hinge.set(Math.sin(yaw),0,Math.cos(yaw)).applyQuaternion(inv)
+  sideAxis.crossVectors(hinge,ray).normalize()
+  hinge.crossVectors(ray,sideAxis).normalize()
+  const cosine=clamp((thigh*thigh+distance*distance-shin*shin)/(2*thigh*distance),-1,1)
+  upper.copy(ray).multiplyScalar(-cosine).addScaledVector(hinge,-Math.sqrt(1-cosine*cosine))
+  hinge.crossVectors(sideAxis,upper)
+  matrix.makeBasis(sideAxis,upper,hinge)
+  hip.quaternion.setFromRotationMatrix(matrix)
+  knee.rotation.set(Math.acos(clamp((distance*distance-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))+bendOffset,0,0)
+  bootQ.setFromEuler(footAngles.set(q.tilt,q.angle,0,'YXZ'))
+  boot.quaternion.copy(root.quaternion).multiply(hip.quaternion).multiply(knee.quaternion).invert().multiply(bootQ)
+  let patch=a.footShade[i]
+  patch.position.set(q.localX+.038*Math.sin(q.angle),.015,q.localZ+.038*Math.cos(q.angle))
+  patch.scale.set(.38*(1-.72*ease(q.rise,.018,.2)),.599*(1-.65*ease(q.rise,.038,.22)),1)
+  patch.rotation.set(-Math.PI*.5,0,q.angle)
+  l.planted=!q.swing?q:null
+ }
+ return function fit(a){
+  const p=a.position,root=a.root
+  let h=root.position.y
+  const hurt=clock-a.struckAt
+  const injured=a.lowStrike&&hurt>=0&&hurt<.62?ease(hurt,0,.138)*(1-ease(hurt,.193,.61)):0
+  const cs=Math.cos(a.rotation.y),sn=Math.sin(a.rotation.y)
+  const turn=Math.cos(root.rotation.y),sin=Math.sin(root.rotation.y)
+  for(const l of a.legs){
+   const q=l.step,side=l.j
+   // Keep toe direction inside a normal pivot range while a planted
+   // heel swivels under a turning hip. Clamp relative to the pelvis.
+   const facing=a.rotation.y+root.rotation.y
+   const yaw=q.angle=root.rotation.y+clamp(nearAngle(facing,q.yaw)-facing,-.32,.32)
+   const roll=q.tilt
+   const toe=roll>0?.175:-.106,si=Math.sin(roll),co=Math.cos(roll)
+   const rollZ=.128*si+toe*(1-co)
+   const dx=q.x-p.x,dz=q.z-p.z
+   let x=dx*cs-dz*sn+rollZ*Math.sin(yaw)-root.position.x
+   let z=dx*sn+dz*cs+rollZ*Math.cos(yaw)-root.position.z
+   // Place the boot on its own side of the hip line, including on a
+   // rapid reversal. Never use a negative spread to mimic strafing.
+   let outward=side*(turn*x-sin*z)
+   const align=clamp(outward,.057,.234)-outward
+   x+=align*turn*side;z-=align*sin*side
+   const hx=turn*side*.105,hz=-sin*side*.105
+   const span=Math.hypot(x-hx,z-hz)
+   if(span>.463){x=hx+(x-hx)*.463/span;z=hz+(z-hz)*.463/span}
+   q.localX=x+root.position.x;q.localZ=z+root.position.z
+   q.high=.132*co+toe*si+q.rise+(side===a.struckSide?.109*injured:0)
+   const inside=reach*reach-((x-hx)**2+(z-hz)**2)
+   // A straight knee is the height limit, not the animation target.
+   let limit=q.high+Math.sqrt(Math.max(0,inside))*root.scale.y-.105*side*Math.sin(root.rotation.z)
+   h=Math.min(h,limit)
+  }
+  root.position.y=h
+  inv.copy(root.quaternion).invert()
+  solve(a,a.legs[0],a.legs[0].step,0);solve(a,a.legs[1],a.legs[1].step,1)
+  // Use the actual weighted sole vertices for the final millimetres of
+  // contact. Limit airborne time to the unloaded part of a running step.
+  root.updateWorldMatrix(true,false)
+  let low=Infinity
+  for(let i=0;i<2;i++){
+   const l=a.legs[i]
+   l.hip.updateWorldMatrix(false,true)
+   l.sole=floorUnderBoot(a,l,i)
+   low=Math.min(low,l.sole)
+  }
+  const intent=Math.min(.043,a.legs[0].step.rise,a.legs[1].step.rise)
+  const offset=.004+intent*ease(a.runBlend,.43,.84)-low
+  root.position.y+=offset
+  for(const l of a.legs)l.sole+=offset
+  a.body.scale.y=1.859-.756*a.duck+clamp((h-.858+.443*a.duck)*.456,-.128,.058)
+  a.body.position.y=a.body.scale.y*.5
+ }
+})()
+
+
 // Solve the elbow in chest space. The shoulder and grip are constraints,
 // the elbow pole changes from tucked at a sprint to flared when aiming.
 const spanAxis=new V(),poleAxis=new V(),foreAxis=new V(),foreTurn=new T.Quaternion()
@@ -4777,54 +5028,28 @@ const soleSamples=[[],[]],soleShin=new T.Matrix4(),soleBoot=new T.Matrix4()
  soleSamples[side].push([p.getX(i),p.getY(i),p.getZ(i),weight])
  }
 }
-function plantBoots(a,dt){
- let ground=Infinity,skeleton=a.skin.skeleton
- let cs=Math.cos(a.rotation.y),sn=Math.sin(a.rotation.y)
- a.root.updateWorldMatrix(true,false)
- for(let [i,leg] of a.legs.entries()){
- let {hip,knee,boot}=leg,axis=i?9:6
- hip.updateWorldMatrix(false,true)
- let at=boot.matrixWorld.elements,wx=at[12],wz=at[14]
- if(leg.planted&&a.duck<.23){
- // Counter small slips in stance with the hip rather than stretching the ankle.
- let x=leg.planted.x-wx,z=leg.planted.z-wz
- let load=(1-ease(Math.hypot(x,z),.08,.22))*(1-ease(leg.sole,.012,.082))
- let tilt=clamp((x*sn+z*cs)*1.28,-.112,.112)*load
- let side=clamp((x*cs-z*sn)*1.2,-.084,.084)*load
- hip.rotation.x-=tilt;hip.rotation.z+=side
- boot.rotation.x+=tilt;boot.rotation.z-=side
- hip.updateWorldMatrix(false,true)
- }
- let q=soleShin.multiplyMatrices(knee.matrixWorld,skeleton.boneInverses[axis]).elements
- let r=soleBoot.multiplyMatrices(boot.matrixWorld,skeleton.boneInverses[axis+1]).elements
+function landFromJump(a){
+ const j=a.jump,air=ease(j.time,-.016,.193)*(1-ease(j.land,-.119,.007))
+ const cs=Math.cos(a.rotation.y),sn=Math.sin(a.rotation.y)
  let low=Infinity
- for(let sample of soleSamples[i]){
- let x=sample[0],y=sample[1],z=sample[2],w=sample[3]
- let h=r[1]*x+r[5]*y+r[9]*z+r[13],k=q[1]*x+q[5]*y+q[9]*z+q[13]
- low=Math.min(low,h+(k-h)*w)
+ a.root.updateWorldMatrix(true,false)
+ for(let i=0;i<2;i++){
+  const leg=a.legs[i],shade=a.footShade[i]
+  leg.hip.updateWorldMatrix(false,true)
+  leg.sole=floorUnderBoot(a,leg,i)
+  low=Math.min(low,leg.sole)
+  const pt=leg.boot.matrixWorld.elements,x=pt[12]-a.position.x,z=pt[14]-a.position.z
+  shade.position.x=x*cs-z*sn;shade.position.z=x*sn+z*cs+.041
+  shade.rotation.set(-Math.PI*.5,0,0)
  }
- leg.sole=low-a.position.y
- ground=Math.min(ground,leg.sole)
- let shade=a.footShade[i],x=at[12]-a.position.x,z=at[14]-a.position.z
- shade.position.x=x*cs-z*sn;shade.position.z=x*sn+z*cs+.041
- }
- // Preserve a brief flight phase at a sprint. Crouching and walking are supported.
- let flight=.052*ease(a.runBlend,.49,.89)*ease(ground,.067,.144)
- let offset=clamp(.004+flight-ground,-.155,.195)
- if(a.jump){
- let j=a.jump
- let air=ease(j.time,-.016,.193)*(1-ease(j.land,-.119,.007))
- offset=(.004-ground)*(1-air)
- }
+ const offset=(.004-low)*(1-air)
  a.root.position.y+=offset
  a.body.scale.y=1.866-.761*a.duck+Math.min(.052,offset*.68)
  a.body.position.y=a.body.scale.y*.5
- for(let [i,leg] of a.legs.entries()){
- let v=leg.boot.matrixWorld.elements
- leg.sole+=offset
- if(leg.sole<.025&&!leg.planted&&a.gait>.08)leg.planted={x:v[12],z:v[14],at:clock}
- if(leg.planted&&(leg.sole>.066||clock-leg.planted.at>.285||a.gait<.045))leg.planted=null
- a.footShade[i].scale.x*=1-.71*ease(leg.sole,.017,.155)
+ for(let i=0;i<2;i++){
+  const l=a.legs[i]
+  l.sole+=offset
+  a.footShade[i].scale.x*=1-.71*ease(l.sole,.017,.155)
  }
 }
 // An elevated guard can choose to enter the fight on foot. Pick a free
@@ -5099,41 +5324,34 @@ function walk(a,dt){
  let speed=clamp((a.velocity*dirZ-a.advance*dirX)/2.6,-1,1)
  let forward=clamp((a.velocity*dirX+a.advance*dirZ)/2.6,-1,1)
  let travel=Math.hypot(a.position.x-prevX,a.position.z-prevZ)
- let pivot=Math.abs(a.turnRate)*dt*.18
- a.travelled+=travel+pivot
- if(a.travelled>.85){
- a.travelled-=.85
- if(dist<16)located(expedition&&expedition.bridge(a.position)?'ep_deck'+a.voice:woods&&(expedition?expedition.onSoil(a.position):a.position.z>141)?'leaf'+Math.floor(rand()*6):'boot'+a.voice,a.position.clone().setY(a.position.y+.21),.16+.137*a.gait,.92+rand()*.16)
- }
+ const step=paceInfantry(a,dt,travel,speed,forward,dist)
  let power=clamp(Math.hypot(a.position.x-prevX,a.position.z-prevZ)/Math.max(.0001,dt*2.6),0,1)
 
  a.duck+=((hiding&&(woods||Math.abs(a.position.x-cover.position.x)<1.25)?1:0)-a.duck)*Math.min(1,dt*8)
  a.body.scale.y=1.9-.88*a.duck;a.body.position.y=a.body.scale.y/2
  a.flinch=Math.max(0,a.flinch-dt*4.5)
- a.root.scale.y=1-.15*a.duck
+ a.root.scale.y=1-.076*a.duck
  firePosture(a)
  a.rifle.rotation.x=-.092+.14*forward+.055*power*Math.cos(a.stride)
  a.head.rotation.x=.08*Math.sin(clock*1.72+a.home)+a.flinch*.19
  a.head.rotation.y=-.13*speed+.055*Math.sin(clock*2.15+a.home)
- a.root.rotation.y=.26*speed
+ a.root.rotation.y=step.bearing
  a.root.position.z=0
- a.root.position.x=.035*speed+.024*power*Math.sin(a.stride)
- // Distance drives foot travel. Ease the upper body in and out of a run.
  a.gait+=(power-a.gait)*(1-Math.exp(-11*dt))
- a.stride+=(travel+pivot)*(4.04-.96*a.gait)
- let cycle=a.stride/(Math.PI*2),running=T.MathUtils.smoothstep(a.gait,.47,.91)
- let blend=clamp(forward*1.36,0,1)*(1-a.duck)
- let sample=k=>T.MathUtils.lerp(gaitAt(gaitCycles[0],cycle,k),gaitAt(gaitCycles[1],cycle,k),running)
+ const running=step.dash
+ const weightTransfer=.023*step.move*(1-.59*running)*Math.cos(a.stride-.35)
+ a.root.position.x=.016*speed+weightTransfer*Math.cos(step.bearing)
+ a.root.position.z=-weightTransfer*Math.sin(step.bearing)
  let cadence=Math.cos(a.stride)*a.gait
- a.root.rotation.z=-.048*cadence-.061*speed
- a.root.rotation.y+=.105*Math.sin(a.stride)*forward
+ a.root.rotation.z=-.024*cadence-.033*speed
+ a.root.rotation.y+=.061*Math.sin(a.stride)*forward
  a.head.rotation.z=-a.root.rotation.z*.74
  a.rifle.rotation.z=.051*cadence
  let stride=Math.sin(a.stride)
- a.root.position.y=.883-.58*a.duck+.034*a.gait*Math.cos(2*a.stride)-.028*a.gait
+ a.root.position.y=.876-.464*a.duck+step.move*(-.011-.025*running-.015*Math.cos(2*a.stride+.59))+.026*step.flight
  a.chest.rotation.set(.105+.015*stride*power+.012*Math.sin(clock*3+a.home),-.09+.049*stride*power,speed*.035)
  a.chest.rotation.x+=.296*a.duck+.12*forward
- a.chest.rotation.y-=.15*speed+.085*stride*forward
+ a.chest.rotation.y-=(.68+.27*a.ready)*step.bearing+.057*stride*forward
  a.chest.rotation.z+=a.side*a.flinch*.031
  // Lift the stock to fire and lower both arms together on the run.
  let carry=.18*a.gait+.17*a.duck+.085*a.flinch
@@ -5151,32 +5369,29 @@ function walk(a,dt){
  a.lastForward=forward
  a.inertia+=(lean*.015-a.inertia)*(1-Math.exp(-dt*9))
  a.chest.rotation.y-=.146*shoulder
- a.chest.rotation.z+=.064*shoulder
- a.chest.rotation.x+=.045*shockPulse+.075*drive+a.inertia
+ a.chest.rotation.z+=.032*shoulder
+ a.chest.rotation.x+=.018*shockPulse+.043*drive+a.inertia
  a.head.rotation.y+=.105*shoulder
  a.head.rotation.x-=.038*shockPulse+.06*drive+a.inertia*.65
  a.head.rotation.z-=.05*shoulder
  a.rifle.rotation.z-=.087*shoulder
  a.rifle.rotation.x+=.067*Math.sin(2*a.stride-1.34)*drive
  // Settle into the shoulder as the last stride ends. Both hands follow the stock.
- let sprint=running*Math.max(0,forward)*(1-aim)*(1-a.duck)
+ let sprint=running*Math.max(Math.abs(speed)*.7,forward)*(1-aim)*(1-a.duck)
  a.runBlend+=(sprint-a.runBlend)*(1-Math.exp(-dt*(sprint>a.runBlend?8:15)))
  let runWeight=a.runBlend,breath=Math.sin(clock*2.36+a.home)*(1-runWeight)*(1-.76*aim)
  let weightShift=Math.sin(a.stride-.82)*runWeight
- a.root.position.x+=.029*weightShift
- a.root.rotation.y+=.116*weightShift
- a.chest.rotation.y-=.21*weightShift+.107*runWeight
+ a.root.position.x+=.009*weightShift
+ a.root.rotation.y+=.047*weightShift
+ a.chest.rotation.y-=.108*weightShift+.083*runWeight
  a.chest.rotation.x+=.051*runWeight+.012*breath
  a.chest.rotation.z+=.054*weightShift-.046*speed
  braceGuard(a,dt)
- a.head.rotation.y+=.087*weightShift+.107*runWeight
+ a.head.rotation.y+=.083*weightShift+.083*runWeight-.20*step.bearing
  a.head.rotation.x-=.19*runWeight
  a.rifle.rotation.x+=.088*runWeight+.023*breath
  a.rifle.rotation.z-=.31*runWeight+.058*weightShift
- a.root.position.y-=.018*load
- a.root.position.y=T.MathUtils.lerp(a.root.position.y,.884+sample(0)*.86,blend)
- a.root.position.x+=sample(1)*blend*.54
- a.chest.rotation.x+=sample(2)*blend*2.25
+ a.root.position.y-=.017*step.load*step.dash
  a.chest.rotation.x+=.042*load-.045*aim
  a.head.rotation.y+=.09*aim
  a.head.rotation.z+=.113*aim
@@ -5194,36 +5409,20 @@ function walk(a,dt){
  jumpPose(a)
  let buckle=hitMotion(a)
  shoulderRifle(a,breath,load)
- for(let {hip,knee,boot,j} of a.legs){
- let lift=Math.max(0,Math.cos(a.stride+.34)*j)*Math.max(power,Math.abs(a.turnRate)*.094)
- let patch=a.footShade[j===1?1:0]
- patch.position.set(j*.13+.19*j*stride*speed,.023,.24*j*stride*forward)
- patch.scale.set(.49-.16*lift,.76-.26*lift,1)
- boot.rotation.y=.13*j+.09*stride*power
- hip.rotation.z=.083*j+.31*j*stride*speed
- hip.rotation.x=-.19-1.18*a.duck-.54*lift-.49*j*stride*forward
- knee.rotation.x=.35+1.84*a.duck+1.02*lift
- boot.rotation.x=-hip.rotation.x-knee.rotation.x+.33*lift;boot.rotation.z=-hip.rotation.z
- let k=j===1?8:3
- hip.rotation.x=T.MathUtils.lerp(hip.rotation.x,sample(k),blend)
- knee.rotation.x=T.MathUtils.lerp(knee.rotation.x,sample(k+1),blend)
- boot.rotation.x=T.MathUtils.lerp(boot.rotation.x,sample(k+2)-sample(k)-sample(k+1),blend)
- let plant=a.ready*(1-a.gait)*(1-a.duck)
- let stagger=plant*(.134*j+.057)+.034*a.report.heel
- hip.rotation.x-=stagger
- knee.rotation.x+=.111*plant+.044*a.report.heel
- boot.rotation.x+=stagger-.111*plant-.044*a.report.heel
- hip.rotation.z+=j*.083*plant
- boot.rotation.z-=j*.083*plant
- let flex=buckle*(a.lowStrike?j===a.struckSide?3.02:1.61:1.95)
- hip.rotation.x-=flex
- knee.rotation.x+=flex*2
- boot.rotation.x-=flex
- if(a.jump)jumpLeg(a,a.legs[(j+1)/2])
- patch.position.z=T.MathUtils.lerp(patch.position.z,sample(k+3)*.91,blend)
- patch.scale.y*=1-blend*clamp((sample(k+4)-.13)*2,0,.9)
+ if(!a.jump){gaitIK(a);return}
+ // Preserve the jump's airborne silhouette, its braced landing and collision
+ // probes. Ground locomotion reacquires the floor once the jump is complete.
+ for(const leg of a.legs){
+  const {hip,knee,boot,j}=leg
+  leg.planted=null
+  hip.rotation.set(-.19-buckle,0,.047*j)
+  knee.rotation.set(.35+2*buckle,0,0)
+  boot.rotation.set(-.16-buckle,.059*j,-.047*j)
+  const patch=a.footShade[j===1?1:0]
+  patch.scale.set(.443,.635,1)
+  jumpLeg(a,leg)
  }
- plantBoots(a,dt)
+ landFromJump(a)
 }
 
 const shadeGeo=new T.PlaneGeometry(),shadeMat=new T.MeshBasicMaterial({
