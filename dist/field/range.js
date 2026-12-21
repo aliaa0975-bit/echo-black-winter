@@ -37,6 +37,7 @@ function nativeRange(){
   if(rec)b.title=L('تابع من ','Continue from ')+G.local(G.places[rec.data.lane].slice(1))
  }
  function release(){
+  G.touchInput?.reset()
   held=queued=false;keys={};last=padId=null;jx=jy=0
   $('stick').style.transform='';focusGun(false)
   if(document.pointerLockElement)try{document.exitPointerLock?.()}catch{}
@@ -156,6 +157,7 @@ function nativeRange(){
  }
  G.afterFinish=state=>{
   if(!G.active)return
+  G.touchInput?.reset()
   G.voice.reset();G.active=false;G.capture.stop(false)
   $('rangeContinue').hidden=true
   if(state==='lost'&&G.latest(G.state.mode))$('start').textContent='من آخر نقطة حفظ'
@@ -375,6 +377,8 @@ function nativeRange(){
   G.drawLook?.(dt)
  }
  G.init=()=>{
+  G.touchInput=rangeTouch(G)
+  rangeViewport(G)
   G.ui.init();G.setPreferences();G.notifyMenu()
   let lastHide=-Infinity
   const background=()=>{

@@ -21,17 +21,23 @@ const makeElement=()=>({
  click(){this.onclick?.()},
  getContext:()=>new Proxy({},{get:(o,k)=>o[k]||(()=>({addColorStop(){}}))})
 })
-const elements=new Map()
-const document={body:{prepend(){}},addEventListener(){},createElement:makeElement,createElementNS:makeElement,
+const elements=new Map(),handlers={}
+const listen=(key,fn)=>(handlers[key]??=[]).push(fn)
+const document={body:{prepend(){}},addEventListener:listen,createElement:makeElement,createElementNS:makeElement,
  getElementById(id){
-  if(!elements.has(id))elements.set(id,makeElement())
+  if(!elements.has(id)){
+   const node=makeElement()
+   Object.assign(node,{id,closest:()=>node,contains:()=>true,
+    getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})})
+   elements.set(id,node)
+  }
   return elements.get(id)
  }}
 let devicePixelRatio=1,innerWidth=810,innerHeight=390,matchMedia=()=>({matches:true}),requestAnimationFrame=()=>{}
 const boot=[
  'const module=undefined;let window;',
  ...scripts.slice(2).map(name=>read(name)+(name==='game.js'?
-  '\nwhenReady=f=>f();extraReel=null;window={localStorage:db,addEventListener(){}};ctx={state:"running",currentTime:0};':''))
+  '\nwhenReady=f=>f();extraReel=null;window={PointerEvent:true,localStorage:db,addEventListener(){}};ctx={state:"running",currentTime:0};':''))
 ].join('\n;\n')
 eval(boot+'\n;('+check.toString()+')()')
 function check(){
@@ -54,6 +60,59 @@ function check(){
   assert.deepEqual(actual(),before)
   return rec
  }
+ // Safari only synthesizes a click on the primary touch. Simulate four
+ // independent contacts with no click events and release out of order.
+ function contact(kind,id,control,x=50,y=50){
+  const node=control==='look'?r.domElement:$(control)
+  const e={target:node,pointerId:id,pointerType:'touch',clientX:x,clientY:y,
+   cancelable:true,stopPropagation(){},preventDefault(){this.handled=true}}
+  for(const fn of handlers['pointer'+kind])fn(e)
+  assert(e.handled,kind+' '+control)
+ }
+ $('campaign').click()
+ G.field.peace(true);pitch=.4
+ contact('down',1,'pad',50,13)
+ contact('down',2,'fire')
+ advance(2)
+ assert(held&&jy>.9&&rounds<12)
+ contact('down',3,'look')
+ contact('move',3,'look',80)
+ assert(yaw<-.05)
+ contact('down',4,'grenade')
+ assert.equal(handling.type,'throw')
+ contact('up',4,'grenade')
+ contact('up',3,'look')
+ const firstShots=G.state.shots
+ advance(22)
+ assert.equal(kit.grenades,2)
+ assert(shells.some(f=>f.active))
+ advance(12)
+ assert(G.state.shots>firstShots&&held&&jy>.9)
+ contact('up',2,'fire')
+ assert(!held&&jy>.9)
+ contact('down',2,'reload')
+ contact('up',2,'reload')
+ assert(loading>clock)
+ contact('move',1,'pad',50,90)
+ const old=c.position.z
+ advance(4)
+ assert(c.position.z>old+.2&&loading&&jy<-.9)
+ contact('down',3,'crouch');contact('up',3,'crouch')
+ assert(crouched&&jy<-.9)
+ contact('cancel',1,'pad')
+ assert(!jx&&!jy)
+ advance(56);assert.equal(rounds,12)
+ contact('down',1,'fire');advance(2)
+ contact('down',2,'grenade');contact('up',2,'grenade')
+ contact('up',1,'fire')
+ const lastShots=G.state.shots
+ advance(34)
+ assert.equal(G.state.shots,lastShots)
+ contact('down',1,'pad',50,15)
+ contact('down',2,'fire')
+ contact('down',3,'pause')
+ assert(G.overlay==='pause'&&!jy&&!jx&&!held&&!queued)
+ G.home()
  for(const [id,index] of [['campaign',0],['district',2],['start',5]]){
   $(id).click();assert(run)
   assert.equal(G.state.lane,index)

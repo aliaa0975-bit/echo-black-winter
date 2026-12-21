@@ -12,7 +12,7 @@ const HavenSettings=(()=>{
   switch:'KeyQ',crouch:'KeyC',grenade:'KeyG',can:'KeyF',orders:'KeyV',map:'KeyM',book:'KeyJ',bag:'KeyB',heal:'KeyH',
   photo:'KeyO',compass:'KeyT',pause:'KeyP'}
  const defaults={
-  area:1,climate:'auto',phase:'auto',quiet:false,lang:'ar',dub:'en',hud:'auto',volume:.92,fx:1,speech:1,score:.47,look:1,fov:66,font:1,motion:.88,
+  lift:19,area:1,climate:'auto',phase:'auto',quiet:false,lang:'ar',dub:'en',hud:'auto',volume:.92,fx:1,speech:1,score:.47,look:1,fov:66,font:1,motion:.88,
   noRing:false,noFlash:false,limit:false,subtitles:true,speakers:true,contrast:false,visual:true,
   hands:true,quality:'auto',tips:true,outlines:true,combat:1,puzzle:1,realism:1,lefty:false,reduced:false
  }
@@ -43,6 +43,7 @@ function havenPersonal(G){
   if(!Object.hasOwn(FieldSim.climates,o.climate))o.climate='auto'
   if(!Object.hasOwn(FieldSim.phases,o.phase))o.phase='auto'
   for(const key of ['volume','fx','speech','score','motion'])o[key]=clamp(o[key],0,1)
+  o.lift=clamp(Math.round(o.lift),10,30)
   o.font=clamp(o.font,.9,1.35);o.look=clamp(o.look,.3,2.2);o.fov=clamp(o.fov,49,89)
  }
  if(typeof PortDub==='undefined')G.prefs.dub='en'
@@ -71,6 +72,7 @@ function havenPersonal(G){
   d.dataset.immersion=String(G.assist)
   if(G.native){
    const h=$('hud').classList
+   $('hud').style.setProperty('--thumb-lift',o.lift+'%')
    for(const k of ['contrast','noFlash','speakers','lefty','reduced'])h.toggle(k,o[k])
    h.toggle('noHints',!o.tips);h.toggle('dimUse',!o.outlines)
    h.toggle('minimal',G.assist===2);h.toggle('compact',G.assist===1)

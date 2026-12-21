@@ -9249,6 +9249,7 @@ function wound(a,n,source=c.position,point=null,zone='',side=0){
 }
 let burstCount=0,flashSize=1
 function fireStep(dt){
+ rangeSystems?.touchInput?.step()
  if(!kitFree()||!(held||queued)||clock+1e-9<next)return
  // Keep fractional overshoot for continuous fire only. No debt after idle or reload.
  let due=queued?clock:Math.max(next,clock-dt)

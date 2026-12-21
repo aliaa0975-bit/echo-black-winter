@@ -198,6 +198,10 @@ function fieldPanels(G,{el,btn,icon,content,modeName,redraw,command,notify,alert
  function controls(){
   const m=title(L('التحكم','Controls'),touch?L('حرّك العصا للمشي واسحب بإصبعك للنظر. يمكنك سحب زر الإطلاق للتصويب أثناء الرمي.','Move with the stick. Drag to look or slide Fire to aim while shooting.'):L('الفأرة للنظر والإطلاق. الزر الأيمن للتصويب. اختر أمراً ثم اضغط المفتاح الجديد.','Mouse to look and fire. Hold the right button to aim. Pick a command, then press a new key.'))
   range(m,'look','حساسية النظر','Sensitivity',.3,2.2)
+  if(touch&&G.native){
+   range(m,'lift','ارتفاع الأزرار بالعرض ٪','Landscape button height %',10,30,1)
+   small(m,L('تگدر تضغط أكثر من زر سوه. إذا ظلّ إصبعك على الإطلاق، يرجع الرمي بعد القنبلة أو التلقيم.','Press several controls at once. Hold Fire to resume shooting after a throw or reload.'))
+  }
   check(m,'lefty','عكس جانبي تحكم اللمس','Mirror touch controls')
   const n=duo(m)
   for(const [k,name] of Object.entries(S.names)){

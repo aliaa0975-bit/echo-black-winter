@@ -1,0 +1,112 @@
+/* The canvas and HUD use the same visible rectangle in an in-app browser. */
+@media (any-pointer:coarse){
+ body{width:var(--play-width,100vw);height:var(--play-height,100svh)}
+ body #rangePanels{width:var(--play-width,100vw);height:var(--play-height,100svh)}
+ #hud :is(button,#pad){touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+ #hud :is(button,#pad) *{pointer-events:none}
+ #hud #pause{min-width:44px;min-height:44px}
+ #hud #pad,#hud :is(#fire,#reload,#zoom,#crouch,#swap),#hud #tools button{
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(240,237,219,.54);border-radius:50%;
+  background:linear-gradient(145deg,rgba(24,36,41,.6),rgba(7,13,18,.51));
+  color:#fff8e8;text-shadow:0 1px 3px #030607;
+  box-shadow:0 2px 5px #0003,inset 0 0 0 2px #0002;
+  font-weight:700;line-height:1.15
+ }
+ #hud #fire{flex-direction:column;gap:3px;font-size:16px;letter-spacing:0;
+  border:2px solid #ffca75;background:radial-gradient(circle,#bd641f66,#552e0db8);
+  box-shadow:0 0 0 3px #2016096b,inset 0 0 0 3px #ffd5821f}
+ #hud #fire:before{content:"";display:block;width:23px;height:23px;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffda96' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 1v6m0 10v6M1 12h6m10 0h6'/%3E%3Ccircle cx='12' cy='12' r='1' fill='%23ffda96'/%3E%3C/svg%3E")}
+ #hud #pad{background:radial-gradient(circle,#101c217d 53%,#07121754 54%);border-color:#fff8}
+ #hud #pad:before{content:"";position:absolute;inset:5px;border-radius:50%;
+  background:linear-gradient(#ebede7b0,#ebede7b0) center top / 2px 5px no-repeat,
+   linear-gradient(#ebede7b0,#ebede7b0) center bottom / 2px 5px no-repeat,
+   linear-gradient(#ebede7b0,#ebede7b0) left center / 5px 2px no-repeat,
+   linear-gradient(#ebede7b0,#ebede7b0) right center / 5px 2px no-repeat}
+ #hud #stick{border:1px solid #ffffffca;box-shadow:0 2px 7px #0005;background:#eaece6ce}
+ #hud #pad.pressing{border-color:#ffd590;background-color:#b5792530}
+ #hud #pad.pressing #stick{background:#ffe4b2}
+ #hud #tools #mute[aria-pressed=true]{border-color:#ffd089;background-color:#98632a}
+ #hud #swap[aria-disabled=true],#hud #grenade[aria-disabled=true]{border-style:dashed}
+ #hud button.pressing,#hud #tools button.pressing,#hud #fire.pressing{
+  color:#fff;border-color:#fff5d7;background:#a65c18c9;box-shadow:0 0 0 3px #ffca6d6e,inset 0 0 12px #ffd27f61
+ }
+ #hud button.waiting,#hud #tools button.waiting{border:2px dashed #ffcc78;color:#ffdf99}
+ /* Mirroring must leave the tools and joystick on the same side. */
+ #hud.lefty #pad{left:auto;right:var(--areaR)}
+ #hud.lefty #tools{left:auto;right:var(--areaR)}
+ #hud.lefty :is(#fire,#zoom){left:var(--areaL);right:auto}
+ #hud.lefty :is(#reload,#swap){left:calc(var(--areaL) + 87px);right:auto}
+ body.widePhone #hud{
+  --areaL:max(6%,calc(env(safe-area-inset-left,0px) + 13px));
+  --areaR:max(6%,calc(env(safe-area-inset-right,0px) + 13px));
+  --top-safe:max(10px,env(safe-area-inset-top,0px));
+  --foot:env(safe-area-inset-bottom,0px);
+  --walk:clamp(94px,calc(var(--play-height) * .27),124px);
+  --primary:clamp(72px,calc(var(--play-height) * .208),90px);
+  --button:clamp(51px,calc(var(--play-height) * .147),64px);
+  --gap:clamp(9px,calc(var(--play-height) * .027),14px);
+  --ceiling:calc(100% - var(--top-safe) - 73px - var(--walk) - var(--button) - var(--gap));
+  --base:clamp(max(37px,calc(var(--foot) + 19px)),var(--thumb-lift,19%),var(--ceiling));
+  --readout:max(8%,calc(var(--foot) + 11px));
+ }
+ body.widePhone #hud #pad{bottom:var(--base);width:var(--walk);height:var(--walk)}
+ body.widePhone #hud #tools{bottom:calc(var(--base) + var(--walk) + var(--gap));gap:var(--gap)}
+ body.widePhone #hud #tools button,
+ body.widePhone #hud :is(#crouch,#reload,#swap,#zoom){
+  width:var(--button);height:var(--button);min-height:0;padding:2px;font-size:14px
+ }
+ body.widePhone #hud #fire{bottom:var(--base);width:var(--primary);height:var(--primary)}
+ body.widePhone #hud #zoom{bottom:calc(var(--base) + var(--primary) + var(--gap))}
+ body.widePhone #hud #reload{bottom:var(--base)}
+ body.widePhone #hud #swap{bottom:calc(var(--base) + var(--button) + var(--gap));font-size:13px}
+ body.widePhone #hud:not(.lefty) :is(#reload,#swap){right:calc(var(--areaR) + var(--primary) + var(--gap))}
+ body.widePhone #hud.lefty :is(#reload,#swap){left:calc(var(--areaL) + var(--primary) + var(--gap));right:auto}
+ body.widePhone #hud :is(#info,#pause){top:var(--top-safe)}
+ body.widePhone #hud #pause{min-height:44px;min-width:44px;padding:7px 11px}
+ body.widePhone #hud #crouch{top:var(--top-safe);right:calc(var(--areaR) + 55px);width:50px;height:50px}
+ body.widePhone #hud #progress{top:calc(var(--top-safe) + 39px)}
+ body.widePhone #hud :is(#weapon,#ammo){
+  bottom:var(--readout);left:50%;min-width:0;width:93px;height:33px;
+  display:flex;align-items:center;justify-content:center;line-height:1;padding:0 4px;
+  background:#0b151cc9;border:0;font-size:15px
+ }
+ body.widePhone #hud #weapon{transform:translateX(-100%);border-left:2px solid #deb373;color:#ffe2af;font-size:13px}
+ body.widePhone #hud #ammo{transform:none;border-left:1px solid #ffe2af47}
+ body.widePhone #hud #pickup{
+  bottom:calc(var(--readout) + 39px);max-width:min(42%,calc(100% - 365px));line-height:1.35;
+  padding:3px 6px;font-size:14px
+ }
+ body.widePhone #hud:has(#use:not([hidden])) #pickup{display:none}
+ body.widePhone #hud #use{
+  --clear:calc(100% - 2 * (max(var(--areaL),var(--areaR)) + var(--primary) + var(--gap) + var(--button) + 6px));
+  top:62%;min-height:45px;min-width:min(154px,var(--clear));max-width:min(37%,var(--clear));
+  overflow-wrap:anywhere
+ }
+ body.widePhone #hud #note{max-width:43%}
+ body.widePhone #hud.minimal :is(#weapon,#ammo){display:none}
+ body.widePhone #hud.ride #pad{visibility:visible}
+ body.widePhone.shortPhone #hud{
+  --walk:88px;--primary:70px;--button:49px;--gap:8px;
+  --top-safe:max(7px,env(safe-area-inset-top,0px));
+  --readout:max(6%,calc(var(--foot) + 7px))
+ }
+ body.widePhone.shortPhone #hud #progress{top:calc(var(--top-safe) + 32px)}
+ body.widePhone.shortPhone #hud #crouch{width:46px;height:46px}
+ body.widePhone.shortPhone #hud #pickup{font-size:13px}
+ body.widePhone.tinyPhone #hud{
+  --walk:76px;--primary:62px;--button:45px;--gap:7px;
+  --ceiling:calc(100% - var(--top-safe) - 59px - var(--walk) - var(--button) - var(--gap));
+  --base:clamp(max(26px,calc(var(--foot) + 9px)),var(--thumb-lift,19%),var(--ceiling))
+ }
+ body.widePhone.tinyPhone #hud #fire:before{width:17px;height:17px}
+ body.widePhone.tinyPhone #hud #info{padding:4px 7px}
+ body.widePhone.tinyPhone #hud #progress{top:calc(var(--top-safe) + 27px)}
+ body.widePhone.tinyPhone #hud :is(#weapon,#ammo){height:27px;font-size:13px;width:82px}
+ body.widePhone.tinyPhone #hud #pickup{bottom:calc(var(--readout) + 30px);font-size:12px;max-width:35%}
+ body.widePhone.tinyPhone #hud #tools #mute svg{width:23px;height:17px}
+}
+@media(any-pointer:coarse) and (max-width:363px) and (orientation:portrait){
+ #hud.lefty :is(#reload,#swap){left:calc(var(--areaL) + 78px)}
+}
