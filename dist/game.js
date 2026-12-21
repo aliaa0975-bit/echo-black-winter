@@ -6142,7 +6142,7 @@ function impact(h){
  n.transformDirection(matrix)
  let material=surface.object.material
  let hard=(!a.coverKind||a.coverKind==='steel')&&!a.earth&&![wall,panels,plaster,street,wood,brick,rawWall,tile,aqua,plank,gravel].includes(material)&&a!==floor&&a!==cityFloor
- const soil=!!(rangeSystems&&a.earth&&rangeSystems.onSoil(pt))
+ const soil=!!(a.earth&&(rangeSystems?.onSoil(pt)||expedition?.onSoil(pt)))
  const woody=a.coverKind==='wood'||material===wood||material===plank||a.fragile==='door'
  if(woody||soil)hard=false
  scatter(pt,n,woody?wood:material,hard,soil)
@@ -6151,7 +6151,7 @@ function impact(h){
  let mark=marks[cursor]
  if(!mark){mark=rangeSystems?new T.Object3D():mesh(scarPlane,0,0,0,1,1,1,metalScar);marks.push(mark)}
  mark.echoKind=soil?'earth':woody?'wood':hard?'metal':material===brick?'brick':'stone'
- mark.material=rangeSystems?rangeSystems.scar(mark.echoKind):hard?metalScar:stoneScar
+ mark.material=rangeSystems?rangeSystems.scar(mark.echoKind):expedition?.scar?.(mark.echoKind)??(hard?metalScar:stoneScar)
  let radius=(soil?.165:woody?.127:hard?.139:.204)*(.86+rand()*.3)
  mark.scale.set(radius,radius,1)
  cursor=(cursor+1)%(rangeSystems?.markLimit??(expedition?128:48));mark.surface=a;mark.trim=trim;mark.visible=true;mark.position.copy(pt).addScaledVector(n,.008)
@@ -9384,7 +9384,7 @@ function updateBots(dt){
  }}
 }
 function move(dt){
- if(expedition)return expedition.move(dt)
+ if(expedition&&!expedition.dawn)return expedition.move(dt)
  if(rangeSystems?.horizon.drive(dt))return
  stance+=((crouched?1:0)-stance)*(1-Math.exp(-dt*12))
  let f=jy+(keys.KeyW?1:0)-(keys.KeyS?1:0),l=jx+(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=(zoom?2.3:5)*(1-.53*stance)*(rangeSystems?.mobility??1)*dt/Math.max(1,Math.hypot(l,f))
@@ -9394,8 +9394,13 @@ function move(dt){
  let j=a.jump
  return !j||clock<j.arrival-.38||keepingSpace(p.x,p.z,j,x,z)
  })&&![...solid,...dynamic].some(a=>inWay(a,p.x,p.z,.36))}
- let x=p.x,z=p.z;p.x=clamp(x+(co*l-si*f)*speed,woods?forestBounds[0]:-7.7,woods?forestBounds[1]:7.7);if(!clear())p.x=x
+ let x=p.x,z=p.z
+ if(expedition?.dawn){
+  expedition.translate((co*l-si*f)*speed,-(si*l+co*f)*speed)
+ }else{
+ p.x=clamp(x+(co*l-si*f)*speed,woods?forestBounds[0]:-7.7,woods?forestBounds[1]:7.7);if(!clear())p.x=x
  p.z=clamp(z-(si*l+co*f)*speed,woods?108.5:city?21:-85.75,woods?190.6:city?109.4:6);if(!clear())p.z=z
+ }
  let old=step,travel=Math.hypot(x-p.x,z-p.z)
  if(rangeSystems&&travel>.0001){rangeSystems.state.walked+=travel;rangeSystems.input()}
  if(dt>.0001){
@@ -9414,7 +9419,7 @@ function move(dt){
  if(city&&paneDebris.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<1.8))clip('crunch',.32,0,.9+rand()*.2)
  stepSound(indoor,Math.floor(step/Math.PI)%2?1:-1,effort)
  }
- p.y=1.62-.67*stance+pace*(Math.sin(step)*.022+.012*Math.sin(2*step-.7))+(woods?0:.16)*T.MathUtils.smoothstep(Math.abs(p.x),6.84,7.15)
+ p.y=(expedition?.dawn?expedition.feet:0)+1.62-.67*stance+pace*(Math.sin(step)*.022+.012*Math.sin(2*step-.7))+(woods?0:.16)*T.MathUtils.smoothstep(Math.abs(p.x),6.84,7.15)
 }
 function finish(state){
  if(echoLayer()?.beforeFinish(state))return
@@ -9643,7 +9648,7 @@ function frame(t){
  if(!expedition?.field){
  $('weapon').textContent=loading?'تلقيم…':(sidearm?'P19':'AK-47')+(muted()?'  ·  كاتم':'')
  $('swap').textContent=!kit.rifle?'تبديل':sidearm?'AK-47':'مسدس'
- $('pickup').textContent=clock<pickupUntil?pickupText:clock<4.6&&!kit.rifle&&run?touch?'اقترب من السلاح واضغط على اسمه':'اقترب واضغط ⁦E⁩ لالتقاط السلاح':''
+ $('pickup').textContent=clock<pickupUntil?pickupText:clock<4.6&&!expedition&&!kit.rifle&&run?touch?'اقترب من السلاح واضغط على اسمه':'اقترب واضغط ⁦E⁩ لالتقاط السلاح':''
  $('muteLabel').textContent=muted()?'فكّ':'كاتم'
  }
  $('fragCount').textContent=String(kit.grenades)
@@ -9652,7 +9657,7 @@ function frame(t){
  $('swap').setAttribute?.('aria-disabled',String(!kit.rifle))
  $('aim').textContent=hit?'×':ads>.7?'':'·';$('aim').style.color=hit?'#ffc04d':'white'
 
-}else if(mode==='intro'){c.rotation.set(-.055,.046,0);c.position.x=.27;if(woods)groveMission(0);else cityMission(0)}
+}else if(!expedition&&mode==='intro'){c.rotation.set(-.055,.046,0);c.position.x=.27;if(woods)groveMission(0);else cityMission(0)}
  $('shade').style.boxShadow=hurt?'inset 0 0 16vw rgba(211,30,5,'+hurt+')':pressure>.035?'inset '+(-pressureSide*pressure*11)+'vw 0 16vw rgba(245,191,111,'+pressure*.55+'),inset 0 0 19vw #121619aa':'inset 0 0 18vw #12161988'
  if(echoLayer()?.present(dt))return
  pose(dt);renderCases();if(!expedition)drift();halo.position.set(13,10,c.position.z-56);updateFires(dt);animateActors();dome.position.copy(c.position);sunset.position.set(13,10,c.position.z-57)

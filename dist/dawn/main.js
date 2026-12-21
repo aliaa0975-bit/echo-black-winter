@@ -1,0 +1,95 @@
+function dawnEpisode(){
+ const G={dawn:true,data:DawnRoute.fresh(),state:HavenRules.begin(),prefs:{look:1,fx:1,volume:1},horizon:{riding:false,hitVehicle:()=>false},
+  lastEnemyShot:-25,feet:0,low:touch,started:false,overlay:false,hideHands:true,weather:{wetness:.93},
+  voice:{name:k=>callSigns[k],mix:()=>1,local:()=>false,caption:(id,line)=>line},
+  markLimit:128,traffic:()=>false,foot:()=>false,impact:()=>{},fieldOfView:a=>a<1?78:64}
+ // Read the existing device settings without writing to the original game.
+ const settings=HavenSettings.load({getItem:()=>localStorage.getItem('echo.range.prefs.v1')})
+ G.prefs=settings
+ settings.look=clamp(settings.look,.3,2.2)
+ for(let k of ['fx','volume','motion'])settings[k]=clamp(settings[k],0,1)
+ G.motion=settings.reduced?Math.min(.23,settings.motion):settings.motion
+ G.fieldOfView=aspect=>clamp(settings.fov+(aspect<1?14:0),49,96)
+ $('hud').style.setProperty('--thumb-lift',clamp(settings.lift,10,30)+'%')
+ for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,settings[k])
+ if(settings.quality==='lite')resolution=.84
+ expedition=G
+ c.position.set(0,1.62,920)
+ havenPeriod(G);rangeLook(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnUI(G)
+ G.world.init()
+ G.film=dawnIntro(G);G.film.direct(0)
+ G.closedAt=-1e4
+ G.busy=()=>!run||G.overlay||G.film.active
+ G.touchInput=rangeTouch(G);rangeViewport(G)
+
+ G.launch=action=>{
+  if(action==='new'&&G.started&&!G.film.active){G.resetSlots();location.reload();return}
+  whenReady(()=>{
+   run=true;mode='play';$('menu').style.display='none'
+   if(action==='resume'){
+    if(G.film.active)$('dawnFilm').hidden=false
+    else G.beginWalk(false)
+   }else if(action==='load'){
+    const d=G.read()
+    if(!d){run=false;$('menu').style.display='flex';return}
+    if(G.film.active)G.film.skip(false)
+    G.restore(d);G.beginWalk(false)
+   }else{
+    G.resetSlots();$('dawnFilm').hidden=false;G.started=true
+   }
+   audioFrame();lockView()
+  })
+ }
+ G.beginWalk=(fresh=true)=>{
+  G.started=true;G.hideHands=!G.prefs.hands;G.timerStart();G.showHud(true)
+  $('hud').style.display='block';$('menu').style.display='none'
+  $('crouch').textContent=crouched?'انهض':'انحنِ'
+  if(fresh){G.save();G.message('اخرج وحدك. السهم يوجّهك إلى هدفك. افتح الخريطة لمراجعة الأدلة.',6)}
+ }
+ G.beforeFinish=state=>{
+  if(!run)return true
+  G.touchInput.reset()
+  if(state==='pause'&&!G.film.active&&!G.inCombat())G.save()
+  return false
+ }
+ G.afterFinish=state=>{G.overlay=false;G.summary(state)}
+ G.key=e=>{
+  if(!run)return true
+  if(!e.repeat){
+   if(G.overlay){if(['Escape','KeyM','KeyP'].includes(e.code))G.closePanel();return true}
+   if(G.film.active&&['Space','Enter','Escape'].includes(e.code)){G.film.skip();return true}
+   if(e.code==='KeyM'||e.code==='KeyJ'){G.journal();return true}
+   if(e.code==='KeyH'&&!G.busy()){G.medical();return true}
+   if(!G.busy()&&e.code==='Space'){held=queued=true;return true}
+   if(!G.busy()&&e.code==='KeyZ'){focusGun(!zoom);return true}
+  }
+  G.input()
+  return G.busy()
+ }
+ G.keyup=e=>{keys[e.code]=false;if(e.code==='Space')held=false}
+ G.beforeStep=dt=>{
+  if(G.busy()||dt<=0)return true
+  G.film.camp(dt)
+  return false
+ }
+ G.frame=(t,dt)=>{
+  if(G.overlay)return true
+  if(!G.film.active)return false
+  if(run){clock+=dt;G.film.direct(dt);audioFrame()}
+  else if(mode==='intro'){c.position.set(.25,1.6,921.85);c.lookAt(-1.34,.88,917.47)}
+  if(!G.film.active)return true
+  G.world.draw();updateFires(run?dt:0);animateActors();renderEcho()
+  return true
+ }
+ G.present=()=>false
+ G.draw=()=>{G.world.draw();if(run)G.worldTick()}
+ window.addEventListener('pointermove',e=>{if(run&&(e.movementX||e.movementY))G.input()})
+ document.addEventListener('pointerlockchange',()=>{
+  if(!touch&&G.hadLock&&run&&!G.busy()&&!document.pointerLockElement&&performance.now()-G.closedAt>300)finish('pause')
+  G.hadLock=!G.overlay&&!!document.pointerLockElement
+ })
+ dawnColumn(G)
+ resize()
+ return G
+}
+if(fieldOnly&&document.documentElement?.hasAttribute?.('data-dawn'))dawnEpisode()

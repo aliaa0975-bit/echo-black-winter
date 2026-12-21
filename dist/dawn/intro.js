@@ -1,0 +1,124 @@
+// Shot in the real refuge with the same skeleton, P19 and radio as play.
+function dawnIntro(G){
+ const set=new T.Group(),people=[],p=c.position
+ s.add(set)
+ let t=0,active=true,index=0
+ const lead=G.actor(-1.23,916.86,'raven',0),miller=G.actor(1.59,917.59,'raven',1),daniel=G.actor(2.93,917.63,'raven',2)
+ people.push(lead,miller,daniel)
+ for(const a of people){a.castRole='intro';a.gesture=true;a.rotation.y=0}
+ lead.takeKnee=true;lead.duck=1
+ const gun=joint(lead.hands[0],0,.066,.023)
+ gun.rotation.set(-.37,Math.PI,-.31);gun.scale.setScalar(1.19)
+ let slide
+ for(let k of ['frame','slide','mag','trigger','pipe','brass']){
+  let part=pistol[k].clone()
+  part.traverse(o=>{if(o.isMesh)o.material=new T.MeshPhongMaterial({color:k==='slide'?0x485058:k==='brass'?0xa98242:0x202528,specular:0x697278,shininess:31})})
+  part.visible=true;gun.add(part)
+  if(k==='slide')slide=part
+ }
+ const rag=mesh(new T.IcosahedronGeometry(.5,1),0,.047,.016,.138,.061,.12,0xbba689,lead.hands[1])
+ const table=joint(set,2.21,.95,918.19)
+ box(0,0,0,2.81,.1,1.06,wood,table)
+ for(let x of [-1.26,1.26])for(let z of [-.4,.4])box(x,-.48,z,.109,.93,.109,wood,table)
+ const paper=tex((q,n)=>{
+  q.fillStyle='#cfbe89';q.fillRect(0,0,n,n)
+  q.strokeStyle='#88714a';q.lineWidth=1
+  for(let i=0;i<n;i+=20){q.beginPath();q.moveTo(i,0);q.lineTo(i,n);q.moveTo(0,i);q.lineTo(n,i);q.stroke()}
+  q.strokeStyle='#52727b';q.lineWidth=13;q.beginPath();q.moveTo(0,82);q.bezierCurveTo(140,2,154,212,n,115);q.stroke()
+  for(let x of [76,258,418]){
+   q.strokeStyle='#973d1b';q.lineWidth=6;q.beginPath();q.moveTo(260,n);q.lineTo(x,300);q.lineTo(245,98);q.stroke()
+   q.beginPath();q.arc(x,300,21,0,Math.PI*2);q.stroke()
+  }
+ },512)
+ const chart=box(.44,.061,0,1.01,.016,.84,new T.MeshLambertMaterial({map:paper}),table)
+ const roll=cyl(.53,.11,0,.089,.86,.089,0xc3b681,table);roll.rotation.x=1.57
+ const radioSet=joint(table,1.19,.211,0)
+ box(0,0,0,.34,.32,.28,0x414836,radioSet)
+ for(let i=0;i<5;i++)box(-.089+i*.025,.062,.146,.013,.11,.012,0x0c151b,radioSet)
+ cyl(.12,.39,0,.009,.69,.009,iron,radioSet)
+ const lamp=box(.09,.068,.15,.075,.03,.015,new T.MeshBasicMaterial({color:0xffaf44}),radioSet)
+ const handset=box(0,0,0,.06,.21,.082,0x202729,daniel.hands[1])
+ const pack=box(-.82,.183,0,.74,.28,.49,0x51553c,table)
+ for(let a of [-1,1])box(.29*a,0,0,.123,1.03,1.04,0x3e3c2b,pack)
+ const lid=joint(table,-.82,.33,-.245);box(0,0,.25,.75,.043,.51,0x707557,lid)
+ const ammo=box(-.06,.03,.007,.08,.12,.16,0x484e4c,miller.hands[0])
+ const glow=new T.PointLight(0xffac58,2.4,5,1.7);glow.position.set(2.24,1.89,919);set.add(glow)
+ const rim=new T.PointLight(0x8bdfff,4.2,6,2);rim.position.set(-2,2.65,915);set.add(rim)
+ lead.activity=(h,i)=>{
+  const lift=ease(t,4.36,5.63),wipe=.067*Math.sin(t*6.07)
+  h.position.set(i?.021+wipe*(1-lift):-.057,.27+.183*lift+i*.064,.413+.032*i+.04*Math.sin(t*2.66+i))
+  h.rotation.set(i?.13:-.16,i?-.96:.36,i?.39:-.2)
+  if(i&&lift)h.position.x+=.12*lift
+ }
+ miller.activity=(h,i)=>{
+  const load=.5+.5*Math.cos(t*3.14)
+  h.position.set(i?.148:-.107,.35-(i?.025:load*.123),.43+.067*load);h.rotation.set(.52,0,0)
+ }
+ daniel.activity=(h,i)=>{
+  let a=ease(t,11.8,13.1)
+  h.position.set(i?.197:-.065-.32*ease(t,8,11),.093+(i?.546*a:0),.49-(i?.451*a:0));h.rotation.set(.47-i*a*.4,.3,.31)
+ }
+ const cues=[[1.5,'fabric'],[3.1,'fabric'],[5.02,'p19Check'],[7.6,'stock'],[9.3,'fabric'],[11.96,'receiver'],[12.41,'truck1'],[13.24,'receiver'],[14.41,'holdB'],[15.02,'receiver'],[16.88,'radioYes1']]
+ function direct(dt){
+  t+=dt
+  while(index<cues.length&&t>=cues[index][0]){
+   let key=cues[index++][1],net=lineTimes[key]
+   let src=clip(key,net?.96:.57,.09,1,0,net?2100:11000)
+   if(src?.stop&&key==='truck1')src.stop(ctx.currentTime+.82)
+  }
+  slide.position.z=.039*(ease(t,5,5.21)-ease(t,5.27,5.36))
+  gun.rotation.z=-.31+.76*(ease(t,4.5,5.6)-ease(t,6.4,7.1))
+  rag.visible=t<4.81
+  const unfurl=ease(t,8.53,11.17)
+  chart.scale.x=.07+.94*unfurl;chart.position.x=.91-.47*unfurl;roll.position.x=.89-.97*unfurl
+  lid.rotation.x=-2.41*(1-ease(t,8.1,9.33));ammo.visible=t<8.21
+  lamp.visible=t<11.8||Math.sin(t*32)>.15
+  for(const a of people){
+   walk(a,dt);a.head.rotation.x+=a===daniel&&t>12?.03:.21
+  }
+  lead.talking=t>16.8&&t<18?1:0
+  const cam=(a,b,f,x,y,z)=>{p.fromArray(a).lerp(new V(...b),f);c.lookAt(x,y,z)}
+  let line=''
+  if(t<3.4){
+   cam([.59,1.21,921.33],[.17,1,920.15],t/3.4,-.85,.91,917.43)
+   line='٠٤:١٧  ·  قبل الفجر     /     غابة الصنوبر'
+  }else if(t<7.4){
+   cam([-1.91,1.09,918.14],[-1.54,1.06,917.98],(t-3.4)/4,-1.23,.97,917.29)
+   line='مورغان  ·  الفجر قريب. ما عدنا وقت.'
+  }else if(t<11.8){
+   cam([.92,1.96,919.69],[2.43,2.27,919.27],(t-7.4)/4.4,2.32,1.17,918.08)
+   line='ميلر  ·  العدّة جاهزة. هاي آخر نقطة وصلتنا من القافلة.'
+  }else if(t<16.69){
+   cam([3.96,1.69,919.11],[3.58,1.53,918.84],(t-11.8)/4.89,2.99,1.42,917.75)
+   line=t<13.9?'القافلة  ·  الطريق مسدود… يسـ… [انقطاع]':'دانيال  ·  اسمع! الإشارة جاية من ثلاث جهات.'
+  }else{
+   cam([.66,1.65,920.47],[0,1.62,920],ease(t,16.69,20),0,1.54,909)
+   line='مورغان  ·  ابقوا عالخط. أطلع وحدي.'
+  }
+  $('dawnLine').textContent=line
+  if(t>20)finishFilm()
+ }
+ function finishFilm(fresh=true){
+  if(!active)return
+  active=false;G.hideHands=false
+  G.removeActor(lead)
+  chart.scale.x=1.01;chart.position.x=.44;roll.position.x=-.08
+  lid.rotation.x=0;ammo.visible=false
+  t=20
+  $('dawnFilm').hidden=true
+  p.set(0,1.62,920);yaw=0;pitch=-.018
+  c.rotation.set(pitch,yaw,0,'YXZ')
+  G.beginWalk(fresh)
+ }
+ function camp(dt){
+  const near=p.z>888&&Math.abs(p.x)<28
+  set.visible=near
+  if(!near)return
+  t+=dt
+  for(let a of [miller,daniel]){
+   walk(a,dt);a.head.rotation.x+=a===miller?.34:.02
+  }
+  lamp.visible=Math.sin(4*t)>.2
+ }
+ return {get active(){return active},direct,skip:finishFilm,camp}
+}

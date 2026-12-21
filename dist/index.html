@@ -266,6 +266,7 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 </style>
 <link rel="stylesheet" href="field/field.css?v=39.1">
 <link rel="stylesheet" href="field/touch.css?v=39.1">
+<link rel="stylesheet" href="dawn/dawn.css?v=1">
 <section id="menu">
 <button id="full" hidden>ملء الشاشة</button>
 <small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V39.1</span>
@@ -275,6 +276,7 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <div id="goal" dir="rtl" role="status" aria-live="polite">خطّ الصمت &nbsp;·&nbsp; غابة الصنوبر</div>
 <p class="touch" dir="rtl">تحرّك بالعصا واسحب للتصويب<br>اضغط على اسم الكلاشنكوف لالتقاطه</p>
 <p class="pc" dir="rtl"><kbd>WASD</kbd> حركة &nbsp; زرّ الماوس الأيمن للتقريب<br><kbd>E</kbd> التقط السلاح &nbsp; <kbd>Q</kbd> تبديل &nbsp; <kbd>R</kbd> تلقيم &nbsp; <kbd>C</kbd> انحناء &nbsp; <kbd>G</kbd> قنبلة &nbsp; <kbd>F</kbd> كاتم</p>
+<a id="dawnLink" href="?episode=1" dir="rtl">الحلقة الأولى · قبل الفجر <span>←</span></a>
 <button id="campaign">ابدأ من الغابة <svg width="29" height="24" viewBox="0 0 29 24" fill="currentColor" aria-hidden="true"><path d="M11 1 5 10h3l-5 6h4l-5 5h17l-5-5h4l-5-6h3Z"/><path opacity=".65" d="m21 5-4 6 3 5h-3l4 5h7l-4-5h3l-4-5h2Z"/></svg></button>
 <div id="options">
 <button id="district">الحي القديم</button>
@@ -320,7 +322,13 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <script src="episode/rules.js?v=39.1"></script>
 <script src="episode/briefing.js?v=39.1"></script>
 <script src="episode/director.js?v=39.1"></script>
-<script src="game.js?v=39.1"></script>
+<script>
+if(new URLSearchParams(location.search).get('episode')==='1'){
+ document.documentElement.setAttribute('data-field','')
+ document.documentElement.setAttribute('data-dawn','')
+}
+</script>
+<script src="game.js?v=40"></script>
 <script src="episode/radio.js?v=39.1"></script>
 <script src="episode/squad.js?v=39.1"></script>
 <script src="episode/settings.js?v=39.1"></script>
@@ -338,4 +346,14 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <script src="field/range-look.js?v=39.1"></script>
 <script src="field/range-touch.js?v=39.1"></script>
 <script src="field/range.js?v=39.1"></script>
+<script src="episode/features.js?v=1"></script>
+<script src="episode/period.js?v=1"></script>
+<script src="dawn/route.js?v=1"></script>
+<script src="dawn/world.js?v=1"></script>
+<script src="dawn/patrol.js?v=1"></script>
+<script src="dawn/intro.js?v=1"></script>
+<script src="dawn/mission.js?v=1"></script>
+<script src="dawn/ui.js?v=1"></script>
+<script src="dawn/column.js?v=1"></script>
+<script src="dawn/main.js?v=1"></script>
 </html>

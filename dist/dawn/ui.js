@@ -1,0 +1,159 @@
+function dawnUI(G){
+ const R=DawnRoute,p=c.position
+ const distance=q=>Math.round(Math.hypot(q.x-p.x,q.z-p.z))
+ const time=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
+ const count=d=>Object.keys(d.done).length
+ let until=0,refresh=-1,ring=''
+ $('pause').textContent='II'
+ document.title='صدى | الحلقة الأولى · قبل الفجر'
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="dawnFilm" hidden dir="rtl"><div id="dawnLine"></div><button id="skipDawn">تخطَّ المشهد</button></div>
+ <section id="dawnPanel" dir="rtl" hidden role="dialog" aria-modal="true" aria-label="دفتر الميدان">
+  <div id="dawnPaper"><div id="dawnSheet"></div><button id="closeDawn">تابع اللعب</button></div>
+ </section>
+ <div id="dawnTools" hidden dir="rtl"><button id="dawnMap" aria-label="الخريطة والدفتر">خريطة <kbd>M</kbd></button><button id="dawnMeds" aria-label="ضماد">✚ ٢</button></div>
+ <div id="dawnGuide" dir="rtl" hidden><div id="dawnObj"></div><div id="dawnDir"></div></div>
+ <div id="dawnAlert" role="status" dir="rtl" hidden></div>
+ <div id="dawnCheck" hidden dir="rtl">✓ حُفظت النقطة</div>`)
+ const toggle=show=>{
+  $('dawnGuide').hidden=$('dawnTools').hidden=!show
+  if(!show)$('dawnAlert').hidden=$('dawnCheck').hidden=true
+ }
+ G.showHud=toggle
+ $('dawnLink').hidden=$('files').hidden=$('credits').hidden=true
+ $('listen').hidden=$('listenP').hidden=$('district').hidden=true
+ $('campaign').innerHTML='ابدأ الحلقة <span>←</span>'
+ $('menu').querySelector('.pc').innerHTML='<kbd>WASD</kbd> حركة &nbsp; <kbd>E</kbd> تفاعل &nbsp; <kbd>M</kbd> خريطة<br><kbd>H</kbd> ضماد &nbsp; <kbd>Q</kbd> تبديل السلاح &nbsp; <kbd>P</kbd> توقّف'
+ $('menu').querySelector('.touch').innerHTML='حرّك العصا واسحب للتصويب<br>اضغط على الهدف للتفاعل والخريطة لتغيير المسار'
+ $('menu').querySelector('small').textContent='E C H O   /   01'
+ $('menu').insertAdjacentHTML('beforeend','<a id="dawnBack" href="./">العودة إلى خطّ الصمت</a>')
+ const old=G.read()
+ $('titleText').textContent='قبل الفجر'
+ $('goal').textContent=old?'آخر حفظ  ·  '+count(old)+' / '+R.all.length+'    '+time(old.activeTime):'الشتاء الأسود   /   الحلقة الأولى'
+ $('start').hidden=!old||!!old.done.letter
+ $('start').textContent='تابع من نقطة الحفظ'
+ $('retry').hidden=true
+ $('campaign').onclick=()=>{
+  if(G.read()){
+   if(!confirm('تبدأ من جديد وتمسح حفظ الحلقة الأولى؟'))return
+  }
+  G.launch('new')
+ }
+ $('start').onclick=()=>G.launch(mode==='pause'?'resume':'load')
+ $('retry').onclick=()=>G.launch('load')
+ $('skipDawn').onclick=()=>G.film.skip()
+ $('dawnMeds').onclick=()=>G.medical()
+ $('dawnMap').onclick=()=>G.journal()
+ $('closeDawn').onclick=()=>G.closePanel()
+ G.message=(line,duration=4)=>{
+  $('dawnAlert').textContent=line;until=clock+duration
+ }
+ function angle(q){return Math.atan2(q.x-p.x,p.z-q.z)+yaw}
+ G.compass=(q,lead,danger,friend,look)=>{
+  if(clock<refresh&&clock>refresh-.15)return
+  refresh=clock+.108
+  const d=G.data,lookout=q.kind==='look'&&G.feet>7
+  $('info').textContent='♥ '+Math.ceil(hp)
+  $('progress').textContent=count(d)+' / '+R.all.length
+  $('dawnMeds').textContent='✚ '+d.meds
+  $('dawnCheck').hidden=!(G.savedUntil>clock)||G.noStorage
+  $('dawnAlert').hidden=clock>=until
+  let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':''
+  const name=G.feet>0&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
+  $('dawnObj').textContent=name
+  const text=(lookout&&zoom?Math.round(look*50)+'٪':distance(lead)+' م')+
+    (G.battleHint?'  ·  '+G.battleHint:q.key==='support'?'  ·  القافلة '+time(Math.max(0,R.minimum-d.activeTime)):friend>7?'  ·  المرافق '+Math.round(friend)+' م':alert?'  ·  '+alert:'')
+  const bar=$('dawnDir')
+  if(!bar.firstChild)bar.innerHTML='<b aria-hidden="true">↑</b> <span></span>'
+  bar.firstChild.style.transform='rotate('+angle(lead)+'rad)'
+  bar.lastChild.textContent=text
+  bar.classList.toggle('red',danger||!!alert)
+ }
+ function panel(markup){
+  G.overlay=true;G.touchInput.reset();keys={};held=queued=false;jx=jy=0;last=padId=null;focusGun(false)
+  G.hadLock=false;document.exitPointerLock?.()
+  $('dawnPanel').hidden=false;$('dawnSheet').innerHTML=markup
+  $('dawnPaper').scrollTop=0
+  $('closeDawn').focus({preventScroll:true})
+  toggle(false)
+ }
+ G.closePanel=()=>{
+  $('dawnPanel').hidden=true;G.closedAt=performance.now();G.overlay=false;toggle(true);G.timerStart();lockView()
+ }
+ function map(){
+  const el=$('dawnAtlas'),a=el.getContext('2d'),w=el.width,h=el.height
+  const X=x=>(x+740)*w/1480,Y=z=>(z+945)*h/1940
+  a.fillStyle='#152c2c';a.fillRect(0,0,w,h)
+  a.strokeStyle='#91b5a52e';a.lineWidth=1
+  for(let x=0;x<w;x+=40)for(let y=0;y<h;y+=40)a.strokeRect(x,y,40,40)
+  a.fillStyle='#396677';a.fillRect(0,Y(-40),w,Y(40)-Y(-40))
+  a.fillStyle='#dab875';a.fillRect(X(0)-5,Y(-43),10,Y(43)-Y(-43))
+  a.strokeStyle='#a0987370';a.lineWidth=3
+  for(let {points} of Object.values(R.chains)){
+   a.beginPath();for(let q of points)a.lineTo(X(q.x),Y(q.z));a.stroke()
+  }
+  const dot=(q,color,r)=>{a.fillStyle=color;a.beginPath();a.arc(X(q.x),Y(q.z),r,0,6.29);a.fill()}
+  for(let q of R.all)if(G.data.done[q.id])dot(q,'#94bc9d',4)
+  for(let q of G.world.cuts){
+   a.strokeStyle=G.data.opened[q.id]?'#54e4dc':'#999589';a.lineWidth=3;a.strokeRect(X(q.x)-6,Y(q.z)-6,12,12)
+  }
+  a.font='bold 21px Arial';a.textAlign='center'
+  for(let [label,x,z] of [['شمال ↑',0,-881],['محطة النقل',220,-286],['السوق',0,-520],['الجسر',-162,0],['القرية',-30,590],['المغارة',-540,280],['المنشرة',477,605],['الكهف',0,881]]){
+   a.fillStyle='#ede4c6';a.fillText(label,X(x),Y(z))
+  }
+  for(let q of G.targets())dot(q,q===G.target()?'#ffc551':'#f4e6b9',10)
+  a.translate(X(p.x),Y(p.z));a.rotate(-yaw);a.beginPath();a.moveTo(0,-17);a.lineTo(11,11);a.lineTo(0,6);a.lineTo(-11,11);a.closePath()
+  a.fillStyle='#74f9ff';a.fill();a.strokeStyle='#071c1c';a.stroke()
+ }
+ G.journal=()=>{
+  if(G.overlay){G.closePanel();return}
+  if(G.busy())return
+  const d=G.data,goals=G.targets(),target=G.target()
+  panel(`<div class="journal"><div><canvas id="dawnAtlas" width="600" height="760" aria-label="خريطة المنطقة"></canvas>
+   <p>▲ أنت  ·  ● هدف  ·  □ ممر مختصر</p></div><div>
+   <small>BLACK WINTER   /   01</small><h2>دفتر الميدان</h2>
+   ${goals.map(q=>`<button data-path="${q.key}" class="${q===target?'chosen':''}">${R.chains[q.key].name} · ${distance(q)} م<br>${q.title}</button>`).join('')}
+   <p>${d.battle?'ابقَ ضمن ٥٥ م من نقطة الدفاع.':d.follower?'رافق الناجي حتى يصل إلى الموقع التالي.':goals.length>1?'اختر درباً لتوجيه السهم. افتح الممرات من الشمال وخذ المؤن من الصناديق قرب براميل النار.':'السهم يشير إلى وجهتك. عند الدفاع اتبع السهم الأحمر نحو الحرس.'}</p>
+   <p>اللعب <bdi>${time(d.activeTime)}</bdi> · القتال <bdi>${time(d.combat)}</bdi><br>وصول القافلة بعد <bdi>${time(Math.max(0,R.minimum-d.activeTime))}</bdi><br>المسافة ${(d.walked/1000).toFixed(2)} كم · إنذارات الغابة ${Object.keys(d.alarms).length}</p>
+   <details><summary>التحكّم والإمداد</summary><p>خذ الكلاشنكوف من جندي سقط. تلقى ضمادات وذخيرة بصناديق الخشب المعلّمة قرب براميل النار. الانحناء يخفّض صوت خطواتك.</p><p>للكمبيوتر استعمل WASD للحركة، E للتفاعل، R للتلقيم، C للانحناء، F للكاتم، G للقنبلة، H للضماد وQ لتبديل السلاح. اضغط زر الماوس الأيمن أو Z لتقريب المنظار.</p></details>
+   <button id="dawnSave">حفظ على هذا الجهاز</button>
+   <details open><summary>الأدلة والنداءات</summary>
+   ${Object.keys(d.done).reverse().map(id=>'<p>'+R.byId[id].story+'</p>').join('')||'<p>استكشف أثر القافلة عند مفترق الطرق.</p>'}</details>
+   </div></div>`)
+  map()
+  $('dawnSave').onclick=()=>{$('dawnSave').textContent=G.save()?'✓ تمّ الحفظ':'الحفظ المحلي غير متاح'}
+  for(let button of document.querySelectorAll('[data-path]'))button.onclick=()=>{
+   d.selected=button.dataset.path;G.closePanel()
+  }
+ }
+ G.puzzle=q=>{
+  const code=R.codes[q.id],repair=q.kind==='repair'
+  const target=code|| (repair?'3124':'2413')
+  ring=''
+  const labels=repair?['المصهر','الذراع','الكابل','التشغيل']:['الجرس','الأرضي','الإشارة','البطارية']
+  const hint=code?'ارجع لدليل '+({lamp:'المكتب',tower:'بيت الطبيب',switch:'الجذوع',station:'التذاكر'}[q.id])+' بالدفتر، واضبط الأرقام من اليسار.':(repair?'ثبّت الكابل، ركّب المصهر، ارفع الذراع ثم شغّل الجهاز.':'افصل الأرضي ثم البطارية، وبعدها الجرس وخط الإشارة.')
+  panel(`<div class="puzzle"><small>${code?'HF   /   03':'FIELD   /   04'}</small><h2>${q.title}</h2><p>${hint}</p>
+   <output dir="ltr" id="dial"></output><div class="keys">${[...(code?'123456789':'1234')].map(k=>'<button data-n="'+k+'">'+(code?k:labels[+k-1])+'</button>').join('')}</div>
+   <p id="result"></p><button id="clearDial">مسح</button>
+   ${code?'<details><summary>الدليل</summary><p>'+R.byId[({lamp:'ledger',tower:'house',switch:'yard',station:'ticket'})[q.id]].story+'</p></details>':''}</div>`)
+  const display=()=>{$('dial').textContent=ring.padEnd(target.length,'–').split('').join('   ')}
+  display()
+  $('clearDial').onclick=()=>{ring='';display();$('result').textContent=''}
+  for(let b of document.querySelectorAll('[data-n]'))b.onclick=()=>{
+   ring+=b.dataset.n;display();clip('receiver',.18)
+   if(ring===target){G.closePanel();G.complete(q);return}
+   if(ring.length===target.length){ring='';$('result').textContent='ما اشتغل. راجع الترتيب وحاول مرة ثانية.'}
+  }
+ }
+ G.summary=state=>{
+  toggle(false);$('dawnPanel').hidden=$('dawnFilm').hidden=true
+  const d=G.data,won=state==='won',pause=state==='pause'
+  $('start').hidden=won;$('retry').hidden=true;$('campaign').hidden=pause;$('district').hidden=true
+  $('start').textContent=pause?'تابع اللعب':'ارجع إلى آخر حفظ'
+  $('titleText').textContent=won?'عبرت القافلة':pause?'توقّف':'سقطت'
+  $('goal').textContent=won?R.byId.letter.story:pause?'قبل الفجر  ·  '+count(d)+' / '+R.all.length:'ارجع للساتر واستعمل الضماد'
+  if(won){
+   for(let el of $('menu').querySelectorAll('p'))el.textContent='لعب '+time(d.activeTime)+'  ·  قتال '+time(d.combat)+'  ·  '+d.route
+  }
+ }
+}
