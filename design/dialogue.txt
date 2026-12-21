@@ -1,0 +1,204 @@
+h1 nA Captain, did you put in for leave?|حضرة النقيب، هل طلبت إجازة؟
+h2 nD Two days. I promised I'd be home for supper.|يومان. وعدتهم أن أصل قبل العشاء.
+h3 nB Miller, save some coffee for the night shift.|ميلر، اترك بعض القهوة للمناوبة الليلية.
+h4 nA This coffee could strip the paint off a ship.|هذه القهوة تزيل الطلاء عن السفن.
+h5 nC Wait. That's not the mail plane.|مهلاً. هذه ليست طائرة البريد.
+h6 uC Captain! The city is under attack!|حضرة النقيب! المدينة تتعرض للهجوم!
+h7 eD Get the squad together!|اجمع الفرقة!
+h8 uF Raven, this is Elena. They're coming in from the sea!|الغراب، هنا إيلينا. إنهم يهاجمون من البحر!
+h9 qE Morgan, hold the barracks. We're sending help.|مورغان، دافع عن الثكنات. سنرسل الدعم.
+b01 uC I'm at the radio hut! I can't get across!|أنا في غرفة اللاسلكي! لا أستطيع العبور!
+b02 eA Over here, Captain! By the kitchen!|هنا، حضرة النقيب! قرب المطبخ!
+b03 nB That man needs a doctor. Help me carry him.|هذا الرجل يحتاج طبيباً. ساعدني في حمله.
+b04 qF Your surgeon is in the field hospital. Get him out.|الجرّاح في المستشفى الميداني. أخرجه من هناك.
+b05 rC Captain, I can hear you now!|حضرة النقيب، أسمعك الآن!
+b06 uF They're through the wall! Raven, do you read me?|اخترقوا الجدار! الغراب، هل تسمعني؟
+b07 nA All present. Where do you want us?|الجميع حاضرون. ما الأوامر؟
+b08 rE Hold that yard until the wounded are clear!|دافعوا عن الساحة حتى يعبر الجرحى!
+b09 nD Leave the bags. We're moving out.|اتركوا الحقائب. سنتحرّك.
+b10 rC They hit the harbor. Smoke everywhere!|قصفوا الميناء. الدخان في كل مكان!
+d01 qF All harbor traffic has stopped. Can you see the lighthouse?|توقفت الملاحة. هل ترى المنارة؟
+d02 eA Captain! Armor at the docks!|حضرة النقيب! مدرعات عند الأرصفة!
+d03 nD That ship's still got men on board.|ما زال هناك رجال على السفينة.
+d04 qF Clear the quay. The last ferry is coming in.|أمّن الرصيف. العبّارة الأخيرة تقترب.
+d05 rC The port office is on fire!|مكتب الميناء يحترق!
+d06 nA They've lowered our flag.|أنزلوا عَلَمنا.
+d07 qE Give up the harbor. Fall back to the houses.|اتركوا الميناء. انسحبوا إلى المنازل.
+d08 nD I need that register. Nobody gets left behind.|أحتاج ذلك السجل. لن نترك أحداً خلفنا.
+d09 nB Look here. All the dock workers wore this badge.|انظر هنا. حمل كل عمال الرصيف هذه الشارة.
+d10 qC I've got a list of names. Check the harbor seal.|عندي قائمة أسماء. تحقّق من ختم الميناء.
+r01 qF Families are trapped in the old quarter.|عائلات محاصرة في الحي القديم.
+r02 eB I can hear somebody inside!|أسمع أحداً في الداخل!
+r03 nD Stay together. We'll get you to the shelter.|ابقوا معاً. سنوصلكم إلى الملجأ.
+r04 qF A woman is looking for her brother. He's a railway clerk.|امرأة تبحث عن أخيها. يعمل في محطة القطار.
+r05 rC Ambulance is coming down the street!|سيارة الإسعاف قادمة في الشارع!
+r06 nB The clinic is empty now. Everyone made it.|أخلينا العيادة. نجا الجميع.
+r07 uF The square is cut off! Take the side street!|الساحة مقطوعة! اسلك الشارع الجانبي!
+r08 nA Keep the door open. More coming.|أبقِ الباب مفتوحاً. هناك المزيد.
+r09 nD We hold here until they're across.|نبقى هنا حتى يعبروا.
+r10 qC The last family is at the shelter.|وصلت آخر عائلة إلى الملجأ.
+f01 rC Captain! The north line has gone quiet!|حضرة النقيب! انقطع صوت الجبهة الشمالية!
+f02 rE New orders. Save the city records.|أوامر جديدة. أنقذوا سجلات المدينة.
+f03 nA He said he'd send help. Where is it?|قال إنه سيرسل دعماً. أين هو؟
+f04 uF A second column just entered the city!|رتل ثانٍ دخل المدينة للتو!
+f05 nB I've got the ledger. These pages are out of order.|وجدت السجل. هذه الصفحات مبعثرة.
+f06 nD These are evacuation orders. Who signed them?|هذه أوامر الإجلاء. من وقّعها؟
+f07 qF We can't hold the center. Keep the station open.|لا يمكننا الاحتفاظ بالوسط. أبقوا المحطة مفتوحة.
+f08 uC They're over the barricade!|تجاوزوا الحاجز!
+f09 nA The whole front is folding.|الجبهة كلها تنهار.
+f10 rC The station is still answering. Move!|المحطة ما زالت ترد. تحرّكوا!
+t01 qF Get into the ticket hall. Find the station master.|ادخل صالة التذاكر. اعثر على ناظر المحطة.
+t02 eA There are people on those tracks!|هناك أناس فوق السكة!
+t03 nD Let them board. We're not closing those doors yet.|دعوهم يصعدون. لن نغلق الأبواب بعد.
+t04 qC The clock stopped when the bombs hit.|توقفت الساعة عند سقوط القنابل.
+t05 rE Hold the platform! Get that train away!|احموا الرصيف! دعوا القطار ينطلق!
+t06 nA There goes the last of the city guard.|ها قد غادر آخر حرّاس المدينة.
+t07 rC Captain, we've lost the center!|حضرة النقيب، خسرنا وسط المدينة!
+t08 qF A distress call from the port. Some sailors made it ashore.|نداء استغاثة من الميناء. وصل بعض البحارة إلى الشاطئ.
+t09 nB They're safe. We can still help the others.|صاروا بأمان. لا يزال بوسعنا مساعدة الآخرين.
+t10 nD Back to the warehouses. Follow me.|نعود إلى المخازن. اتبعوني.
+w01 uC Incoming trucks by the warehouses!|شاحنات قادمة قرب المخازن!
+w02 eA More troops coming ashore!|المزيد من القوات تنزل إلى الشاطئ!
+w03 qF The sailors are in the cold store. Look for a light.|البحارة في المخزن المبرّد. ابحث عن ضوء.
+w04 nB He's freezing. Give him my coat.|إنه يتجمّد. أعطه معطفي.
+w05 nD You're safe with us. Can you walk?|أنت بأمان معنا. هل تستطيع المشي؟
+w06 rC The rescue boat is in sight!|أرى قارب الإنقاذ!
+w07 nA We got them out. Every last one.|أخرجناهم جميعاً. حتى آخر رجل.
+w08 qF An extra train is coming across the bridge.|قطار إجلاء إضافي قادم عبر الجسر.
+w09 nB Somebody left a photograph on the pier.|ترك أحدهم صورة على الرصيف.
+w10 nD The bridge is our way out.|الجسر هو طريق خروجنا.
+j01 rC Rail traffic approaching from the east!|قطار قادم من الشرق!
+j02 uF That engine's in trouble. It's slowing down!|المحرّك في خطر. القطار يتباطأ!
+j03 eA It's stopped! The crew's still in there!|توقّف! الطاقم ما زال في الداخل!
+j04 nD Miller, stay with the driver. I'll get the others.|ميلر، ابق مع السائق. سأحضر الآخرين.
+j05 nB The driver is hurt. He can barely stand.|السائق مصاب. بالكاد يستطيع الوقوف.
+j06 qF Use the lower walkway. I'll keep the line open.|اسلك الممر السفلي. سأبقي الاتصال مفتوحاً.
+j07 eA Get down! They're on the bridge!|انبطحوا! إنهم على الجسر!
+j08 rC The crew is clear. Get across now!|الطاقم بأمان. اعبروا الآن!
+j09 qF There's a case in the last carriage. Bring it back.|توجد حقيبة في العربة الأخيرة. أحضرها.
+j10 nD Tell the driver he saved a lot of lives today.|أخبر السائق أنه أنقذ أرواحاً كثيرة اليوم.
+x01 qE Raven, this is Black. Withdraw from Port Haven.|الغراب، هنا بلاك. انسحبوا من بورت هافن.
+x02 rC We need a little more time!|نحتاج وقتاً إضافياً!
+x03 nA No lights left in the old quarter.|انطفأت الأنوار في الحي القديم.
+x04 qF The last passengers are boarding now.|يصعد الركاب الأخيرون الآن.
+x05 qC The officer's case has three seals. Do you have his notes?|لحقيبة الضابط ثلاثة أختام. هل لديك ملاحظاته؟
+x06 nD It's a snowflake. Black ink.|إنها ندفة ثلج. بحبر أسود.
+x07 rE Captain Morgan! Get your people out of there!|أيها النقيب مورغان! أخرج رجالك من هناك!
+x08 nA I'll be the last man across. That's a promise.|سأكون آخر من يعبر. أعدك بذلك.
+x09 qF The road to Raven Plains is still open.|الطريق إلى سهول رافن ما زال مفتوحاً.
+x10 nD We're leaving together. Nobody stays.|سنغادر معاً. لن يبقى أحد.
+z1 nC Captain, the city is gone.|حضرة النقيب، سقطت المدينة.
+z2 nD The city, yes. Not the people.|المدينة، نعم. أهلها نجوا.
+z3 qF Morgan, look at the mark inside the case.|مورغان، انظر إلى العلامة داخل الحقيبة.
+z4 nD A black snowflake. I've seen this before.|ندفة ثلج سوداء. رأيتها من قبل.
+z5 nA Where?|أين؟
+z6 nD On our own orders.|على أوامرنا نحن.
+z7 qF Raven Plains needs you. I'll meet you there.|سهول رافن بحاجة إليكم. سألقاكم هناك.
+order1 eD Raven, advance!|الغراب، تقدّموا!
+order2 eD Hold this position!|دافعوا عن هذا الموقع!
+order3 nD Stay with me.|ابقوا معي.
+order4 eD Fall back! Fall back!|تراجعوا! تراجعوا!
+order5 nD Wait here.|انتظروا هنا.
+order6 eD Raven, regroup on me!|الغراب، تجمّعوا حولي!
+order7 eD Miller! Cover us!|ميلر! غطِّ تحرّكنا!
+order8 eD Medic! Over here!|مسعف! من هنا!
+m1 eA On my way, Captain!|في الطريق، حضرة النقيب!
+m2 eC Understood!|مفهوم!
+m3 eB I'll take care of him!|سأعتني به!
+m4 nA I'll stay with you.|سأبقى معك.
+m5 nB Save your strength. You're going to make it.|وفّر جهدك. ستنجو.
+m6 eA Daniel's down! Get the medic!|سقط دانيال! أحضروا المسعف!
+m7 uC Miller is hit!|أصيب ميلر!
+m8 eA Reed needs help!|ريد يحتاج المساعدة!
+m9 nC Thanks, Captain. I thought that was it.|شكراً حضرة النقيب. ظننت أنها النهاية.
+m10 nA I can still walk. Let's go.|يمكنني المشي. لنذهب.
+m11 nB Give me a hand. Hold him steady.|ساعدني. ثبّته جيداً.
+m12 eC Here they come again!|إنهم يعودون!
+m13 eA The street is clear. Keep moving!|الشارع آمن. واصلوا التقدّم!
+m14 nC My hands won't stop shaking.|يداي ترتجفان بلا توقف.
+m15 nA Take a breath, Danny. I'm right here.|خذ نفساً يا داني. أنا معك.
+m16 nB Those people are counting on us.|هؤلاء الناس يعتمدون علينا.
+m17 nD My fingers are numb.|لا أشعر بأصابعي.
+m18 nA Easy, Captain. Rest a second.|تمهّل يا نقيب. ارتح قليلاً.
+m19 nC I can hear the sea again.|أستطيع سماع البحر مجدداً.
+m20 nB We saved the boy's father.|أنقذنا والد الصبي.
+news1 qF A field kitchen has opened at the school.|افتُتح مطبخ ميداني في المدرسة.
+news2 qC Heavy fighting on the northern road.|قتال عنيف على الطريق الشمالي.
+news3 qF The west road is in friendly hands again.|استعادت قواتنا الطريق الغربي.
+news4 qC The coastal batteries have gone silent.|صمتت مدافع الساحل.
+news5 qF The hospital is short of supplies.|المستشفى بحاجة إلى مؤن.
+news6 qF The power is back in the old quarter.|عادت الكهرباء إلى الحي القديم.
+news7 qC Enemy flags over the port.|أعلام العدو ترفرف فوق الميناء.
+news8 qF We're losing the signal. Can you hear me?|نخسر الإشارة. هل تسمعني؟
+news9 qF Port Haven has fallen. All units, withdraw.|سقطت بورت هافن. انسحاب لكل الوحدات.
+news10 qC Weather report. Heavy snow moving in.|تقرير الطقس. عاصفة ثلجية تقترب.
+opp1 eB More of them at the gate!|المزيد منهم عند البوابة!
+opp2 eA Can't hold! Pull back!|لا نستطيع الصمود! تراجعوا!
+opp3 eC Don't shoot! I surrender!|لا تطلق النار! أستسلم!
+opp4 eB We're surrounded!|نحن محاصرون!
+opp5 eA Get out of that building!|اخرجوا من ذلك المبنى!
+opp6 eC Where did he go?|أين ذهب؟
+task1 qF A truck has broken down. Help the driver.|تعطّلت شاحنة. ساعد السائق.
+task2 rC They cut the power. Get the lights back!|قطعوا الكهرباء. أعيدوا الإنارة!
+task3 rF I need eyes on the next street!|أحتاج من يراقب الشارع المجاور!
+task4 qF We have wounded at the aid point.|هناك جرحى في نقطة الإسعاف.
+task5 uC They're coming in behind us!|إنهم يهاجموننا من الخلف!
+task6 qE Stand by for reinforcements.|استعدوا لوصول الإمداد.
+task7 qF We have a family looking for shelter.|هناك عائلة تبحث عن مأوى.
+task8 qC They're moving up from the waterfront.|إنهم يتقدّمون من الواجهة البحرية.
+task9 qF Captain, I have your report.|حضرة النقيب، وصلني تقريرك.
+talk1 nC He was still on the ship when I left.|كان ما زال على متن السفينة حين غادرت.
+talk2 nB This belonged to my brother. Thank you.|هذا لأخي. شكراً لك.
+talk3 nA I only heard the whistle once.|لم أسمع الصفّارة إلا مرة واحدة.
+talk4 nD We'll find another way.|سنجد طريقاً آخر.
+talk5 nB Tell my mother I'm safe.|أخبر أمي أنني بخير.
+talk6 nC I saw the seal. A black star, I think.|رأيت الختم. أظنه نجمة سوداء.
+talk7 nA The tide was low. Somebody crossed on foot.|كان المدّ منخفضاً. عبر أحدهم سيراً.
+talk8 nC I have to get back to my sister.|عليّ العودة إلى أختي.
+camp01 mB You feel your fingers yet?|أبدأت تشعر بأصابعك؟
+camp02 mC No. Move over a little.|لا. افسح لي قليلاً.
+camp03 mA They said we'd be gone by dawn.|قالوا إننا سنرحل مع الفجر.
+camp04 mB That's what they said yesterday.|قالوا ذلك أمس أيضاً.
+camp05 mC Anything from the bridge?|هل من أخبار من الجسر؟
+camp06 mA Nothing. Radio's dead again.|لا. تعطل اللاسلكي من جديد.
+camp07 mA Stop kicking the barrel.|توقف عن ركل البرميل.
+camp08 mC I'm trying to get some heat.|أحاول أن أدفأ قليلاً.
+camp09 mB You still got that coffee?|هل بقي عندك قهوة؟
+camp10 mA Cold as the river. Here.|باردة كالنهر. خذ.
+camp11 mC How long till they change the watch?|متى يبدّلون الحراسة؟
+camp12 mB Two hours. Maybe three.|ساعتان، أو ثلاث.
+camp13 mB My boots are soaked.|حذائي مبلل بالكامل.
+camp14 mC Put them on that rock.|ضعه على تلك الصخرة.
+camp15 mA See the tracks by the pines?|أرأيت الآثار عند الصنوبر؟
+camp16 mB Deer. I checked already.|غزلان. تحققت منها.
+camp17 mA Keep an eye on the bend.|راقب المنعطف.
+camp18 mC I can barely see the road.|بالكاد أرى الطريق.
+camp19 mC You hear the dogs last night?|سمعت الكلاب ليلة أمس؟
+camp20 mA Yeah. All night.|طوال الليل.
+camp21 mC There's smoke up by the mill.|دخان عند المطحنة.
+camp22 mB Let the tower deal with it.|اترك الأمر للبرج.
+camp23 mB What happened to that blue bus?|ماذا حل بالحافلة الزرقاء؟
+camp24 mA They took it down to the rail yard.|أخذوها إلى السكة.
+listen1 sA Quiet. I heard something.|اصمت. سمعت شيئاً.
+listen2 sC Hold up. Over by the trees.|مهلاً، قرب الأشجار.
+listen3 sB Wait. Who's there?|انتظر، من هناك؟
+listen4 sC Someone moved.|تحرّك أحدهم.
+listen5 sB Easy. Check that corner.|مهلاً. تفقد الزاوية.
+listen6 sA Did you hear that?|سمعت ذلك؟
+lost1 mC Nothing here.|لا شيء هنا.
+lost2 mB Must've been the wind.|لا بد أنها الريح.
+lost3 mA Keep watching.|واصل المراقبة.
+look1 eC Contact by the fire!|عدو قرب النار!
+look2 eA Get off the road! Take cover!|ابتعد عن الطريق! احتمِ!
+look3 eB Movement in the trees!|حركة بين الأشجار!
+look4 eC He's on the other side!|إنه في الجانب الآخر!
+look5 eA Watch the windows!|راقب النوافذ!
+look6 eB Behind the truck!|خلف الشاحنة!
+look7 eA He's in the street!|إنه في الشارع!
+look8 eB Get down! He's close!|انبطح! إنه قريب!
+warn1 eC Ring the alarm! Now!|شغّل الإنذار، الآن!
+warn2 eB They're coming across!|يعبرون إلى هنا!
+warn3 gA The bridge! He's on the bridge!|الجسر! إنه على الجسر!
+warn4 eC Down there! Underneath us!|هناك، تحتنا!
+warn5 eB Shut that gate!|أغلق البوابة!
+warn6 eA We've lost the tower!|خسرنا البرج!

@@ -1,3 +1,5 @@
+// Black Winter is optional. The standalone training grounds retain V37 rules.
+let expedition=null,coldBank=null,portMix=null
 const T=THREE,$=id=>document.getElementById(id),V=T.Vector3,rand=Math.random,clamp=T.MathUtils.clamp
 const s=new T.Scene,c=new T.PerspectiveCamera(62,1,.025,110),r=new T.WebGLRenderer({antialias:true}),touch=matchMedia('(any-pointer:coarse)').matches
 document.body.prepend(r.domElement)
@@ -7,7 +9,7 @@ let renderWidth=0,renderHeight=0,pixelScale=0
 function resize(){
  const w=document.body.clientWidth||innerWidth,h=document.body.clientHeight||innerHeight
  let scale=Math.min(devicePixelRatio,resolution)
- c.aspect=w/h;c.fov=(c.aspect<1?78:62)*(zoom?.62:1);c.updateProjectionMatrix()
+ c.aspect=w/h;c.fov=(expedition?expedition.fieldOfView(c.aspect):c.aspect<1?78:62)*(zoom?.62:1);c.updateProjectionMatrix()
  if(w===renderWidth&&h===renderHeight&&pixelScale===scale)return
  renderWidth=w;renderHeight=h;pixelScale=scale
  r.setPixelRatio(scale);r.setSize(w,h)
@@ -23,7 +25,7 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
  }
  document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'تصغير':'ملء الشاشة';resize()})
 }
-document.addEventListener?.('touchmove',e=>{if(e.cancelable&&run)e.preventDefault()},{passive:false})
+document.addEventListener?.('touchmove',e=>{if(e.cancelable&&run&&!expedition?.busy())e.preventDefault()},{passive:false})
 
 onresize=resize;resize();s.add(c);s.background=new T.Color(0xffda9c);s.fog=new T.FogExp2(0xcba887,.0168)
 let sun=new T.DirectionalLight(0xffd6a9,3.25);sun.position.set(8,10,-12);const skylight=new T.HemisphereLight(0xe1edff,0x8896a1,1.33);s.add(sun,skylight)
@@ -523,7 +525,7 @@ const goals=[
  [0,-35,'اعبر بوابة ٧'],[-4,-50.24,'شغّل كهرباء المخزن'],[3.74,-68.47,'أرسل إشارة الإخلاء'],[0,-84.6,'اصعد إلى رصيف الإخلاء']
 ]
 const labels=['الساحة','المخزن','الاتصالات','الرصيف']
-function inside(z,x=c.position.x){if(woods)return z<110.15||atBooth({x,z});return z>=100||z>64&&z<70&&x>1||z<-42&&z>-55||z<-60&&z>-73}
+function inside(z,x=c.position.x){if(expedition)return expedition.room(x,z);if(woods)return z<110.15||atBooth({x,z});return z>=100||z>64&&z<70&&x>1||z<-42&&z>-55||z<-60&&z>-73}
 function deploy(part){
  stage=part;checkpoint=part;hold=0
  if(!part)return
@@ -612,6 +614,10 @@ const reels=[
  // PCM copies of the original AK microphones, action and reflections.
  {file:'ak37',ext:'wav',size:971564,cues:akTimes,get:()=>akBank,set:b=>akBank=b}
 ]
+if(typeof ColdAudio!=='undefined'){
+ Object.assign(clips,ColdAudio.cues)
+ reels.push({file:'cold38',size:ColdAudio.size,cues:ColdAudio.cues,get:()=>coldBank,set:b=>coldBank=b})
+}
 let lineBank=null,akBank=null,fieldBank=null,decoder=null,entering=null,entryNo=0,needsTap=true
 function limitWait(work,ms){
  return new Promise((ok,fail)=>{
@@ -645,7 +651,7 @@ async function readReel(reel,retry){
  const ctrl=typeof AbortController==='function'?new AbortController():null
  const timer=setTimeout(()=>ctrl?.abort(),23000)
  try{
-  const response=await fetch('audio/'+reel.file+'.'+(reel.ext||'mp3')+'?v=37',{cache:retry?'reload':'default',signal:ctrl?.signal})
+  const response=await fetch('audio/'+reel.file+'.'+(reel.ext||'mp3')+(reel.file==='cold38'?'?v=3804':'?v=37'),{cache:retry?'reload':'default',signal:ctrl?.signal})
   if(!response.ok)throw Error('Audio missing')
   const bytes=await response.arrayBuffer()
   if(bytes.byteLength!==reel.size)throw Error('Incomplete download')
@@ -775,11 +781,16 @@ if(typeof window!=='undefined'){
  prepareAudio()
 }
 function clip(key,level,pan=0,rate=1,delay=0,cutoff=19000,skip=0,at=null){
- const bank=lineTimes[key]?lineBank:fieldTimes[key]?fieldBank:akTimes[key]?akBank:samples
+ if(expedition?.voice){
+  if(lineTimes[key]&&expedition.voice.local(key,level,pan,rate,delay,cutoff))return expedition.voice.last
+  level*=expedition.voice.mix(key)
+  if(!level)return false
+ }
+ const bank=key.startsWith('ep_')?coldBank:lineTimes[key]?lineBank:fieldTimes[key]?fieldBank:akTimes[key]?akBank:samples
  if(!bank||(!run&&!demo))return false
  // A dense firefight may drop a small reflection. Preserve named cues,
  // radio, incoming rounds, distant explosions and the aircraft pass.
- if(playing.size>=52&&level<.23&&!fieldTimes[key]&&!lineTimes[key]&&key!=='heartbeat'&&!key.startsWith('pant'))return true
+ if(playing.size>=52&&level<.23&&!fieldTimes[key]&&!lineTimes[key]&&!key.startsWith('ep_')&&key!=='heartbeat'&&!key.startsWith('pant'))return true
  let [offset,length]=clips[key],src=ctx.createBufferSource(),amp=ctx.createGain()
  src.buffer=bank;src.playbackRate.value=rate
  amp.gain.value=level
@@ -932,10 +943,10 @@ function caption(id,duration,actor=null,alert=false){
  let row=vox[id];if(!row)return
  const kind=row[0][0],card=$('comms')
  voiceCard={id,actor,end:clock+duration}
- $('callSign').textContent=callSigns[kind]
- $('message').textContent=row[1]
+ $('callSign').textContent=expedition?expedition.voice.name(kind):callSigns[kind]
+ $('message').textContent=expedition?expedition.voice.caption(id,row[1]):row[1]
  card.setAttribute?.('data-kind',alert?'alert':kind)
- card.hidden=false
+ card.hidden=expedition?.prefs.subtitles===false
 }
 function dropCaption(){
  $('comms').hidden=true;voiceCard=null
@@ -981,6 +992,7 @@ function radio(base,priority=4,ttl=5,context=''){
  if(net.jobs.length>8)net.jobs.shift()
 }
 function phaseName(){
+ if(expedition)return "cold"
  if(woods){
  if(!bots.length)return ['trailClear','archClear','guardOpen','guardOpen'][groveStep]
  if(groveStep>=2&&c.position.z<136&&c.position.z>126&&bots.every(a=>a.position.z<128))return 'truck'
@@ -999,6 +1011,7 @@ function statusRadio(){
  let phase=phaseName()
  if(net.phase!==phase){
  net.phase=phase
+ if(expedition)return
  const urgent=phase==='last'||phase==='ambush'
  radio(phase,urgent?8:!bots.length?6:4,urgent?2.35:8,phase)
  }
@@ -1046,6 +1059,7 @@ function threatPacket(){
  return best
 }
 function dispatchTick(){
+ if(expedition?.traffic())return
  if(voiceCard&&clock>=voiceCard.end)dropCaption()
  if(net.active&&clock>=net.active.end)net.active=null
  if(!run||clock<net.scan)return
@@ -1267,7 +1281,7 @@ function ambience(){
  let recovery=ease(clock-night.quiet,0,1.44)
  let level=(sheltered?.032:.069)*(1+.21*Math.sin(clock*.47)+.13*Math.sin(clock*1.08))
  tuneBed(mix,level*(woods?.72+.28*recovery:1),sheltered?1120:9700,.21)
- let depth=woods?ease(c.position.z,110.2,154.1):0
+ let depth=expedition?expedition.natural():woods?ease(c.position.z,110.2,154.1):0
  if(mix.wildlife){
  if(!woods){
  tuneBed(mix.wildlife,0,1240,.137)
@@ -1302,6 +1316,7 @@ function ambience(){
  night.lastDog=clock;night.dogs=clock+17+fieldNoise()*24;night.side=-side
 }
 function stepSound(indoor,side,effort){
+ if(expedition?.foot(indoor,side,effort))return
  let take=(lastStride+1+Math.floor(rand()*5))%6
  lastStride=take
  let weight=[.167,.143,.172,.156,.164,.154][take]*(1-.59*stance)*(.55+.45*effort)
@@ -1319,7 +1334,7 @@ function rainSound(){
  const bed=stormMix,roof=winter.inCover(c.position)
  if(bed.roof===roof&&clock<bed.next)return
  const gust=.91+.124*Math.sin(clock*.832)+.087*Math.cos(clock*1.074)
- const weight=gust*(clock<voiceUntil?.741:1)*(clock-firedAt<.18?.813:1)
+ const weight=gust*(expedition?.weather?.wetness??1)*(expedition?.prefs.fx??1)*(clock<voiceUntil?.741:1)*(clock-firedAt<.18?.813:1)
  tuneBed(bed.rain,weight*(roof?.048:.124),roof?1210:10130,.203)
  tuneBed(bed.taps,weight*(roof?.036:.192),roof?1940:11070,.133)
  bed.roof=roof;bed.next=clock+.144
@@ -1329,7 +1344,7 @@ function audioFrame(){
  rainSound()
  if(!samples||!master||!ctx?.createGain)return
  syncReloadAudio();ambience()
- if(woods&&clock>=treesAt){
+ if(woods&&clock>=treesAt&&(!expedition||expedition.natural()>.4)){
  let gap=clock-firedAt
  if(gap>1.29&&clock>night.quiet+.87)clip('grove'+Math.floor(rand()*3),c.position.z>145?.023:.058,rand()*1.54-.77,.86+rand()*.2,0,6700)
  treesAt=clock+(gap>1.29?3.7+rand()*2.44:1.5)
@@ -2334,7 +2349,7 @@ function issueKit(retry){
 function kitNote(text,duration=1.8){
  pickupText=text;pickupUntil=clock+duration
 }
-function kitFree(){return run&&!loading&&!swapping()&&!inAction()}
+function kitFree(){return run&&!expedition?.busy()&&!expedition?.horizon?.riding&&!loading&&!swapping()&&!inAction()}
 // Accessories use the weapon's local coordinates. The pistol attachment rides
 // the short-recoil barrel instead of the moving slide.
 function makeCan(parent,small){
@@ -2583,6 +2598,7 @@ function clearFrags(){
  tossRig.visible=false
 }
 function throwGrenade(){
+ if(expedition?.busy())return
  if(!kitFree())return
  if(!kit.grenades){kitNote('نفدت القنابل · فتّش عتاد المدرّع');return}
  if(shells.every(f=>f.active))return
@@ -2600,6 +2616,7 @@ function fragSweep(from,travel,distance,bodies){
  return sweepFrag.intersectObjects(fragTargets,false)[0]
 }
 function launchFrag(at){
+ if(expedition){expedition.input();expedition.capture?.record('grenade')}
  const item=shells.find(f=>!f.active)
  if(!item||!kit.grenades)return
  kit.grenades--;palmFrame(releaseTime)
@@ -2650,7 +2667,7 @@ function ricochetFrag(f,n,soil=false){
 }
 function flyFrag(f,dt){
  const o=f.shell,p=o.position,v=f.v
- if(f.rolling&&p.y>.066){
+ if(f.rolling&&p.y>(expedition?expedition.floor(p):0)+.066){
  // Roll off a crate or parapet instead of hanging at its last height.
  fragDir.set(0,-1,0)
  if(!fragSweep(p,fragDir,.061,false))f.rolling=false
@@ -2675,7 +2692,8 @@ function flyFrag(f,dt){
  ricochetFrag(f,fragNormal)
  }else p.addScaledVector(v,dt)
  if(!f.rolling)v.y-=10.94*dt*.5
- if(p.y<.044){p.y=.044;ricochetFrag(f,upAxis,groundCover(p))}
+ let landing=.044+(expedition?expedition.floor(p):0)
+ if(p.y<landing){p.y=landing;ricochetFrag(f,upAxis,groundCover(p))}
  o.rotation.x+=dt*f.spin.x;o.rotation.y+=dt*f.spin.y;o.rotation.z+=dt*f.spin.z
 }
 function stepFrags(){
@@ -2865,6 +2883,7 @@ function collectFrag(r){
  r.near=true
 }
 function searchLockers(){
+ if(expedition)return
  const area=woods?'wood':city?'town':'port'
  for(let r of lockers){
  const d=r.pos.distanceTo(c.position)
@@ -2896,6 +2915,9 @@ function armDrop(a){
  let pos=a.rifle.getWorldPosition(new V())
  const icon=new T.Sprite(supplyMarker)
  a.loot={pos,icon,weapon:'ak',ak:a.elite?48:30,pistol:a.elite?12:6,frag:a.elite?1:0,near:false}
+ if(expedition){let supply=HavenRules.supplies(expedition.state)
+  a.loot.ak=Math.round(a.loot.ak*supply);a.loot.pistol=Math.round(a.loot.pistol*supply)
+ }
  // Remain attached to the actor for cleanup on area changes.
  a.add(icon);icon.position.copy(a.rifle.position)
  icon.visible=false
@@ -2965,6 +2987,7 @@ function pickupWeapon(owner){
  return true
 }
 function useNearby(){
+ if(expedition?.perform())return
  if(offer)pickupWeapon(offer.owner)
 }
 function gatherSupplies(){
@@ -3365,6 +3388,7 @@ function updateMuzzle(age,preview){
 let defocus=null
 function renderEcho(){
  winter.update();impactFilm.draw()
+ if(expedition?.renderWorld?.())return
  if(!r.clearDepth){r.render(s,c);return}
  const t=demoAt===null?reloadAge():demoTime()-loadBeat(),blur=pistol.rig.visible?ease(t,.18,.47)-ease(t,1.32,1.76):ease(t,.155,.509)-ease(t,1.53,1.99)
  if(blur>.002){
@@ -3395,7 +3419,7 @@ function renderEcho(){
  r.setRenderTarget(target);r.render(s,c);r.setRenderTarget(null);r.render(pass,c)
  }else r.render(s,c)
  r.autoClear=false;r.clearDepth()
- r.render(weaponScene,weaponLens);r.autoClear=true
+ if(!expedition?.hideHands)r.render(weaponScene,weaponLens);r.autoClear=true
 }
 // Analytic capsule intersection. The original broad mesh stays in the scene for
 // picking, but the ray sees the bones of the CURRENT stance, including at a ledge.
@@ -3643,18 +3667,19 @@ function animateActors(){
  movingShadows.begin()
  if(woods)c.getWorldDirection(eyeDir)
  for(let {batch} of actorBatches.values())batch.count=0
- for(let a of [...bots,...fallen]){
+ for(let a of (expedition?[...bots,...fallen,...expedition.extras()]:[...bots,...fallen])){
  // Stop skinning distant bodies in dense fog. Physics, AI and all
  // off-camera sounds remain active even for patrols behind the player.
  let dist=actorDelta.copy(a.position).sub(c.position).length()
- a.visible=!woods||dist<(a.hp>0?34:26)&&actorDelta.dot(eyeDir)>-3.21
+ a.visible=!woods||dist<(expedition?(a.hp>0?62:36):(a.hp>0?34:26))&&actorDelta.dot(eyeDir)>-3.21
+ if(expedition?.suppressModel?.(a))a.visible=false
  if(!a.visible)continue
- a.halo.visible=a.flash.visible
+ a.halo.visible=a.flash.visible&&!expedition?.prefs.noFlash
  if(a.halo.visible)a.halo.scale.setScalar(.83+.32*Math.sin(clock*81+a.home))
  a.updateMatrixWorld(true)
  if(woods||a.hp<=0)movingShadows.cast(a,dist)
  for(let {m,group,gun} of a.parts){
- if(gun&&a.collected)continue
+ if(gun&&(a.collected||a.unarmed))continue
  let {batch,colors}=group,i=batch.count++
  batch.setMatrixAt(i,m.matrixWorld)
  if(colors[i]!==m.material){
@@ -4185,6 +4210,7 @@ function mapPasses(){
  }
 }
 function navigate(a,x,z){
+ if(expedition)return expedition.path(a,x,z)
  let p=a.position
  function outside(x,z){return dynamic.some(o=>inWay(o,x,z,.375))}
  let n=gridCell(p.x,p.z),dest=gridCell(x,z)
@@ -4235,8 +4261,9 @@ function chooseHide(a){
  return goal
 }
 function alertSquad(a,force){
+ if(expedition)expedition.inContact(a,force)
  if(a.alert)return
- a.alert=true;a.reactAt=clock+(force?.095:.34)+.084*a.voice
+ a.alert=true;a.reactAt=clock+((force?.095:.34)+.084*a.voice)*(expedition?.level?.delay??1)
  a.actionAt=clock;a.changeAt=clock+.85;a.repath=0;a.salvo=0
  a.memory.copy(c.position)
  a.wait=Math.max(.47,a.wait-.28)
@@ -4246,6 +4273,7 @@ function alertSquad(a,force){
  }
 }
 function steerPatrol(a,dt){
+ if(expedition)return expedition.patrol(a,dt)
  let p=a.position,dist=c.position.distanceTo(p)
  if(clock>=a.scanAt){
  a.scanAt=clock+.1+rand()*.057
@@ -4372,7 +4400,7 @@ function suppressNearMiss(h){
  let eye=b.head.getWorldPosition(nearEar)
  eye.y-=.183
  let along=passing.subVectors(eye,ray.ray.origin).dot(ray.ray.direction)
- if(along<0||along>end+.171||along>32)continue
+ if(along<0||along>end+.171||along>(expedition?53:32))continue
  let point=ray.ray.at(Math.min(end,along),passing)
  let distance=point.distanceTo(eye)
  if(distance>1.14)continue
@@ -4693,6 +4721,7 @@ function enemyRound(a,origin,dist,lag){
 function shoulderRifle(a,breath,load){
  let gun=a.rifle,run=a.runBlend,aim=a.ready,loadMag=fieldReload(a)
  mountRifle(a,gun,breath,load,loadMag)
+ if(expedition&&a.gesture)expedition.sling(a)
  for(let i=0;i<2;i++){
  let hand=a.hands[i],arm=a.arms[i],elbow=a.elbows[i],side=i*2-1
  hand.position.copy(hand.anchor)
@@ -4709,6 +4738,7 @@ function shoulderRifle(a,breath,load){
  hand.position.lerp(poleAxis.set(.743+.11*sweep,.278+.263*sweep,.171-.108*sweep),open)
  hand.rotateZ(-1.157*open);hand.rotateX(.821*open)
  }
+ if(expedition&&a.gesture)expedition.hand(a,hand,i,breath)
  if(i&&a.tug>0)hand.rotateZ(-1.02*a.tug)
  spanAxis.subVectors(hand.position,arm.position)
  let d=Math.max(.001,spanAxis.length()),u=elbow.upperLength,l=elbow.lowerLength
@@ -4796,6 +4826,7 @@ function plantBoots(a,dt){
 // An elevated guard can choose to enter the fight on foot. Pick a free
 // landing and check the clearance of the whole descent before committing.
 function stepClear(a,x,z,air=false){
+ if(expedition)return expedition.stepClear(a,x,z,air)
  if(!(air?separated(x,z,c.position):keepingSpace(x,z,c.position,a.position.x,a.position.z))||Math.abs(x)>7.49||
     (woods?z<111||z>190:city?z<24||z>99:z>6||z< -85.9)||
     (stage&&z>=shutters[stage-1].position.z-.6))return false
@@ -4808,6 +4839,7 @@ function stepClear(a,x,z,air=false){
  return true
 }
 function chooseJump(a){
+ if(expedition&&a.sentry)return expedition.jump(a)
  if(!a.high||!a.perch||a.jump||a.wait<.067||a.salvo||clock<a.magTime||
     clock-a.struckAt<.427||clock<a.tryAgain||clock-a.shockAt<.45)return
  let p=a.position,dx=c.position.x-p.x,dz=c.position.z-p.z,dist=Math.hypot(dx,dz)
@@ -5014,9 +5046,9 @@ function walk(a,dt){
  let dx=c.position.x-a.position.x,dz=c.position.z-a.position.z
  let dist=Math.max(.01,Math.hypot(dx,dz))
  let closing=!protectedSide&&!hiding&&dist>3.8&&dist<18&&a.flinch<.3
- let desired=hiding?cover.position.x:closing?c.position.x:a.dest
+ let desired=hiding&&cover?cover.position.x:closing?c.position.x:a.dest
  let vx=clamp((desired-a.position.x)*5,-2.4,2.4)
- let vz=closing?2.6*dz/dist:hiding?clamp((cover.position.z-Math.sign(c.position.z-cover.position.z)*1.12-a.position.z)*4,-2.3,2.3):0
+ let vz=closing?2.6*dz/dist:hiding&&cover?clamp((cover.position.z-Math.sign(c.position.z-cover.position.z)*1.12-a.position.z)*4,-2.3,2.3):0
  if(closing){
  let flank=a.flank*(dist<9?1.05:.47)
  vx=(2.5*dx+flank*dz)/dist;vz=(2.5*dz-flank*dx)/dist
@@ -5067,7 +5099,7 @@ function walk(a,dt){
  a.travelled+=travel+pivot
  if(a.travelled>.85){
  a.travelled-=.85
- if(dist<16)located(woods&&a.position.z>141?'leaf'+Math.floor(rand()*6):'boot'+a.voice,a.position.clone().setY(.21),.16+.137*a.gait,.92+rand()*.16)
+ if(dist<16)located(expedition&&expedition.bridge(a.position)?'ep_deck'+a.voice:woods&&(expedition?expedition.onSoil(a.position):a.position.z>141)?'leaf'+Math.floor(rand()*6):'boot'+a.voice,a.position.clone().setY(a.position.y+.21),.16+.137*a.gait,.92+rand()*.16)
  }
  let power=clamp(Math.hypot(a.position.x-prevX,a.position.z-prevZ)/Math.max(.0001,dt*2.6),0,1)
 
@@ -5105,7 +5137,7 @@ function walk(a,dt){
  a.chest.rotation.z+=swing*.43
  a.rifle.rotation.x+=carry-.14*forward
  // Anticipate the next shot, settle the cheek on the stock and damp the stride.
- let ready=(!a.jump&&!a.patrol&&(!woods||clock>a.reactAt&&a.visibleTarget)&&clock>=a.magTime&&!(Math.abs(a.advance)>1.95&&distance>7)&&!hiding&&dist<20&&a.wait<.72&&a.flinch<.3)?1:0
+ let ready=(!a.jump&&!a.patrol&&(!woods||clock>a.reactAt&&a.visibleTarget)&&clock>=a.magTime&&!(Math.abs(a.advance)>1.95&&distance>7)&&!hiding&&dist<(expedition?51:20)&&a.wait<.72&&a.flinch<.3)?1:0
  a.ready+=(ready-a.ready)*(1-Math.exp(-dt*(ready?10:6)))
  let aim=a.ready,load=Math.pow(Math.abs(stride),6)*a.gait
  // The pelvis leads. Shoulders counter-rotate later, the stock lags a footfall.
@@ -5220,7 +5252,7 @@ function shotLoss(a,zone){
 }
 function spawn(x,z,upper=false,elite=false){
  // A player can already be at a reinforcement point when the first wave ends.
- if(!upper&&!separated(x,z,c.position)){
+ if(!expedition&&!upper&&!separated(x,z,c.position)){
  search:for(let radius of [2,3,4])for(let i=0;i<16;i++){
  let u=x+radius*Math.cos(i*Math.PI/8),v=z+radius*Math.sin(i*Math.PI/8)
  if(Math.abs(u)>7.4||!separated(u,v,c.position)||bots.some(b=>Math.hypot(u-b.position.x,v-b.position.z)<.8))continue
@@ -5367,7 +5399,7 @@ const impactFilm=(()=>{
  let f=list[i],t=clock-f.born,u=t/f.life
  pose.position.copy(f.p).addScaledVector(f.v,t)
  pose.position.y-=(f.mist?1.5:4.905)*t*t
- if(u>=1||pose.position.y<.01){list.splice(i,1);continue}
+ if(u>=1||pose.position.y<.01+(expedition?expedition.floor(pose.position):0)){list.splice(i,1);continue}
  let size=f.size*(f.mist?.56+1.42*u:1)
  pose.quaternion.copy(c.quaternion)
  pose.rotateZ(f.mist?f.turn+t*1.3:f.turn*(1-u))
@@ -5840,7 +5872,7 @@ function updateScatter(dt){
  m.life-=dt
  if(m.life<=0){let lastPiece=pool.pop();if(i<pool.length)pool[i]=lastPiece;continue}
  v.y-=dt*13;p.addScaledVector(v,dt)
- if(p.y<m.w*.38){p.y=m.w*.38;v.y=Math.abs(v.y)*.29;v.x*=.63;v.z*=.63}
+ let bed=m.w*.38+(expedition?expedition.floor(p):0);if(p.y<bed){p.y=bed;v.y=Math.abs(v.y)*.29;v.x*=.63;v.z*=.63}
  if(hot){
  let glow=Math.min(1,m.life*7),j=i*2
  streakXYZ.setXYZ(j,p.x,p.y,p.z)
@@ -5865,10 +5897,11 @@ function updateScatter(dt){
 }
 function impact(h){
  let a=h.object
+ if(expedition&&a.episodeFragile&&a.episodeFragile!=='glass'){expedition.fracture(a,h.point,1);if(a.dead)return}
  if(a.bot)return
  // Resolve raised ribs and the visible facade in front of the collision box.
  let surface=h
- if(a.flutes||a.material===plaster||a.material===panels){
+ if(!expedition&&(a.flutes||a.material===plaster||a.material===panels)){
  let detail=ray.intersectObjects(a.flutes||facadeDetail,false)[0]
  if(detail&&detail.distance<h.distance&&h.distance-detail.distance<.68)surface=detail
  }
@@ -5888,6 +5921,7 @@ function impact(h){
  let material=surface.object.material
  let hard=(!a.coverKind||a.coverKind==='steel')&&!a.earth&&![wall,panels,plaster,street,wood,brick,rawWall,tile,aqua,plank,gravel].includes(material)&&a!==floor&&a!==cityFloor
  scatter(pt,n,a.coverKind==='wood'?wood:material,hard)
+ if(expedition)expedition.impact(a,pt,n,hard)
  if(!dynamic.includes(a)){
  let mark=marks[cursor]
  if(!mark){mark=mesh(scarPlane,0,0,0,1,1,1,metalScar);marks.push(mark)}
@@ -5895,7 +5929,7 @@ function impact(h){
  let woody=a.coverKind==='wood'||material===wood||material===plank||a.fragile==='door'
  let radius=(woody?.106:hard?.139:.204)*(.86+rand()*.3)
  mark.scale.set(radius,radius,1)
- cursor=(cursor+1)%48;mark.surface=a;mark.trim=trim;mark.visible=true;mark.position.copy(pt).addScaledVector(n,.008)
+ cursor=(cursor+1)%(expedition?128:48);mark.surface=a;mark.trim=trim;mark.visible=true;mark.position.copy(pt).addScaledVector(n,.008)
  mark.quaternion.setFromUnitVectors(new V(0,0,1),n);mark.rotateZ(rand()*6.28)
  if(!hard&&a!==floor&&a!==woodFloor&&!woody){
  for(let i=0;i<3;i++)puff(pt,n.clone().multiplyScalar(.42+rand()).add(new V(rand()-.5,rand(),rand()-.5)),.44+rand()*.52,.68+rand()*.81)
@@ -5906,7 +5940,7 @@ function impact(h){
  located("steel",pt,.18,.69+rand()*.57)
  for(let i=0;i<4;i++)puff(pt,n.clone().multiplyScalar(2).add(new V(rand()*4-2,rand()*4,rand()*4-2)),.13,.1+rand()*.18,true)
  }else if(a.earth){
- located(pt.z>142?'leaf2':'stoneHit',pt,.16,.82+rand()*.26)
+ located(expedition?(expedition.bridge(pt)?'steel':expedition.onSoil(pt)?'leaf2':'stoneHit'):pt.z>142?'leaf2':'stoneHit',pt,.16,.82+rand()*.26)
  }else if(a.coverKind==='wood'||material===wood||material===plank||a.fragile==='door'){
  located('woodHit',pt,.39,.87+rand()*.22)
  }else located('stoneHit',pt,.28,.86+rand()*.24)
@@ -6266,6 +6300,7 @@ const townGlass=new T.BufferGeometry()
 townGlass.setAttribute('position',new T.Float32BufferAttribute([-.5,-.4,0,.5,-.27,0,-.28,.64,0],3));townGlass.computeVertexNormals()
 const paneDebris=[]
 function smash(o,point,strength=1){
+ if(expedition&&o.episodeFragile)return expedition.fracture(o,point,strength)
  if(!o.visible)return
  o.health-=strength
  let glass=o.fragile==='glass',door=o.fragile==='door'
@@ -7220,13 +7255,15 @@ function stormField(){
  let seed=4352389
  const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  const key={value:0},gust={value:0},tint={value:new V()},source={value:new V()},light={value:new V()}
- const wetUniforms={dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
+ const zoneOffset={value:new T.Vector2(16,110)}
+ const wetUniforms={zoneOffset,dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
  const common=`
  uniform float dropTime,gust;
  uniform vec3 skyTone,bulb,lightColor;
  uniform sampler2D roofs;
+ uniform vec2 zoneOffset;
  float roofAt(vec2 p){
-   return 10.*texture2D(roofs,(p+vec2(16.,110.))/vec2(32.,320.)).r;
+   return 10.*texture2D(roofs,(p+zoneOffset)/vec2(32.,320.)).r;
  }
  `
  let count=touch?2490:4170
@@ -7342,7 +7379,24 @@ function stormField(){
  }`
  }))
  film.renderOrder=-7;film.frustumCulled=false;s.add(film)
+ function zone(roofs,p){
+  if(!expedition)return
+  const dx=16-p.x,dz=160-p.z
+  zoneOffset.value.set(dx,dz)
+  hmap.fill(0)
+  for(const b of roofs){
+   const x0=Math.max(0,Math.floor((dx+b.x-b.w*.5)*4)),x1=Math.min(W,Math.ceil((dx+b.x+b.w*.5)*4))
+   const z0=Math.max(0,Math.floor((dz+b.z-b.d*.5)*4)),z1=Math.min(H,Math.ceil((dz+b.z+b.d*.5)*4))
+   const height=clamp(Math.round(Math.max(.23,b.y)*25.5),0,255)
+   for(let z=z0;z<z1;z++)for(let x=x0;x<x1;x++){
+    const cell=(z*W+x)*4
+    hmap[cell]=Math.max(hmap[cell],height)
+   }
+  }
+  roof.needsUpdate=true
+ }
  function inCover(p){
+ if(expedition)return expedition.shelter(p)
  let i=clamp(Math.floor((p.x+16)*4),0,W-1),j=clamp(Math.floor((p.z+110)*4),0,H-1)
  return hmap[(j*W+i)*4]/25.5>p.y
  }
@@ -7351,16 +7405,18 @@ function stormField(){
  key.value=fireTime;gust.value=.5+.32*Math.sin(.79*fireTime)+.18*Math.sin(1.163*fireTime)
  tint.value.set(s.fog.color.r,s.fog.color.g,s.fog.color.b)
  film.position.set(p.x,.011,p.z)
+ if(expedition){film.visible=!expedition.bridge(p)&&!expedition.room(p.x,p.z);veil.visible=!expedition.hideRain(p)}
  let lamp=bayLights[0]
  source.value.copy(lamp.position)
  if(lamp.intensity<.37)source.value.y=-30
  light.value.set(lamp.color.r,lamp.color.g,lamp.color.b)
  }
- return {update,inCover,veil,film}
+ return {update,inCover,zone,veil,film}
 }
 const winter=stormField()
 function inWay(o,x,z,radius){
- if(o.passUnder)return false
+ if(o.passUnder||o.dead)return false
+ if(expedition&&o.episode){const y=ColdAtlas.gallery(x,z);if(o.position.y-o.scale.y*.5>y+1.88||o.position.y+o.scale.y*.5<y+.09)return false}
  return Math.abs(o.position.x-x)<(o.foot?.w??o.scale.x)*.5+radius&&Math.abs(o.position.z-z)<(o.foot?.d??o.scale.z)*.5+radius
 }
 // Shafts through the canopy, dust in the shafts and a high, cool sky.
@@ -7784,17 +7840,17 @@ function counterAttack(){
 function roundsIncoming(a,origin,dir,dist){
  // Sweep a short burst across the last sighted position, allowing a dodge.
  if(!a.salvo){
- a.salvo=3;a.track=c.position.clone()
+ a.salvo=3;a.track=expedition?.cast?expedition.cast.aimOf(a).clone():c.position.clone()
  }
- let spread=.82+dist*.039
+ let spread=expedition?expedition.scatter(a,dist):.82+dist*.039
  let drift=(a.salvo-1.8)*spread*a.sweep
  let target=a.track.clone().add(new V(dir.z*drift,rand()*.53-.36,-dir.x*drift))
  dir.subVectors(target,origin).normalize()
  a.salvo--
  a.wait=a.salvo?(a.elite?.101:.114):(a.elite?1.61:1.93)+rand()*.53
- if(!a.salvo)a.hideUntil=clock+1.16
+ if(!a.salvo){a.hideUntil=clock+1.16;a.wait*=expedition?.level?.delay??1}
  let b=mesh(oval,...origin.toArray(),.011,.011,.588,tracerMaterial)
- b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0;b.power=a.elite?13:7
+ b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0;b.power=expedition?expedition.bulletPower(a,dist):a.elite?13:7
  bits.push(b)
 }
 function advanceShot(b,dt){
@@ -7804,6 +7860,7 @@ function advanceShot(b,dt){
  ray.set(start,dir)
  let surface=ray.intersectObjects([...solid,...dynamic,woods?woodFloor:city?cityFloor:floor],false)[0]
  let stop=Math.min(len,surface?.distance??Infinity)
+ if(expedition?.cast?.intercept(b,start,dir,stop)){s.remove(b);return}
  let toEye=c.position.clone().sub(start)
  let near=start.clone().addScaledVector(dir,clamp(toEye.dot(dir),0,stop))
  let gap=near.distanceTo(c.position)
@@ -7828,7 +7885,7 @@ function advanceShot(b,dt){
  impact(surface)
  if(o.barrier)crack(o,1)
  }
- }else if(b.travel>36)s.remove(b)
+ }else if(b.travel>(expedition?64:36))s.remove(b)
 }
 let blastTake=0
 function blastReport(pos){
@@ -7883,8 +7940,8 @@ function detonate(pos){
  dynamic.splice(dynamic.indexOf(crate),1);s.remove(crate);burst(crate.position,10)
  }
  shakeAt(pos)
- for(let chunk of sections)if(chunk.position.distanceTo(pos)<3.35)crack(chunk,5)
- if(city)for(let o of (woods?watchGlass:fragile))if(o.position.distanceTo(pos)<4.3)smash(o,o.position,6)
+ if(!expedition)for(let chunk of sections)if(chunk.position.distanceTo(pos)<3.35)crack(chunk,5)
+ if(city)for(let o of (expedition?solid.filter(u=>u.episodeFragile):woods?watchGlass:fragile))if(o.position.distanceTo(pos)<4.3)smash(o,o.position,6)
  for(let part of breakableTrim){
  let dist=part.position.distanceTo(pos)
  if(dist<3.65)setTrimDamage(part,Math.max(part.damage,dist<2.55?2:1))
@@ -7900,6 +7957,7 @@ function detonate(pos){
 }
 enterWoods()
 function damage(n){
+ if(expedition)n=expedition.hit(n)
  if(n>0){expose(.227+.017*n);clip('impactBody',.54,0,.93+fieldNoise()*.11)}
  hp=Math.max(0,hp-n);hurt=.6;if(!hp)finish('lost')}
 // Transfer the grip into free flight without changing its transform. The last
@@ -7927,7 +7985,7 @@ function releaseGun(a){
  a.drop={v,sign,handle,spin:sign*(2.41+rand()*2.34),hits:0,delay,solids:f,
  tilt:.19+rand()*.29,angle:gun.rotation.clone(),age:0}
 }
-function groundCover(p){return woods&&p.z>146.1&&!atBooth(p)}
+function groundCover(p){return expedition?expedition.onSoil(p):woods&&p.z>146.1&&!atBooth(p)}
 function rifleTouch(a,side){
  let p=a.rifle.getWorldPosition(brassPt),soft=groundCover(p)
  located('stock',p,soft?.39:.59,.971+side*.071)
@@ -8089,6 +8147,7 @@ const floorSkin=(()=>{
  h+=weight*(rows[r]*x+rows[r+1]*y+rows[r+2]*z+rows[r+3])
  }
  let kind=kinds[i]
+ if(expedition)h-=Math.min(0,a.position.y)
  if(h<lows[kind])lows[kind]=h
  }
  return lows
@@ -8877,7 +8936,8 @@ function hurtVoice(a,lethal){
  if(!lethal)a.restVoice=Math.max(a.restVoice,a.breathUntil)
 }
 function wound(a,n,source=c.position,point=null,zone='',side=0){
- if(a.hp<=0)return
+ if(a.hp<=0||a.surrendered)return
+ if(expedition&&a.guardId)a.morale=Math.max(0,a.morale-.069)
  const y=point?point.y-a.position.y+.64*a.duck:1.31
  a.zone=zone||(y>1.509?'head':y<.794?'leg':y<1.141?'abdomen':'chest')
  let local=new V().subVectors(a.position,source).setY(0).applyAxisAngle(upAxis,-a.rotation.y)
@@ -8910,6 +8970,7 @@ function wound(a,n,source=c.position,point=null,zone='',side=0){
  cutVoice(a)
  for(let src of a.handling||[])if(playing.has(src))src.stop()
  a.flash.visible=false
+ if(expedition)expedition.killed(a)
  startFall(a)
  fallen.push(a);bots.splice(bots.indexOf(a),1)
  }
@@ -8936,15 +8997,17 @@ function shoot(due=clock){
  driveUp+=force;driveX+=(rand()-.5+.192*Math.sin(burstCount*1.19+3))*force*.58
  eject()
  reportGun(null,c.position,due)
+ if(expedition)expedition.fired?.(due)
  ray.setFromCamera({x:0,y:0},c)
- let h=ray.intersectObjects([...solid,...dynamic,...bots.map(a=>a.body),...fallen.filter(reactive).map(a=>a.body),woods?woodFloor:city?cityFloor:floor],false)[0]
+ let h=ray.intersectObjects([...solid,...dynamic,...bots.filter(a=>!a.surrendered).map(a=>a.body),...fallen.filter(reactive).map(a=>a.body),woods?woodFloor:city?cityFloor:floor],false)[0]
+ if(expedition?.horizon?.hitVehicle(ray,h)){if(!rounds)reload();return}
  suppressNearMiss(h)
  if(h){
  let a=h.object;if(a.fragile){if(a.fragile!=='glass')impact(h);smash(a,h.point,1);if(!rounds)reload();return}impact(h)
  if(a.barrier)crack(a,2)
  else if(a.bot){
  let damage=shotLoss(a.bot,h.zone)
- if(a.bot.hp>0)wound(a.bot,damage,c.position,h.point,h.zone,h.side)
+ if(a.bot.hp>0){wound(a.bot,damage,c.position,h.point,h.zone,h.side);if(expedition)expedition.scored?.(a.bot,h)}
  else followThrough(h)
  strikeEffect(h)
  }
@@ -9011,12 +9074,13 @@ function updateBots(dt){
  a.flash.visible=!a.jump&&clock<a.flashUntil
  trackTarget(a,dt)
  walk(a,dt)
- if(a.jump)continue
+ if(expedition)expedition.afterGuard(a,dt)
+ if(a.jump||a.surrendered)continue
  if(a.magTime>clock||woods&&(!a.alert||clock<a.reactAt||!a.visibleTarget)){a.salvo=0;continue}
  if(Math.abs(a.turnError-a.torsoLead)>.21){a.salvo=0;continue}
  if(a.duck>.16||clock-a.struckAt<(a.lowStrike?.61:.404)||Math.abs(a.advance)>1.95&&a.position.distanceTo(c.position)>7)continue
  let origin=a.position.clone().setY(a.position.y+1.36),dir=c.position.clone().sub(origin),dist=dir.length()
- if(dist>20){a.salvo=0;a.flash.visible=false;continue}
+ if(dist>(expedition?51:20)){a.salvo=0;a.flash.visible=false;continue}
  ray.set(origin,dir.normalize())
  if(blocksFire(origin,dist)){a.salvo=0;continue}
  if(!woods&&!a.seen&&dist<18&&samples){
@@ -9034,6 +9098,7 @@ function updateBots(dt){
  enemyRound(a,origin,dist,residual)
  reportGun(a,origin)
  if(a.cover&&rand()<.4)callout(a,'cover')
+ if(expedition){expedition.lastEnemyShot=clock;expedition.direction?.(a.position,'shot')}
  roundsIncoming(a,origin,dir,dist)
  if(a.salvo)a.wait-=residual
  if(!a.salvo){
@@ -9045,6 +9110,7 @@ function updateBots(dt){
  }}
 }
 function move(dt){
+ if(expedition)return expedition.move(dt)
  stance+=((crouched?1:0)-stance)*(1-Math.exp(-dt*12))
  let f=jy+(keys.KeyW?1:0)-(keys.KeyS?1:0),l=jx+(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=(zoom?2.3:5)*(1-.53*stance)*dt/Math.max(1,Math.hypot(l,f))
  let p=c.position,co=Math.cos(yaw),si=Math.sin(yaw)
@@ -9075,6 +9141,7 @@ function move(dt){
  p.y=1.62-.67*stance+pace*(Math.sin(step)*.022+.012*Math.sin(2*step-.7))+(woods?0:.16)*T.MathUtils.smoothstep(Math.abs(p.x),6.84,7.15)
 }
 function finish(state){
+ if(expedition?.beforeFinish(state))return
  stopFront();showUse(null)
  cutNet()
  for(let src of playing)src.stop()
@@ -9087,6 +9154,7 @@ function finish(state){
  $('titleText').textContent=state==='lost'?'سقطت':state==='won'?'انتصار':'توقّف'
  $('start').textContent=state==='pause'?'تابع المهمة':state==='lost'&&(checkpoint||citySave||woods&&groveSave)?'من آخر نقطة حفظ':'إعادة المهمة'
  $('goal').textContent=state==='lost'?'استعمل الحواجز وتجنّب الطلقات':state==='won'?'اكتمل الإخلاء · تم تأمين المرفأ':woods?'خطّ الصمت · غابة الصنوبر':city?'خطّ الصمت · حي المحطّة':'المرفأ · بوابة ٧'
+ if(expedition)expedition.afterFinish(state)
 }
 function silenceDemo(){
  demo=false;demoAt=null;$('menu').classList?.remove('preview');demoNumber++;clearTimeout(demoTimer)
@@ -9100,9 +9168,10 @@ function silenceDemo(){
 // gently round only the loudest peaks before reaching the device.
 function connectOutput(){
  master=ctx.createDynamicsCompressor()
+ if(typeof ColdAudio!=='undefined'){portMix=ctx.createGain();portMix.gain.value=expedition?.prefs.volume??1;portMix.connect(ctx.destination)}
  master.threshold.value=-7;master.knee.value=9;master.attack.value=.002
  master.release.value=.108;master.ratio.value=5
- if(!ctx.createWaveShaper){master.connect(ctx.destination);return}
+ if(!ctx.createWaveShaper){master.connect(portMix||ctx.destination);return}
  let trim=ctx.createGain(),guard=ctx.createWaveShaper(),curve=new Float32Array(8193)
  trim.gain.value=.49
  for(let i=0;i<curve.length;i++){
@@ -9110,7 +9179,7 @@ function connectOutput(){
  curve[i]=level<=.765?x:Math.sign(x)*(.765+.197*Math.tanh((level-.765)/.197))
  }
  guard.curve=curve
- master.connect(trim).connect(guard).connect(ctx.destination)
+ master.connect(trim).connect(guard).connect(portMix||ctx.destination)
 }
 $('listen').onclick=()=>listenTo(false)
 $('listenP').onclick=()=>listenTo(true)
@@ -9188,24 +9257,24 @@ $('grenade').onclick=throwGrenade
 $('pause').onclick=()=>finish('pause');$('reload').onclick=reload
 function focusGun(value){if(value&&inAction())return;if(value)stopCheck();zoom=value;resize();$('zoom').textContent=zoom?'بعّد':'قرّب'}
 $('zoom').onclick=()=>focusGun(!zoom)
-onkeydown=e=>{if(demo&&e.code==='Escape')silenceDemo();if(!run)return;keys[e.code]=true;if(!e.repeat){
+onkeydown=e=>{if(expedition?.key(e))return;if(demo&&e.code==='Escape')silenceDemo();if(!run)return;keys[e.code]=true;if(!e.repeat){
  if(e.code==='KeyQ')changeWeapon()
  if(e.code==='KeyE')useNearby()
  if(e.code==='KeyF')toggleCan()
  if(e.code==='KeyG')throwGrenade()
  if(e.code==='Digit1'||e.code==='Digit2')changeWeapon(e.code==='Digit2')
  }if(e.code==='KeyC'&&!e.repeat)$('crouch').onclick();if(e.code==='KeyR'&&!e.repeat)reload();if(e.code==='KeyP'||e.code==='Escape')finish('pause')}
-onkeyup=e=>keys[e.code]=false
+onkeyup=e=>{if(expedition)expedition.keyup(e);keys[e.code]=false}
 onblur=()=>{cancelEntry();if(demo)silenceDemo();if(run)finish('pause')}
 oncontextmenu=e=>e.preventDefault()
 let last=null,padId=null
-function look(dx,dy){lag=clamp(lag+dy*.00049,-.045,.045);sway=clamp(sway+dx*.00043,-.046,.046);yaw-=dx*(zoom?.00135:.0029);pitch=clamp(pitch-dy*(zoom?.0012:.0026),-.95,.85)}
+function look(dx,dy){if(expedition?.prefs){dx*=expedition.prefs.look;dy*=expedition.prefs.look}lag=clamp(lag+dy*.00049,-.045,.045);sway=clamp(sway+dx*.00043,-.046,.046);yaw-=dx*(zoom?.00135:.0029);pitch=clamp(pitch-dy*(zoom?.0012:.0026),-.95,.85)}
 function stick(e){let a=$('pad').getBoundingClientRect(),x=e.clientX-a.left-a.width/2,y=e.clientY-a.top-a.height/2,n=Math.max(35,Math.hypot(x,y));jx=x/n;jy=-y/n;$('stick').style.transform='translate('+jx*34+'px,'+(-jy*34)+'px)'}
 $('pad').onpointerdown=e=>{padId=e.pointerId;$('pad').setPointerCapture(padId);stick(e)}
 $('fire').onpointerdown=e=>{held=queued=true;$('fire').setPointerCapture(e.pointerId);if(!last)last={x:e.clientX,y:e.clientY,id:e.pointerId}}
-r.domElement.onpointerdown=e=>{if(!run)return;if(e.pointerType==='mouse'){lockView();if(e.button===2)focusGun(true);else held=queued=true}
+r.domElement.onpointerdown=e=>{if(!run||expedition?.busy())return;if(e.pointerType==='mouse'){lockView();if(e.button===2)focusGun(true);else held=queued=true}
 else last={x:e.clientX,y:e.clientY,id:e.pointerId}}
-onpointermove=e=>{if(!run)return;if(e.pointerId===padId)stick(e)
+onpointermove=e=>{if(!run||expedition?.busy())return;if(e.pointerId===padId)stick(e)
 else if(last?.id===e.pointerId){look(e.clientX-last.x,e.clientY-last.y);last.x=e.clientX;last.y=e.clientY}
 else if(e.pointerType==='mouse')look(e.movementX,e.movementY)}
 onpointerup=onpointercancel=e=>{if(e.pointerId===padId){padId=null;jx=jy=0;$('stick').style.transform='';return}
@@ -9225,11 +9294,13 @@ r.domElement.addEventListener?.('webglcontextrestored',()=>{
  $('start').textContent=mode==='pause'?'تابع المهمة':'ابدأ المهمة'
 })
 function simulate(dt){
+ if(expedition&&expedition.beforeStep(dt))return
  clock+=dt;kick*=Math.exp(-18*dt);hurt=Math.max(0,hurt-dt);hit=Math.max(0,hit-dt);flare.intensity*=Math.exp(-7*dt)
  lag*=Math.exp(-10*dt);sway*=Math.exp(-11*dt);roll*=Math.exp(-14*dt);shockAge+=dt;shock*=Math.exp(-5.7*dt)
  move(dt)
  impulseStep(dt)
- c.rotation.set(pitch+climb+shock*(.036*Math.sin(shockAge*52)+.009*Math.sin(shockAge*89)),yaw+driftX+roll*.24+shockSide*shock*.018*Math.sin(shockAge*29),shock*.019*Math.cos(shockAge*43)+roll*.31,'YXZ')
+ const vibration=expedition?.motion??1
+ c.rotation.set(pitch+climb+vibration*shock*(.036*Math.sin(shockAge*52)+.009*Math.sin(shockAge*89)),yaw+driftX+roll*.24*vibration+vibration*shockSide*shock*.018*Math.sin(shockAge*29),vibration*(shock*.019*Math.cos(shockAge*43)+roll*.31),'YXZ')
 
  stepHandling();stepFrags()
  if(!run)return
@@ -9240,31 +9311,34 @@ function simulate(dt){
  for(let b of bits){
  if(b.settled)continue
  b.position.addScaledVector(b.v,dt)
+ if(b.allied){if(clock>=b.allied)s.remove(b);continue}
+ const bed=expedition?expedition.floor(b.position):0
  if(b.shot){
  advanceShot(b,dt);if(!run)break
  }else if(b.spent){
  b.rotation.x+=dt*b.spin;b.rotation.y+=dt*b.spin*.58;b.v.y-=12*dt
- if(b.position.y<.018){
- b.position.y=.018
+ if(b.position.y<bed+.018){
+ b.position.y=bed+.018
  if(!b.bounces)located('casing',b.position,b.enemy?(woods&&b.position.z>142?.051:.09):inside(b.position.z,b.position.x)?.21:.135,.8+rand()*.31)
  if(++b.bounces>=3)s.remove(b)
  b.v.y*=-.36;b.v.x*=.61;b.v.z*=.53;b.spin*=.57
  }
- }else if(b.shard&&b.position.y<.029){
- b.settled=true;b.position.y=.024;b.rotation.set(-Math.PI/2,0,rand()*6.28)
- }else if(b.rubble&&b.position.y<.075){
- b.settled=true;b.position.y=.075;b.v.set(0,0,0)
- }else{b.rotation.x+=dt*9;b.v.y-=15*dt;if(b.position.y<0)s.remove(b)}
+ }else if(b.shard&&b.position.y<bed+.029){
+ b.settled=true;b.position.y=bed+.024;b.rotation.set(-Math.PI/2,0,rand()*6.28)
+ }else if(b.rubble&&b.position.y<bed+.075){
+ b.settled=true;b.position.y=bed+.075;b.v.set(0,0,0)
+ }else{b.rotation.x+=dt*9;b.v.y-=15*dt;if(b.position.y<bed+0)s.remove(b)}
  }
  bits=bits.filter(b=>b.parent);effects(dt)
  if(run&&!city&&!stage&&!bots.length&&wave===1){wave++;notice="الموجة الثانية · أمّن الطريق للبوابة";noticeUntil=clock+1.65;spawn(2,-25);spawn(-2,-33);spawn(.8,-30,false,true)}
- if(run){if(woods)groveMission(dt);else if(city)cityMission(dt);else mission(dt);if(run){raidStep();stressStep(dt);dispatchTick();audioFrame()}}
+ if(run){if(expedition)expedition.step(dt);else if(woods)groveMission(dt);else if(city)cityMission(dt);else mission(dt);if(run&&!expedition?.busy()&&!expedition?.training?.on){raidStep();stressStep(dt);dispatchTick();audioFrame()}}
 }
 function frame(t){
  requestAnimationFrame(frame)
  if(graphicsLost)return
  let elapsed=Math.max(0,(t-prev)/1000);prev=t
  let dt=elapsed>.25?.033:elapsed
+ if(expedition&&expedition.frame(t,dt))return
  if(run){
  if(touch){
  slowTime=dt>.037?slowTime+dt:Math.max(0,slowTime-dt*.35)
@@ -9289,6 +9363,8 @@ function frame(t){
 
 }else if(mode==='intro'){c.rotation.set(-.055,.046,0);c.position.x=.27;if(woods)groveMission(0);else cityMission(0)}
  $('shade').style.boxShadow=hurt?'inset 0 0 16vw rgba(211,30,5,'+hurt+')':pressure>.035?'inset '+(-pressureSide*pressure*11)+'vw 0 16vw rgba(245,191,111,'+pressure*.55+'),inset 0 0 19vw #121619aa':'inset 0 0 18vw #12161988'
- pose(dt);renderCases();drift();halo.position.set(13,10,c.position.z-56);updateFires(dt);animateActors();dome.position.copy(c.position);sunset.position.set(13,10,c.position.z-57)
+ if(expedition?.present(dt))return
+ pose(dt);renderCases();if(!expedition)drift();halo.position.set(13,10,c.position.z-56);updateFires(dt);animateActors();dome.position.copy(c.position);sunset.position.set(13,10,c.position.z-57)
+ if(expedition)expedition.draw(dt)
  renderEcho()}
 requestAnimationFrame(frame)

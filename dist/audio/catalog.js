@@ -13,6 +13,10 @@ const reels=[
  // PCM copies of the original AK microphones, action and reflections.
  {file:'ak37',ext:'wav',size:971564,cues:akTimes,get:()=>akBank,set:b=>akBank=b}
 ]
+if(typeof ColdAudio!=='undefined'){
+ Object.assign(clips,ColdAudio.cues)
+ reels.push({file:'cold38',size:ColdAudio.size,cues:ColdAudio.cues,get:()=>coldBank,set:b=>coldBank=b})
+}
 
 function limitWait(work,ms){
  return new Promise((ok,fail)=>{
@@ -46,7 +50,7 @@ async function readReel(reel,retry){
  const ctrl=typeof AbortController==='function'?new AbortController():null
  const timer=setTimeout(()=>ctrl?.abort(),23000)
  try{
-  const response=await fetch('audio/'+reel.file+'.'+(reel.ext||'mp3')+'?v=37',{cache:retry?'reload':'default',signal:ctrl?.signal})
+  const response=await fetch('audio/'+reel.file+'.'+(reel.ext||'mp3')+(reel.file==='cold38'?'?v=3804':'?v=37'),{cache:retry?'reload':'default',signal:ctrl?.signal})
   if(!response.ok)throw Error('Audio missing')
   const bytes=await response.arrayBuffer()
   if(bytes.byteLength!==reel.size)throw Error('Incomplete download')
