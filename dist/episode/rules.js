@@ -224,7 +224,7 @@ const HavenRules = ((atlas)=>{
  }
  // Two independent, complete records. setItem is atomic for each key in
  // localStorage. A failed write leaves the last valid generation untouched.
- function storage(db,key=SLOT){
+ function storage(db,key=SLOT,validate=valid,format='ECHO.01'){
   let fallback=null,warning=false
   function parse(text){
    if(!text||text.length>3200000)return null
@@ -233,7 +233,7 @@ const HavenRules = ((atlas)=>{
      if(k==='__proto__'||k==='constructor'||k==='prototype')throw Error('Invalid key')
      return x
     })
-    if(v.format!=='ECHO.01'||!Number.isSafeInteger(v.generation)||!Number.isFinite(v.date)||!valid(v.data))return null
+    if(v.format!==format||!Number.isSafeInteger(v.generation)||!Number.isFinite(v.date)||!validate(v.data))return null
     return v
    }catch{return null}
   }
@@ -244,8 +244,8 @@ const HavenRules = ((atlas)=>{
   }
   function read(){return parse(fallback)||records()[0]?.v||null}
   function pack(data,generation=1,tag='manual'){
-   if(!valid(data))throw Error('Invalid campaign checkpoint')
-   return JSON.stringify({format:'ECHO.01',generation,date:Date.now(),tag,data})
+   if(!validate(data))throw Error('Invalid campaign checkpoint')
+   return JSON.stringify({format,generation,date:Date.now(),tag,data})
   }
   function write(s,tag='manual'){
    const list=records(),slot=list.length?1-list[0].slot:0

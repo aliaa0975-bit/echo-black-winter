@@ -12,7 +12,7 @@ const HavenSettings=(()=>{
   switch:'KeyQ',crouch:'KeyC',grenade:'KeyG',can:'KeyF',orders:'KeyV',map:'KeyM',book:'KeyJ',bag:'KeyB',heal:'KeyH',
   photo:'KeyO',compass:'KeyT',pause:'KeyP'}
  const defaults={
-  lang:'ar',dub:'en',hud:'auto',volume:.92,fx:1,speech:1,score:.47,look:1,fov:66,font:1,motion:.88,
+  area:1,climate:'auto',phase:'auto',quiet:false,lang:'ar',dub:'en',hud:'auto',volume:.92,fx:1,speech:1,score:.47,look:1,fov:66,font:1,motion:.88,
   noRing:false,noFlash:false,limit:false,subtitles:true,speakers:true,contrast:false,visual:true,
   hands:true,quality:'auto',tips:true,outlines:true,combat:1,puzzle:1,realism:1,lefty:false,reduced:false
  }
@@ -31,6 +31,7 @@ const HavenSettings=(()=>{
 function havenPersonal(G){
  const R=HavenRules,S=HavenSettings
  G.prefs=S.load(G.db)
+ if(typeof PortDub==='undefined')G.prefs.dub='en'
  G.text=(ar,en)=>G.prefs.lang==='en'?en:ar
  G.local=x=>x?G.text(x[0],x[1]):''
  G.level=R.profile(G.state)

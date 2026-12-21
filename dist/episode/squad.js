@@ -42,19 +42,34 @@ function havenCast(G){
   assistAt=scanAt=civTick=-1;nextCry=-20;nearby=null
  }
  G.extras=()=>[...alive.values(),...guests.values(),...(G.film?.actors||[])]
+ // Never materialise the three returning soldiers on the captain's camera.
+ // Keep clear of the doorway and use reachable points on the same floor.
+ function flankSlot(i,preferred,ignore=null){
+  const free=h=>h&&dist(h,p)>1.28&&Math.abs(G.floor(h)-G.floor(p))<.55&&
+    ![...alive.values(),...guests.values()].some(a=>a!==ignore&&dist(h,a.position)<1.04)
+  if(free(preferred))return preferred
+  for(let ring=0;ring<4;ring++)for(let k=0;k<12;k++){
+   const a=yaw+[-1.25,1.18,-.16][i]+k*2.399963,r=2.5+ring*.8
+   const h={x:p.x+Math.sin(a)*r,z:p.z+Math.cos(a)*r}
+   if(free(h)&&G.within(h.x,h.z,null,.37,false,false)&&G.line(p,other.set(h.x,G.floor(h)+1.4,h.z)))return h
+  }
+  return G.slip({x:p.x+Math.sin(yaw)*3.2,z:p.z+Math.cos(yaw)*3.2},4)||preferred
+ }
  function createMate(q,joined=true){
   let i=R.squad.findIndex(o=>o[1]===q.id)
   if(i<0)return
   const [id]=R.squad[i],member=G.state.roster[id]
   let o=member.at||q.focus
   if(joined&&dist(o,p)>45&&!member.down&&![1,4].includes(G.state.order))o=p
-  const spot=G.slip(o,5,.38)||o
+  let spot=G.slip(o,5,.38)||o
+  if(G.field&&joined)spot=flankSlot(i,!member.at||dist(spot,p)<1.3?p:spot)
   let a=alive.get(id)
   if(!a){
    a=make(id,spot,'raven',i)
    a.ally=member;a.facingTime=0
    alive.set(id,a)
   }
+  if(member.halted)a.halted={...member.halted}
   a.reunited=joined
   a.acting=joined?'':'waiting'
   a.hp=Math.max(1,member.hp)
@@ -249,6 +264,7 @@ function havenCast(G){
   if(dist(a.position,p)<5&&!forced)return false
   const behind=new V(p.x+Math.sin(yaw)*3.54,p.y,p.z+Math.cos(yaw)*3.54)
   let point=G.slip({x:behind.x+(a.member-1)*1.47,z:behind.z},3.54)||G.slip(p,2.17)
+  if(G.field)point=flankSlot(a.member,point,a)
   if(!point)return false
   a.position.set(point.x,G.floor(point),point.z);a.leg=null;a.stillSince=0
   a.velocity=0;a.advance=0
@@ -340,8 +356,9 @@ function havenCast(G){
  }
  function refreshPeople(){
   const st=G.state,q=R.current(st),list=[]
-  if(q&&q.verb==='join'&&dist(p,q)<51)createMate(q,false)
-  if(q&&['rescue','escort'].includes(q.verb)&&(st.escort||dist(p,q)<49)){
+  if(G.field)G.field.residents(list)
+  else if(q&&q.verb==='join'&&dist(p,q)<51)createMate(q,false)
+  if(!G.field&&q&&['rescue','escort'].includes(q.verb)&&(st.escort||dist(p,q)<49)){
    let n=q.verb==='escort'&&G.low!==true?2:1
    for(let i=0;i<n;i++){
     const anchor=st.escort||q.focus
@@ -351,12 +368,12 @@ function havenCast(G){
   const ev=st.direct.event
   if(ev&&['family','treat','repair'].includes(ev.id)&&dist(p,ev)<48)list.push({key:'extra',id:ev.uid,type:'civil',x:ev.x,z:ev.z,n:2})
   const at=A.byId.port
-  if(!st.optional.witness?.done&&dist(p,at)<43){
+  if(!G.field&&!st.optional.witness?.done&&dist(p,at)<43){
    let r=G.story.sidePoint(B.optional.find(o=>o.id==='witness'))
    if(r)list.push({key:'otto',id:'witness',type:'sailor',x:r.x,z:r.z,n:0})
   }
   // Civilian foot traffic changes with service closures, crowding and curfew.
-  if(q&&q.lane>=1&&q.lane!==6&&q.lane!==3&&st.fronts[q.lane]!==3&&dist(p,q)<40&&list.length<2&&!G.low){
+  if(!G.field&&q&&q.lane>=1&&q.lane!==6&&q.lane!==3&&st.fronts[q.lane]!==3&&dist(p,q)<40&&list.length<2&&!G.low){
    let n=q.lane===2||q.lane===4?2:1
    for(let i=0;i<n;i++){
     const k='passer'+i
@@ -408,6 +425,8 @@ function havenCast(G){
       if(!esc.hp){esc.down=true;esc.steps=0;esc.panic=39;G.notice(l('أسرع لإنقاذ المصاب','The escort needs urgent aid'),5,'danger');G.speech.later('m11',null,8)}
      }
     }
+   }else if(G.field&&a.idTag.startsWith('camp/')){
+    G.field.idle(a,dt)
    }else if(a.idTag.startsWith('passer')){
     const q=A.byId[a.location],j=a.member
     let daily=(st.played+j*19)/15

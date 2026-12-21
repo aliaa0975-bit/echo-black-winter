@@ -120,7 +120,7 @@ function havenEffects(G){
   if(G.prefs.noFlash)flare.intensity=0
   if(!snow)return
   const w=G.weather||HavenWar.weather(G.state),u=snow.material.uniforms,t=fireTime
-  snow.visible=w.snow>.01&&!G.shelter(p)&&!G.hideRain(p)
+  snow.visible=w.snow>.01&&!G.shelter(p)&&!(G.bridge(p)&&p.y<-.1)
   if(snow.visible){
    u.drift.value=t;u.wind.value=1.55*w.wind;u.opacity.value=w.snow*.882
    u.size.value=Math.min(1360,renderHeight*pixelScale*.9)

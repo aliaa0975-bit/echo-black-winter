@@ -74,7 +74,7 @@ function portDirector(G){
  const measure=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
  let counter=R.meter(),nextScan=0,threshold=0,contact=0,actual=0,stamp=0,culled=-1,reach=null
  let sampleX=0,sampleZ=0,aimX=0,aimY=0,quiet=0,dryAt=0
- const focal=()=>G.state.escort?A.byId[G.state.escort.to]:R.current(G.state)||A.lanes[G.state.lane][7]
+ const focal=()=>G.field?G.field.site():G.state.escort?A.byId[G.state.escort.to]:R.current(G.state)||A.lanes[G.state.lane][7]
  function notice(key,ar,en){
   const st=G.state
   if(!G.engaged()&&st.roster.daniel.joined&&!st.noPower)G.speech.later(key,null,3,1.37)
@@ -99,6 +99,7 @@ function portDirector(G){
   G.strength=contact
   let current=st.fronts[st.lane]
   let control=actual>=2&&hp<38?3:contact||G.engaged()?2:st.elapsed[st.lane]>6&&clock-quiet>4?(current===3||current===2||current===4?4:1):current
+  if(G.field)control=G.field.control(current,actual,contact)
   if(control!==current){
    st.fronts[st.lane]=control
    if(control===4){
@@ -179,7 +180,7 @@ function portDirector(G){
  // keep directing real clashes along side streets instead of displaying a timer.
  function incident(st,now=false){
   const v=st.direct
-  if(v.event||R.complete(st)||!now&&st.played<v.eventAt)return
+  if(v.event||!G.field&&R.complete(st)||!now&&st.played<v.eventAt)return
   const q=focal()
   if(!st.roster.miller.joined)return
   const e=W.select(st),uid='incident/'+(++v.serial)
@@ -204,6 +205,7 @@ function portDirector(G){
   const st=G.state,v=st.direct,m=v.event
   if(!m)return
   const e=B.incidents.find(e=>e.id===m.id)
+  G.field?.outcome(m,won)
   if(won){
    st.support++;v.completed++;st.services[st.lane]=Math.min(3,st.services[st.lane]+1)
    for(const a of Object.values(st.roster))a.morale=Math.min(1,a.morale+.16)
@@ -267,14 +269,14 @@ function portDirector(G){
  }
  function update(dt){
   const st=G.state,v=st.direct
-  if(G.training?.on||G.busy()||st.over)return
+  if(G.training?.on||G.busy()||st.over||st.field?.peace)return
   clean(st);watchEvent(st,dt)
   if(G.activity&&st.played>4){
    if(!contact&&clock-quiet>4.23&&clock>threshold){
     v.waveAt=Math.min(v.waveAt,st.played+.11)
     threshold=clock+8.6
    }
-   deploy(st)
+   if(!G.field||G.field.canAttack())deploy(st)
    incident(st,!R.current(st)&&v.eventAt>st.played+20)
   }
   if(st.direct.serial&&v.serial%5===0&&!st.ledger['radio/'+v.serial]){

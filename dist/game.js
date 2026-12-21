@@ -1,4 +1,7 @@
 // Black Winter is optional. The standalone training grounds retain V37 rules.
+// The standalone field streams the valley instead of constructing the
+// two out-of-view training maps. The original entry page still builds both.
+const fieldOnly=!!document.documentElement?.hasAttribute?.('data-field')
 let expedition=null,coldBank=null,portMix=null
 const T=THREE,$=id=>document.getElementById(id),V=T.Vector3,rand=Math.random,clamp=T.MathUtils.clamp
 const s=new T.Scene,c=new T.PerspectiveCamera(62,1,.025,110),r=new T.WebGLRenderer({antialias:true}),touch=matchMedia('(any-pointer:coarse)').matches
@@ -2963,6 +2966,7 @@ function takeSupply(a){
 let offer=null
 function showUse(candidate){
  offer=candidate
+ if(expedition?.field)return
  const node=$('use')
  node.hidden=!candidate
  if(!candidate)return
@@ -3662,15 +3666,15 @@ function patrolShadows(){
 }
 const movingShadows=patrolShadows()
 const eyeDir=new V(),actorDelta=new V()
-function animateActors(){
+function animateActors(camera=c){
  visorLight.value=woods?1-duskShift.value:0
  movingShadows.begin()
- if(woods)c.getWorldDirection(eyeDir)
+ if(woods)camera.getWorldDirection(eyeDir)
  for(let {batch} of actorBatches.values())batch.count=0
  for(let a of (expedition?[...bots,...fallen,...expedition.extras()]:[...bots,...fallen])){
  // Stop skinning distant bodies in dense fog. Physics, AI and all
  // off-camera sounds remain active even for patrols behind the player.
- let dist=actorDelta.copy(a.position).sub(c.position).length()
+ let dist=actorDelta.copy(a.position).sub(camera.position).length()
  a.visible=!woods||dist<(expedition?(a.hp>0?62:36):(a.hp>0?34:26))&&actorDelta.dot(eyeDir)>-3.21
  if(expedition?.suppressModel?.(a))a.visible=false
  if(!a.visible)continue
@@ -5432,6 +5436,11 @@ function setup(retry=0,restore=!!retry){
  for(let a of [...dynamic,...bots,...bits,...fallen]){a.skin?.skeleton.dispose();s.remove(a)}
  firedAt=-2
  fallen.length=dynamic.length=bots.length=bits.length=0
+ if(fieldOnly){
+  noticeUntil=ambienceAt=clock=step=next=loading=hurt=hit=kick=pitch=yaw=0
+  hp=100;wave=1;marker.visible=false
+  return
+ }
  for(let [x,z] of [[-2,-7],[-1.25,-15],[1,-28],[-4,-32]])prop(x,z,true)
  for(let [x,z] of [[-4,0],[5,-8],[-5,-16],[4,-25]])prop(x,z,false)
  noticeUntil=ambienceAt=0
@@ -7231,7 +7240,7 @@ function buildWoods(){
  }
  forestMask.needsUpdate=true
 }
-buildWoods();mapPasses()
+if(!fieldOnly){buildWoods();mapPasses()}
 // World-locked rain. One tiled volume follows the camera without turning
 // with the view. Roof heights are rasterized once from the level structures.
 function stormField(){
@@ -7405,7 +7414,7 @@ function stormField(){
  key.value=fireTime;gust.value=.5+.32*Math.sin(.79*fireTime)+.18*Math.sin(1.163*fireTime)
  tint.value.set(s.fog.color.r,s.fog.color.g,s.fog.color.b)
  film.position.set(p.x,.011,p.z)
- if(expedition){film.visible=!expedition.bridge(p)&&!expedition.room(p.x,p.z);veil.visible=!expedition.hideRain(p)}
+ if(expedition){film.visible=(!expedition.field||expedition.weather?.wetness>.12)&&!expedition.bridge(p)&&!expedition.room(p.x,p.z);veil.visible=!expedition.hideRain(p)}
  let lamp=bayLights[0]
  source.value.copy(lamp.position)
  if(lamp.intensity<.37)source.value.y=-30
@@ -7487,7 +7496,7 @@ function slantLight(){
  glint.forceSinglePass=true
  grove.add(new T.Mesh(shaft,glint))
 }
-slantLight()
+if(!fieldOnly)slantLight()
 const pollen=(()=>{
  const count=touch?87:168,dust=new T.BufferGeometry()
  let data=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
@@ -7798,7 +7807,7 @@ function groveMission(dt){
  $('note').textContent=clock<noticeUntil?notice:arrow+task
 }
 
-buildDistrict()
+if(!fieldOnly)buildDistrict()
 for(let f of cityFires)f.group.visible=false
 
 const pendingBlasts=[]
@@ -7955,7 +7964,7 @@ function detonate(pos){
  }
  if(c.position.distanceTo(pos)<3.6&&!shieldedFromBlast(pos,null))damage(25)
 }
-enterWoods()
+if(!fieldOnly)enterWoods()
 function damage(n){
  if(expedition)n=expedition.hit(n)
  if(n>0){expose(.227+.017*n);clip('impactBody',.54,0,.93+fieldNoise()*.11)}
@@ -9000,7 +9009,7 @@ function shoot(due=clock){
  if(expedition)expedition.fired?.(due)
  ray.setFromCamera({x:0,y:0},c)
  let h=ray.intersectObjects([...solid,...dynamic,...bots.filter(a=>!a.surrendered).map(a=>a.body),...fallen.filter(reactive).map(a=>a.body),woods?woodFloor:city?cityFloor:floor],false)[0]
- if(expedition?.horizon?.hitVehicle(ray,h)){if(!rounds)reload();return}
+ if(expedition?.training?.on?expedition.training.strike(ray,h):expedition?.horizon?.hitVehicle(ray,h)){if(!rounds)reload();return}
  suppressNearMiss(h)
  if(h){
  let a=h.object;if(a.fragile){if(a.fragile!=='glass')impact(h);smash(a,h.point,1);if(!rounds)reload();return}impact(h)
@@ -9335,7 +9344,7 @@ function simulate(dt){
 }
 function frame(t){
  requestAnimationFrame(frame)
- if(graphicsLost)return
+ if(graphicsLost||fieldOnly&&!expedition)return
  let elapsed=Math.max(0,(t-prev)/1000);prev=t
  let dt=elapsed>.25?.033:elapsed
  if(expedition&&expedition.frame(t,dt))return
@@ -9351,10 +9360,12 @@ function frame(t){
  for(let i=0;i<steps&&run;i++)simulate(dt/steps)
  $('ammo').textContent=rounds+' / '+reserve()
  $('ammo').setAttribute?.('data-low',String(!loading&&rounds<=Math.ceil(equipped().capacity*.19)))
+ if(!expedition?.field){
  $('weapon').textContent=loading?'تلقيم…':(sidearm?'P19':'AK-47')+(muted()?'  ·  كاتم':'')
  $('swap').textContent=!kit.rifle?'تبديل':sidearm?'AK-47':'مسدس'
  $('pickup').textContent=clock<pickupUntil?pickupText:clock<4.6&&!kit.rifle&&run?touch?'اقترب من السلاح واضغط على اسمه':'اقترب واضغط ⁦E⁩ لالتقاط السلاح':''
  $('muteLabel').textContent=muted()?'فكّ':'كاتم'
+ }
  $('fragCount').textContent=String(kit.grenades)
  $('grenade').setAttribute?.('aria-disabled',String(!kit.grenades))
  $('mute').setAttribute?.('aria-pressed',String(muted()))

@@ -262,10 +262,13 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 #hud:has(#use:not([hidden])) #pickup{max-width:57%}
 @media(max-height:495px){#callSign{letter-spacing:0}#comms{max-width:41%;left:54%;line-height:1.16}}
 @media(max-width:659px) and (orientation:landscape){#comms{flex-direction:column;gap:1px;padding:3px 5px;font-size:12px;max-width:35%;left:55%;align-items:flex-start}#comms i{display:none}}
+#fieldLink{display:inline-block;letter-spacing:0;text-decoration:none;font:600 14px/1.45 Arial,sans-serif;color:var(--gold);border:1px solid #e1b67066;background:#0c161ecc;padding:6px 11px;border-radius:2px;white-space:nowrap}
+#fieldLink:focus-visible,#fieldLink:hover{background:var(--gold);color:#08121a}
+@media(max-height:400px),(max-width:410px){#fieldLink{padding:4px 7px;font-size:12px}#menu small{gap:7px}}
 </style>
 <section id="menu">
 <button id="full" hidden>ملء الشاشة</button>
-<small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V37</span></small>
+<small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V37</span><a id="fieldLink" href="field.html" dir="rtl" lang="ar">ميدان الشتاء الأسود</a></small>
 <h1 id="titleText">صدى</h1>
 <div id="goal" dir="rtl" role="status" aria-live="polite">خطّ الصمت &nbsp;·&nbsp; غابة الصنوبر</div>
 <p class="touch" dir="rtl">تحرّك بالعصا واسحب للتصويب<br>اضغط على اسم الكلاشنكوف لالتقاطه</p>

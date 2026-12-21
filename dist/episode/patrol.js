@@ -202,7 +202,8 @@ function winterPatrol(G){
   for(let a of fallen.slice())if(dist(p,a.position)>53||fallen.length>6&&clock-a.down>7.92)forget(a,true)
   const maxActive=limit()
   if(bots.length>=maxActive&&!force)return
-  const candidates=[...groups().filter(h=>h.lane<=(G.state.lane??7)),...Object.values(G.state.waves)]
+  if(G.state.field?.peace)return
+  const candidates=[...groups().filter(h=>G.field?G.field.patrolAllowed(h):h.lane<=(G.state.lane??7)),...Object.values(G.state.waves)]
    .filter(h=>candidateDistance(h)<60)
    .sort((a,b)=>candidateDistance(a)-candidateDistance(b))
   let budget=force?maxActive:2
@@ -519,7 +520,7 @@ function winterPatrol(G){
  }
  G.hit=n=>{
   lastThreat=clock;lastPain=clock
-  if(clock<G.protectedUntil)return 0
+  if(clock<G.protectedUntil||G.state.field?.peace)return 0
   G.bodyHit?.(n)
   return Math.max(0,Math.round(n))
  }

@@ -31,6 +31,11 @@ function valleyPhysics(G){
    if(a.position===from||a.high||Math.abs(a.position.y-y)>1.6)continue
    if(!keepingSpace(x,z,a.position,from?.x??x,from?.z??z))return false
   }
+  if(G.field&&G.extras)for(let a of G.extras()){
+   if(a.position===from||Math.abs(a.position.y-y)>1.6)continue
+   const distance=(x-a.position.x)**2+(z-a.position.z)**2
+   if(distance<.56**2&&(!from||distance<(from.x-a.position.x)**2+(from.z-a.position.z)**2))return false
+  }
   if(!player&&Math.abs(c.position.y-y-1)<1.73&&!keepingSpace(x,z,c.position,from?.x??x,from?.z??z))return false
   return true
  }

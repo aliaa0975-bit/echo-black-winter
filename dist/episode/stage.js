@@ -13,7 +13,7 @@ function mountainPass(G) {
  G.room=(x,z)=>G.land?.covered({x,z,y:A.gallery(x,z)+.74},true)||false
  G.bridge=p=>A.onBridge(p.x,p.z)
  G.onSoil=p=>A.nearest(p.x,p.z).d>5.72&&!G.room(p.x,p.z)
- G.hideRain=p=>G.bridge(p)&&p.y<-.1||G.weather?.code==="snow"||G.weather?.code==="mist"
+ G.hideRain=p=>G.bridge(p)&&p.y<-.1||G.weather?.code==="clear"||G.weather?.code==="snow"||G.weather?.code==="mist"
  G.natural=()=>origin.z> -280?.79:origin.z< -3330?.32:.072
  function bank(){
   const ambient=tex((q,n)=>{
@@ -83,6 +83,13 @@ function mountainPass(G) {
   skylight.color.setRGB(.47+.32*day,.66+.19*day,.992)
   skylight.groundColor.setRGB(.208+day*.14,.233+day*.085,.27)
   skylight.intensity=1.32+day*.58
+  if(G.field){
+   const nightfall=1-ease(day,.015,.37)
+   s.fog.color.lerp(new T.Color(0x182b42),nightfall)
+   s.background.copy(s.fog.color);hazeTint.value.copy(s.fog.color)
+   sun.intensity*=1-nightfall*.88;skylight.intensity*=1-nightfall*.48
+   sun.color.lerp(new T.Color(0xabcfff),nightfall)
+  }
   for(let [i,o] of mist.entries()){
    let x=Math.sin(i*4.17)*37+Math.cos(i*1.178+t*.217)*2.57
    let z=Math.cos(i*2.165)*34
@@ -146,7 +153,7 @@ function mountainPass(G) {
   }
   if(G.prefs?.noFlash)flash.intensity=0
   for(let gate of L.gates){
-   if(!gate.up&&G.state.done[gate.site.id])gate.up=true
+   if(!gate.up&&(G.field||G.state.done[gate.site.id]))gate.up=true
    if(!gate.up)continue
    gate.bar.rotation.z=Math.min(1.47,gate.bar.rotation.z+dt*1.056)
    if(gate.bar.rotation.z>.47&&!gate.barrier.dead){

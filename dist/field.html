@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar-IQ" dir="rtl" data-field>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#09131b">
+<title>صدى | الشتاء الأسود · ميدان التجارب</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="episode/haven.webp" as="image">
+<link rel="preload" href="episode/changa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="field/field.css">
+</head>
+<body>
+<!-- The same input and Web Audio hooks used by the range. -->
+<div id="menu" hidden>
+  <span id="titleText"></span><span id="goal"></span>
+  <button id="start"></button><button id="campaign"></button><button id="district"></button>
+  <button id="retry"></button><button id="listen"></button><button id="listenP"></button>
+</div>
+<div id="shade"></div>
+<aside id="hud" aria-label="اللعب">
+  <div id="mission">
+    <div id="sector"></div>
+    <div id="objective"></div>
+    <div id="taskBar"><div></div></div>
+    <div id="progress"></div>
+  </div>
+  <div id="bearing" dir="ltr"><span id="needle"></span><span id="meters"></span></div>
+  <div id="hudActions">
+    <button id="pause" aria-label="توقّف">Ⅱ</button>
+    <button id="fieldHub"></button><button id="fieldMap"></button><button id="squad"></button><button id="pack"></button>
+  </div>
+  <div id="vitals"><span id="info"></span><meter min="0" max="100" id="health"></meter></div>
+  <div id="rounds" dir="ltr"><span id="weapon"></span><b id="ammo"></b></div>
+  <div id="aim">+</div><div id="warning" hidden></div>
+  <div id="note" role="status"></div>
+  <div id="comms" hidden role="status"><span id="callSign"></span><span id="message"></span></div>
+  <button id="use" hidden><kbd>E</kbd> <span id="actionText"></span></button>
+  <div id="pickup" role="status"></div>
+  <div id="tools">
+    <button id="crouch">انحنِ</button>
+    <button id="grenade" dir="ltr"><svg viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(20 14 16)"><rect x="6" y="10" width="16" height="19" rx="6"/><path d="M10 10V5h8v5M9 5V2h11l6 12M6 16h16M6 22h16M14 10v19"/></g></svg><span id="fragCount">3</span></button>
+    <button id="mute"><span id="muteLabel">كاتم</span></button>
+  </div>
+  <div id="mobile">
+    <div id="pad"><i id="stick"></i></div>
+    <div id="triggers">
+      <button id="fire">إطلاق</button><button id="reload">تلقيم</button>
+      <button id="swap">تبديل</button><button id="zoom">قرّب</button>
+    </div>
+  </div>
+</aside>
+<main id="shell" data-page="home">
+  <div id="mast">
+    <div class="wordmark" dir="ltr"><svg viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 11v6m5-10v14M12 2v24M17 8v12m5-15v18m5-22v26m5-18v10m5-12v14m5-10v6"/></svg>ECHO</div>
+    <div class="utility">
+      <button id="language" lang="en">EN</button>
+      <button id="full" hidden aria-label="ملء الشاشة"></button>
+    </div>
+  </div>
+  <div id="sheet" tabindex="-1">
+    <div id="content"><div class="boot">جاري تجهيز الميدان…</div></div>
+  </div>
+  <div id="busy" role="status" hidden></div>
+</main>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<noscript>تحتاج اللعبة إلى JavaScript و WebGL.</noscript>
+<script>
+window.addEventListener('error',function bootFailure(e){
+  if(!e.message && e.target?.tagName!=='SCRIPT')return
+  if(!document.querySelector('.boot'))return
+  document.querySelector('.boot').textContent='تعذّر تشغيل اللعبة. تأكّد من دعم WebGL وأعد تحميل الصفحة.'
+},true)
+</script>
+<script src="three.js"></script>
+<script src="rig.js?v=30"></script>
+<script src="episode/atlas.js"></script>
+<script src="episode/sound.js"></script>
+<script src="episode/captions.js"></script>
+<script src="episode/rules.js"></script>
+<script src="episode/briefing.js"></script>
+<script src="episode/director.js"></script>
+<script src="game.js?v=38"></script>
+<script src="episode/harbor.js"></script>
+<script src="episode/architecture.js"></script>
+<script src="episode/land.js"></script>
+<script src="episode/stage.js"></script>
+<script src="episode/fx.js"></script>
+<script src="episode/patrol.js"></script>
+<script src="episode/radio.js"></script>
+<script src="episode/squad.js"></script>
+<script src="episode/settings.js"></script>
+<script src="episode/receiver.js"></script>
+<script src="episode/effects.js"></script>
+<script src="episode/convoy.js"></script>
+<script src="episode/features.js"></script>
+<script src="episode/period.js"></script>
+<script src="field/simulation.js"></script>
+<script src="field/operations.js"></script>
+<script src="field/capture.js"></script>
+<script src="field/training.js"></script>
+<script src="field/panels.js"></script>
+<script src="field/ui.js"></script>
+<script src="field/runtime.js"></script>
+</body>
+</html>

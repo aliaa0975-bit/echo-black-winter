@@ -331,12 +331,12 @@ function buildValley(game){
  }
  let visibleAt={x:-999,z:0,yaw:0,pitch:0}
  const direction=new V(),lightColor=new T.Color()
- function visibility(p,force=false){
-  c.getWorldDirection(direction)
+ function visibility(p,force=false,camera=c){
+  camera.getWorldDirection(direction)
   const k=visibleAt
   if(!force&&Math.abs(k.x-p.x)+Math.abs(k.z-p.z)<2.1&&Math.abs(k.yaw-direction.x)<.19&&Math.abs(k.pitch-direction.z)<.19)return
   k.x=p.x;k.z=p.z;k.yaw=direction.x;k.pitch=direction.z
-  const wide=Math.min(.04,Math.cos(Math.atan(Math.tan(c.fov*PI/360)*Math.max(1,c.aspect))+.376))
+  const wide=Math.min(.04,Math.cos(Math.atan(Math.tan(camera.fov*PI/360)*Math.max(1,camera.aspect))+.376))
   for(let b of batches.values()){
    const m=b.mesh;if(!m||!b.count)continue
    const draw=m.instanceMatrix.array

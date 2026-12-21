@@ -276,7 +276,7 @@ function havenTraffic(G){
   if(type==='train'||type==='second')clip('ep_train',.518,.58,1,.14)
   if(type==='armour'){
    data.duration=220;data.health=Math.ceil(15*G.level.health)
-   G.speech.later('d02',null,6)
+   if(!G.field)G.speech.later('d02',null,6)
   }
   if(type==='truck')clip('ep_horn',.15,-.38,.96)
   if(type==='ambulance'||type==='coach'||type==='relief')clip('ep_horn',.321,.48)
@@ -303,6 +303,7 @@ function havenTraffic(G){
   things.clear();blips.length=0;G.busPoint=null
   offerBike=mobile=null;ride=false;speed=0;nextSteam=nextClock=nextFlag=nextSite=0;nextShot=clock+4
   const st=G.state
+  lastSite=null
   if(!flag)flagArt()
   flag.parent.visible=false
   claim(st.lane,st.fronts[st.lane])
@@ -310,16 +311,19 @@ function havenTraffic(G){
    if(['armour','coach','relief','boat','second','train','truck','ambulance'].includes(id))spawnMotion(id,v,v)
   }
   marker(st.direct.event)
-  if(st.vehicles.bike){let m=st.vehicles.bike;mobile={x:m.x,z:m.z,angle:m.angle}}
+  if(st.vehicles.bike){let m=st.vehicles.bike;mobile={x:m.x,z:m.z,angle:m.angle}
+   if(st.vehicles.riding&&G.field){ride=true;G.hideHands=true}
+  }
  }
  function remember(){
   let st=G.state
   st.vehicles.active=R.copy(Object.fromEntries(things))
   if(mobile)st.vehicles.bike={...mobile}
+  if(G.field)st.vehicles.riding=ride
  }
  function strike(car){
   const o=get('armour'),pos=o.position,st=G.state
-  if(near(pos)>41||G.busy()||clock<nextShot)return
+  if(near(pos)>41||G.busy()||G.state.field?.peace||clock<nextShot)return
   nextShot=clock+6+rand()*5.21
   const side=rand()<.5?-1:1
   let aim=new V(p.x+side*(6.2+rand()*5.38),G.floor(p)+.6,p.z+rand()*8.9-4.2)
@@ -459,13 +463,13 @@ function havenTraffic(G){
   }
   bike(st)
   if(clock>nextSite){
-   let item=B.optional.find(e=>!st.optional[e.id]?.done&&near(A.byId[e.site])<37)
+   let item=!G.field&&B.optional.find(e=>!st.optional[e.id]?.done&&near(A.byId[e.site])<37)
    if(item){
     const a=G.story.sidePoint(item),o=get('letter')
     o.position.set(a.x,G.floor(a),a.z);o.visible=true
    }else if(models.has('letter'))models.get('letter').visible=false
    const q=A.places.filter(k=>k.name&&k.lane<=st.lane).reduce((a,b)=>near(a)<near(b)?a:b)
-   if(lastSite!==q){
+   if(lastSite!==q||G.field&&hue!==st.fronts[q.lane]){
     flag.parent.position.set(q.x+q.side*2.91,G.floor(q),q.z-6.21)
     claim(q.lane,st.fronts[q.lane]);lastSite=q
    }
@@ -482,6 +486,11 @@ function havenTraffic(G){
  function draw(){
   if(ride)G.hideHands=true
  }
- G.horizon={get,send,release,depart,marker,claim,offer,use,drive,update,draw,reset:restore,remember,hitVehicle,things,
+ function park(spot,angle){
+  if(ride||!spot)return false
+  mobile={x:spot.x,z:spot.z,angle};bike(G.state)
+  return true
+ }
+ G.horizon={park,get,send,release,depart,marker,claim,offer,use,drive,update,draw,reset:restore,remember,hitVehicle,things,
   get riding(){return ride},get kmh(){return Math.round(Math.abs(speed)*3.6)}}
 }
