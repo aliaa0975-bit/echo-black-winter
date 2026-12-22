@@ -60,7 +60,8 @@ function dawnStream(G,root,air,types){
     batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
     if(air.shadow&&(m.isMeshPhongMaterial||m.isMeshLambertMaterial||m.isMeshStandardMaterial)){
      batch.receiveShadow=true
-     batch.castShadow=geo!==flint&&geo!==grass&&geo!==fern&&geo!==distantPine
+     batch.castShadow=geo!==flint&&geo!==grass&&geo!==fern&&geo!==distantPine&&!geo.userData.skipShadow
+     if(m.userData.depth)batch.customDepthMaterial=m.userData.depth
     }
     packed.push({batch,n,matrix,tones,membership,limit2:limit*limit,far:geo===distantPine})
     group.add(batch)
@@ -113,7 +114,7 @@ function dawnStream(G,root,air,types){
      tmp.fromArray(arr,i*16)
      s.union(bounds.copy(batch.geometry.boundingSphere).applyMatrix4(tmp))
     }
-    if(far||batch.geometry===leaves||batch.geometry===grass)s.radius+=1
+    if(far||batch.geometry===leaves||batch.geometry===grass||batch.geometry.userData.gust)s.radius+=1
    }
   }
  }

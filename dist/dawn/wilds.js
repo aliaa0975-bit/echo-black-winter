@@ -184,8 +184,8 @@ function dawnWilds(G){
   })
   return m
  }
- const pine=sprays(false),grass=sprays(true),bush=leafGeometry('shrub')
- const fir=needles(G.bio?.twig||cone,.165,G.bio?.32:.235),reed=needles(tuftMap,.17,.21),leaves=needles(woodsMap('shrub'),.056,.3)
+ const pine=G.bio?null:sprays(false),grass=G.bio?.blades.g||sprays(true),bush=leafGeometry('shrub')
+ const fir=needles(cone,.165,.235),reed=G.bio?.blades.m||needles(tuftMap,.17,.21),leaves=needles(woodsMap('shrub'),.056,.3)
  const fern=leafGeometry('bracken'),bracken=needles(woodsMap('bracken'),.046,.263)
  function light(day){
   sunlit.value.set(.263+day*.37,.326+day*.4,.37+day*.26)

@@ -6,7 +6,7 @@ function dawnAtmosphere(G,root){
  const clouds={value:surfaceMap},ready={value:0},ridge={value:0}
  const material=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
-  uniforms:{haze:hazeTint,day:duskShift,grain:{value:surfaceMap},clouds,ready,ridge,time:undergrowthTime,sunDir:w.sun,twilight:w.warm,front:w.storm,weatherDust:w.dust,wind:w.wind,flash:{value:0},aurora:{value:G.map.aurora?1:0}},
+  uniforms:{haze:hazeTint,day:duskShift,grain:{value:G.field||surfaceMap},clouds,ready,ridge,time:undergrowthTime,sunDir:w.sun,twilight:w.warm,front:w.storm,weatherDust:w.dust,wind:w.wind,flash:{value:0},aurora:{value:G.map.aurora?1:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`
@@ -60,6 +60,17 @@ function dawnAtmosphere(G,root){
      trans*=1.-op;
     }
     col=mix(col,col*trans+scatter,smoothstep(.02,.26,d.y)*.69);`:''}
+    ${G.trial?`
+    // Forward scatter and the aureole share a solar direction with the
+    // directional shadow camera, including at the edges of the day.
+    float phase=.083/max(.027,pow(1.73-1.66*glow,1.45));
+    float cover=texture2D(grain,sky*.083+vec2(time*.0005,.13)).r;
+    float atten=(1.-front*.87)*(1.-.35*smoothstep(.4,.82,cover));
+    vec3 sunsetTint=mix(vec3(1.,.825,.614),vec3(1.,.56,.25),twilight);
+    col=mix(col,vec3(.105,.252,.45)*(.42+.58*day),smoothstep(.05,.62,h)*(.18+.56*day)*(1.-front)*(1.-smoothstep(.35,.64,cover)));
+    col+=sunsetTint*atten*day*(phase*.39+pow(glow,83.)*.41+disc*3.61);
+    col+=day*twilight*vec3(.15,.054,.007)*(1.-front)*exp(-h*6.);
+    col*=.87+.15*day;`:''}
     col+=vec3(.36,.51,.76)*flash;
     col=mix(col,haze,weatherDust*.38);
     // Two receding tree lines. Near ridges sink below the observer as the
@@ -141,16 +152,21 @@ function dawnAtmosphere(G,root){
   sky.position.copy(p)
   const height=G.atLookout()?ease(p.y,3,9):0
   ridge.value=height
-  const density=.0142+.016*weather.fog+.013*weather.dust+.011*weather.snow
+  const density=(G.trial?.0097+.011*weather.fog+.004*weather.rain:.0142+.016*weather.fog)+.013*weather.dust+.011*weather.snow
   material.uniforms.flash.value=weather.flash
   layerY.value=G.floor(p)
-  opacity.value=.36+weather.fog*1.17
+  opacity.value=(G.trial?.22:.36)+weather.fog*(G.trial?.87:1.17)
   outdoor.value=indoor?.08:1
   sky.visible=vapour.visible=!G.map.sealed
   s.fog.density=hazeFall.value=T.MathUtils.lerp(density,.0111,height)
   const morning=weather.edge
   s.fog.color.setRGB(.082+.235*day+.049*morning,.13+.251*day+.014*morning,.176+.229*day)
   s.fog.color.multiplyScalar(1-.31*weather.storm+.66*weather.flash)
+  if(G.trial){
+   const tint=(1-weather.storm)*morning
+   s.fog.color.setRGB(.041+.221*day+.084*tint,.079+.236*day+.028*tint,.133+.217*day-.016*tint)
+   s.fog.color.multiplyScalar(1-.34*weather.storm+.78*weather.flash)
+  }
   if(weather.dust)s.fog.color.lerp(dust,weather.dust*.78)
   if(weather.ash)s.fog.color.lerp(ash,weather.ash*.81)
   if(G.map.sealed)s.fog.color.setHex(0x1b292c)
@@ -162,6 +178,12 @@ function dawnAtmosphere(G,root){
    sun.target.position.set(sx,y+1,sz)
    const side=weather.sun>0?1:-1
    sun.position.set(sx+side*27*w.sun.value.x,y+14+20*Math.abs(w.sun.value.y),sz+side*27*w.sun.value.z)
+   if(G.trial){
+    const a=w.sun.value
+    const height=Math.max(.18,Math.abs(a.y))
+    sun.target.position.set(sx,y+3.,sz)
+    sun.position.set(sx+39*side*a.x,y+3.+39*height,sz+39*side*a.z)
+   }
    sun.shadow.needsUpdate=true
   }
   if(shadow&&clock>at&&(bots.length||G.actors?.some(a=>a.position.distanceTo(p)<16))){
@@ -177,6 +199,18 @@ function dawnAtmosphere(G,root){
   skylight.color.setRGB(.59,.75,.97);skylight.groundColor.setHex(0x776f64)
   skylight.intensity=(1.19+.72*day)*(1-.19*brightness)
   skylight.intensity+=weather.flash*2.1
+  if(G.trial){
+   // Diffuse skylight remains blue under the trees. Only the direct
+   // component is blocked by the alpha-tested canopy above the player.
+   const lowSun=1-EchoGround.fade(.12,.82,Math.abs(weather.sun))
+   const cloud=weather.storm*.64+weather.front*.19
+   const warming=day*lowSun*(1.-cloud*.78)
+   sun.color.setRGB(.48+day*.52,.695+.264*day-.256*warming,1.-.118*day-.438*warming)
+   sun.intensity=(.82+day*(4.1+2.49*lowSun))*(1.-.51*brightness)*(1.-cloud)+weather.flash*6.
+   skylight.color.setRGB(.526+.102*cloud,.724+.103*cloud,.991)
+   skylight.groundColor.setRGB(.18,.159,.115)
+   skylight.intensity=(.645+day*(.789+.595*cloud))*(1.-.24*brightness)+weather.flash*3.2
+  }
   if(G.map.sealed){sun.intensity=.16;skylight.intensity=.67}
   rangeClimate.value.set(weather.rain,weather.snow,weather.fog,weather.wind)
  }

@@ -4,14 +4,15 @@ function dawnForest(G){
  const p=c.position
  let active=true
  function arrival(){
-  G.travel(-31,680)
-  yaw=0;pitch=-.082;c.rotation.set(pitch,yaw,0,'YXZ')
+  G.travel(-64,686)
+  G.data.atmosphere={at:G.data.activeTime,hour:7.06,weather:116}
+  yaw=-1.17;pitch=-.093;c.rotation.set(pitch,yaw,0,'YXZ')
   G.refreshClimate(G.data.activeTime);G.world.draw()
  }
  function skip(){active=false}
  G.forestStart=()=>{
   if(G.started){
-   G.restore({...G.route.fresh(),x:-31,z:680,yaw:0,feet:0})
+   G.restore({...G.route.fresh(),x:-64,z:686,yaw:-1.17,feet:0})
   }
   G.resetSlots();G.started=true;skip();arrival()
   Object.assign(kit,{rifle:true,ak:180,pistol:48,grenades:3})
@@ -39,7 +40,7 @@ function dawnForest(G){
   }
  }
  G.forestPanel=panel=>{
-  const skies=[['أول الفجر',5.69,31],['شمس الصبح',8.12,114],['مطر غزير',10.11,26],['الغروب',17.48,319],['ضوء القمر',21.71,81]]
+  const skies=[['أول الفجر',5.69,31],['شمس الصبح',8.12,114],['مطر غزير',10.11,26],['الغروب',17.48,319],['ضوء القمر',21.71,113]]
   panel(`<div class="forestWeather" dir="rtl"><small>ECHO　/　FOREST</small><h2>أجواء الغابة</h2>
    <p>دقّة الرسم <bdi dir="ltr">${G.displayReadout().current}</bdi></p>
    <div>${skies.map(([name],i)=>'<button data-light="'+i+'">'+name+'</button>').join('')}</div>

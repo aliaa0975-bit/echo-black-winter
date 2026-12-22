@@ -3,7 +3,20 @@ https://polyhaven.com/license · https://creativecommons.org/publicdomain/zero/1
 Local WebP encoding. Low uses 512px images. Large retains 4K mud detail.
 muddy_tracks includes Diffuse, OpenGL normal and packed AO, roughness, metallic.
 
+https://polyhaven.com/a/cement_bag (geometry only, retextured as a field sandbag)
+https://polyhaven.com/a/cotton_jersey
+https://polyhaven.com/a/wooden_military_crate
+https://polyhaven.com/a/barrel_03
+https://polyhaven.com/a/medical_box
+https://polyhaven.com/a/ammo_box
+https://polyhaven.com/a/nettle_plant
+https://polyhaven.com/a/weed_plant_02
 https://polyhaven.com/a/brown_leather
+https://polyhaven.com/a/brown_mud_leaves_01
+https://polyhaven.com/a/forest_leaves_04
+For the forest trial the three soil sets use OpenGL normals and packed
+ambient occlusion, roughness and displacement from scans (RGB). Ground
+albedo is 768px on Low/Medium, 2K on High and 4K for Ultra/Cinematic PC.
 https://polyhaven.com/a/coast_sand_rocks_02
 https://polyhaven.com/a/corrugated_iron_03
 https://polyhaven.com/a/denim_fabric_03
@@ -27,6 +40,9 @@ Forest trial. Poly Haven CC0 1.0 scanned and modelled assets.
 https://polyhaven.com/a/rock_moss_set_01
 https://polyhaven.com/a/fern_02
 https://polyhaven.com/a/fir_tree_01
+https://polyhaven.com/a/fir_sapling_medium
+Derived twig clusters retain local orientation and occlusion. Sprig and
+canopy atlases are rendered by tools/forest-bake.cpp from the glTF meshes.
 https://polyhaven.com/a/pine_roots
 https://polyhaven.com/a/tree_stump_01
 https://polyhaven.com/a/dead_tree_trunk_02

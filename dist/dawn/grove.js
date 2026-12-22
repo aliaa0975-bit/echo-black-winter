@@ -2,11 +2,11 @@
 // and UVs use fixed-point quantisation. Normals use signed unit bytes.
 const EchoGrove=(()=>{
  const path='dawn/grove/'
- const requested=new URLSearchParams(location.search).get('forest')==='1'
- const mobile=touch||/Android|iPhone|iPad/.test(navigator.userAgent)
+ const requested=typeof location!=='undefined'&&new URLSearchParams(location.search).get('forest')==='1'
+ const mobile=touch||/Android|iPhone|iPad/.test(globalThis.navigator?.userAgent||'')
  const library={}
  async function prepare(){
-  const file=path+(mobile?'forest-mobile.bin':'forest.bin')
+  const file=path+(mobile?'forest-mobile.bin':'forest.bin')+'?v=64'
   let response=await fetch(file)
   if(!response.ok)throw Error('Forest geometry '+response.status)
   const bytes=await response.arrayBuffer(),size=new DataView(bytes).getUint32(0,true)
@@ -89,9 +89,43 @@ function dawnGrove(G){
     gneiss:near*2.7,bracken:near*.63,frond:near*.62,heath:near*1.14,tuft:near*.55,scrap:near*.48}
   geo[key].userData.range=range[key]
  }
- const twig=texture('twigs')
+ const sacking=new T.MeshStandardMaterial({map:G.texture('cotton_jersey'),roughness:.87,metalness:0,color:0x948572,side:T.DoubleSide})
+ sacking.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{moist:G.sky.wet,frost:G.sky.snow,weathering:{value:G.field}})
+  shader.vertexShader='varying vec3 clothPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   clothPos=(instanceMatrix*vec4(position,1.)).xyz;`)
+  shader.fragmentShader='varying vec3 clothPos; uniform sampler2D weathering;uniform float moist,frost;\n'+shader.fragmentShader
+   .replace('#include <map_fragment>',`
+   vec2 clothUV=clothPos.xz+vec2(.44*clothPos.y,clothPos.y);
+   float mottled=texture2D(weathering,clothUV*.42).r;
+   vec3 thread=texture2D(map,clothUV*2.1).rgb;
+   vec3 hemp=mix(vec3(.74,.68,.48),vec3(.39,.43,.31),mottled);
+   diffuseColor.rgb*=hemp*(.54+thread)*(.43+.57*smoothstep(.0,.25,clothPos.y))*(1.-.28*moist);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.76,.8),frost*.58);`)
+ }
+ mats.sack=mats.bagFar=sacking
+ for(const key of ['supply','stove','medic','case']){
+  const finish=material(key,0xd9d6c9)
+  if(!low&&!mobile){finish.roughnessMap=finish.metalnessMap=texture(key+'-r',true);finish.metalness=.93}
+  else if(key!=='supply'){finish.metalness=.24;finish.roughness=.75}
+  mats[key]=finish
+  geo[key].userData.range=key==='stove'?66:near
+ }
+ mats.dock=material('dock',0xabb673,.061,false)
+ mats.nettle=material('nettle',0xbbc59c,.062,false)
+ geo.dock.userData.range=near*.78;geo.nettle.userData.range=near*.68
+ const links={sack:'bagFar',supply:'supplyFar',slate:'granite',gneiss:'schist',stump:'post',snag:'timber'}
+ for(const [key,coarse] of Object.entries(links)){
+  const edge={sack:.91,supply:1.14,slate:1.12,gneiss:1.12,stump:.76,snag:.9}[key]*near
+  const g=geo[key];g.userData.range=edge
+  geo[coarse].userData.beyond=edge;geo[coarse].userData.range=94
+  mats[coarse]=mats[key]
+ }
+ const conifers=dawnCanopy(G,geo,mats,texture,near)
  function close(draw,key,x,y,z,w,h,d,a,tilt=0,roll=0,shade=1){
   draw(geo[key],mats[key],x,y,z,w,h,d,a,tilt,roll,shade)
+  if(links[key])draw(geo[links[key]],mats[key],x,y,z,w,h,d,a,tilt,roll,shade)
  }
  // The trial is a crop of the existing forest. Add fallen timber, fresh
  // growth and deadwood with one deterministic seed per tree. No asset
@@ -117,9 +151,32 @@ function dawnGrove(G){
   close(draw,'scrap',x+.66,.007,z-.23,1.13,1.11,1.24,-angle)
  }
  function roadside(draw,x,z,a,w,n){
+  if(n%4===0)close(draw,'nettle',x-.44,-.017,z-.6,w*2.13,w*1.98,w*2.18,-a)
+  if(n%3===1)close(draw,'dock',x-.27,-.01,z+.17,w*2.42,w*2.1,w*2.54,a)
   if(n%4===1)close(draw,'frond',x+.31,-.018,z,w*1.35,w*1.48,w*1.3,a)
   if(n%2===0)close(draw,'tuft',x,-.012,z,w*2.3,w*2.2,w*2.3,a)
   if(n%19===0)close(draw,'gneiss',x+.73,-.036,z-.39,.16*w,.14,.17*w,a)
  }
- return {geo,mats,near,tree,roadside,twig,close}
+ function wall(draw,x,z,w,h){
+  // Staggered courses with independent wrinkles. A common footprint
+  // keeps the barricade aligned with the existing cover node.
+  for(let n=0;n<4;n++){
+   const count=Math.max(3,Math.round(w/.81))+(n%2)
+   const span=w/count
+   for(let j=0;j<count;j++){
+    const noise=EchoGround.hash(71+n*7+j,z,311)
+    const turn=(noise-.5)*.18+(n%2?Math.PI:0)
+    close(draw,'sack',x+(j+.5-count/2)*span,h*n/4-.018,z+.067*(noise-.5),
+     1.97-n*.052,h*1.59,span*1.53,Math.PI*.5+turn,0,.044*(noise-.5),.84+.34*noise)
+   }
+  }
+ }
+ function camp(draw,x,z){
+  close(draw,'stove',x,0,z,1.13,.937,1.13,.89)
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)
+   close(draw,'supply',x+3,.603*i,z-2+(j-.5)*.778,1.638,1.327,1.51,(.5-i)*.026+j*.016)
+  close(draw,'medic',x+2.7,1.204,z-1.75,1.32,1.34,1.32,.24)
+  close(draw,'case',x+3.58,1.205,z-2.04,1.54,1.48,1.56,1.39)
+ }
+ return {geo,mats,near,tree,wall,camp,roadside,close,...conifers}
 }

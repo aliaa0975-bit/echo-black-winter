@@ -71,7 +71,7 @@ function dawnMaterials(G){
  G.texture=(name,color=true)=>{
   if(library.has(name))return library.get(name)
   const base='dawn/materials/'
-  const path=base+(size<2?'low/':size>2&&name==='muddy_tracks'?'large/':'')+name+'.webp'
+  const path=base+(size<2?'low/':size>2&&!G.device.mobile&&['muddy_tracks','brown_mud_leaves_01','forest_leaves_04'].includes(name)?'large/':'')+name+'.webp'
   const map=loader.load(path)
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.anisotropy=Math.min(r.capabilities.getMaxAnisotropy(),[1,2,4,8,16][size])
@@ -94,6 +94,7 @@ function dawnMaterials(G){
 function dawnGround(G,root,soil,road,pathMap,detail,config){
  const h=EchoGround.make(config.height,config.plots)
  const p=c.position,w=G.sky,hi=G.prefs.textures>=2
+ function commonMaterial(){
  const mud=G.texture(config.path),nor=G.texture(config.normal,false)
  const arm=config.arm?G.texture(config.arm,false):null
  const secondary=G.texture(config.second),beach=G.texture(config.shore)
@@ -159,6 +160,9 @@ function dawnGround(G,root,soil,road,pathMap,detail,config){
     `)
  }
  earth.customProgramCacheKey=()=>JSON.stringify([G.index,hi,'ground'])
+ return earth
+ }
+ const earth=G.trial?dawnDuff(G,pathMap):commonMaterial()
  const sections=new Map(),index=[],step=2,count=32
  for(let i=0;i<count;i++)for(let j=0;j<count;j++){
   const a=i*33+j

@@ -4,10 +4,11 @@ function dawnWorld(G){
  const R=G.route,p=c.position,root=new T.Group(),tiles=new Map(),size=64
  s.add(root)
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
+ if(G.trial)G.field=dawnField()
  const air=dawnAtmosphere(G,root)
  const architecture=dawnBuildings(G),industry=dawnIndustry(G,architecture),smokes=dawnPlumes(G,root)
  const bio=G.trial?(G.bio=dawnGrove(G)):null
- if(bio)pine.userData.beyond=bio.near
+ if(bio){pine.userData.beyond=bio.near;pine.userData.range=bio.cap}
  const wild=dawnWilds(G),{pine:leaves,grass,fern,fir,reed,bracken,bush}=wild
  const bark=new T.MeshLambertMaterial({map:woodsMap('bark'),color:0x897d70})
  const deckPaint=paint(0x767771)
@@ -133,6 +134,12 @@ function dawnWorld(G){
   }
   function pile(x,z,h=1.1,w=3){
    obstacle(x,h/2,z,w,h,.94,wood,'wood',true)
+   if(bio){
+    bio.wall(draw,x,z,w,h)
+    // Consume the original placement draws to retain all later sites.
+    for(let i=0;i<16;i++)rng()
+    return
+   }
    for(let n=0;n<4;n++)for(let a of [-1,1])draw(sack,cloth,x+a*w*.238,h*(.125+n*.25),z+.049*Math.sin(n+x),w*.631,.403,1.09,rng()*.12,0,0,.8+rng()*.4)
   }
   const kit={draw,section,put,blockAt,obstacle,roofs,props,lights,shadow,label,flint,stone,steel,red,slate,blue,
@@ -316,6 +323,12 @@ function dawnWorld(G){
   }
   for(let {x,z} of camps)if(owns(x,z)){
    props.push({type:'crate',x:x+4.73,y:.52,z:z-3.78,w:1.04,h:1.04,thick:.88})
+   if(bio){
+    bio.camp(draw,x,z)
+    obstacle(x,.44,z,.71,.88,.71,steel,'steel')
+    obstacle(x+3,.62,z-2,2,1.24,1.6,wood,'wood',true)
+    continue
+   }
    draw(round,red,x,.44,z,.73,.88,.73)
    for(let n=0;n<3;n++)draw(round,steel,x,.12+.34*n,z,.77,.07,.77)
    obstacle(x,.44,z,.71,.88,.71,steel,'steel')
@@ -492,26 +505,32 @@ function dawnWorld(G){
     if(bio)bio.tree(kit,x,z,w,h,angle,t)
     draw(pine,bark,x,-.12,z,w,h,w,angle)
     const span=Math.min(13.4,h*(.72+.23*detail()))
-    draw(leaves,fir,x,.39+rng()*.94,z,span,h*.994,span,angle,0,0,.73+rng()*.47)
+    const lift=.39+rng()*.94,tone=.73+rng()*.47
+    if(bio)bio.large(draw,x,z,h,span,angle,tone,t)
+    else draw(leaves,fir,x,lift,z,span,h*.994,span,angle,0,0,tone)
     obstacle(x,3,z,w,6,w,bark,'wood')
-    shadow(x+1.6,z-1.3,2.4,6.68,-.77)
+    if(!bio||!air.shadow)shadow(x+1.6,z-1.3,2.4,6.68,-.77)
     if(t%3===1){
      const width=1.42+detail()*2.78
      const u=x+Math.sin(angle)*1.53,v=z+Math.cos(angle)*1.53
-     draw(leaves,fir,u,-.12,v,width,width,width,angle+1.87,0,0,.93)
+     if(bio)bio.small(draw,u,v,width,angle+1.87,.96,1.32)
+     else draw(leaves,fir,u,-.12,v,width,width,width,angle+1.87,0,0,.93)
      thickets.push({x:u,z:v,r:width*.234,h:width*.88})
-     for(let a of [angle,angle+2,angle+4]){
+     if(!bio)for(let a of [angle,angle+2,angle+4]){
       draw(round,bark,x+.36*Math.cos(a),.21,z+.36*Math.sin(a),w*.4,1.25,w*.39,-a,0,1.03)
      }
     }
    }
    for(let n=0;n<4;n++){
     let a=angle+n*1.57,v=1.1+rng()*.9
-    draw(n?grass:fern,n?reed:bracken,x+Math.sin(a)*v,-.04,z+Math.cos(a)*v,v,v,v,a)
+    const u=x+Math.sin(a)*v,wz=z+Math.cos(a)*v
+    if(bio&&!n)bio.close(draw,'bracken',u,-.011,wz,v,v,v,a)
+    else draw(n?grass:fern,n?reed:bracken,u,bio?-.012:-.04,wz,v,v,v,a)
    }
    if(t%5===0){
     let u=detail()*.75+.52
-    draw(bush,wild.leaves,x+.72,.06,z-.63,1.35*u,u*1.26,u*1.35,angle)
+    if(bio)bio.close(draw,'heath',x+.72,-.064,z-.63,u,u,u,angle)
+    else draw(bush,wild.leaves,x+.72,.06,z-.63,1.35*u,u*1.26,u*1.35,angle)
     thickets.push({x:x+.72,z:z-.63,r:u*.69,h:u*1.24})
    }
    for(let n=0;n<4;n++)draw(flint,stone,x+rng()*3,.024,z-rng()*3,.22,.14,.26,rng()*6)
@@ -528,13 +547,18 @@ function dawnWorld(G){
     draw(grass,reed,u,-.024,v,w*1.62,w*(b<.5?.91:.53),w*1.58,angle+j,0,0,.81+detail()*.45)
    }
    if(bio)bio.roadside(draw,x,z,angle,.81+.71*b,k)
-   if(b>.885)draw(fern,bracken,x,0,z,.97,.65,.97,angle)
+   if(b>.885){
+    if(bio)bio.close(draw,'frond',x,-.021,z,1.2,.91,1.15,angle)
+    else draw(fern,bracken,x,0,z,.97,.65,.97,angle)
+   }
    if(k%4===1)draw(flint,stone,x,.024,z,.16+detail()*.27,.075,.22,angle)
    if(b<.077&&z>110&&Math.abs(x)>4.7&&clear(x,z,12)){
     const h=1.61+2.38*detail()
-    if(bio)bio.close(draw,'trunk',x,-.034,z,.141,h/18.5,.141,angle)
-    draw(pine,bark,x,0,z,.109,h,.109,angle)
-    draw(leaves,fir,x,-.19,z,1.34*h,h,1.34*h,angle,0,0,1.06)
+    if(bio)bio.small(draw,x,z,h,angle,1.06,1.27)
+    else{
+     draw(pine,bark,x,0,z,.109,h,.109,angle)
+     draw(leaves,fir,x,-.19,z,1.34*h,h,1.34*h,angle,0,0,1.06)
+    }
     thickets.push({x,z,r:h*.29,h:h*.81})
     shadow(x,z,2.11,2.32,0)
    }
@@ -577,7 +601,7 @@ function dawnWorld(G){
     if(!tiles.has(id))tiles.set(id,tile(i,j))
    }
   }
-  if(Math.hypot(p.x-lastX,p.z-lastZ)<6&&!G.props.reload)return
+  if(Math.hypot(p.x-lastX,p.z-lastZ)<(bio?2.12:6)&&!G.props.reload)return
   lastX=p.x;lastZ=p.z
   pipeline.compact(tiles.values())
   roofs=[];covers=[];visibility.clear();solid.length=0;coverPlants.length=0

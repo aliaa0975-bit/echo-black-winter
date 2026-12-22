@@ -46,6 +46,7 @@ function dawnLens(G){
   }))
   m.frustumCulled=false;return m
  }
+ const volume=dawnScatter(G,uniforms,quad,type)
  const stabilize=temporal?quad(`
    void main(){
     vec3 f=getColor(st);
@@ -67,6 +68,7 @@ function dawnLens(G){
    }`):null
  const samples=[0,2,4,6,8][Q]
  const output=quad(`
+   ${volume?.combine||""}
    float aoPair(vec2 xy, float depth, float scale){
     float a=depth-distanceAt(st+xy);
     float b=depth-distanceAt(st-xy);
@@ -83,7 +85,15 @@ function dawnLens(G){
     vec3 muted=mix(vec3(l),x,.93);
     vec3 shadow=mix(vec3(.91,.983,1.06),vec3(1.04,.997,.946),smoothstep(.019,.28,l));
     x=muted*shadow;
-    x=pow(x+vec3(.0018,.0021,.0024),vec3(1.063))*1.19;
+    ${G.trial?`
+    // Hue-preserving filmic shoulder in linear light. Reserve headroom
+    // for sun glints and fire without flattening the bark in shade.
+    float gamma=mix(1.061,1.185,lum);
+    x=pow(x+vec3(.0023,.0031,.0042),vec3(gamma));
+    x*=mix(1.46,1.745,lum);
+    vec3 curve=x*(1.93*x+.58)/(x*(1.91*x+.91)+.52);
+    vec3 gradeToe=vec3(.0019,.0034,.0042);
+    return curve+gradeToe;`:'x=pow(x+vec3(.0018,.0021,.0024),vec3(1.063))*1.19;'}
     return x*(1.26+.15*x)/(1.16+.55*x+.07*x*x);
    }
    void main(){
@@ -133,7 +143,7 @@ function dawnLens(G){
       }
      }
     }`:''}
-    ${Q>1?`if(beam>.01){
+    ${volume?'col+=shafts(depth);':Q>1?`if(beam>.01){
      vec2 gap=sunUV.xy-st;
      float radial=max(0.,1.-dot(gap,gap)*2.);
      float spread=0.;
@@ -176,6 +186,7 @@ function dawnLens(G){
   r.setRenderTarget(target)
   r.render(s,c)
   uniforms.src.value=target.texture
+  volume?.render(width,height)
   if(temporal){
    const delta=Math.abs(rotation.dot(c.quaternion))
    const accept=warm&&delta>.997&&pos.distanceToSquared(c.position)<.89&&clock-lastFrame<.24&&clock>=lastFrame
