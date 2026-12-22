@@ -72,7 +72,7 @@ function dawnHandling(G){
    near=G.world.obstructed(p,yaw,pitch,reach)
   }
   const combat=danger?1:0
-  adrenaline=smooth(adrenaline,Math.max(combat,speed*.74,(100-hp)*.008),danger?4.9:1.1,dt)
+  adrenaline=smooth(adrenaline,Math.max(combat,speed*.74,(100-hp)*.008,1-G.state.body.stamina),danger?4.9:1.1,dt)
   wall=smooth(wall,near&&!busy?1:0,near?10:15,dt)
   moving=smooth(moving,speed,12,dt)
   side=smooth(side,lateral,8,dt)

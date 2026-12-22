@@ -121,3 +121,66 @@ function dawnIntro(G){
  }
  return {get active(){return active},direct,skip:finishFilm,camp}
 }
+
+// The last radio call is played inside the saved destination. Advancing
+// the camera does not advance the active-play or combat timers.
+function dawnFinale(G){
+ const R=G.route,end=R.all.at(-1),p=c.position
+ const saved=p.clone(),view=c.quaternion.clone(),first=G.index===1
+ const o=G.map,film=G.film,group=new T.Group()
+ const exit=first?{x:0,z:-773}:end
+ let t=0,active=true,call=0
+ s.add(group)
+ G.showHud(false);$('hud').style.display='none';$('dawnFilm').hidden=false
+ G.touchInput.reset();G.hideHands=true
+ keys={};held=queued=false;jx=jy=0;focusGun(false)
+ const den=first?G.horizon.get('coach'):null
+ const helper=G.actor(exit.x+2,exit.z-5,'raven',2)
+ helper.gesture=true;helper.rotation.y=.39
+ helper.activity=(h,i)=>{
+  const f=ease(t,.26,1.13)-ease(t,3.85,4.57)
+  h.position.set(i?.208:-.246,i?.11+.435*f:.22,.28-(i?.214*f:0))
+  h.rotation.set(.22+i*f*.57,.31,.23)
+ }
+ const radio=box(0,0,0,.074,.172,.079,0x313731,helper.hands[1])
+ cyl(.013,.16,0,.009,.19,.009,iron,radio)
+ const cues=first?['دانيال  ·  آخر سيارة عبرت. تلقّينا تأكيد من الضفّة.','مورغان  ·  توقيع الضابط على الورقة… هذا مات قبل الشتاء.','إيلينا  ·  دور على الشاحنة الثامنة. أنتظرك عند المنارة.']:o.endingLines
+ const loc=exit
+ function direct(dt){
+  t+=dt
+  const above=(x,z)=>G.floor({x,z,y:0})
+  const x=loc.x,z=loc.z,v=above(x,z)
+  const shot=t<4.7?0:t<9.2?1:2
+  if(call<=shot){clip(['receiver','fabric','radioYes1'][shot],.52);call=shot+1}
+  helper.talking=shot===0?.83:0
+  walk(helper,Math.min(.05,dt))
+  if(first){
+   den.visible=t<5
+   den.position.set(-1.6,0,z+10-t*5.5);den.rotation.y=0
+  }
+  if(shot===0){
+   p.set(x+4.5-.49*t,v+2.05-.156*t,z+.31*t-.64)
+   c.lookAt(x+1.21,v+1.29,z-5)
+  }else if(shot===1){
+   p.set(x+2.6,v+1.76,z-3.35-.094*(t-4.7))
+   c.lookAt(x+2,v+1.45,z-5)
+  }else{
+   const u=ease(t,9.2,15)
+   p.set(x+4+3*u,v+2.28+6*u,z+4+4*u);c.lookAt(x,v+1.55,z-15)
+  }
+  G.world.load()
+  $('dawnLine').textContent=cues[shot]
+  if(t>15.1)skip()
+ }
+ function skip(){
+  if(!active)return
+  active=false;G.removeActor(helper);group.removeFromParent()
+  if(den)den.visible=false
+  $('dawnFilm').hidden=true
+  p.copy(saved);c.quaternion.copy(view)
+  G.world.load()
+  finish('won')
+ }
+ G.film={get active(){return active},direct,skip,camp:film.camp,ending:true}
+ direct(0)
+}

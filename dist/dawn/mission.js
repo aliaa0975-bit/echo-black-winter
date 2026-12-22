@@ -1,7 +1,7 @@
 function dawnMission(G){
- const R=DawnRoute,p=c.position,W=G.world
+ const R=G.route,p=c.position,W=G.world
  const dist=q=>Math.hypot(p.x-q.x,p.z-q.z)
- const storeKey='echo.dawn.1.',clampTime=()=>performance.now()/1000
+ const storeKey=EchoCampaign.chapterKey(G.index),clampTime=()=>performance.now()/1000
  let lastSave=-60,action=null,helper=null,previous=0,watch=0,memory=null,saveError=false
  let near=null,lead=null,lookTime=0,exitTimer=0,threat=null
  const boxes=['a','b']
@@ -13,8 +13,8 @@ function dawnMission(G){
   return list.filter(d=>R.valid(d)).sort((a,b)=>b.seq-a.seq)[0]
  }
  G.read=latest
- G.save=()=>{
-  if(!G.started||G.film?.active||hp<=0||!run)return false
+ G.save=(paused=false)=>{
+  if(!G.started||G.film?.active||hp<=0||(!run&&!(paused&&mode==='pause')))return false
   rememberKit()
   const d=G.data
   Object.assign(d,{x:p.x,z:p.z,yaw,hp,feet:G.feet,loadout:savedKit,seq:(d.seq||0)+1})
@@ -50,9 +50,19 @@ function dawnMission(G){
  G.restore=d=>{
   G.data=d;savedKit=d.loadout;setup(0,true)
   woods=city=true;wave=2
-  action=near=null;G.battleHint='';lookTime=0;G.resetPatrol()
-  G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=-.02
+  action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset()
+  G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=-.02
   G.placeFriend()
+ }
+ G.locomotion=(dt,f,l)=>{
+  const body=G.state.body
+  const walk=keys.ShiftLeft||keys.ShiftRight
+  const exert=pace>.71&&!crouched&&!zoom&&!walk
+  const slope=clamp((G.floor({x:p.x-Math.sin(yaw)*f,z:p.z-Math.cos(yaw)*f,y:G.feet})-G.feet),-.27,.42)
+  body.stamina=clamp(body.stamina+dt*(exert?-.021*(1+.46*slope):.105),0,1)
+  const goal=(walk?.57:1)*(1-.126*Math.pow(1-body.stamina,3))*(1-.49*slope)*(1-.096*G.weather.settled)
+  G.stride=(G.stride??goal)+(goal-(G.stride??goal))*(1-Math.exp(-dt*10))
+  return G.stride
  }
  G.translate=(dx,dz)=>{
   const x=p.x,z=p.z
@@ -110,6 +120,7 @@ function dawnMission(G){
   }
   if(q.kind==='escort'){d.follower=d.friend=null;G.placeFriend()}
   if(q.kind==='cross'&&!d.route)d.route=G.feet<0?'ممر الصيانة':'سطح الجسر'
+  G.award(q,d)
   supplies(q)
   d.selected=q.key
   G.message(q.story,7);clip('receiver',.33)
@@ -118,7 +129,7 @@ function dawnMission(G){
   if(q.id==='gateB'){G.openGate();if(d.activeTime<R.minimum)G.message('فتحت الطريق. القافلة بعدَها بالطريق. ساعد العائلات خلال تقدّمها.',7)}
   if(q.id==='road')G.alarm()
   G.save()
-  if(q.id==='letter'){finish('won');return}
+  if(q===R.all.at(-1)){G.season.finish(d);G.conclude();return}
  }
  function shortcut(q){
   const d=G.data
@@ -126,6 +137,7 @@ function dawnMission(G){
   if(!d.opened[q.id]){
    if(!q.far){G.message('القفل من الجهة المقابلة',3);return}
    d.opened[q.id]=true
+   if(Object.keys(d.opened).length===3)G.unlock('passages')
    clip('cCatch',.58);G.message('انفتح '+q.name+' بالاتجاهين. '+({shaft:'وصلت الفرقة للغرب. راح تصد موجة عنك.',drain:'سلك المسعفون الممر. قلّت قوة الحاجز.',lift:'أخذنا عربة الخشب. راح يتأخر الاحتياط.'}[q.id]),5);G.save()
    return
   }
@@ -244,18 +256,18 @@ function dawnMission(G){
   }
   let target=G.target()
   lead=target
-  if(target?.kind==='look'&&G.feet===0&&(p.z<76||Math.abs(p.x-29)>2.5))lead={x:29,z:98}
+  if(target?.kind==='look'&&!G.atLookout()&&(p.z<76||Math.abs(p.x-29)>2.5))lead={x:29,z:98}
   if(target?.kind==='cross'){
    if(p.z>41&&Math.abs(p.x)>7)lead={x:0,z:62}
    else if(p.z<61)lead={x:G.feet<0?4:-1.5,z:-62}
   }
-  if(target?.kind==='look'&&G.feet>7.6)lead={x:0,z:0}
+  if(target?.kind==='look'&&G.atLookout()&&G.feet>7.6)lead={x:0,z:0}
   const guard=bots.filter(a=>a.station?.q===target&&!a.reinf).sort((a,b)=>dist(a.position)-dist(b.position))[0]
   threat=null
   if(guard&&['clear','rescue'].includes(target?.kind)&&dist(target)<26)threat=guard
   if(d.battle)threat=bots.filter(a=>a.reinf).sort((a,b)=>dist(a.position)-dist(b.position))[0]
   if(threat)lead=threat.position
-  if(G.feet>0&&target?.kind!=='look')lead={x:29,z:99}
+  if(G.atLookout()&&target?.kind!=='look')lead={x:29,z:99}
   if(lead)G.compass(target,lead,!!threat,helper?dist(helper.position):0,lookTime)
  }
  G.timerStart=()=>{watch=previous=clampTime()}

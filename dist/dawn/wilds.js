@@ -98,10 +98,10 @@ function dawnWilds(G){
  function needles(map,wind,cut){
   const m=new T.ShaderMaterial({
    uniforms:{time:undergrowthTime,haze:hazeTint,fog:hazeFall,leaf:{value:map},
-    wind:{value:wind},clipLevel:{value:cut},sunlit,heat},
+    gust:G.sky.wind,deposit:G.sky.snow,sand:G.sky.dust,wind:{value:wind},clipLevel:{value:cut},sunlit,heat},
    side:T.DoubleSide,vertexColors:true,
    vertexShader:`
-    uniform float time,wind,fog;
+    uniform float time,wind,fog,gust;
     uniform vec3 sunlit,heat;
     varying vec3 light;
     varying vec2 at;
@@ -110,9 +110,12 @@ function dawnWilds(G){
      vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
      vec3 base=instanceMatrix[3].xyz;
      float phase=base.x*.41+base.z*.32+time*1.61+position.y*3.2;
-     w.xz+=wind*position.y*position.y*vec2(1.,.51)*(sin(phase)+.42*sin(2.31*phase+time*.76));
+     w.xz+=gust*wind*position.y*position.y*vec2(1.,.51)*(sin(phase)+.42*sin(2.31*phase+time*.76));
      vec3 view=cameraPosition-w;
      float d=length(view);rangeToEye=d;
+     float flex=1.-smoothstep(.12,.97,length(view.xz));
+     w.xz-=normalize(view.xz+vec2(.002,.001))*flex*min(.5,position.y*.69);
+     w.y-=flex*.32*position.y;
      float depth=-(viewMatrix*vec4(w,1.)).z;
      air=1.-exp(-depth*depth*fog*fog);
      float lightward=dot((w-base).xz,vec2(.54,-.81));
@@ -127,7 +130,7 @@ function dawnWilds(G){
     }`,
    fragmentShader:`
     uniform sampler2D leaf;
-    uniform float clipLevel;
+    uniform float clipLevel,deposit,sand;
     uniform vec3 haze;
     varying vec3 light;
     varying vec2 at;
@@ -136,6 +139,9 @@ function dawnWilds(G){
      vec4 sampleLeaf=texture2D(leaf,at);
      if(sampleLeaf.a<clipLevel||rangeToEye<.47)discard;
      vec3 wet=sampleLeaf.rgb*light;
+     float top=smoothstep(.16,.76,at.y+.29*sampleLeaf.g);
+     wet=mix(wet,light*vec3(.75,.83,.88),deposit*top*.92);
+     wet=mix(wet,light*vec3(.41,.28,.16),.34*sand);
      wet=mix(wet,vec3(dot(wet,vec3(.26,.62,.12))),.24);
      gl_FragColor=vec4(mix(wet,haze,air),1.);
      #include <colorspace_fragment>

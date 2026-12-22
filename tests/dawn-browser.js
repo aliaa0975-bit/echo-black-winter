@@ -50,9 +50,10 @@
  for(let q of R.all.slice(1,-2)){
   if(q.id==='cross'){
    clearWave()
+   // Allow the fully fatigued return journey and uphill ramp, still require both exits.
    for(let [x,y] of [[-1.5,0],[4,-3.2]]){
-    check(walkRoute(x,68,0,560)===y&&c.position.z< -70,'Outbound '+x)
-    check(walkRoute(x,-68,Math.PI,560)===y&&c.position.z>70,'Return '+x)
+    check(walkRoute(x,68,0,670)===y&&c.position.z< -70,'Outbound '+x)
+    check(walkRoute(x,-68,Math.PI,670)===y&&c.position.z>70,'Return '+x)
    }
   }
   visit(q)
@@ -62,5 +63,8 @@
  // Boundary fixture only. Do not use this as measured completion time.
  G.data.activeTime=R.minimum
  visit(R.byId.evac);visit(R.byId.letter)
+ check(G.film.active&&G.season.cleared[1],'Outro or unlock missing')
+ G.film.direct(4);G.film.direct(4);G.film.direct(9)
+ check(!G.film.active&&mode==='won','Ending has no exit')
  return {mode,main:Object.keys(G.data.done).length,extra:G.data.support}
 }

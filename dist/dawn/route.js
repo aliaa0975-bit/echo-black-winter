@@ -130,7 +130,7 @@ const DawnRoute=(()=>{
    !['done','alarms','defeated','opened','used'].every(k=>d[k]&&typeof d[k]==='object'))return false
   if(!Number.isSafeInteger(d.support)||d.support<0||d.walked<0||d.meds<0||d.meds>6)return false
   if(d.seq!==undefined&&(!Number.isSafeInteger(d.seq)||d.seq<0))return false
-  if(d.feet!==undefined&&(!Number.isFinite(d.feet)||d.feet< -3.21||d.feet>8.01))return false
+  if(d.feet!==undefined&&(!Number.isFinite(d.feet)||d.feet< -7||d.feet>32))return false
   if(d.friend&&(!Array.isArray(d.friend)||d.friend.length!==2||!d.friend.every(Number.isFinite)))return false
   if(d.battle){
    const b=d.battle

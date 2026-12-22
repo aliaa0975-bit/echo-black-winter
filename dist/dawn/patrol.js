@@ -1,5 +1,5 @@
 function dawnPatrol(G){
- const R=DawnRoute,p=c.position,W=G.world
+ const R=G.route,p=c.position,W=G.world
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
  const allies=[],stations=W.camps.map(({x,z,q})=>({x,z,q,id:q.id,n:q.unit}))
  let lastNoise=-30,nextTalk=4,nextStream=0,lastFoe=-30
@@ -21,7 +21,7 @@ function dawnPatrol(G){
   list.splice(i,1);a.skin?.skeleton.dispose();s.remove(a)
  }
  G.removeActor=a=>remove(a,allies)
- function free(x,z,y=0){
+ function free(x,z,y=G.floor({x,z,y:0})){
   return W.clear(x,z,y)&&bots.every(a=>dist(a.position,{x,z})>.9)&&Math.hypot(p.x-x,p.z-z)>2
  }
  function nearby(x,z){
@@ -106,6 +106,12 @@ function dawnPatrol(G){
     Q[tail++]=n;from[n]=k
    }
   }
+  if(best===C){
+   // A close dead end can require taking a step away from the target.
+   // Try an open neighbour, then release the plan if completely boxed in.
+   if(tail>1)best=Q[1+(a.watch||0)%Math.min(4,tail-1)]
+   else{a.bound=a.coverPoint=a.cover=null;a.nextRoutine=a.nextSearch=a.stanceAt=0;return [u.x,u.z]}
+  }
   while(from[best]!==C)best=from[best]
   a.hop={x:X(best),z:Z(best),tx:x,tz:z};a.seek=clock+.69
   return [a.hop.x,a.hop.z]
@@ -173,7 +179,7 @@ function dawnPatrol(G){
  G.fired=()=>noise(p,'shot',quietShot?(sidearm?7:10):sidearm?41:55)
  G.hearStep=effort=>{
   if(effort<.1)return
-  const echo=G.shelter(p)||G.bridge(p)?1.16:1
+  const echo=G.shelter(p)||G.bridge(p)?1.16:1-.16*G.weather.storm
   noise(waiting.copy(p).setY(G.feet+.22),'step',(crouched?2.05:4.9+effort*7.6)*echo)
  }
  G.impactNoise=where=>noise(where,'impact',9)
@@ -211,7 +217,7 @@ function dawnPatrol(G){
   a.lastScan=clock;a.scanAt=clock+.108+.013*a.voice
   const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead
   const facing=((p.x-v.x)*Math.sin(heading)+(p.z-v.z)*Math.cos(heading))/Math.max(.01,d)
-  const range=Tactics.visibleRange(facing,a.alert,crouched,pace)
+  const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
   const obscured=d<range?W.concealment(v,p):0
   const sight=(d<range*(1-obscured*(a.alert?.31:.58))||d<1.9)&&observes(a)
   if(sight){

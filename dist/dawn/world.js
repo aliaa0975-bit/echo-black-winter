@@ -1,7 +1,7 @@
 // A continuous valley. Only the neighbourhood of the player is resident.
 // Static instances are batched separately from the bullet/collision proxies.
 function dawnWorld(G){
- const R=DawnRoute,p=c.position,root=new T.Group(),tiles=new Map(),size=64
+ const R=G.route,p=c.position,root=new T.Group(),tiles=new Map(),size=64
  s.add(root)
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
  const air=dawnAtmosphere(G,root)
@@ -14,7 +14,7 @@ function dawnWorld(G){
  const steel=paint(0x536069),red=paint(0x9b402c),roof=paint(0x434f51),cloth=new T.MeshLambertMaterial({color:0x827153,side:T.DoubleSide})
  const chalk=new T.MeshBasicMaterial({color:0xffcd71}),light=new T.MeshBasicMaterial({color:0xffdc94})
  const slate=masonry('broken_wall',2,1,0x938a7e),blue=masonry('blue_plaster_weathered',1,1,0xa8afb4)
- const mud=woodsMap('trail'),soil=woodsMap('needles'),nor=woodsMap('nor',false),road=photo('worn_asphalt')
+ const soil=woodsMap('needles'),nor=woodsMap('nor',false),road=street.map
  const map=tex((q,n)=>{
   q.fillStyle='black';q.fillRect(0,0,n,n)
   q.scale(n/1600,n/2000);q.translate(800,1000)
@@ -34,33 +34,21 @@ function dawnWorld(G){
   for(let z=-100;z>=-860;z-=100)stroke({x:-430,z},{x:430,z},7)
  },2048)
  map.flipY=false;map.colorSpace=T.NoColorSpace
- const earth=new T.MeshPhongMaterial({map:soil,normalMap:nor,normalScale:new T.Vector2(.83,.83),specular:0x292927,shininess:21})
- earth.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{mud:{value:mud},paths:{value:map},tar:{value:road}})
-  shader.vertexShader='varying vec3 place;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplace=(modelMatrix*vec4(position,1.)).xyz;')
-  shader.fragmentShader='varying vec3 place; uniform sampler2D mud, paths, tar;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-    vec2 site=place.xz;
-    vec3 base=texture2D(map,site*.139).rgb;
-    vec3 wet=texture2D(mud,site*.22).rgb;
-    float noise=texture2D(mud,site*.019).r;
-    float path=texture2D(paths,site/vec2(1600.,2000.)+.5+(noise-.36)*.003).r;
-    float street=1.-smoothstep(-85.,-48.,site.y);
-    vec3 tarred=texture2D(tar,site*.125).rgb;
-    // Ruts, worn patches and rain-darkened soil at three spatial scales.
-    vec3 grit=texture2D(mud,site*.74).rgb;
-    float streak=smoothstep(.16,.77,grit.r+noise*.7);
-    float rim=1.-smoothstep(.48,1.,abs(abs(site.x)-2.2));
-    wet*=.85+.34*streak-.21*rim;
-    wet=mix(wet,vec3(.09,.127,.141),.54*smoothstep(.34,.51,noise+.17*wet.r));
-    vec3 pathColor=mix(wet*vec3(.68,.61,.54),tarred*.57,street);
-    diffuseColor.rgb*=mix(mix(base*.69,wet*.54,noise),pathColor,smoothstep(.08,.85,path));
-    diffuseColor.rgb=mix(diffuseColor.rgb,tarred*(.72+.18*streak),street*.76);
-    diffuseColor.rgb*=.7+noise*.83;
-   `).replace('#include <normal_fragment_maps>',`
-    vec3 n=texture2D(normalMap,site*.17).xyz*2.-1.;
-    normal=normalize(normal+mat3(viewMatrix)*vec3(n.x,0.,n.y)*.47);
-   `)
- }
+ const village=[[103,563],[149,551],[154,582],[109,591],[-122,451],[-126,487],[186,411],[145,432],[29,389],[-34,382],[-22,636],[-72,662],[-137,323],[-177,300],[431,541],[394,547]]
+ const farms=[[-237,661],[211,499],[-365,314],[324,695]]
+ const foundry=[[236,290],[-262,-607]]
+ const plots=[...R.all,...R.calls,...R.cuts,...R.cuts.map(a=>({x:a.exit[0],z:a.exit[1]})),
+  ...village.map(([x,z])=>({x,z,r:11})),...farms.map(([x,z])=>({x,z,r:42})),
+  ...foundry.map(([x,z])=>({x,z,r:26})),{x:0,z:920,r:32}]
+ const terrain=dawnGround(G,root,soil,road,map,grain,{
+  height:EchoGround.island,plots,
+  hole:(x,z)=>Math.abs(z)<40||x>2&&x<6&&Math.abs(z)<60,
+  path:'muddy_tracks',normal:'muddy_tracks-normal',arm:'muddy_tracks-arm',second:'sparse_grass',shore:'coast_sand_rocks_02',
+  road:'(1.-smoothstep(-99.,-58.,site.y))*(1.-smoothstep(435.,470.,abs(site.x)))*(.68+.32*path)',
+  coast:'smoothstep(632.,671.,abs(site.x)+grit.r*11.)',
+  cover:'smoothstep(.42,.75,grit.r*.8+small.b*.43)'
+ })
+ const earth=terrain.earth
  // Cut a trench in both banks for the under-deck ramps.
  const ground=new T.PlaneGeometry(1,1);ground.rotateX(-Math.PI/2)
  const slabs=[]
@@ -68,12 +56,9 @@ function dawnWorld(G){
   const a=mesh(ground,x,y,z,w,1,d,material,root);a.earth=material===earth;a.receiveShadow=air.shadow;slabs.push(a)
   return a
  }
- for(const k of [-1,1]){
-  bank(0,k*535,1600,950)
-  bank(-399,k*50,802,20);bank(403,k*50,794,20)
- }
  const water=dawnRiver(root,nor,woodsMap('lichen'))
  bank(0,0,1600,80,-5.7,water)
+ for(const side of [-1,1])bank(side*758,0,218,2020,-1.49,water)
  const deck=bank(-1,0,14,80,0,deckPaint);deck.coverKind='steel'
  bank(4,0,3.8,72,-3.2,footway)
  for(let k of [-1,1]){
@@ -90,7 +75,7 @@ function dawnWorld(G){
   if(q.x>=2&&q.x<=6&&z<=60&& (z>=40||q.y<0))return -3.2*clamp((60-z)/24,0,1)
   if(Math.abs(q.x-29)<=2.5&&q.z>=76&&q.z<=98)return 8*(98-q.z)/22
   if(Math.abs(q.x-29)<=5&&q.z>=64&&q.z<=76)return 8
-  return 0
+  return terrain.height(q.x,q.z)
  }
  const signs=new Map()
  function label(text){
@@ -122,10 +107,12 @@ function dawnWorld(G){
   let seed=(Math.imul(i,115927)^Math.imul(j,79939)^90237)>>>0
   const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const owns=(x,z)=>x>=X&&x<X+size&&z>=Z&&z<Z+size
+  let grounded=false
   function draw(geo,m,x,y,z,w,h,d,turn=0,tilt=0,roll=0,shade=1){
    if(typeof m==='number')m=mats[m]??=new T.MeshLambertMaterial({color:m})
    let key=geo.id+'_'+m.id,b=batches.get(key)
    if(!b)batches.set(key,b={geo,m,list:[]})
+   if(grounded)y+=terrain.height(x,z)
    decor.position.set(x,y,z);decor.rotation.set(tilt,turn,roll,'YXZ');decor.scale.set(w,h,d);decor.updateMatrix()
    b.list.push([decor.matrix.clone(),shade])
   }
@@ -134,6 +121,7 @@ function dawnWorld(G){
   }
   function obstacle(x,y,z,w,h,d,m,kind='stone',cover=false){
    const a=new T.Mesh(cube,m)
+   if(grounded)y+=terrain.height(x,z)
    a.position.set(x,y,z);a.scale.set(w,h,d);a.updateMatrixWorld()
    a.coverKind=kind;walls.push(a)
    if(y-h/2<.24&&z*z>1600)shadow(x,z,1.58*w+1.24,1.77*d+1.26)
@@ -514,7 +502,7 @@ function dawnWorld(G){
   // Keep trees, apartment blocks and road furniture out of scripted spaces.
   const clear=(x,z,rad)=>sites.every(q=>Math.hypot(x-q.x,z-q.z)>rad)&&cuts.every(q=>Math.hypot(x-q.x,z-q.z)>8)
   // A second ring of abandoned houses, beyond the three occupied rooms.
-  for(let [x,z] of [[103,563],[149,551],[154,582],[109,591],[-122,451],[-126,487],[186,411],[145,432],[29,389],[-34,382],[-22,636],[-72,662],[-137,323],[-177,300],[431,541],[394,547]]){
+  for(let [x,z] of village){
    if(owns(x,z))building(x,z,x%2?'ruin':'house',true)
   }
   if(Z< -100){
@@ -541,9 +529,11 @@ function dawnWorld(G){
     }
    }
   }
+  grounded=true
   for(let t=0;t<86;t++){
    const x=X+rng()*size,z=Z+rng()*size
-   if((z>38&&z<72&&Math.abs(x-z*.41)<9)||Math.abs(z)<46||Math.abs(x)<8||z< -90&&Math.abs(x)<440||z>887&&Math.abs(x)<12||!clear(x,z,20)||
+   if((z>38&&z<72&&Math.abs(x-z*.41)<9)||Math.abs(z)<46||Math.abs(x)<8||z< -90&&Math.abs(x)<440||z>887&&Math.abs(x)<12||!clear(x,z,20)||Math.abs(x)>652||
+    farms.some(([u,v])=>Math.abs(u-x)<30&&Math.abs(v-z)<30)||foundry.some(([u,v])=>Math.abs(u-x)<20&&Math.abs(v-z)<20)||
     Math.abs(x-29)<8&&z<104&&z>62)continue
    let w=.36+rng()*.42,h=7+rng()*12,angle=rng()*6.28
    if(t<9){
@@ -603,7 +593,7 @@ function dawnWorld(G){
     batch.setMatrixAt(index,matrix)
     if(v!==1)batch.setColorAt(index,tint.setScalar(v))
    }
-   if(air.shadow&&(m.isMeshPhongMaterial||m.isMeshLambertMaterial)){
+   if(air.shadow&&(m.isMeshPhongMaterial||m.isMeshLambertMaterial||m.isMeshStandardMaterial)){
     batch.receiveShadow=true
     batch.castShadow=geo!==flint&&geo!==grass&&geo!==fern
    }
@@ -623,16 +613,17 @@ function dawnWorld(G){
  // Dense shrubs partly break up a silhouette, especially while crouched.
  // They never block bullets. Trunks and stone use hard collision separately.
  function concealment(observer,subject){
-  if(subject.y>2.1||subject.y<0)return 0
+  const height=subject.y-floor(subject)
+  if(height>2.1||height<0)return 0
   const dx=observer.x-subject.x,dz=observer.z-subject.z,span=dx*dx+dz*dz
   if(span<4)return 0
   let hidden=0
   for(const b of coverPlants){
    const x=b.x-subject.x,z=b.z-subject.z
-   if(x*x+z*z>21||b.h<subject.y-.44)continue
+   if(x*x+z*z>21||b.h<height-.44)continue
    const t=clamp((x*dx+z*dz)/span,0,1)
    const gap=Math.hypot(dx*t-x,dz*t-z)
-   if(gap<b.r)hidden=Math.max(hidden,(1-gap/b.r)*clamp((b.h-subject.y+.44)*1.23,0,1))
+   if(gap<b.r)hidden=Math.max(hidden,(1-gap/b.r)*clamp((b.h-height+.44)*1.23,0,1))
   }
   return hidden
  }
@@ -673,7 +664,7 @@ function dawnWorld(G){
    if(batch.instanceColor)batch.instanceColor.needsUpdate=true
   }
   roofs=[];covers=[];grid.clear();solid.length=0;coverPlants.length=0
-  solid.push(...slabs)
+  solid.push(...slabs);terrain.load()
   for(const t of tiles.values()){
    roofs.push(...t.roofs)
    for(const b of t.thickets)if((b.x-p.x)**2+(b.z-p.z)**2<156)coverPlants.push(b)
@@ -738,14 +729,33 @@ function dawnWorld(G){
   load();s.updateMatrixWorld(true)
  }
  function draw(){
-  const t=fireTime,day=clamp(G.data.activeTime/2900+(.12-ease(p.z,780,917)*.12),0,1)
+  const t=fireTime,day=G.weather.day
   undergrowthTime.value=t;duskShift.value=day
   wild.light(day);air.update(day,t,room(p.x,p.z)||bridge(p)&&p.y<0)
  }
  G.floor=floor;G.bridge=bridge;G.room=room
+ G.atLookout=()=>p.z>=63&&p.z<=98&&Math.abs(p.x-29)<=5.2&&G.feet>.01
  G.shelter=q=>room(q.x,q.z)||bridge(q)&&q.y<0
  G.hideRain=G.shelter
  G.natural=()=>clamp((p.z+65)/160,0,1)
  G.onSoil=q=>q.z>150||q.z>60&&Math.abs(q.x)>5
- G.world={root,clear,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
+ function surface(u){
+  if(G.props?.isBrokenGlass(u))return 'glass'
+  if(bridge(u))return u.y<-.24?'wood':'metal'
+  if(G.atLookout()&&Math.abs(u.x-29)<5||room(u.x,u.z)&&u.z<895)return 'wood'
+  if(Math.abs(u.x)>653)return Math.abs(u.x)>679?'water':'sand'
+  if(G.onSoil(u))return G.weather.ground>.25?'mud':'soil'
+  return 'stone'
+ }
+ function emitters(){
+  const list=[]
+  const add=(x,y,z,type)=>{if(Math.hypot(p.x-x,p.z-z)<46)list.push({x,y,z,type})}
+  if(Math.abs(p.z)<64)add(p.x,-4,clamp(p.z,-36,36),'water')
+  if(Math.abs(p.x)>644)add(Math.sign(p.x)*686,-1,p.z,'sea')
+  for(const [x,z] of foundry)add(x+5,3,z,'factory')
+  add(-3,2,913,'drip')
+  for(const q of sites)if(q.site==='mill')add(q.x-1,1,q.z,'motor')
+  return list.slice(0,3)
+ }
+ G.world={root,terrain,clear,surface,emitters,occluded:screened,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
 }

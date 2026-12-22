@@ -1,0 +1,137 @@
+// Device settings, completion history and individual chapter checkpoints have
+// separate lifetimes. Replaying a chapter never removes an unlock or a badge.
+const EchoCampaign=(()=>{
+ const key='echo.dawn.season.v1',prefsKey='echo.dawn.settings.v2'
+ const chapterKey=id=>'echo.dawn.'+id+'.'
+ const labels=['Low','Medium','High','Ultra','Cinematic']
+ const levels=['textures','shadows','lighting','vegetation','weather']
+ const presets=[
+  [0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[3,3,3,3,3],[4,4,4,4,4]
+ ]
+ const awards={
+  tracks:'أثر القافلة',passages:'كل الدروب مفتوحة',quiet:'دون بلاغ واحد في الغابة',
+  below:'تحت الفولاذ',above:'فوق النهر',escort:'كتف بكتف',duty:'نداءات البلدة',
+  field:'خمسة كيلومترات',record:'أرشيف كامل',ending:'نهاية الشتاء الأسود'
+ }
+ const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
+ function options(db,base,mobile){
+  let old={},out={...base}
+  try{old=JSON.parse(db.getItem(prefsKey))||{}}catch{}
+  const n=base.quality==='lite'?0:base.quality==='fine'?3:mobile?1:2
+  const preset=Number.isInteger(old.preset)?clamp(old.preset,0,4):n
+  Object.assign(out,{preset,adaptive:old.adaptive!==false,grade:old.grade!==false})
+  for(const [i,k] of levels.entries())out[k]=Number.isInteger(old[k])?clamp(old[k],0,4):presets[preset][i]
+  for(const [k,a,b,v] of [['look',.3,2.2,1],['lift',10,30,19],['fov',49,91,66],['fx',0,1,1],['volume',0,1,.92],
+    ['motion',0,1,.88],['score',0,1,.42],['speech',0,1,1]]){
+   const x=Number.isFinite(old[k])?old[k]:out[k]
+   out[k]=clamp(Number.isFinite(x)?x:v,a,b)
+  }
+  for(const k of ['noFlash','reduced','contrast','lefty','hands','subtitles'])if(typeof old[k]==='boolean')out[k]=old[k]
+  return out
+ }
+ function setLevel(preset,o){
+  o.preset=preset
+  for(const [i,k] of levels.entries())o[k]=presets[preset][i]
+ }
+ const names=[
+  ['الجزيرة الحديدية','Iron Island'],['الجحيم الأخضر','Green Hell'],['الرمال المحترقة','Burning Sands'],
+  ['الموت الأبيض','White Death'],['المدينة الساقطة','Fallen City'],['المستنقع المظلم','Dark Swamp'],
+  ['أرض الرماد','Ashland'],['المنطقة الصناعية','Industrial Zone'],['الميناء الغارق','Sunken Harbor'],
+  ['وادي العمالقة','Valley of Giants'],['مدينة منتصف الليل','Midnight City'],['الصفر المطلق','Absolute Zero'],
+  ['المملكة المنسية','Forgotten Kingdom'],['العالم السفلي','Underground'],['الحصن الأخير','The Last Fortress']
+ ]
+ function season(db,maps,requested){
+  let state={},saved=true
+  try{state=JSON.parse(db.getItem(key))||{}}catch{}
+  const medals={},cleared={}
+  for(const id of Object.keys(awards))if(state.medals?.[id]===true)medals[id]=true
+  for(let id=1;id<=maps.length;id++){
+   const q=state.cleared?.[id]
+   if(!q||!Number.isSafeInteger(q.runs)||q.runs<1||!Number.isFinite(q.time)||q.time<0)break
+   cleared[id]={runs:q.runs,time:q.time}
+  }
+  const store=()=>{try{db.setItem(key,JSON.stringify({cleared,medals,current}));saved=true}catch{saved=false}}
+  function available(id){
+   return Number.isInteger(id)&&id>0&&id<=maps.length&&(id===1||!!cleared[id-1])
+  }
+  // Episode one was playable before the archive was introduced.
+  if(!cleared[1])for(const slot of ['a','b'])try{
+   const d=JSON.parse(db.getItem(chapterKey(1)+slot))
+   if(maps[0].route.valid(d)&&d.done.letter&&d.activeTime>=maps[0].route.minimum&&maps[0].route.all.every(q=>d.done[q.id]))
+    cleared[1]={runs:1,time:d.activeTime}
+  }catch{}
+  let current=available(requested)?requested:available(state.current)?state.current:1
+  const map=maps[current-1]
+  if(state.current!==current)store()
+  function earn(id){
+   if(!awards[id]||medals[id])return false
+   medals[id]=true;store();return awards[id]
+  }
+  function finish(d){
+   if(!map.route.valid(d)||!map.route.all.every(q=>d.done[q.id])||d.activeTime<map.route.minimum)return false
+   const q=cleared[current]
+   cleared[current]={runs:(q?.runs||0)+1,time:Math.min(q?.time??Infinity,d.activeTime)}
+   if(current===15)earn('ending')
+   store();return true
+  }
+  return {current,map,maps,cleared,medals,earn,available,finish,get saved(){return saved}}
+ }
+ return {chapterKey,options,labels,presets,levels,awards,setLevel,season,names,key,prefsKey}
+})()
+if(typeof module!=='undefined'&&module.exports)module.exports=EchoCampaign
+
+function echoCampaign(G){
+ const db={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}
+ const first={id:1,title:'قبل الفجر',location:'غابة الصنوبر',route:DawnRoute,terrain:'island',climate:'front',start:4.28}
+ const maps=[first]
+ const id=Number(new URLSearchParams(location.search).get('chapter'))
+ const season=EchoCampaign.season(db,maps,id)
+ Object.assign(G,{season,map:season.map,route:season.map.route,index:season.current})
+ G.data=G.route.fresh()
+ G.unlock=code=>{
+  const title=season.earn(code)
+  if(title)G.notify?.(title)
+ }
+ G.award=(q,d)=>{
+  if(q.kind==='escort')G.unlock('escort')
+  if(d.walked>=5000)G.unlock('field')
+  if(d.support>=12)G.unlock('duty')
+  if(q.id==='track')G.unlock('tracks')
+  if(q.id==='road'&&!Object.keys(d.alarms).length)G.unlock('quiet')
+  if(q.id==='cross')G.unlock(d.route==='ممر الصيانة'?'below':'above')
+ }
+ G.href=id=>{
+  const url=new URL(location.href)
+  url.searchParams.set('episode','1');url.searchParams.set('chapter',id)
+  return url.href
+ }
+ const original=HavenSettings.load({getItem:()=>db.getItem('echo.range.prefs.v1')})
+ G.prefs=EchoCampaign.options(db,original,touch)
+ G.savePreferences=()=>{
+  try{
+   db.setItem(EchoCampaign.prefsKey,JSON.stringify(G.prefs))
+   db.setItem('echo.dawn.camera',G.prefs.reduced?'soft':'normal')
+   return true
+  }catch{return false}
+ }
+ G.maxScale=()=>[.84,1.08,1.35,1.64,2][G.prefs.preset]
+ G.applyPreferences=()=>{
+  const o=G.prefs
+  G.motion=o.reduced?Math.min(.23,o.motion):o.motion
+  G.fieldOfView=aspect=>clamp(o.fov+(aspect<1?14:0),49,100)
+  $('hud').style.setProperty('--thumb-lift',o.lift+'%')
+  for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,o[k])
+  G.hideHands=!o.hands||!!G.film?.active
+  resolution=G.maxScale();slowTime=fastTime=0;resize()
+  if(portMix?.gain)portMix.gain.value=o.volume
+ }
+ G.scaleFrame=elapsed=>{
+  if(!G.prefs.adaptive||!run||elapsed<=0||elapsed>.64)return
+  const t=Math.min(.13,elapsed)
+  slowTime=t>.036?slowTime+t:Math.max(0,slowTime-t*.48)
+  fastTime=t<.023?fastTime+t:Math.max(0,fastTime-t*2)
+  const max=Math.min(devicePixelRatio||1,G.maxScale())
+  if(slowTime>1.45&&resolution>.67){resolution=Math.max(.66,Math.min(resolution,max)-.12);slowTime=0;resize()}
+  else if(fastTime>5&&resolution<max){resolution=Math.min(max,resolution+.09);fastTime=0;resize()}
+ }
+}

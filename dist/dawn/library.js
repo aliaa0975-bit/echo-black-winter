@@ -1,0 +1,142 @@
+// Native controls keep keyboard, screen-reader and touch behaviour consistent.
+function dawnLibrary(G){
+ const E=EchoCampaign,o=G.prefs,season=G.season,db=season.maps
+ const tag=n=>String(n).padStart(2,'0')
+ const title=n=>n===1?'الحلقة الأولى':'الحلقة '+tag(n)
+ const gear='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>'
+ const list='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg>'
+ $('menu').insertAdjacentHTML('beforeend',`
+  <nav id="dawnNav" dir="rtl">
+   <button id="chapterList">${list}الحلقات</button>
+   <button id="deviceSetup">${gear}الإعدادات</button>
+  </nav>
+  <button type="button" id="chapterNext" hidden>الحلقة التالية ←</button>
+  <div id="loadSupply" hidden role="status"><progress id="supplyBar" max="1" value="0"></progress><span id="supplyLabel"></span></div>`)
+ document.body.insertAdjacentHTML('beforeend',`
+  <dialog id="library" dir="rtl" aria-labelledby="libTitle"><header>
+    <h2 id="libTitle"></h2><button id="libBack" aria-label="إغلاق">×</button>
+   </header><div id="libBody"></div><footer id="libActions"></footer></dialog>
+  <output id="medalToast" role="status" dir="rtl" hidden></output>`)
+ const dialog=$('library'),body=$('libBody'),buttons=$('libActions'),next=$('chapterNext')
+ const current=G.index
+ const name=title(current)+'  /  '+G.map.title
+ $('menu').querySelector('small span').textContent=tag(current)
+ const old=G.read()
+ if(!old||current!==1)$('goal').textContent=name
+ document.title='صدى | '+name
+ const replay=()=>{if(season.cleared[current])$('campaign').innerHTML='أعد الحلقة <span>←</span>'}
+ const following=()=>{
+  next.hidden=!season.cleared[current]||!season.available(current+1)
+  if(!next.hidden)next.textContent='تابع إلى '+db[current].title+'  ←'
+ }
+ replay();following()
+ next.onclick=()=>location.assign(G.href(current+1))
+ G.menuState=state=>{
+  replay();following()
+  if(state!=='won')next.hidden=true
+  if(state==='pause')$('goal').textContent=G.map.title+'  ·  '+Object.keys(G.data.done).length+' / '+G.route.all.length
+  if(state==='won'&&!season.saved)$('goal').textContent+='  ·  تعذّر تثبيت التقدّم على الجهاز'
+ }
+ G.loading=()=>{
+  const n=reels.filter(a=>a.get()).length
+  $('loadSupply').hidden=!entering&&n===reels.length
+  $('supplyBar').value=n/reels.length
+  $('supplyLabel').textContent='ملفّات الصوت  '+n+' / '+reels.length
+  for(const b of [next,$('deviceSetup'),$('chapterList')])b.disabled=!!entering
+ }
+ G.loading()
+ let timer=0
+ G.notify=msg=>{
+  const toast=$('medalToast')
+  toast.hidden=false;toast.textContent='✦   '+msg
+  clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3300)
+ }
+ function show(heading,content,footer=''){
+  $('libTitle').textContent=heading
+  body.innerHTML=content;buttons.innerHTML=footer
+  buttons.hidden=!footer
+  if(!dialog.open)dialog.showModal()
+  G.menuOpen=true
+  body.scrollTop=0
+  $('libBack').focus({preventScroll:true})
+ }
+ G.closeMenu=()=>{dialog.close();G.menuOpen=false}
+ $('libBack').onclick=G.closeMenu
+ dialog.addEventListener('cancel',e=>{e.preventDefault();G.closeMenu()})
+ dialog.addEventListener('close',()=>{G.menuOpen=false})
+ function chapters(){
+  const medals=Object.entries(E.awards)
+  const count=Object.keys(season.medals).length
+  show('حلقات الشتاء الأسود',`
+   <div class="chapterGrid">${db.map(({id,title,location})=>{
+    const open=season.available(id),clear=season.cleared[id]
+    let save=false
+    try{save=['a','b'].some(k=>!!localStorage.getItem(E.chapterKey(id)+k))}catch{}
+    const status=!open?'أكمل الحلقة '+tag(id-1):clear?'✓  مكتملة':save?'الحفظ متاح':'متاحة'
+    return `<button type="button" class="sceneTile ${id===current?'selected':''}" ${open?'':'disabled'} data-chapter="${id}">
+     <img src="dawn/stills/${tag(id)}.webp" alt="" loading="lazy">
+     <bdi>${tag(id)}</bdi><span>${status}</span>
+     <strong>${title}</strong><small>${E.names[id-1][0]} · ${location}</small></button>`
+   }).join('')}</div>
+   <h3>الإنجازات  ${count} / ${medals.length}</h3><div class="medals">${medals.map(([code,name])=>
+    '<span class="'+(season.medals[code]?'unlocked':'')+'">'+(season.medals[code]?'✦ ':'◇ ')+name+'</span>').join('')}</div>`)
+  for(const b of body.querySelectorAll('[data-chapter]'))b.onclick=()=>{
+   const n=Number(b.dataset.chapter)
+   if(!season.available(n))return
+   if(n===current){G.closeMenu();return}
+   if(mode==='pause'&&!G.film.active&&!G.inCombat())G.save(true)
+   if(mode==='pause'&&G.inCombat()&&!confirm('بوسط الاشتباك راح ترجع لآخر نقطة حفظ. تغادر الحلقة؟'))return
+   location.assign(G.href(n))
+  }
+ }
+ $('chapterList').onclick=chapters
+ const hardware=['جودة الخامات','الظلال','الإضاءة','النباتات','تفاصيل الطقس']
+ function preferences(){
+  const draft={...o}
+  const select=(key,title)=>`<label class="option"><span>${title}</span><select dir="ltr" name="${key}">
+    ${E.labels.map((v,i)=>'<option value="'+i+'" '+(o[key]===i?'selected':'')+'>'+v+'</option>').join('')}</select></label>`
+  const range=(key,title,min,max,step=.01)=>`<label class="slider"><span>${title}</span><output>${o[key]}</output>
+   <input type="range" dir="ltr" name="${key}" min="${min}" max="${max}" step="${step}" value="${o[key]}"></label>`
+  const check=(key,title)=>`<label class="toggle"><input type="checkbox" name="${key}" ${o[key]?'checked':''}>${title}</label>`
+  show('إعدادات اللعبة',`<div class="mix">
+   <fieldset><legend>الصورة</legend>${select('preset','جودة العرض')}${E.levels.map((k,i)=>select(k,hardware[i])).join('')}
+    ${check('adaptive','تعديل الدقّة تلقائياً')}${check('grade','التدرّج اللوني السينمائي')}
+    <p id="applyHint"></p></fieldset>
+   <fieldset><legend>التحكّم والكاميرا</legend>${range('look','حساسية النظر',.3,2.2,.05)}${range('fov','مجال الرؤية °',49,91,1)}
+    ${range('motion','اهتزاز الكاميرا',0,1,.05)}${range('lift','ارتفاع أزرار اللمس',10,30,1)}
+    ${check('reduced','حركة خفيفة')}${check('lefty','عكس جهات اللمس')}${check('noFlash','تقليل الوميض')}${check('contrast','تباين عالٍ')}${check('hands','إظهار السلاح واليدين')}</fieldset>
+   <fieldset><legend>الصوت</legend>${range('volume','الصوت العام',0,1)}${range('score','الموسيقى',0,1)}
+    ${range('speech','النداءات',0,1)}${range('fx','أصوات البيئة والمؤثرات',0,1)}${check('subtitles','نصّ النداءات')}
+    <p>تُحفظ الخيارات على هذا الجهاز. الحفظ التلقائي مستقل لكل حلقة.</p></fieldset>
+  </div>`,'<span id="libMessage" role="status"></span><button id="applyDevice">حفظ</button>')
+  const inputs=body.querySelectorAll('[name]')
+  const needsBuild=()=>['preset',...E.levels].some(k=>draft[k]!==o[k])
+  function update(){
+   const blocked=needsBuild()&&mode==='pause'&&(G.inCombat()||G.film.active||!!G.data.battle)
+   $('applyDevice').disabled=blocked
+   $('applyDevice').textContent=needsBuild()?'حفظ وإعادة تحميل':'حفظ'
+   $('applyHint').textContent=!needsBuild()?'':blocked?'غيّر مستوى الرسومات بعد المشهد والاشتباك.':'تحتاج تغييرات الرسومات إعادة تجهيز الخريطة. تبقى نقطة الحفظ.'
+  }
+  for(const el of inputs)el.oninput=()=>{
+   const key=el.name
+   draft[key]=el.type==='checkbox'?el.checked:Number(el.value)
+   if(el.type==='range')el.previousElementSibling.textContent=el.value
+   if(key==='preset'){
+    E.setLevel(draft.preset,draft)
+    for(const field of inputs)if(E.levels.includes(field.name))field.value=draft[field.name]
+   }
+   update()
+  }
+  update()
+  $('applyDevice').onclick=()=>{
+   const reload=needsBuild()
+   if(reload&&mode==='pause'&&!G.save(true)){$('libMessage').textContent='تعذّر حفظ التقدم. لن نعيد التحميل.';return}
+   Object.assign(o,draft)
+   G.applyPreferences()
+   if(!G.savePreferences()){$('libMessage').textContent='التخزين محجوب. الخيارات لهذه الجلسة فقط.';return}
+   G.closeMenu()
+   if(reload)location.reload()
+  }
+ }
+ $('deviceSetup').onclick=preferences
+}

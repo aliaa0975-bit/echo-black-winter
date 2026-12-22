@@ -69,7 +69,7 @@
 [data-dawn-loading] #menu{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#183039,#071217);padding:0;z-index:50}
 [data-dawn-loading] #menu>*{display:none!important}
 [data-dawn-loading] #menu::before{content:'صدى';font:900 clamp(50px,10vh,90px)/1.52 var(--arabic);color:#eeeada}
-[data-dawn-loading] #menu::after{content:'جارٍ تجهيز الحلقة الأولى…';font:600 14px/2 var(--arabic);color:var(--sunrise);direction:rtl;border-top:1px solid #f3ba6b55;padding:12px 0}
+[data-dawn-loading] #menu::after{content:var(--load-text,'تجهيز المشهد…');background:linear-gradient(90deg,var(--sunrise) var(--load-line,0%),#45616a var(--load-line,0%)) top / 100% 2px no-repeat;font:600 14px/2 var(--arabic);color:var(--sunrise);direction:rtl;border-top:1px solid #f3ba6b55;padding:12px 0}
 [data-dawn-loading=failed] #menu::after{content:'تعذّر بدء اللعبة. جرّب إعادة التحميل بمتصفح يدعم WebGL.';max-width:80vw;text-align:center}
 [data-dawn] #menu:not(.preview) small{color:var(--sunrise);font-size:13px;letter-spacing:.38em;margin:0 0 4px;gap:13px}
 [data-dawn] #menu small span{border-left:1px solid var(--line);padding:1px 0 1px 13px;color:#d3d1be;font-weight:400}

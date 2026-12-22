@@ -705,6 +705,7 @@ function prepareAudio(){
  Promise.all(reels.map(loadReel)).then(()=>{decoder=null})
 }
 function showLoading(){
+ expedition?.loading?.()
  if(!entering)return
  const count=reels.filter(r=>r.get()).length
  $('goal').textContent=count===reels.length?'تشغيل الصوت…':'تجهيز الصوت  ⁦'+count+' / '+reels.length+'⁩'
@@ -759,7 +760,7 @@ function cancelEntry(){
  if(!entering)return
  ++entryNo
  $('goal').textContent=entering.text
- entering=null;entryState(false)
+ entering=null;entryState(false);expedition?.loading?.()
 }
 function whenReady(action){
  if(entering||run||graphicsLost)return
@@ -1289,6 +1290,7 @@ function ambience(){
  if(mix.sheltered===sheltered&&clock<mix.updateAt)return
  let recovery=ease(clock-night.quiet,0,1.44)
  let level=(sheltered?.032:.069)*(1+.21*Math.sin(clock*.47)+.13*Math.sin(clock*1.08))
+ if(expedition?.dawn)level*=expedition.prefs.fx*clamp(expedition.weather.wind,.3,1.68)
  tuneBed(mix,level*(woods?.72+.28*recovery:1),sheltered?1120:9700,.21)
  let depth=expedition?expedition.natural():woods?ease(c.position.z,110.2,154.1):0
  if(mix.wildlife){
@@ -1298,7 +1300,7 @@ function ambience(){
  mix.wildlife=null
  }else{
  let volume=(sheltered?.067:.129)*depth*(.157+.843*recovery)*(1+.089*Math.sin(clock*.25))
- tuneBed(mix.wildlife,volume,sheltered?1610:9520,recovery<.12?.047:.32)
+ tuneBed(mix.wildlife,volume*(expedition?.dawn?expedition.prefs.fx:1),sheltered?1610:9520,recovery<.12?.047:.32)
  }
  }
  mix.sheltered=sheltered;mix.updateAt=clock+.157
@@ -1350,6 +1352,7 @@ function rainSound(){
  bed.roof=roof;bed.next=clock+.144
 }
 function audioFrame(){
+ expedition?.soundscape?.update()
  frontMix()
  rainSound()
  if(!samples||!master||!ctx?.createGain)return
@@ -4647,6 +4650,11 @@ function footfall(a,l,dist){
  if(rangeSystems?.active&&!a.team&&woods&&a.position.z>142){
   rangeSystems.ambient.footprint(a.position,a.rotation.y+Math.PI,l.j)
  }
+ if(expedition?.soundscape){
+  const pos=new V(v.x,a.position.y+.07,v.z)
+  expedition.soundscape.step(pos,expedition.world.surface(pos),l.j,v.drive,true)
+  return
+ }
  const sound=expedition&&expedition.bridge(a.position)?'ep_deck'+a.voice:
   woods&&(expedition?expedition.onSoil(a.position):a.position.z>141)?'leaf'+Math.floor(fieldNoise()*6):'boot'+a.voice
  const level=(.146+.128*v.run+.038*v.drive)*(1-.48*a.duck)
@@ -7525,9 +7533,10 @@ function stormField(){
  const key={value:0},gust={value:0},tint={value:new V()},source={value:new V()},light={value:new V()}
  const zoneOffset={value:new T.Vector2(16,110)}
  const rainMix={value:1},winds={value:1},valley={value:0}
- const wetUniforms={rainMix,winds,valley,zoneOffset,dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
+ const baseAltitude={value:0}
+ const wetUniforms={baseAltitude,rainMix,winds,valley,zoneOffset,dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
  const common=`
- uniform float dropTime,gust,rainMix,winds,valley;
+ uniform float dropTime,gust,rainMix,winds,valley,baseAltitude;
  uniform vec3 skyTone,bulb,lightColor;
  uniform sampler2D roofs;
  uniform vec2 zoneOffset;
@@ -7560,7 +7569,7 @@ function stormField(){
    vec2 crown=seed.xz*10.+vec2(floor(seed.x*21.+dropTime*2.37)*.732);
    vec2 strike=cameraPosition.xz+mod(crown-cameraPosition.xz+5.,10.)-5.;
    xz=mix(xz,strike+wind*.047*hop,spray);
-   y=mix(y,.021+.213*hop*(1.-hop),spray);
+   y=mix(y,.021+.213*hop*(1.-hop),spray)+baseAltitude;
    vec3 p=vec3(xz.x,y,xz.y);
    vec4 view=viewMatrix*vec4(p,1.);
    float dist=length(p-cameraPosition),sun=1.-smoothstep(.4,4.1,length(p-bulb));
@@ -7683,7 +7692,14 @@ function stormField(){
  }
  if(expedition){film.visible=(!expedition.field||expedition.weather?.wetness>.12)&&!expedition.bridge(p)&&!expedition.room(p.x,p.z);veil.visible=!expedition.hideRain(p)}
  valley.value=expedition?.dawn?1:0
- if(valley.value){rainMix.value=clamp(expedition.weather.wetness,0,1.14);winds.value=rangeClimate.value.w}
+ if(valley.value){
+  const G=expedition
+  baseAltitude.value=G.floor(p)
+  rainMix.value=G.weather.rain;winds.value=G.weather.wind
+  streaks.instanceCount=Math.round(count*[.24,.46,.72,.87,1][G.prefs.weather]*(.36+.64*G.weather.rain))
+  veil.visible=veil.visible&&G.weather.rain>.054
+  film.visible=film.visible&&G.weather.rain>.23&&Math.abs(baseAltitude.value)<.02
+ }
  let lamp=valley.value&&fireLight.intensity>.5?fireLight:bayLights[0]
  source.value.copy(lamp.position)
  if(lamp.intensity<.37)source.value.y=-30
@@ -9405,6 +9421,7 @@ function move(dt){
  })&&![...solid,...dynamic].some(a=>inWay(a,p.x,p.z,.36))}
  let x=p.x,z=p.z
  if(expedition?.dawn){
+  speed*=expedition.locomotion(dt,f,l)
   expedition.translate((co*l-si*f)*speed,-(si*l+co*f)*speed)
  }else{
  p.x=clamp(x+(co*l-si*f)*speed,woods?forestBounds[0]:-7.7,woods?forestBounds[1]:7.7);if(!clear())p.x=x
@@ -9459,7 +9476,7 @@ function silenceDemo(){
 // gently round only the loudest peaks before reaching the device.
 function connectOutput(){
  master=ctx.createDynamicsCompressor()
- if(typeof ColdAudio!=='undefined'){portMix=ctx.createGain();portMix.gain.value=echoLayer()?.prefs.volume??1;portMix.connect(ctx.destination)}
+ if(typeof ColdAudio!=='undefined'||expedition?.dawn){portMix=ctx.createGain();portMix.gain.value=echoLayer()?.prefs.volume??1;portMix.connect(ctx.destination)}
  master.threshold.value=-7;master.knee.value=9;master.attack.value=.002
  master.release.value=.108;master.ratio.value=5
  if(!ctx.createWaveShaper){master.connect(portMix||ctx.destination);return}
@@ -9643,7 +9660,7 @@ function frame(t){
  let dt=elapsed>.25?.033:elapsed
  if(echoLayer()?.frame(t,dt))return
  if(run){
- if(touch&&(!rangeSystems||rangeSystems.prefs.quality==='auto')){
+ if(!expedition?.dawn&&touch&&(!rangeSystems||rangeSystems.prefs.quality==='auto')){
  const frameCost=Math.min(elapsed,.15)
  slowTime=frameCost>.037?slowTime+frameCost:Math.max(0,slowTime-frameCost*.35)
  fastTime=frameCost<.024?fastTime+frameCost:0

@@ -279,7 +279,8 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 </style>
 <link rel="stylesheet" href="field/field.css?v=39.1">
 <link rel="stylesheet" href="field/touch.css?v=39.1">
-<link rel="stylesheet" href="dawn/dawn.css?v=1">
+<link rel="stylesheet" href="dawn/dawn.css?v=4">
+<link rel="stylesheet" href="dawn/library.css?v=4">
 <section id="menu">
 <button id="full" hidden>ملء الشاشة</button>
 <small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V39.1</span>
@@ -328,7 +329,19 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <g transform="rotate(-24 18 13)"><rect x="8" y="8" width="25" height="10" rx="2"/><path d="M2 11h6v4H2zm10-2v8m4-8v8m13-8v8"/></g></svg><span id="muteLabel">كاتم</span></button>
 </div>
 <div class="touch"><div id="pad" aria-label="عصا الحركة"><i id="stick"></i></div><button id="fire">إطلاق</button><button id="reload">تلقيم</button><button id="swap" title="تبديل السلاح">AK-47</button><button id="zoom">قرّب</button></div></aside><div id="shade"></div>
-<script src="three.js"></script><script src="rig.js?v=30"></script>
+<script src="three.js"></script>
+<script>
+if(document.documentElement.hasAttribute('data-dawn')){
+ const update=(url,count,total)=>{
+  const el=document.documentElement
+  el.style.setProperty('--load-text','"تجهيز الخامات  '+count+' / '+total+'"')
+  el.style.setProperty('--load-line',(100*count/Math.max(total,1)).toFixed(1)+'%')
+ }
+ THREE.DefaultLoadingManager.onStart=update
+ THREE.DefaultLoadingManager.onProgress=update
+}
+</script>
+<script src="rig.js?v=30"></script>
 <script src="episode/atlas.js?v=39.1"></script>
 <script src="episode/sound.js?v=39.1"></script>
 <script src="episode/captions.js?v=39.1"></script>
@@ -357,9 +370,15 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <script src="episode/features.js?v=1"></script>
 <script src="episode/period.js?v=1"></script>
 <script src="dawn/route.js?v=1"></script>
+<script src="dawn/campaign.js?v=4"></script>
+<script src="dawn/climate.js?v=4"></script>
+<script src="dawn/library.js?v=4"></script>
+<script src="dawn/soundscape.js?v=4"></script>
+<script src="dawn/traces.js?v=4"></script>
 <script src="dawn/wilds.js?v=3"></script>
 <script src="dawn/atmosphere.js?v=3"></script>
 <script src="dawn/river.js?v=3"></script>
+<script src="dawn/terrain.js?v=4"></script>
 <script src="dawn/world.js?v=1"></script>
 <script src="dawn/tactics.js?v=2"></script>
 <script src="dawn/patrol.js?v=1"></script>

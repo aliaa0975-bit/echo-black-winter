@@ -1,30 +1,21 @@
 function dawnEpisode(){
- const G={dawn:true,data:DawnRoute.fresh(),state:HavenRules.begin(),prefs:{look:1,fx:1,volume:1},horizon:{riding:false,hitVehicle:()=>false},
+ const G={dawn:true,state:HavenRules.begin(),prefs:{look:1,fx:1,volume:1},horizon:{riding:false,hitVehicle:()=>false},
   lastEnemyShot:-25,feet:0,low:touch,started:false,overlay:false,hideHands:true,weather:{wetness:.93},
   voice:{name:k=>callSigns[k],mix:()=>1,local:()=>false,caption:(id,line)=>line},
   markLimit:128,traffic:()=>false,foot:()=>false,impact:()=>{},fieldOfView:a=>a<1?78:64}
- // Read the existing device settings without writing to the original game.
- const settings=HavenSettings.load({getItem:()=>localStorage.getItem('echo.range.prefs.v1')})
+ echoCampaign(G)
+ const settings=G.prefs
  try{
   const motion=localStorage.getItem('echo.dawn.camera')
   if(motion!==null)settings.reduced=motion==='soft'
   else if(matchMedia('(prefers-reduced-motion: reduce)').matches)settings.reduced=true
  }catch{}
- G.low=settings.quality==='lite'||settings.quality==='auto'&&touch
- G.prefs=settings
- settings.look=clamp(settings.look,.3,2.2)
- for(let k of ['fx','volume','motion'])settings[k]=clamp(settings[k],0,1)
- G.motion=settings.reduced?Math.min(.23,settings.motion):settings.motion
- G.fieldOfView=aspect=>clamp(settings.fov+(aspect<1?14:0),49,96)
- $('hud').style.setProperty('--thumb-lift',clamp(settings.lift,10,30)+'%')
- for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,settings[k])
- if(settings.quality==='lite')resolution=.84
- else if(settings.quality==='fine')resolution=touch?1.32:1.75
- expedition=G
+ G.low=settings.preset<2
+ expedition=G;G.applyPreferences();G.hideHands=true
  c.position.set(0,1.62,920)
- havenPeriod(G);rangeLook(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnHandling(G);dawnUI(G)
+ havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
  G.world.init()
- G.film=dawnIntro(G);G.film.direct(0)
+ G.film=dawnIntro(G);G.film.direct(0);dawnLibrary(G)
  G.closedAt=-1e4
  G.busy=()=>!run||G.overlay||G.film.active
  G.touchInput=rangeTouch(G);rangeViewport(G)
@@ -55,12 +46,13 @@ function dawnEpisode(){
  }
  G.beforeFinish=state=>{
   if(!run)return true
-  G.touchInput.reset()
+  G.touchInput.reset();G.soundscape.stop()
   if(state==='pause'&&!G.film.active&&!G.inCombat())G.save()
   return false
  }
  G.afterFinish=state=>{G.overlay=false;G.summary(state)}
  G.key=e=>{
+  if(G.menuOpen){if(e.code==='Escape')G.closeMenu();return true}
   if(!run)return true
   if(!e.repeat){
    if(e.code==='KeyI'&&!G.busy()){G.motionRig.request();return true}
@@ -77,20 +69,21 @@ function dawnEpisode(){
  G.keyup=e=>{keys[e.code]=false;if(e.code==='Space')held=false}
  G.beforeStep=dt=>{
   if(G.busy()||dt<=0)return true
+  G.refreshClimate(G.data.activeTime,dt)
   G.film.camp(dt)
   return false
  }
  G.frame=(t,dt)=>{
   if(G.overlay)return true
-  if(!G.film.active)return false
-  if(run){clock+=dt;G.film.direct(dt);audioFrame()}
+  if(!G.film.active){G.scaleFrame(dt);return false}
+  if(run){clock+=dt;G.film.direct(dt);if(run)audioFrame()}
   else if(mode==='intro'){c.position.set(.07,1.09,919.46);c.lookAt(c.aspect>1?-2.13:-1.39,.73,917.36)}
   if(!G.film.active)return true
   G.world.draw();updateFires(run?dt:0);animateActors();renderEcho()
   return true
  }
  G.present=()=>false
- G.draw=()=>{G.world.draw();if(run){G.worldTick();G.motionRig.view()}}
+ G.draw=dt=>{G.world.draw();if(run){G.worldTick();G.traces.update(dt);G.motionRig.view()}}
  G.restoreLook=()=>G.motionRig.restore()
  window.addEventListener('pointerdown',()=>{if(run&&!G.busy())G.input()},true)
  window.addEventListener('pointermove',e=>{if(run&&(e.movementX||e.movementY))G.input()})
@@ -99,6 +92,7 @@ function dawnEpisode(){
   G.hadLock=!G.overlay&&!!document.pointerLockElement
  })
  dawnColumn(G)
+ G.conclude=()=>dawnFinale(G)
  resize()
  document.documentElement.removeAttribute('data-dawn-loading')
  return G

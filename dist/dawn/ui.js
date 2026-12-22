@@ -1,5 +1,5 @@
 function dawnUI(G){
- const R=DawnRoute,p=c.position
+ const R=G.route,p=c.position
  const distance=q=>Math.round(Math.hypot(q.x-p.x,q.z-p.z))
  const time=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
  const count=d=>Object.keys(d.done).length
@@ -61,7 +61,7 @@ function dawnUI(G){
  G.compass=(q,lead,danger,friend,look)=>{
   if(clock<refresh&&clock>refresh-.15)return
   refresh=clock+.108
-  const d=G.data,lookout=q.kind==='look'&&G.feet>7
+  const d=G.data,lookout=q.kind==='look'&&G.atLookout()&&G.feet>7
   $('info').textContent='♥ '+Math.ceil(hp)
   $('info').style.setProperty('--health',Math.max(0,hp)+'%')
   $('progress').textContent=count(d)+' / '+R.all.length
@@ -69,7 +69,7 @@ function dawnUI(G){
   $('dawnCheck').hidden=!(G.savedUntil>clock)||G.noStorage
   $('dawnAlert').hidden=clock>=until
   let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':bots.some(a=>a.alert&&a.activityName==='search')?'فقدوا أثرك':''
-  const name=G.feet>0&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
+  const name=G.atLookout()&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
   $('dawnObj').textContent=name
   const text=(lookout&&zoom?Math.round(look*50)+'٪':distance(lead)+' م')+
     (G.battleHint?'  ·  '+G.battleHint:q.key==='support'?'  ·  القافلة '+time(Math.max(0,R.minimum-d.activeTime)):friend>7?'  ·  المرافق '+Math.round(friend)+' م':alert?'  ·  '+alert:'')
@@ -174,6 +174,7 @@ function dawnUI(G){
   $('start').textContent=pause?'تابع اللعب':'ارجع إلى آخر حفظ'
   $('titleText').textContent=won?'عبرت القافلة':pause?'توقّف':'سقطت'
   $('goal').textContent=won?R.byId.letter.story:pause?'قبل الفجر  ·  '+count(d)+' / '+R.all.length:'ارجع للساتر واستعمل الضماد'
+  G.menuState?.(state)
   if(won){
    for(let el of $('menu').querySelectorAll('p'))el.textContent='لعب '+time(d.activeTime)+'  ·  قتال '+time(d.combat)+'  ·  '+d.route
   }
