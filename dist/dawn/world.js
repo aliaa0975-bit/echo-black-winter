@@ -4,8 +4,8 @@ function dawnWorld(G){
  const R=DawnRoute,p=c.position,root=new T.Group(),tiles=new Map(),size=64
  s.add(root)
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
- const leaves=leafGeometry('fir'),grass=leafGeometry('tussock'),fern=leafGeometry('bracken')
- const fir=brushedLeaves('fir'),reed=brushedLeaves('tussock'),bracken=brushedLeaves('bracken')
+ const air=dawnAtmosphere(G,root)
+ const wild=dawnWilds(G),{pine:leaves,grass,fern,fir,reed,bracken,bush}=wild
  const bark=new T.MeshLambertMaterial({map:woodsMap('bark'),color:0x897d70})
  const deckPaint=paint(0x767771)
  deckPaint.map=rust.clone();deckPaint.map.repeat.set(3,22);deckPaint.map.needsUpdate=true
@@ -65,15 +65,14 @@ function dawnWorld(G){
  const ground=new T.PlaneGeometry(1,1);ground.rotateX(-Math.PI/2)
  const slabs=[]
  function bank(x,z,w,d,y=0,material=earth){
-  const a=mesh(ground,x,y,z,w,1,d,material,root);a.earth=material===earth;slabs.push(a)
+  const a=mesh(ground,x,y,z,w,1,d,material,root);a.earth=material===earth;a.receiveShadow=air.shadow;slabs.push(a)
   return a
  }
  for(const k of [-1,1]){
   bank(0,k*535,1600,950)
   bank(-399,k*50,802,20);bank(403,k*50,794,20)
  }
- const water=new T.MeshPhongMaterial({map:woodsMap('course'),normalMap:woodsMap('nor',false),color:0x386076,specular:0x92b0b6,shininess:65})
- water.map.repeat.set(90,9);water.normalMap.repeat.set(110,8)
+ const water=dawnRiver(root,nor,woodsMap('lichen'))
  bank(0,0,1600,80,-5.7,water)
  const deck=bank(-1,0,14,80,0,deckPaint);deck.coverKind='steel'
  bank(4,0,3.8,72,-3.2,footway)
@@ -106,7 +105,7 @@ function dawnWorld(G){
   return signs.get(text)
  }
  const sites=[...R.all,...R.calls]
- const fires=[{x:-1.15,z:918.35,y:.1}]
+ const fires=[{x:-1.15,z:918.35,y:.1},{x:-5.26,z:32.59,y:2.25},{x:2.04,z:-26.83,y:2.29}]
  const camps=[]
  for(let q of sites.filter(q=>q.unit&&q.site!=='same')){
   const x=q.x+10,z=q.z+9
@@ -116,8 +115,10 @@ function dawnWorld(G){
  const cuts=R.cuts.flatMap(q=>[{...q,far:true},{...q,x:q.exit[0],z:q.exit[1],far:false}])
  const decor=new T.Object3D(),tint=new T.Color()
  function tile(i,j){
-  const group=new T.Group(),batches=new Map(),walls=[],roofs=[],covers=[]
+  const group=new T.Group(),batches=new Map(),walls=[],roofs=[],covers=[],thickets=[]
   const X=i*size,Z=j*size
+  let grain=(Math.imul(i,193021)^Math.imul(j,413239)^71335)>>>0
+  const detail=()=>{grain=(Math.imul(grain,1664525)+1013904223)>>>0;return grain/4294967296}
   let seed=(Math.imul(i,115927)^Math.imul(j,79939)^90237)>>>0
   const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const owns=(x,z)=>x>=X&&x<X+size&&z>=Z&&z<Z+size
@@ -231,9 +232,30 @@ function dawnWorld(G){
     for(let a of [-1,1])for(let u=0;u<3;u++)put(x+a*4.28,.46,z+u*1.42,1,.94,1,wood)
    }
   }
-  function truck(x,z){
+  function truck(x,z,wreck=false){
    blockAt(x,1,z,2.7,1.7,6.3,steel,'steel',true)
-   put(x,1.93,z-1.36,2.68,1.94,3.73,cloth)
+   put(x,1.93,z-1.36,2.68,1.94,3.73,wreck?roof:cloth)
+   obstacle(x,2.36,z-1.36,2.68,1.08,3.73,cloth,'wood')
+   obstacle(x,2.15,z+1.3,2.66,1.09,1.5,steel,'steel')
+   for(let a of [-1,1]){
+    put(x+a*1.356,1.91,z-1.36,.089,.153,3.76,wood)
+    put(x+a*1.356,1.29,z-1.33,.103,.202,3.8,steel)
+    for(let i=0;i<6;i++)put(x+a*1.36,2.08,z-3.14+.693*i,.084,1.69,.095,steel)
+    put(x+a*1.217,1.9,z+1.036,.133,1.4,.142,steel)
+    put(x+a*1.518,2.198,z+1.75,.114,.407,.33,iron)
+    put(x+a*1.33,1.04,z+2.08,.54,.21,1.64,steel)
+    for(let v of [-2.1,-.86,2.02]){
+     draw(round,steel,x+1.53*a,.56,z+v,.63,.085,.63,0,0,1.57)
+     draw(round,iron,x+1.61*a,.56,z+v,.28,.148,.28,0,0,1.57)
+    }
+   }
+   put(x,.75,z+3.17,2.83,.3,.22,steel)
+   put(x,2.16,z+2.044,.12,1.08,.06,steel)
+   if(wreck){
+    put(x+.52,2.19,z+2.089,.067,1.41,.074,iron,0,0,-.81)
+    put(x-.53,2.09,z+2.12,.064,1.36,.077,iron,0,0,1.1)
+    put(x,1.976,z+2.585,2.414,.11,1.48,roof,0,.41)
+   }
    put(x,2,z+1.3,2.66,1.23,1.45,0x253742)
    put(x,2.65,z+1.3,2.7,.13,1.63,steel)
    for(let a of [-1,1]){
@@ -372,11 +394,84 @@ function dawnWorld(G){
    put(x+3,.66,z-1.18,.17,.65,.08,0xf3ddab)
   }
   if(owns(0,0)){
+   // The upper chord and gussets carry the diagonal braces. A shared
+   // centre line stays walkable towards either end of the span.
+   for(let z=-40;z<=40;z+=8){
+    put(-1,5.16,z,14.49,.311,.38,steel)
+    for(const dy of [-.182,.182])put(-1,5.16+dy,z,14.49,.061,.63,steel)
+    for(const side of [-1,1]){
+     put(-1+side*5.77,4.08,z,3.15,.225,.26,steel,0,0,-side*.73)
+     put(-1+side*6.66,4.71,z,.84,.68,.12,red)
+     put(-1+side*6.7,4.08,z+.18,.57,.22,.26,0x252f32)
+     put(-1+side*6.7,4.02,z+.337,.47,.14,.07,light)
+     if(z<40){
+      put(-1+side*.19,5.34,z+4,15.8,.135,.157,steel,side*.519)
+      put(-1+side*6.94,5.14,z+4,.36,.45,8,steel)
+      put(-1+side*6.94,1.19,z+4,.18,.13,8,steel)
+      for(let f of [.25,.5,.75])put(-1+side*6.94,1.28,z+8*f,.08,.49,.073,steel)
+      put(-1+side*6.93,-.64,z+4,.36,.31,8,steel)
+      put(-1+side*6.99,-.32,z+4,.28,.44,8,red)
+      // Sagging power cables. Successive straight tubes meet on a parabola.
+      for(let j=0;j<4;j++){
+       const v=j*.25,y=4.88-1.88*v*(1-v),y2=4.88-1.88*(v+.25)*(.75-v)
+       put(-1+side*4.62,(y+y2)*.5,z+.98+j*2,.034,.037,Math.hypot(2,y-y2)+.059,0x222524,0,Math.atan2(y-y2,2))
+      }
+     }
+     const pad=-1+side*6.93
+     for(let y of [1.46,4.75]){
+      put(pad,y,z,.476,.73,.69,steel)
+      for(let n of [-1,1])for(let m of [-1,1])
+       put(pad-side*.243,y+n*.21,z+m*.213,.081,.093,.099,iron)
+     }
+    }
+    put(-1,-.53,z,14,.23,.33,steel)
+    for(let side of [-1,1])put(4+side*1.73,-1.91,z,.127,2.67,.14,steel)
+   }
+   for(let x of [2.29,5.74]){
+    for(let y of [-2.81,-2.29])put(x,y,0,.096,.063,80,steel)
+    put(x,-.72,0,.141,.183,80,red)
+    for(let n=-38;n<40;n+=4){
+     put(x,-2.52,n,.09,1.38,.074,steel)
+     put(x,-.729,n,.2,.28,.18,iron)
+    }
+   }
+   for(let side of [-1,1]){
+    const z=side*39.66
+    put(-1,4.49,z,5.56,.87,.14,steel)
+    put(-1,4.49,z+.119*side,5.22,.71,.13,label('معبر الشمال   /   ٠٧'),side===1?0:Math.PI)
+    for(let x of [-4.19,2.19])put(x,4.53,z,.084,1.1,.22,iron)
+    // Low curbs keep the bottom passage separate from the bridge deck.
+    for(let x of [2,6]){
+     put(x,-.59,side*48,.098,.12,24.32,steel,0,-side*Math.atan(3.2/24))
+     put(x,-1.24,side*48,.121,.081,24.32,steel,0,-side*Math.atan(3.2/24))
+    }
+    for(let z of [-27,2,25]){
+     put(-1+side*3.51,.016,z,6.56,.027,.13,iron)
+     for(let n=0;n<9;n++)put(-1+side*(.47+n*.729),.041,z,.09,.033,.09,steel)
+    }
+   }
+   // Wrecks are physical cover. Keep the deck and both ramps distinct.
+   truck(-5.03,30.26,true)
+   truck(2.09,-29.14,true)
+   for(let u of [-5.4,3.83]){
+    const z=u>0?13:-14.28
+    blockAt(u,.74,z,1.78,1.48,1.21,wood,'wood',true)
+    for(let a of [-1,1]){
+     put(u+a*.66,.74,z,.126,1.51,1.239,steel)
+     put(u,.74,z+a*.623,2.135,.167,.071,wood,0,0,.567)
+    }
+   }
+   for(let i=0;i<86;i++){
+    let a=detail()<.5?-1:1,z=detail()*76-38
+    let x=-1+a*(4.7+1.78*detail()),w=.12+detail()*.29
+    if(i%3)draw(flint,stone,x,.046,z,w,.16,w*.74,detail()*6)
+    else put(x,.074,z,.17,.087,.44+detail()*.79,wood,detail()*6)
+   }
    for(let z=-37;z<=37;z+=5){
     put(-1,.019,z,.103,.022,2.11,stripe)
     for(let a of [-1,1]){
      const x=a<0?-7.33:5.33
-     put(x,.019,z,.13,.025,5,stripe)
+     put(x,.019,z,.13,.025,4.94,stripe)
      put(x,1.12,z,.32,.055,.38,chalk)
     }
    }
@@ -395,9 +490,8 @@ function dawnWorld(G){
     blockAt(u,-1.9,0,.42,3.8,80,steel,'steel')
     for(let z=-40;z<=40;z+=8){
      put(u,2.51,z,.35,5.2,.42,steel)
-     put(-1,5.07,z,14.5,.36,.36,steel)
+     obstacle(u,3.04,z,.35,4.2,.42,steel,'steel')
      if(z<40)put(u,2.42,z+4,.23,.23,9.1,red,0,z%16?.51:-.51)
-     put(u*.91,3.9,z,.27,.28,.36,light)
     }
     blockAt(2.04,-1.92,a*48,.15,3.85,24,steel,'steel')
     put(4,-2,a*36,3.6,.08,.12,chalk)
@@ -457,11 +551,15 @@ function dawnWorld(G){
     obstacle(x,.64,z,1.56,1.32,1.71,stone,'stone',true)
    }else{
     draw(pine,bark,x,-.12,z,w,h,w,angle)
-    draw(leaves,fir,x,.49+rng()*.85,z,h*1.31,h*1.03,h*1.31,angle,0,0,.62+rng()*.55)
+    const span=Math.min(13.4,h*(.72+.23*detail()))
+    draw(leaves,fir,x,.39+rng()*.94,z,span,h*.994,span,angle,0,0,.73+rng()*.47)
     obstacle(x,3,z,w,6,w,bark,'wood')
     shadow(x+1.6,z-1.3,2.4,6.68,-.77)
     if(t%3===1){
-     draw(leaves,fir,x,.51,z,h*.92,h*.78,h*.92,angle+1.87,0,0,.87)
+     const width=1.42+detail()*2.78
+     const u=x+Math.sin(angle)*1.53,v=z+Math.cos(angle)*1.53
+     draw(leaves,fir,u,-.12,v,width,width,width,angle+1.87,0,0,.93)
+     thickets.push({x:u,z:v,r:width*.234,h:width*.88})
      for(let a of [angle,angle+2,angle+4]){
       draw(round,bark,x+.36*Math.cos(a),.21,z+.36*Math.sin(a),w*.4,1.25,w*.39,-a,0,1.03)
      }
@@ -471,7 +569,33 @@ function dawnWorld(G){
     let a=angle+n*1.57,v=1.1+rng()*.9
     draw(n?grass:fern,n?reed:bracken,x+Math.sin(a)*v,-.04,z+Math.cos(a)*v,v,v,v,a)
    }
+   if(t%5===0){
+    let u=detail()*.75+.52
+    draw(bush,wild.leaves,x+.72,.06,z-.63,1.35*u,u*1.26,u*1.35,angle)
+    thickets.push({x:x+.72,z:z-.63,r:u*.69,h:u*1.24})
+   }
    for(let n=0;n<4;n++)draw(flint,stone,x+rng()*3,.024,z-rng()*3,.22,.14,.26,rng()*6)
+  }
+  // Narrow the open road into two wet ruts between loose clusters of
+  // grass, stones and saplings. These props never change the collision grid.
+  if(Z>=0)for(let k=0;k<(G.low?126:202);k++){
+   const x=X+detail()*size,z=Z+detail()*size
+   if(z<56||Math.abs(x)<2.55||Math.abs(x-29)<5&&z<101||z>904&&Math.abs(x)<8)continue
+   const angle=detail()*6.28,b=detail()
+   const n=G.low?2:3
+   for(let j=0;j<n;j++){
+    const w=.48+detail()*.78,u=x+Math.cos(angle+j)*.53,v=z+Math.sin(angle+j)*.81
+    draw(grass,reed,u,-.024,v,w*1.62,w*(b<.5?.91:.53),w*1.58,angle+j,0,0,.81+detail()*.45)
+   }
+   if(b>.885)draw(fern,bracken,x,0,z,.97,.65,.97,angle)
+   if(k%4===1)draw(flint,stone,x,.024,z,.16+detail()*.27,.075,.22,angle)
+   if(b<.077&&z>110&&Math.abs(x)>4.7&&clear(x,z,12)){
+    const h=1.61+2.38*detail()
+    draw(pine,bark,x,0,z,.109,h,.109,angle)
+    draw(leaves,fir,x,-.19,z,1.34*h,h,1.34*h,angle,0,0,1.06)
+    thickets.push({x,z,r:h*.29,h:h*.81})
+    shadow(x,z,2.11,2.32,0)
+   }
   }
   for(const {geo,m,list} of batches.values()){
    const batch=new T.InstancedMesh(geo,m,list.length)
@@ -479,13 +603,38 @@ function dawnWorld(G){
     batch.setMatrixAt(index,matrix)
     if(v!==1)batch.setColorAt(index,tint.setScalar(v))
    }
+   if(air.shadow&&(m.isMeshPhongMaterial||m.isMeshLambertMaterial)){
+    batch.receiveShadow=true
+    batch.castShadow=geo!==flint&&geo!==grass&&geo!==fern
+   }
    batch.userData.parts=list
-   batch.userData.limit=(geo===flint||geo===grass||geo===fern)?32:geo===leaves||geo===pine?72:94
-   batch.frustumCulled=false
+   batch.userData.limit=geo===crag?136:geo===flint?24:geo===grass||geo===fern||geo===bush?(G.low?25:34):
+    geo===leaves||geo===pine?(G.low?62:75):geo===shadeGeo?47:94
+   // Cache the full tile bounds once. A compacted near subset would lose
+   // valid transforms when the player later approached its opposite edge.
+   if(batch.computeBoundingSphere)batch.computeBoundingSphere()
+   else batch.frustumCulled=false
    group.add(batch)
   }
   root.add(group)
-  return {walls,roofs,covers,group}
+  return {walls,roofs,covers,group,thickets}
+ }
+ const coverPlants=[]
+ // Dense shrubs partly break up a silhouette, especially while crouched.
+ // They never block bullets. Trunks and stone use hard collision separately.
+ function concealment(observer,subject){
+  if(subject.y>2.1||subject.y<0)return 0
+  const dx=observer.x-subject.x,dz=observer.z-subject.z,span=dx*dx+dz*dz
+  if(span<4)return 0
+  let hidden=0
+  for(const b of coverPlants){
+   const x=b.x-subject.x,z=b.z-subject.z
+   if(x*x+z*z>21||b.h<subject.y-.44)continue
+   const t=clamp((x*dx+z*dz)/span,0,1)
+   const gap=Math.hypot(dx*t-x,dz*t-z)
+   if(gap<b.r)hidden=Math.max(hidden,(1-gap/b.r)*clamp((b.h-subject.y+.44)*1.23,0,1))
+  }
+  return hidden
  }
  let cell='',lastX=1e5,lastZ=1e5,roofs=[],covers=[],grid=new Map()
  const firesPool=[]
@@ -523,10 +672,11 @@ function dawnWorld(G){
    batch.instanceMatrix.needsUpdate=true
    if(batch.instanceColor)batch.instanceColor.needsUpdate=true
   }
-  roofs=[];covers=[];grid.clear();solid.length=0
+  roofs=[];covers=[];grid.clear();solid.length=0;coverPlants.length=0
   solid.push(...slabs)
   for(const t of tiles.values()){
    roofs.push(...t.roofs)
+   for(const b of t.thickets)if((b.x-p.x)**2+(b.z-p.z)**2<156)coverPlants.push(b)
    for(const m of t.walls){
     let {x,z}=m.position,w=m.scale.x/2,d=m.scale.z/2
     if(Math.abs(x-p.x)>95+w||Math.abs(z-p.z)>95+d)continue
@@ -549,6 +699,16 @@ function dawnWorld(G){
   })
  }
  function room(x,z){return roofs.some(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2)}
+ // Short ray through the local grid, from shoulder height to the muzzle.
+ function obstructed(origin,yaw,pitch,length){
+  const cs=Math.cos(pitch)*length
+  const end={x:origin.x-Math.sin(yaw)*cs,y:origin.y+length*Math.sin(pitch)-.12,z:origin.z-Math.cos(yaw)*cs}
+  const start={x:origin.x,y:origin.y-.15,z:origin.z}
+  for(let i=Math.floor(Math.min(start.x,end.x)/5);i<=Math.floor(Math.max(start.x,end.x)/5);i++)
+   for(let j=Math.floor(Math.min(start.z,end.z)/5);j<=Math.floor(Math.max(start.z,end.z)/5);j++)
+    for(let piece of grid.get(i*1000+j)||[])if(DawnTactics.segmentShielded(start,end,piece,.04))return true
+  return end.y<G.feet+.07
+ }
  function clear(x,z,y,radius=.36){
   const q={x,z,y},h=floor(q),u=Math.abs(z)
   if(x< -684||x>684||z< -867||z>927||Math.abs(h-y)>.55)return false
@@ -568,33 +728,24 @@ function dawnWorld(G){
   woodFloor=slabs[0]
   grove.visible=urban.visible=dome.visible=marker.visible=false
   for(let o of [...portScenery,...plume,halo,sunset,motes,spill])o.visible=false
-  wildSky.visible=true;sun.castShadow=false
+  air.init()
   for(let lamp of bayLights)lamp.intensity=0
   for(let b of burnSites)b.group.visible=false
   burnSites.length=0
   for(let i=0;i<5;i++)burning(0,-100,0,.6)
   firesPool.push(...burnSites)
-  c.far=110;c.updateProjectionMatrix()
+  c.far=158;c.updateProjectionMatrix()
   load();s.updateMatrixWorld(true)
  }
  function draw(){
   const t=fireTime,day=clamp(G.data.activeTime/2900+(.12-ease(p.z,780,917)*.12),0,1)
-  wildSky.position.copy(p);undergrowthTime.value=t;duskShift.value=day
-  const fog=.022+.006*(1-day)+.0025*Math.sin(t*.017)
-  s.fog.density=hazeFall.value=G.data.done.lens&&p.y>6?.0085:fog
-  s.fog.color.setRGB(.084+.207*day,.149+.205*day,.223+.19*day)
-  hazeTint.value.copy(s.fog.color);s.background.copy(s.fog.color)
-  sun.position.set(7,14,-9);sun.color.setHex(0xffe4bf)
-  sun.intensity=room(p.x,p.z)?.42:.92+day*1.31
-  skylight.color.setRGB(.52,.72,1);skylight.groundColor.setHex(0x6a6768)
-  skylight.intensity=1.05+.76*day
-  water.normalMap.offset.set(t*.092,t*.047);water.map.offset.x=t*.027
-  rangeClimate.value.set(.93,0,.84,1.16)
+  undergrowthTime.value=t;duskShift.value=day
+  wild.light(day);air.update(day,t,room(p.x,p.z)||bridge(p)&&p.y<0)
  }
  G.floor=floor;G.bridge=bridge;G.room=room
  G.shelter=q=>room(q.x,q.z)||bridge(q)&&q.y<0
  G.hideRain=G.shelter
  G.natural=()=>clamp((p.z+65)/160,0,1)
  G.onSoil=q=>q.z>150||q.z>60&&Math.abs(q.x)>5
- G.world={root,clear,load,init,draw,camps,cuts,get covers(){return covers}}
+ G.world={root,clear,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
 }

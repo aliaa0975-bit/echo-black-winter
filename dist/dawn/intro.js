@@ -20,16 +20,7 @@ function dawnIntro(G){
  const table=joint(set,2.21,.95,918.19)
  box(0,0,0,2.81,.1,1.06,wood,table)
  for(let x of [-1.26,1.26])for(let z of [-.4,.4])box(x,-.48,z,.109,.93,.109,wood,table)
- const paper=tex((q,n)=>{
-  q.fillStyle='#cfbe89';q.fillRect(0,0,n,n)
-  q.strokeStyle='#88714a';q.lineWidth=1
-  for(let i=0;i<n;i+=20){q.beginPath();q.moveTo(i,0);q.lineTo(i,n);q.moveTo(0,i);q.lineTo(n,i);q.stroke()}
-  q.strokeStyle='#52727b';q.lineWidth=13;q.beginPath();q.moveTo(0,82);q.bezierCurveTo(140,2,154,212,n,115);q.stroke()
-  for(let x of [76,258,418]){
-   q.strokeStyle='#973d1b';q.lineWidth=6;q.beginPath();q.moveTo(260,n);q.lineTo(x,300);q.lineTo(245,98);q.stroke()
-   q.beginPath();q.arc(x,300,21,0,Math.PI*2);q.stroke()
-  }
- },512)
+ const paper=tex(dawnChart,512)
  const chart=box(.44,.061,0,1.01,.016,.84,new T.MeshLambertMaterial({map:paper}),table)
  const roll=cyl(.53,.11,0,.089,.86,.089,0xc3b681,table);roll.rotation.x=1.57
  const radioSet=joint(table,1.19,.211,0)
@@ -42,13 +33,14 @@ function dawnIntro(G){
  for(let a of [-1,1])box(.29*a,0,0,.123,1.03,1.04,0x3e3c2b,pack)
  const lid=joint(table,-.82,.33,-.245);box(0,0,.25,.75,.043,.51,0x707557,lid)
  const ammo=box(-.06,.03,.007,.08,.12,.16,0x484e4c,miller.hands[0])
- const glow=new T.PointLight(0xffac58,2.4,5,1.7);glow.position.set(2.24,1.89,919);set.add(glow)
- const rim=new T.PointLight(0x8bdfff,4.2,6,2);rim.position.set(-2,2.65,915);set.add(rim)
+ dawnRefuge(G,set,radioSet,pack,lid,table)
+ const glow=new T.PointLight(0xffac58,3.24,5,1.7);glow.position.set(2.24,1.89,919);set.add(glow)
+ const rim=new T.PointLight(0x8bdfff,9.4,6.86,1.8);rim.position.set(-2,2.65,915);set.add(rim)
  lead.activity=(h,i)=>{
-  const lift=ease(t,4.36,5.63),wipe=.067*Math.sin(t*6.07)
+  const lift=ease(t,4.36,5.63),wipe=.081*Math.sin(t*6.07)
   h.position.set(i?.021+wipe*(1-lift):-.057,.27+.183*lift+i*.064,.413+.032*i+.04*Math.sin(t*2.66+i))
-  h.rotation.set(i?.13:-.16,i?-.96:.36,i?.39:-.2)
-  if(i&&lift)h.position.x+=.12*lift
+  h.rotation.set(i?.13:-.16+.074*lift,i?-.96:.36+.31*lift,i?.39:-.2-.26*lift)
+  if(i&&lift)h.position.x+=.093*lift
  }
  miller.activity=(h,i)=>{
   const load=.5+.5*Math.cos(t*3.14)
@@ -66,27 +58,34 @@ function dawnIntro(G){
    let src=clip(key,net?.96:.57,.09,1,0,net?2100:11000)
    if(src?.stop&&key==='truck1')src.stop(ctx.currentTime+.82)
   }
+  lead.period.soft.rotation.x=-.17
   slide.position.z=.039*(ease(t,5,5.21)-ease(t,5.27,5.36))
   gun.rotation.z=-.31+.76*(ease(t,4.5,5.6)-ease(t,6.4,7.1))
+  gun.rotation.y=Math.PI+.18*ease(t,4.33,5.58)-.43*ease(t,5.87,6.93)
   rag.visible=t<4.81
   const unfurl=ease(t,8.53,11.17)
   chart.scale.x=.07+.94*unfurl;chart.position.x=.91-.47*unfurl;roll.position.x=.89-.97*unfurl
   lid.rotation.x=-2.41*(1-ease(t,8.1,9.33));ammo.visible=t<8.21
   lamp.visible=t<11.8||Math.sin(t*32)>.15
   for(const a of people){
-   walk(a,dt);a.head.rotation.x+=a===daniel&&t>12?.03:.21
+   walk(a,dt);a.head.rotation.x+=a===daniel&&t>12?.03:a===lead?.138-.196*ease(t,5.24,6.82):.21
+   if(a===lead)a.head.rotation.y+=.23*ease(t,5.27,6.69)+.54*ease(t,12.16,13.63)
+   if(a===miller)a.head.rotation.y+=.81*ease(t,12.04,13.09)
+   if(a===daniel)a.head.rotation.y-=.924*ease(t,13.48,15.63)
   }
-  lead.talking=t>16.8&&t<18?1:0
+  lead.talking=t>16.8&&t<18||t>3.82&&t<5.69?1:0
+  miller.talking=t>8&&t<10.7?1:0
+  daniel.talking=t>13.91&&t<16.4?1:0
   const cam=(a,b,f,x,y,z)=>{p.fromArray(a).lerp(new V(...b),f);c.lookAt(x,y,z)}
   let line=''
   if(t<3.4){
-   cam([.59,1.21,921.33],[.17,1,920.15],t/3.4,-.85,.91,917.43)
+   cam([.42,1.18,920.97],[-.448,.77,919.34],t/3.4,-1.16,.776,917.41)
    line='٠٤:١٧  ·  قبل الفجر     /     غابة الصنوبر'
   }else if(t<7.4){
-   cam([-1.91,1.09,918.14],[-1.54,1.06,917.98],(t-3.4)/4,-1.23,.97,917.29)
+   cam([-1.933,.735,917.93],[-1.708,.863,918.077],(t-3.4)/4,-1.23,.84,917.29)
    line='مورغان  ·  الفجر قريب. ما عدنا وقت.'
   }else if(t<11.8){
-   cam([.92,1.96,919.69],[2.43,2.27,919.27],(t-7.4)/4.4,2.32,1.17,918.08)
+   cam([1.33,1.83,919.344],[2.71,2.06,919.039],(t-7.4)/4.4,2.395,1.144,918.109)
    line='ميلر  ·  العدّة جاهزة. هاي آخر نقطة وصلتنا من القافلة.'
   }else if(t<16.69){
    cam([3.96,1.69,919.11],[3.58,1.53,918.84],(t-11.8)/4.89,2.99,1.42,917.75)

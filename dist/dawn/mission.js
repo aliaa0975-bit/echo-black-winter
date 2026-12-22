@@ -43,7 +43,9 @@ function dawnMission(G){
   if(helper){G.removeActor(helper);helper=null}
   if(!G.data.follower)return
   const [x,z]=G.data.friend||[p.x+1,p.z+.6]
-  helper=G.actor(x,z,'civil',0);helper.gesture=true
+  const identity=R.byId[G.data.follower]
+  helper=G.actor(x,z,'civil',(R.all.indexOf(identity)+1)%3)
+  Object.assign(helper,{gesture:true,trail:[],fear:0,alarm:new V(),dangerAt:-40,tryCover:0,refuge:null})
  }
  G.restore=d=>{
   G.data=d;savedKit=d.loadout;setup(0,true)
@@ -167,18 +169,53 @@ function dawnMission(G){
   clip('fabric',.61)
   return true
  }
+ // Keep a short trail of clear footfalls. A companion rounds the same
+ // corners as the player rather than trying to cut across a house.
  function follow(dt){
   if(!helper)return
-  let a=helper,u=a.position,d=dist(u)
-  a.moveGoal=d>2?[p.x,p.z,Math.min(5.28,1.7+.55*d)]:null
-  a.vector=patrolVelocity(a);a.face=p
+  const a=helper,u=a.position,d=dist(u),trail=a.trail
+  const gap=(v,w)=>Math.hypot(v.x-w.x,v.z-w.z)
+  if(!trail.length||gap(trail.at(-1),p)>.93){
+   trail.push({x:p.x,z:p.z})
+   if(trail.length>42)trail.shift()
+  }
+  while(trail.length>1&&gap(trail[0],u)<1.25)trail.shift()
+  // Discard earlier knots in a path that the player doubled back over.
+  for(let i=trail.length-1;i>0;i--)if(gap(trail[i],u)<1.1){trail.splice(0,i);break}
+  const shooter=bots.find(b=>b.visibleTarget&&clock-b.report.at<1.21&&gap(u,b.position)<43)
+  if(shooter){
+   a.dangerAt=clock
+   a.alarm.copy(shooter.position);a.alarm.y+=1.35
+  }
+  const bang=shells.find(f=>f.active&&gap(u,f.shell.position)<6)
+  if(bang){a.dangerAt=clock;a.alarm.copy(bang.shell.position)}
+  const unsafe=clock-a.dangerAt<2.65
+  if(!unsafe||d>7.8){a.refuge=null;a.tryCover=0}
+  if(unsafe&&clock>a.tryCover&&d<7.6){
+   a.tryCover=clock+1.1
+   a.refuge=DawnTactics.selectCover({from:u,contact:a.alarm,side:-1,retreat:true},
+    W.covers,(x,z)=>Math.hypot(x-p.x,z-p.z)<6.25&&W.clear(x,z,u.y,.38),
+    m=>bots.some(b=>b.cover===m))
+  }
+  const cover=a.refuge
+  const behind=cover&&gap(u,cover)<.48
+  const move=cover&&!behind?cover:d>2.2&&!behind?(trail.length>=3?trail[0]:p):null
+  a.moveGoal=move?[move.x,move.z,cover?3.74:Math.min(5.36,1.23+.69*d)]:null
+  a.takeKnee=unsafe&&!move
+  a.fear+=((unsafe?1:0)-a.fear)*(1-Math.exp(-dt*(unsafe?8:2.4)))
+  a.face=move?null:unsafe?a.alarm:p
+  a.vector=patrolVelocity(a)
   trackTarget(a,dt);walk(a,dt);a.position.y=G.floor(u)
-  // Recover a lagging companion behind the player only when out of view.
-  if(d>48&&clock>exitTimer){
+  // Recover only behind the player's shoulder, never in the view frustum.
+  if(d>42&&clock>exitTimer){
    exitTimer=clock+1
+   const ahead=-(u.x-p.x)*Math.sin(yaw)-(u.z-p.z)*Math.cos(yaw)
+   if(ahead>0)return
    for(let i=0;i<20;i++){
-    const x=p.x+Math.sin(yaw+i*.09-.9)*9,z=p.z+Math.cos(yaw+i*.09-.9)*9
-    if(W.clear(x,z,0)){u.set(x,0,z);break}
+    const x=p.x+Math.sin(yaw+i*.07-.7)*9,z=p.z+Math.cos(yaw+i*.07-.7)*9
+    if(W.clear(x,z,G.feet)&&bots.every(b=>Math.hypot(b.position.x-x,b.position.z-z)>1.1)){
+     u.set(x,G.feet,z);a.hop=null;a.trail=[];break
+    }
    }
   }
  }
@@ -222,7 +259,7 @@ function dawnMission(G){
   if(lead)G.compass(target,lead,!!threat,helper?dist(helper.position):0,lookTime)
  }
  G.timerStart=()=>{watch=previous=clampTime()}
- G.input=()=>{watch=clampTime()}
+ G.input=()=>{watch=clampTime();G.motionRig.cancel()}
  function timing(){
   const now=clampTime(),elapsed=now-previous;previous=now
   if(pace>.05||clock-firedAt<.5||G.inCombat()||action||lookTime>0)watch=now
@@ -240,6 +277,7 @@ function dawnMission(G){
   G.patrolTick(dt)
   if(!run)return
   follow(dt);tasks(dt)
+  G.motionRig.step(dt,!!action)
   if(clock-lastSave>40&&!G.inCombat()&&!action&&!G.data.battle&&run)G.save()
  }
 }

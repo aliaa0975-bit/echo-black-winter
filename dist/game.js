@@ -3042,6 +3042,7 @@ function positionCarry(rig){
  if(demoAt!==null)return
  stressedMotion(rig)
  handlingTilt(rig)
+ if(expedition?.dawn)expedition.motionRig.carry(rig)
  if(!swapping())return
  let age=clock-swapAt,down=ease(age,0,.244)-ease(age,.263,.617)
  rig.position.y-=.513*down;rig.position.x+=.043*down
@@ -3129,7 +3130,7 @@ function workAction(t,age,tilt,checking=1){
  let reciprocate=ease(age,0,.019)-ease(age,.029,.071)
  let unlocked=ease(t,.236,.452)-ease(t,1.712,1.846)
  let pull=ease(t,AK.pull-.088,AK.pull+.069)-ease(t,AK.release-.051,AK.release+.013)
- let travel=Math.max(unlocked,pull,reciprocate)
+ let travel=Math.max(unlocked,pull,reciprocate,expedition?.dawn ? .51*expedition.motionRig.press() : 0)
  carrier.position.z=.164*travel
  feed.visible=travel>.18&&(t? t>=1.695:rounds>0)
  feed.position.y=-.021*(1-travel)
@@ -3149,6 +3150,7 @@ function workAction(t,age,tilt,checking=1){
  f.rotation.z=-.8*open+.22*hold+.105*latch+.038*kick
  }
  firing.children[0].rotation.y=.25*Math.exp(-age*28)
+ if(expedition?.dawn)expedition.motionRig.grip(palm,fingers)
  let inverse=g.quaternion.clone().invert()
  let elbow=new V(-.041-.218*tilt,-.516,-.253).sub(g.position).applyQuaternion(inverse)
  fitArm(arm,palm,elbow)
@@ -3212,7 +3214,7 @@ function pistolPose(dt,preview=-1){
  const stroke=ease(age,0,.021)-ease(age,.039,.099)
  let lock=cycling?(1-ease(t,P19.release-.049,P19.release+.008))*ease(age,0,.022):!showing&&!rounds?ease(age,0,.022):0
  const press=checking?ease(check,.04,.183)-ease(check,.218,.275):0
- let cycle=Math.max(stroke,lock,press)
+ let cycle=Math.max(stroke,lock,press,expedition?.dawn ? .54*expedition.motionRig.press() : 0)
  slide.position.z=.0355*cycle
  pipe.position.z=.0043*ease(cycle,0,.4);pipe.rotation.x=.027*ease(cycle,.29,.86)
  pipe.position.y=-.0021*ease(cycle,.18,.95)
@@ -3252,6 +3254,7 @@ function pistolPose(dt,preview=-1){
  palm.position.x-=.032*Math.sin(Math.PI*catchSlide)+.013*Math.sin(Math.PI*hook)
  palm.rotation.set(.16+1.15*hook-.37*catchSlide,-.06-.12*hook,.048+.09*hook-.65*catchSlide)
  for(let [i,f] of digits.entries())f.rotation.z=.435*hook-.33*detach-.76*release-.205*catchSlide+i*.017
+ if(expedition?.dawn)expedition.motionRig.grip(palm,digits)
  let inverse=rig.quaternion.clone().invert()
  fitArm(wrist,hand,new V(.295,-.469,-.069).sub(rig.position).applyQuaternion(inverse),true)
  const elbow=new V(-.147,-.441,-.03).sub(rig.position).applyQuaternion(inverse)
@@ -3401,7 +3404,8 @@ function renderEcho(){
  winter.update();impactFilm.draw()
  if(expedition?.renderWorld?.())return
  if(!r.clearDepth){r.render(s,c);return}
- const t=demoAt===null?reloadAge():demoTime()-loadBeat(),blur=pistol.rig.visible?ease(t,.18,.47)-ease(t,1.32,1.76):ease(t,.155,.509)-ease(t,1.53,1.99)
+ const t=demoAt===null?reloadAge():demoTime()-loadBeat(),reloadBlur=pistol.rig.visible?ease(t,.18,.47)-ease(t,1.32,1.76):ease(t,.155,.509)-ease(t,1.53,1.99)
+ const blur=Math.max(reloadBlur,expedition?.motionRig?.blur||0)
  if(blur>.002){
  if(!defocus){
  let target=new T.WebGLRenderTarget(1,1)
@@ -4272,7 +4276,8 @@ function chooseHide(a){
  }
  return goal
 }
-function alertSquad(a,force){
+function alertSquad(a,force,source){
+ if(expedition?.dawn)return expedition.inContact(a,force,source)
  if(expedition)expedition.inContact(a,force)
  if(a.alert)return
  a.alert=true;a.reactAt=clock+((force?.095:.34)+.084*a.voice)*(echoLayer()?.level?.delay??1)
@@ -4378,7 +4383,7 @@ function patrolVelocity(a){
  let [tx,tz,rate]=goal,[x,z]=navigate(a,tx,tz)
  let dx=x-a.position.x,dz=z-a.position.z,dist=Math.hypot(dx,dz)
  let speed=Math.min(rate,Math.hypot(tx-a.position.x,tz-a.position.z)*3.45)/Math.max(.001,dist)
- if(a.patrol||!a.visibleTarget||a.wait>.78&&rate>2.54&&dist>1)a.face=new V(x,0,z)
+ if((!expedition?.dawn||!a.face)&&(a.patrol||!a.visibleTarget||a.wait>.78&&rate>2.54&&dist>1))a.face=new V(x,0,z)
  return [dx*speed,dz*speed]
 }
 function fieldReload(a){
@@ -4501,7 +4506,7 @@ function blastReflex(a,pos,dist,behindCover=false){
  a.shockAt=clock+dist/343
  a.blastForce=(1-ease(dist,5,14))*(behindCover?.37:1)
  a.dodge=dx*Math.cos(a.rotation.y)-dz*Math.sin(a.rotation.y)>0?1:-1
- if(woods)alertSquad(a,true)
+ if(woods)alertSquad(a,true,pos)
  soldierStress(a,.89)
  a.under=clock+1.35;a.actionAt=clock+.31
  a.salvo=0;a.hideUntil=clock+1.14
@@ -4938,7 +4943,7 @@ function mountRifle(a,gun,breath,load,loadingMag){
  stockWorld.copy(gun.position).applyQuaternion(a.chest.quaternion).add(a.chest.position)
  stockWorld.multiply(a.root.scale).applyQuaternion(a.root.quaternion).add(a.root.position)
  stockWorld.applyQuaternion(a.quaternion).add(a.position)
- let point=a.salvo&&a.track?a.track:c.position
+ let point=a.salvo&&a.track?a.track:expedition?.dawn&&a.station&&!a.visibleTarget?a.memory:c.position
  sightLine.subVectors(point,stockWorld)
  let dist=sightLine.length()
  sightLine.normalize()
@@ -5305,7 +5310,7 @@ function walk(a,dt){
  }
  if(woods||a.team)[vx,vz]=a.vector||[0,0]
  if(a.jump||a.pressTo>clock)[vx,vz]=chaseFromCover(a)
- if(a.magTime>clock||a.salvo>0&&a.ready>.58){vx*=.09;vz*=.09}
+ if(!(a.evadeUntil>clock)&&(a.magTime>clock||a.salvo>0&&a.ready>.58)){vx*=.09;vz*=.09}
  let startle=clock-a.lastNear
  if(!a.jump&&!a.cover&&startle<.541&&startle>=0&&clock>=a.magTime){
  let evade=a.dodge*Math.sin(Math.PI*startle/.541)*1.96
@@ -5371,7 +5376,7 @@ function walk(a,dt){
  a.chest.rotation.z+=swing*.43
  a.rifle.rotation.x+=carry-.14*forward
  // Anticipate the next shot, settle the cheek on the stock and damp the stride.
- let ready=(!a.jump&&!a.patrol&&(!woods||clock>a.reactAt&&a.visibleTarget)&&clock>=a.magTime&&!(Math.abs(a.advance)>1.95&&distance>7)&&!hiding&&dist<(expedition?51:20)&&a.wait<.72&&a.flinch<.3)?1:0
+ let ready=(!a.jump&&!a.patrol&&a.canEngage!==false&&(!woods||clock>a.reactAt&&a.visibleTarget)&&clock>=a.magTime&&!(Math.abs(a.advance)>1.95&&distance>7)&&!hiding&&dist<(expedition?51:20)&&a.wait<.72&&a.flinch<.3)?1:0
  a.ready+=(ready-a.ready)*(1-Math.exp(-dt*(ready?10:6)))
  let aim=a.ready,load=Math.pow(Math.abs(stride),6)*a.gait
  // The pelvis leads. Shoulders counter-rotate later, the stock lags a footfall.
@@ -5412,7 +5417,7 @@ function walk(a,dt){
  a.rifle.rotation.y=.31*runWeight-(a.chest.rotation.y+a.root.rotation.y)*(.54+.46*aim)
  a.chest.rotation.y+=a.torsoLead
  a.head.rotation.y+=a.lookLead
- a.head.rotation.x-=.41*Math.atan2(c.position.y-a.position.y-1.56,dist)
+ if(!expedition?.dawn||a.visibleTarget)a.head.rotation.x-=.41*Math.atan2(c.position.y-a.position.y-1.56,dist)
  a.root.rotation.z-=a.turnRate*.015
  a.rifle.rotation.y+=clamp(a.turnError-a.torsoLead,-.125,.125)*aim
  shoulderGesture(a,dt)
@@ -5420,6 +5425,7 @@ function walk(a,dt){
  bracePosture(a,breath)
  jumpPose(a)
  let buckle=hitMotion(a)
+ if(expedition?.dawn)expedition.posture(a)
  shoulderRifle(a,breath,load)
  if(!a.jump){gaitIK(a);return}
  // Preserve the jump's airborne silhouette, its braced landing and collision
@@ -7518,10 +7524,10 @@ function stormField(){
  const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  const key={value:0},gust={value:0},tint={value:new V()},source={value:new V()},light={value:new V()}
  const zoneOffset={value:new T.Vector2(16,110)}
- const rainMix={value:1},winds={value:1}
- const wetUniforms={rainMix,winds,zoneOffset,dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
+ const rainMix={value:1},winds={value:1},valley={value:0}
+ const wetUniforms={rainMix,winds,valley,zoneOffset,dropTime:key,gust,skyTone:tint,bulb:source,lightColor:light,roofs:{value:roof},grainMap:{value:surfaceMap}}
  const common=`
- uniform float dropTime,gust,rainMix,winds;
+ uniform float dropTime,gust,rainMix,winds,valley;
  uniform vec3 skyTone,bulb,lightColor;
  uniform sampler2D roofs;
  uniform vec2 zoneOffset;
@@ -7618,7 +7624,7 @@ function stormField(){
    vec2 p=world.xz;
    vec3 eye=cameraPosition-world;
    float dist=length(eye);
-   float fade=(1.-smoothstep(6.,13.,dist))*(1.-smoothstep(6.1,7.68,abs(p.x)));
+   float fade=(1.-smoothstep(6.,13.,dist))*(1.-smoothstep(6.1,7.68,abs(p.x)*(1.-valley)));
    if(fade<.018||roofAt(p)>1.)discard;
    vec3 noise=texture2D(grainMap,p*.513).rgb;
    vec2 smoothPos=p+vec2(.085,.063)*(noise.rg-.42);
@@ -7676,7 +7682,9 @@ function stormField(){
   streaks.instanceCount=Math.round(count*(rangeSystems.low?.86:1)*Math.min(1,.56+rainMix.value*.49))
  }
  if(expedition){film.visible=(!expedition.field||expedition.weather?.wetness>.12)&&!expedition.bridge(p)&&!expedition.room(p.x,p.z);veil.visible=!expedition.hideRain(p)}
- let lamp=bayLights[0]
+ valley.value=expedition?.dawn?1:0
+ if(valley.value){rainMix.value=clamp(expedition.weather.wetness,0,1.14);winds.value=rangeClimate.value.w}
+ let lamp=valley.value&&fireLight.intensity>.5?fireLight:bayLights[0]
  source.value.copy(lamp.position)
  if(lamp.intensity<.37)source.value.y=-30
  light.value.set(lamp.color.r,lamp.color.g,lamp.color.b)
@@ -9224,7 +9232,7 @@ function wound(a,n,source=c.position,point=null,zone='',side=0){
  if(woods){
  // A fallen guard can't tell a squad behind a wall who fired. Visible
  // witnesses and nearby bullet passes can still alert the patrol.
- if(n>=a.hp&&quietShot&&point){if(a.witness)alertSquad(a.witness,true)}
+ if(n>=a.hp&&quietShot&&point){if(a.witness)alertSquad(a.witness,true,a.position)}
  else alertSquad(a,true)
  }
  if(a.jump)a.jump.hurt=true
@@ -9276,7 +9284,8 @@ function shoot(due=clock){
  if(layer?.training?.on?layer.training.strike(ray,h):layer?.horizon?.hitVehicle(ray,h)){if(!rounds)reload();return}
  suppressNearMiss(h)
  if(h){
- let a=h.object;if(a.fragile){if(a.fragile!=='glass')impact(h);smash(a,h.point,1);if(!rounds)reload();return}impact(h)
+ let a=h.object;if(expedition?.dawn&&!a.bot)expedition.impactNoise(h.point)
+ if(a.fragile){if(a.fragile!=='glass')impact(h);smash(a,h.point,1);if(!rounds)reload();return}impact(h)
  if(a.barrier)crack(a,2)
  else if(a.bot){
  let damage=shotLoss(a.bot,h.zone)
@@ -9356,7 +9365,7 @@ function updateBots(dt){
  let origin=a.position.clone().setY(a.position.y+1.36),dir=c.position.clone().sub(origin),dist=dir.length()
  if(dist>(expedition?51:20)){a.salvo=0;a.flash.visible=false;continue}
  ray.set(origin,dir.normalize())
- if(blocksFire(origin,dist)){a.salvo=0;continue}
+ if(expedition?.dawn&&!expedition.clearShot(a,origin)||blocksFire(origin,dist)){a.salvo=0;continue}
  if(!woods&&!a.seen&&dist<18&&samples){
  if(callout(a,stage===0&&wave===2?'gate':['contact','eyes','push'][a.voice]))a.seen=true
  }
@@ -9367,7 +9376,7 @@ function updateBots(dt){
  a.flash.getWorldPosition(origin)
  dir.subVectors(c.position,origin);dist=dir.length()
  ray.set(origin,dir.normalize())
- if(blocksFire(origin,dist)){a.salvo=0;continue}
+ if(expedition?.dawn&&!expedition.clearShot(a,origin)||blocksFire(origin,dist)){a.salvo=0;continue}
  let residual=a.salvo?clamp(-a.wait,0,dt):0
  enemyRound(a,origin,dist,residual)
  reportGun(a,origin)
@@ -9418,6 +9427,7 @@ function move(dt){
  let indoor=inside(p.z)
  if(city&&paneDebris.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<1.8))clip('crunch',.32,0,.9+rand()*.2)
  stepSound(indoor,Math.floor(step/Math.PI)%2?1:-1,effort)
+ if(expedition?.dawn)expedition.hearStep(effort)
  }
  p.y=(expedition?.dawn?expedition.feet:0)+1.62-.67*stance+pace*(Math.sin(step)*.022+.012*Math.sin(2*step-.7))+(woods?0:.16)*T.MathUtils.smoothstep(Math.abs(p.x),6.84,7.15)
 }
@@ -9662,5 +9672,5 @@ function frame(t){
  if(echoLayer()?.present(dt))return
  pose(dt);renderCases();if(!expedition)drift();halo.position.set(13,10,c.position.z-56);updateFires(dt);animateActors();dome.position.copy(c.position);sunset.position.set(13,10,c.position.z-57)
  echoLayer()?.draw(dt)
- renderEcho();rangeSystems?.restoreLook?.()}
+ renderEcho();if(expedition?.dawn)expedition.restoreLook();else rangeSystems?.restoreLook?.()}
 requestAnimationFrame(frame)

@@ -1,5 +1,18 @@
 <!doctype html><html lang="ar-IQ"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover,user-scalable=no"><title>صدى | ECHO • خطّ الصمت</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23101a21'/%3E%3Cpath stroke='%23ffc46b' stroke-width='2' d='M 4 13v6m4-10v14m4-19v24m4-17v10m4-15v20m4-16v12m4-9v6'/%3E%3C/svg%3E">
+<script>
+if(new URLSearchParams(location.search).get('episode')==='1'){
+ document.documentElement.setAttribute('data-field','')
+ document.documentElement.setAttribute('data-dawn','')
+ document.documentElement.setAttribute('data-dawn-loading','')
+ document.title='صدى | الحلقة الأولى · قبل الفجر'
+ window.addEventListener('error',()=>{
+  if(document.documentElement.hasAttribute('data-dawn-loading'))
+   document.documentElement.setAttribute('data-dawn-loading','failed')
+ })
+
+}
+</script>
 <meta name="theme-color" content="#101a21">
 <link rel="preload" href="audio/control-en37.mp3?v=37" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="audio/horizon37.mp3?v=37" as="fetch" crossorigin="anonymous">
@@ -322,12 +335,7 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <script src="episode/rules.js?v=39.1"></script>
 <script src="episode/briefing.js?v=39.1"></script>
 <script src="episode/director.js?v=39.1"></script>
-<script>
-if(new URLSearchParams(location.search).get('episode')==='1'){
- document.documentElement.setAttribute('data-field','')
- document.documentElement.setAttribute('data-dawn','')
-}
-</script>
+
 <script src="game.js?v=40"></script>
 <script src="episode/radio.js?v=39.1"></script>
 <script src="episode/squad.js?v=39.1"></script>
@@ -349,11 +357,17 @@ if(new URLSearchParams(location.search).get('episode')==='1'){
 <script src="episode/features.js?v=1"></script>
 <script src="episode/period.js?v=1"></script>
 <script src="dawn/route.js?v=1"></script>
+<script src="dawn/wilds.js?v=3"></script>
+<script src="dawn/atmosphere.js?v=3"></script>
+<script src="dawn/river.js?v=3"></script>
 <script src="dawn/world.js?v=1"></script>
+<script src="dawn/tactics.js?v=2"></script>
 <script src="dawn/patrol.js?v=1"></script>
+<script src="dawn/refuge.js?v=3"></script>
 <script src="dawn/intro.js?v=1"></script>
 <script src="dawn/mission.js?v=1"></script>
 <script src="dawn/ui.js?v=1"></script>
 <script src="dawn/column.js?v=1"></script>
+<script src="dawn/handling.js?v=3"></script>
 <script src="dawn/main.js?v=1"></script>
 </html>

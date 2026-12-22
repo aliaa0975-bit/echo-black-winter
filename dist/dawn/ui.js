@@ -4,7 +4,7 @@ function dawnUI(G){
  const time=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
  const count=d=>Object.keys(d.done).length
  let until=0,refresh=-1,ring=''
- $('pause').textContent='II'
+ $('pause').innerHTML='<svg width="15" height="16" fill="currentColor" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>'
  document.title='صدى | الحلقة الأولى · قبل الفجر'
  document.body.insertAdjacentHTML('beforeend',`
  <div id="dawnFilm" hidden dir="rtl"><div id="dawnLine"></div><button id="skipDawn">تخطَّ المشهد</button></div>
@@ -25,13 +25,22 @@ function dawnUI(G){
  $('campaign').innerHTML='ابدأ الحلقة <span>←</span>'
  $('menu').querySelector('.pc').innerHTML='<kbd>WASD</kbd> حركة &nbsp; <kbd>E</kbd> تفاعل &nbsp; <kbd>M</kbd> خريطة<br><kbd>H</kbd> ضماد &nbsp; <kbd>Q</kbd> تبديل السلاح &nbsp; <kbd>P</kbd> توقّف'
  $('menu').querySelector('.touch').innerHTML='حرّك العصا واسحب للتصويب<br>اضغط على الهدف للتفاعل والخريطة لتغيير المسار'
- $('menu').querySelector('small').textContent='E C H O   /   01'
+ $('menu').querySelector('small').innerHTML='<svg width="39" height="20" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M1 8v4m5-8v12m5-15v18m5-14v10m5-8v6m5-11v16m5-12v8m5-6v4"/></svg> ECHO <span> 01</span>'
+ $('weapon').insertAdjacentHTML('beforebegin','<button type="button" id="dawnInspect" aria-label="افحص السلاح" aria-keyshortcuts="I" title="فحص السلاح · I" dir="ltr"></button>')
+ const inspect=$('dawnInspect')
+ inspect.append($('weapon'),$('ammo'))
+ inspect.onclick=()=>{
+  if(G.busy())return
+  if(!G.motionRig.request())G.message('اثبت بمكان آمن واخرج من التصويب حتى تفحص السلاح.',2.1)
+  else lockView()
+ }
  $('menu').insertAdjacentHTML('beforeend','<a id="dawnBack" href="./">العودة إلى خطّ الصمت</a>')
  const old=G.read()
- $('titleText').textContent='قبل الفجر'
- $('goal').textContent=old?'آخر حفظ  ·  '+count(old)+' / '+R.all.length+'    '+time(old.activeTime):'الشتاء الأسود   /   الحلقة الأولى'
+ $('titleText').textContent='صدى'
+ $('goal').textContent=old?'قبل الفجر   ·   آخر حفظ  '+count(old)+' / '+R.all.length+'   '+time(old.activeTime):'الحلقة الأولى   /   قبل الفجر'
  $('start').hidden=!old||!!old.done.letter
  $('start').textContent='تابع من نقطة الحفظ'
+ $('menu').classList.toggle('hasDawnSave',!$('start').hidden)
  $('retry').hidden=true
  $('campaign').onclick=()=>{
   if(G.read()){
@@ -54,11 +63,12 @@ function dawnUI(G){
   refresh=clock+.108
   const d=G.data,lookout=q.kind==='look'&&G.feet>7
   $('info').textContent='♥ '+Math.ceil(hp)
+  $('info').style.setProperty('--health',Math.max(0,hp)+'%')
   $('progress').textContent=count(d)+' / '+R.all.length
   $('dawnMeds').textContent='✚ '+d.meds
   $('dawnCheck').hidden=!(G.savedUntil>clock)||G.noStorage
   $('dawnAlert').hidden=clock>=until
-  let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':''
+  let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':bots.some(a=>a.alert&&a.activityName==='search')?'فقدوا أثرك':''
   const name=G.feet>0&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
   $('dawnObj').textContent=name
   const text=(lookout&&zoom?Math.round(look*50)+'٪':distance(lead)+' م')+
@@ -115,12 +125,23 @@ function dawnUI(G){
    ${goals.map(q=>`<button data-path="${q.key}" class="${q===target?'chosen':''}">${R.chains[q.key].name} · ${distance(q)} م<br>${q.title}</button>`).join('')}
    <p>${d.battle?'ابقَ ضمن ٥٥ م من نقطة الدفاع.':d.follower?'رافق الناجي حتى يصل إلى الموقع التالي.':goals.length>1?'اختر درباً لتوجيه السهم. افتح الممرات من الشمال وخذ المؤن من الصناديق قرب براميل النار.':'السهم يشير إلى وجهتك. عند الدفاع اتبع السهم الأحمر نحو الحرس.'}</p>
    <p>اللعب <bdi>${time(d.activeTime)}</bdi> · القتال <bdi>${time(d.combat)}</bdi><br>وصول القافلة بعد <bdi>${time(Math.max(0,R.minimum-d.activeTime))}</bdi><br>المسافة ${(d.walked/1000).toFixed(2)} كم · إنذارات الغابة ${Object.keys(d.alarms).length}</p>
-   <details><summary>التحكّم والإمداد</summary><p>خذ الكلاشنكوف من جندي سقط. تلقى ضمادات وذخيرة بصناديق الخشب المعلّمة قرب براميل النار. الانحناء يخفّض صوت خطواتك.</p><p>للكمبيوتر استعمل WASD للحركة، E للتفاعل، R للتلقيم، C للانحناء، F للكاتم، G للقنبلة، H للضماد وQ لتبديل السلاح. اضغط زر الماوس الأيمن أو Z لتقريب المنظار.</p></details>
+   <details><summary>التحكّم والإمداد</summary><p>خذ الكلاشنكوف من جندي سقط. تلقى ضمادات وذخيرة بصناديق الخشب المعلّمة قرب براميل النار. الانحناء يخفّض صوت خطواتك. الشجيرات تخفّف ظهورك للدورية. اضغط عدّاد الطلقات أو ⁦I⁩ لفحص السلاح.</p><p>للكمبيوتر استعمل WASD للحركة، E للتفاعل، R للتلقيم، C للانحناء، F للكاتم، G للقنبلة، H للضماد وQ لتبديل السلاح. اضغط زر الماوس الأيمن أو Z لتقريب المنظار.</p></details>
    <button id="dawnSave">حفظ على هذا الجهاز</button>
+   <button id="dawnCamera"></button>
    <details open><summary>الأدلة والنداءات</summary>
    ${Object.keys(d.done).reverse().map(id=>'<p>'+R.byId[id].story+'</p>').join('')||'<p>استكشف أثر القافلة عند مفترق الطرق.</p>'}</details>
    </div></div>`)
   map()
+  const camera=$('dawnCamera')
+  const show=()=>{camera.textContent='حركة الكاميرا  ·  '+(G.prefs.reduced?'خفيفة':'طبيعية');camera.setAttribute('aria-pressed',String(G.prefs.reduced))}
+  show()
+  camera.onclick=()=>{
+   G.prefs.reduced=!G.prefs.reduced
+   G.motion=G.prefs.reduced?Math.min(.23,G.prefs.motion):G.prefs.motion
+   $('hud').classList.toggle('reduced',G.prefs.reduced)
+   try{localStorage.setItem('echo.dawn.camera',G.prefs.reduced?'soft':'normal')}catch{}
+   show()
+  }
   $('dawnSave').onclick=()=>{$('dawnSave').textContent=G.save()?'✓ تمّ الحفظ':'الحفظ المحلي غير متاح'}
   for(let button of document.querySelectorAll('[data-path]'))button.onclick=()=>{
    d.selected=button.dataset.path;G.closePanel()
@@ -148,6 +169,7 @@ function dawnUI(G){
  G.summary=state=>{
   toggle(false);$('dawnPanel').hidden=$('dawnFilm').hidden=true
   const d=G.data,won=state==='won',pause=state==='pause'
+  $('menu').classList.toggle('hasDawnSave',!won&&!pause)
   $('start').hidden=won;$('retry').hidden=true;$('campaign').hidden=pause;$('district').hidden=true
   $('start').textContent=pause?'تابع اللعب':'ارجع إلى آخر حفظ'
   $('titleText').textContent=won?'عبرت القافلة':pause?'توقّف':'سقطت'

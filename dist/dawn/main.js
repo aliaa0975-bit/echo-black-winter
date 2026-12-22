@@ -5,6 +5,12 @@ function dawnEpisode(){
   markLimit:128,traffic:()=>false,foot:()=>false,impact:()=>{},fieldOfView:a=>a<1?78:64}
  // Read the existing device settings without writing to the original game.
  const settings=HavenSettings.load({getItem:()=>localStorage.getItem('echo.range.prefs.v1')})
+ try{
+  const motion=localStorage.getItem('echo.dawn.camera')
+  if(motion!==null)settings.reduced=motion==='soft'
+  else if(matchMedia('(prefers-reduced-motion: reduce)').matches)settings.reduced=true
+ }catch{}
+ G.low=settings.quality==='lite'||settings.quality==='auto'&&touch
  G.prefs=settings
  settings.look=clamp(settings.look,.3,2.2)
  for(let k of ['fx','volume','motion'])settings[k]=clamp(settings[k],0,1)
@@ -13,9 +19,10 @@ function dawnEpisode(){
  $('hud').style.setProperty('--thumb-lift',clamp(settings.lift,10,30)+'%')
  for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,settings[k])
  if(settings.quality==='lite')resolution=.84
+ else if(settings.quality==='fine')resolution=touch?1.32:1.75
  expedition=G
  c.position.set(0,1.62,920)
- havenPeriod(G);rangeLook(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnUI(G)
+ havenPeriod(G);rangeLook(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnHandling(G);dawnUI(G)
  G.world.init()
  G.film=dawnIntro(G);G.film.direct(0)
  G.closedAt=-1e4
@@ -41,10 +48,10 @@ function dawnEpisode(){
   })
  }
  G.beginWalk=(fresh=true)=>{
-  G.started=true;G.hideHands=!G.prefs.hands;G.timerStart();G.showHud(true)
+  G.started=true;G.hideHands=!G.prefs.hands;G.timerStart();G.motionRig.reset();G.showHud(true)
   $('hud').style.display='block';$('menu').style.display='none'
   $('crouch').textContent=crouched?'انهض':'انحنِ'
-  if(fresh){G.save();G.message('اخرج وحدك. السهم يوجّهك إلى هدفك. افتح الخريطة لمراجعة الأدلة.',6)}
+  if(fresh){G.save();G.message(touch?'اتبع السهم. المس عدّاد الطلقات لتفحص سلاحك.':'اتبع السهم. لفحص السلاح اضغط ⁦I⁩.',5)}
  }
  G.beforeFinish=state=>{
   if(!run)return true
@@ -56,6 +63,7 @@ function dawnEpisode(){
  G.key=e=>{
   if(!run)return true
   if(!e.repeat){
+   if(e.code==='KeyI'&&!G.busy()){G.motionRig.request();return true}
    if(G.overlay){if(['Escape','KeyM','KeyP'].includes(e.code))G.closePanel();return true}
    if(G.film.active&&['Space','Enter','Escape'].includes(e.code)){G.film.skip();return true}
    if(e.code==='KeyM'||e.code==='KeyJ'){G.journal();return true}
@@ -76,13 +84,15 @@ function dawnEpisode(){
   if(G.overlay)return true
   if(!G.film.active)return false
   if(run){clock+=dt;G.film.direct(dt);audioFrame()}
-  else if(mode==='intro'){c.position.set(.25,1.6,921.85);c.lookAt(-1.34,.88,917.47)}
+  else if(mode==='intro'){c.position.set(.07,1.09,919.46);c.lookAt(c.aspect>1?-2.13:-1.39,.73,917.36)}
   if(!G.film.active)return true
   G.world.draw();updateFires(run?dt:0);animateActors();renderEcho()
   return true
  }
  G.present=()=>false
- G.draw=()=>{G.world.draw();if(run)G.worldTick()}
+ G.draw=()=>{G.world.draw();if(run){G.worldTick();G.motionRig.view()}}
+ G.restoreLook=()=>G.motionRig.restore()
+ window.addEventListener('pointerdown',()=>{if(run&&!G.busy())G.input()},true)
  window.addEventListener('pointermove',e=>{if(run&&(e.movementX||e.movementY))G.input()})
  document.addEventListener('pointerlockchange',()=>{
   if(!touch&&G.hadLock&&run&&!G.busy()&&!document.pointerLockElement&&performance.now()-G.closedAt>300)finish('pause')
@@ -90,6 +100,7 @@ function dawnEpisode(){
  })
  dawnColumn(G)
  resize()
+ document.documentElement.removeAttribute('data-dawn-loading')
  return G
 }
 if(fieldOnly&&document.documentElement?.hasAttribute?.('data-dawn'))dawnEpisode()

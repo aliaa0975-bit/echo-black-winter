@@ -69,6 +69,16 @@ def check(browser, url, mobile=False):
         summary = evaluate(script)
         assert summary["mode"] == "won" and summary["main"] == 54 and summary["extra"] == 12
         print(summary)
+        page.add_init_script("localStorage.clear()")
+        for scenario in ["handling", "patrol"]:
+            # Start each scenario in isolation without carrying mission flags,
+            # encounter state or ammunition across fixtures.
+            page.reload(wait_until="load")
+            page.locator("#campaign").click()
+            page.wait_for_function("run && expedition.film.active")
+            evaluate("expedition.film.skip()")
+            path = Path(__file__).resolve().parents[1] / "tests" / f"dawn-{scenario}-browser.js"
+            print(scenario, evaluate(path.read_text()))
     assert not errors, errors[:4]
     page.close()
 
