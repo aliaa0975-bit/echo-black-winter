@@ -52,6 +52,19 @@ function dawnMission(G){
   woods=city=true;wave=2
   action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset();G.props.reset()
   G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=-.02
+  // Old saves may land in a newly furnished room or inside an old door
+  // swing. Recover locally on the same storey before trying a safe start.
+  if(!W.clear(p.x,p.z,G.feet)){
+   const x=p.x,z=p.z,y=G.feet
+   let ok=false
+   for(let n=1;n<=640;n++){
+    const a=n*2.3999632,r=.37*Math.sqrt(n)
+    const u=x+r*Math.cos(a),v=z+r*Math.sin(a),h=G.floor({x:u,z:v,y})
+    if(Math.abs(y-h)>.62||!W.clear(u,v,h))continue
+    G.travel(u,v,h);ok=true;break
+   }
+   if(!ok){const q=R.fresh();G.travel(q.x,q.z)}
+  }
   G.placeFriend()
  }
  G.locomotion=(dt,f,l)=>{

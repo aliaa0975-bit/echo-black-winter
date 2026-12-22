@@ -43,6 +43,22 @@ function dawnBuildings(G){
   const beams=design.timber||wood
   const lightsOn=warm||design.lit
   const labelText=design.name||(station?'محطة الشمال':broken?'البريد':'المخفر')
+  if(a.section){
+   // Long distance substitute shares foundation, pitch and window positions.
+   a.section(x,z,false)
+   put(x,top*.5,z,w*2+.34,top,d*2+.38,skin)
+   if(flat)put(x,top+.34,z,w*2+.58,.81,d*2+.58,skin)
+   else{
+    const rise=w*(design.pitch||.347)
+    draw(gable,skin,x,top,z,w*2,rise,d*2+.23)
+    for(const k of [-1,1])put(x+k*w*.5,top+rise*.5,z,Math.hypot(w,rise)+.86,.19,2*d+1.27,roof,0,0,-k*Math.atan(rise/w))
+    put(x-2.19,top+rise*.98,z+1.87,.81,2.32,.91,brick)
+   }
+   for(const side of [-1,1])for(let i=0;i<stories;i++)for(const j of [-1,1])
+    put(x+j*(w*.5+.31),i*H+1.7,z+side*(d+.2),2.19,1.54,.089,0x233038)
+   put(x,1.21,z+d+.24,2.16,2.42,.10,0x282725)
+   a.section(x,z,true)
+  }
   shadow(x,z,w*3+4,17);shadow(x+1,z+3,2*w+3,16)
   put(x,.025,z,2*w,.053,2*d,beams)
   put(x,.072,z+d+.29,2.42,.144,.85,mortar)
@@ -168,7 +184,11 @@ function dawnBuildings(G){
    block(x+(left-w)*.5,H-.091,z,w+left,.182,2*d,beams,'wood')
    for(let side of [-1,1]){
     const gap=side>0?bottomZ:-topZ
-    block(x+w-1.14,H-.091,z+side*(gap+d)*.5,2.33,.182,d-gap,beams,'wood')
+    const u=x+w-1.14,v=z+side*(gap+d)*.5
+    put(u,H-.091,v,2.33,.182,d-gap,beams)
+    // The capsule touches this landing one step before its centre crosses
+    // the edge. Allow that last riser, keeping the ceiling solid below it.
+    collide(u,H-.091,v,2.33,.182,d-gap,beams,'wood').landing=true
    }
    for(let n=0;n<count;n++){
     const len=(bottomZ-topZ)/count,from=z+bottomZ-len*(n+.5)
@@ -224,6 +244,7 @@ function dawnBuildings(G){
    }
    for(let i=0;i<8;i++)put(x-w+.31+i*.104,top+.27+Math.sin(i*.8)*.18,z+4.981,.045,.674,.049,iron,0,0,i*.12)
   }
+  a.section?.(x,z,null)
  }
  return {home,linen,leather,sheet,tiles,trim:putty}
 }

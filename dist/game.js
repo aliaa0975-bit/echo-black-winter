@@ -4438,6 +4438,7 @@ function suppressNearMiss(h){
 // Broken sections are removed by crack/smash before a blast is resolved.
 const obstructionProbe=new T.Raycaster(),segmentDir=new V(),observerEye=new V(),aimRegion=new V()
 function screened(from,to){
+ if(expedition?.visibility&&expedition.props)return expedition.visibility.sight(from,to)
  segmentDir.subVectors(to,from)
  let span=segmentDir.length()
  if(span<.22)return false
@@ -5038,6 +5039,10 @@ function shoulderRifle(a,breath,load){
  foreTurn.setFromUnitVectors(elbow.lowerAxis,foreAxis)
  elbow.quaternion.copy(arm.quaternion).invert().multiply(foreTurn)
  a.fingers[i].rotation.x=i?-.062-.033*aim+.23*loadMag+.272*(a.jump?.reach||0):-.03-.075*aim-.22*a.brace-.024*run-.015*load
+ if(expedition?.dawn&&a.period&&a.hp>0){
+ const t=clock+6*(a.period.manner||0)
+ a.fingers[i].rotation.x+=.067*Math.sin(3.13*t+i)+.235*(a.warm||0)+.16*(a.tug||0)
+ }
  }
 }
 function watchPost(a){
@@ -9665,6 +9670,7 @@ function frame(t){
  if(graphicsLost||fieldOnly&&!expedition)return
  let elapsed=Math.max(0,(t-prev)/1000);prev=t
  let dt=elapsed>.25?.033:elapsed
+ if(expedition?.dawn)expedition.frameElapsed=elapsed
  if(echoLayer()?.frame(t,dt))return
  if(run){
  if(!expedition?.dawn&&touch&&(!rangeSystems||rangeSystems.prefs.quality==='auto')){

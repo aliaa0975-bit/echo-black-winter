@@ -52,10 +52,13 @@ function dawnProps(G){
   b.coverKind=glass?'glass':'wood'
   if(glass)b.episodeFragile=b.fragile='glass'
   if(crate)b.episodeFragile='crate'
+  if(crate&&Array.isArray(value)&&value.length===2&&value.every(Number.isFinite)){
+   b.position.x=clamp(value[0],d.x-4,d.x+4)
+   b.position.z=clamp(value[1],d.z-4,d.z+4)
+  }
   const target=value===1||value!==0&&d.open?1:0
   const q={box:b,d,id,world:new T.Matrix4(),target,velocity:0,health:3,lift:0,falling:false,marks:[]}
   nearby.set(id,q);references.set(b,q);orientation(q,target)
-  if(value===2&&crate)q.lift=0
   return q
  }
  function part(q,m,x,y,z,w,h,d,tilt=0){
@@ -165,10 +168,11 @@ function dawnProps(G){
   let best=null,score=Infinity
   c.getWorldDirection(dir)
   for(const q of records){
-   const {d}=q,x=d.x-p.x,z=d.z-p.z,r=Math.hypot(x,z),dot=dir.x*x+dir.z*z
+   const {d}=q,point=d.type==='crate'?q.box.position:d
+   const x=point.x-p.x,z=point.z-p.z,r=Math.hypot(x,z),dot=dir.x*x+dir.z*z
    if(!nearby.has(q.id)||r>2.52||Math.abs(d.y-p.y)>1.28||dot<-.34)continue
    const cost=r-.37*dot
-   if(cost>=score)continue
+   if(cost>=score||G.world.obstructed(p,Math.atan2(-x,-z),Math.atan2(d.y-p.y,r),Math.max(0,r-.31)))continue
    score=cost;best=q
   }
   if(!best)return null
@@ -216,8 +220,10 @@ function dawnProps(G){
     q.velocity-=9.81*dt
     q.lift+=q.velocity*dt
     const x=b.position.x+(q.pushX||0)*dt,z=b.position.z+(q.pushZ||0)*dt
-    if((q.pushX||q.pushZ)&&G.world.openCrate(x,z,b)){
-     b.position.x=x;b.position.z=z
+    if((q.pushX||q.pushZ)&&Math.hypot(x-q.d.x,z-q.d.z)<4&&G.world.openCrate(x,z,b)&&
+      records.every(other=>other===q||!overlap(other.box,x,z,b.position.y-.51,.53))&&
+      bots.every(a=>Math.hypot(x-a.position.x,z-a.position.z)>.86)){
+     b.position.x=x;b.position.z=z;storage()[q.id]=[x,z]
     }
     if(q.lift<0){
      q.lift=0;q.velocity*=-.21;q.pushX=q.pushZ=0

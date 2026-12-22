@@ -21,7 +21,11 @@ function dawnEpisode(){
  G.touchInput=rangeTouch(G);rangeViewport(G)
 
  G.launch=action=>{
-  if(action==='new'&&G.started&&!G.film.active){G.resetSlots();location.reload();return}
+  if(action==='new'&&G.started&&!G.film.active){
+   G.resetSlots()
+   const target=new URL(G.href(G.index))
+   target.searchParams.set('replay','1');location.replace(target);return
+  }
   whenReady(()=>{
    run=true;mode='play';$('menu').style.display='none'
    if(action==='resume'){
@@ -35,7 +39,7 @@ function dawnEpisode(){
    }else{
     G.resetSlots();$('dawnFilm').hidden=false;G.started=true
    }
-   audioFrame();lockView()
+   audioFrame();if(!G.film.active)lockView()
   })
  }
  G.beginWalk=(fresh=true)=>{
@@ -57,7 +61,7 @@ function dawnEpisode(){
   if(!e.repeat){
    if(e.code==='KeyI'&&!G.busy()){G.motionRig.request();return true}
    if(G.overlay){if(['Escape','KeyM','KeyP'].includes(e.code))G.closePanel();return true}
-   if(G.film.active&&['Space','Enter','Escape'].includes(e.code)){G.film.skip();return true}
+   if(G.film.active&&['Space','Enter','Escape'].includes(e.code)){G.film.skip();if(run&&!G.busy())lockView();return true}
    if(e.code==='KeyM'||e.code==='KeyJ'){G.journal();return true}
    if(e.code==='KeyH'&&!G.busy()){G.medical();return true}
    if(!G.busy()&&e.code==='Space'){held=queued=true;return true}
@@ -75,7 +79,7 @@ function dawnEpisode(){
  }
  G.frame=(t,dt)=>{
   if(G.overlay)return true
-  if(!G.film.active){G.scaleFrame(dt);return false}
+  if(!G.film.active){G.scaleFrame(G.frameElapsed||dt);return false}
   if(run){clock+=dt;G.film.direct(dt);if(run)audioFrame()}
   else if(mode==='intro'){c.position.set(.07,1.09,919.46);c.lookAt(c.aspect>1?-2.13:-1.39,.73,917.36)}
   if(!G.film.active)return true
@@ -95,6 +99,11 @@ function dawnEpisode(){
  G.conclude=()=>dawnFinale(G)
  resize()
  document.documentElement.removeAttribute('data-dawn-loading')
+ const startURL=new URL(location.href)
+ if(startURL.searchParams.get('replay')==='1'){
+  startURL.searchParams.delete('replay');history.replaceState(null,'',startURL)
+  if(G.season.cleared[G.index]&&!G.read())G.launch('new')
+ }
  return G
 }
 if(fieldOnly&&document.documentElement?.hasAttribute?.('data-dawn'))dawnEpisode()

@@ -70,7 +70,7 @@ def check(browser, url, mobile=False):
         assert summary["mode"] == "won" and summary["main"] == 54 and summary["extra"] == 12
         print(summary)
         page.add_init_script("localStorage.clear()")
-        for scenario in ["handling", "patrol"]:
+        for scenario in ["world", "handling", "patrol"]:
             # Start each scenario in isolation without carrying mission flags,
             # encounter state or ammunition across fixtures.
             page.reload(wait_until="load")

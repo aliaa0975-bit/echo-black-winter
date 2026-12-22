@@ -127,7 +127,7 @@ function echoCampaign(G){
   if(portMix?.gain)portMix.gain.value=o.volume
  }
  G.scaleFrame=elapsed=>{
-  if(!G.prefs.adaptive||!run||elapsed<=0||elapsed>.64)return
+  if(!G.prefs.adaptive||!run||elapsed<=0||elapsed>3.5)return
   const t=Math.min(.13,elapsed)
   slowTime=t>.036?slowTime+t:Math.max(0,slowTime-t*.48)
   fastTime=t<.023?fastTime+t:Math.max(0,fastTime-t*2)

@@ -38,7 +38,15 @@
    check(H.name!=='inspect'&&rounds===ammo-1,'immediate fire')
    check(c.getWorldDirection(new V()).dot(muzzle)>.99,'stable line of fire')
    tick(106)
-   info.push({gun:small?'P19':'AK',inspection:stroke.toFixed(3),rounds})
+   const beforeCan=rounds
+   check(!muted(),'unmodified gun at start')
+   toggleCan();tick(28)
+   check(muted()&&!inAction(),'attach suppressor')
+   queued=true;tick(1)
+   check(quietShot&&rounds===beforeCan-1,'suppressor on discharge')
+   tick(18);toggleCan();tick(30)
+   check(!muted(),'remove suppressor')
+   info.push({gun:small?'P19':'AK',inspection:stroke.toFixed(3),rounds,can:true})
   }
   return info
  }finally{[sidearm,kit.rifle,rounds,stored]=old;H.reset()}

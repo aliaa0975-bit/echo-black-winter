@@ -62,20 +62,20 @@ function dawnWilds(G){
  },256)
  function sprays(reed){
   const vertices=[],uv=[],colors=[],indices=[]
-  const count=reed?3:G.low?43:59
+  const count=reed?3:[37,47,64,84,106][G.prefs.vegetation]
   for(let i=0;i<count;i++){
    const v=i/count,a=reed?i*1.047:2.399963*i+roll()*.21
    const cs=Math.sin(a),sn=Math.cos(a)
-   const reach=reed?.19:(.19+.096*roll())*(1-v*.89)
+   const reach=reed?.19:(.164+.159*roll())*(1-v*.88)
    const half=reed?.55:reach*(.37+.16*roll())
-   const y=reed?-.035:.219+.754*v
-   const dy=reed?.47+roll()*.19:reach*(v*.48-.16+roll()*.14)+.007
-   const slices=reed?1:2
-   const orientation=reed?0:i%4===1?.75:roll()*.47-.21
+   const y=reed?-.035:.139+.829*v+roll()*.022
+   const dy=reed?.47+roll()*.19:reach*(v*.51-.26+roll()*.33)+.017
+   const slices=reed?1:G.prefs.vegetation<3?2:3
+   const orientation=reed?0:i%3===1?.52+.72*roll():roll()*1.08-.49
    const tint=reed?.96:.72+.31*roll()+.26*v
    let base=vertices.length/3
    for(let m=0;m<=slices;m++){
-    const f=m/slices,rad=reach*f,off=reed?0:Math.sin(f*Math.PI)*reach*.102
+    const f=m/slices,rad=reach*f,off=reed?0:Math.sin(f*Math.PI)*reach*(.096+.18*roll())
     for(let j of [-1,1]){
      const d=half*j
      vertices.push(cs*rad+sn*d,y+dy*f-off+orientation*d,sn*rad-cs*d)
@@ -94,6 +94,37 @@ function dawnWilds(G){
   geo.setIndex(indices);geo.computeVertexNormals()
   return geo
  }
+ // View-independent crossed canopy impostor. The same individual sprays
+ // used by the near tree are layered with variable droop onto the atlas.
+ const crown=tex((q,n)=>{
+  q.globalAlpha=.97
+  for(let j=0;j<95;j++){
+   const f=j/95,y=n*(.856-.817*f)
+   const side=j%2?1:-1,r=n*(.26+.23*roll())*(1-f*.87)
+   q.save();q.translate(.5*n,y)
+   q.rotate(side*(1.83-.59*f-.31*roll()))
+   q.drawImage(cone.image,-r*.27,-r,r*.54,r);q.restore()
+  }
+  q.drawImage(cone.image,n*.425,0,n*.15,n*.17)
+ },512)
+ const distantPine=(()=>{
+  const xyz=[],st=[],light=[],idx=[]
+  for(let i=0;i<3;i++){
+   const a=i*Math.PI/3,k=i*4
+   for(let y of [0,1])for(let sign of [-1,1]){
+    xyz.push(Math.cos(a)*sign*.348,y,Math.sin(a)*sign*.348)
+    st.push(sign>0?1:0,y)
+    const b=.55+.65*y;light.push(b,b,b)
+   }
+   idx.push(k,k+1,k+2,k+1,k+3,k+2)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(st,2))
+  g.setAttribute('color',new T.Float32BufferAttribute(light,3))
+  g.setIndex(idx);g.computeVertexNormals()
+  return g
+ })()
  const sunlit={value:new V(.55,.58,.64)},heat={value:new V(0,-100,0)}
  function needles(map,wind,cut){
   const m=new T.ShaderMaterial({
@@ -157,5 +188,5 @@ function dawnWilds(G){
   heat.value.copy(fireLight.position)
   if(fireLight.intensity<.5)heat.value.y=-100
  }
- return {pine,grass,bush,fir,reed,leaves,fern,bracken,light}
+ return {pine,grass,bush,fir,reed,leaves,fern,bracken,light,distantPine,distantFir:needles(crown,.165,.31),needles}
 }

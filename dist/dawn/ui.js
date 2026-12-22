@@ -38,19 +38,20 @@ function dawnUI(G){
  const old=G.read()
  $('titleText').textContent='صدى'
  $('goal').textContent=old?'قبل الفجر   ·   آخر حفظ  '+count(old)+' / '+R.all.length+'   '+time(old.activeTime):'الحلقة الأولى   /   قبل الفجر'
- $('start').hidden=!old||!!old.done.letter
+ $('start').hidden=!old||!!old.done[R.all.at(-1).id]
  $('start').textContent='تابع من نقطة الحفظ'
  $('menu').classList.toggle('hasDawnSave',!$('start').hidden)
  $('retry').hidden=true
  $('campaign').onclick=()=>{
-  if(G.read()){
-   if(!confirm('تبدأ من جديد وتمسح حفظ الحلقة الأولى؟'))return
+  const checkpoint=G.read()
+  if(checkpoint&&!checkpoint.done[R.all.at(-1).id]){
+   if(!confirm('تبدأ من جديد وتمسح نقطة حفظ «'+G.map.title+'»؟'))return
   }
   G.launch('new')
  }
  $('start').onclick=()=>G.launch(mode==='pause'?'resume':'load')
  $('retry').onclick=()=>G.launch('load')
- $('skipDawn').onclick=()=>G.film.skip()
+ $('skipDawn').onclick=()=>{G.film.skip();if(run&&!G.busy())lockView()}
  $('dawnMeds').onclick=()=>G.medical()
  $('dawnMap').onclick=()=>G.journal()
  $('closeDawn').onclick=()=>G.closePanel()

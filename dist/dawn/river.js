@@ -6,8 +6,8 @@ function dawnRiver(root,normals,rock){
  const points=[],uv=[],tone=[],ids=[]
  for(const side of [-1,1]){
   const first=points.length/3
-  for(let i=0;i<=192;i++){
-   const x=(i-96)*2.33
+  for(let i=0;i<=576;i++){
+   const x=(i-288)*2.33
    const offset=Math.sin(x*.18+side)*.87+Math.sin(x*.66)*.31+.32*Math.sin(x*3.72)
    const height=1.1*Math.sin(x*.273+side*2.4)+.52*Math.cos(x*1.33)
    for(const [j,[y,z,b]] of [[.13,40.27,.58],[-.52,39.39,.83],[-3.7,38.36,1],[-5.4,36.1,.43],[-6.9,34.86,.29]].entries()){
@@ -30,8 +30,10 @@ function dawnRiver(root,normals,rock){
  const water=new T.ShaderMaterial({
   uniforms:{normalField:{value:normals},time:undergrowthTime,haze:hazeTint,fall:hazeFall,day:duskShift},
   vertexShader:`varying vec3 site;
+   uniform float time;
    void main(){
     site=(modelMatrix*vec4(position,1.)).xyz;
+    if(site.y>-2.)site.y+=.079*sin(.78*site.x+time*1.8)+.042*cos(.57*site.z+time*.88);
     gl_Position=projectionMatrix*viewMatrix*vec4(site,1.);
    }`,
   fragmentShader:`
@@ -62,6 +64,13 @@ function dawnRiver(root,normals,rock){
     color+=vec3(1.,.76,.48)*(pow(glint,98.)*.74+pow(glint,13.)*.122)*(.34+.66*day);
     color*=1.-.53*max(span,beneath*.84);
     float foam=(.28+.42*smoothstep(.008,.182,ripples.y))*smoothstep(33.3,37.8,abs(q.y)+longWave*.29);
+    if(site.y>-2.){
+     float breakLine=abs(q.x)-674.+sin(q.y*.072)*3.3+longWave*.6;
+     float surf=1.-smoothstep(-1.,5.,breakLine+sin(.97*time+.22*breakLine)*3.);
+     foam=surf*(.04+.61*smoothstep(-.11,.25,primary.x+large.y+ripples.y));
+     color*=vec3(.81,.95,1.);
+     color+=.035*pow(.5+.5*sin(.82*breakLine+1.55*time+large.x*3.),4.);
+    }
     color=mix(color,vec3(.41,.49,.48),foam);
     float d=-(viewMatrix*vec4(site,1.)).z;
     color=mix(color,haze,1.-exp(-d*d*fall*fall));

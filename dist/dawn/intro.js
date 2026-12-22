@@ -135,6 +135,7 @@ function dawnFinale(G){
  s.add(group)
  G.showHud(false);$('hud').style.display='none';$('dawnFilm').hidden=false
  G.touchInput.reset();G.hideHands=true
+ if(document.pointerLockElement)document.exitPointerLock?.()
  keys={};held=queued=false;jx=jy=0;focusGun(false)
  const den=first?G.horizon.get('coach'):null
  const helper=G.actor(exit.x+2,exit.z-5,'raven',2)

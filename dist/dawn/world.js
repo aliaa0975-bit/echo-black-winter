@@ -100,9 +100,11 @@ function dawnWorld(G){
   fires.push({x,z,y:.88})
  }
  const cuts=R.cuts.flatMap(q=>[{...q,far:true},{...q,x:q.exit[0],z:q.exit[1],far:false}])
- const decor=new T.Object3D(),tint=new T.Color()
+ const pipeline=dawnStream(G,root,air,{flint,crag,grass,fern,bush,leaves,pine,
+  distantPine:wild.distantPine,distantFir:wild.distantFir})
+ const visibility=dawnGrid(G),grid=visibility.grid
  function tile(i,j){
-  const group=new T.Group(),batches=new Map(),walls=[],roofs=[],covers=[],thickets=[],props=[],lights=[],smoke=[]
+  const walls=[],roofs=[],covers=[],thickets=[],props=[],lights=[],smoke=[]
   const X=i*size,Z=j*size
   let grain=(Math.imul(i,193021)^Math.imul(j,413239)^71335)>>>0
   const detail=()=>{grain=(Math.imul(grain,1664525)+1013904223)>>>0;return grain/4294967296}
@@ -110,14 +112,7 @@ function dawnWorld(G){
   const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const owns=(x,z)=>x>=X&&x<X+size&&z>=Z&&z<Z+size
   let grounded=false
-  function draw(geo,m,x,y,z,w,h,d,turn=0,tilt=0,roll=0,shade=1){
-   if(typeof m==='number')m=mats[m]??=new T.MeshLambertMaterial({color:m})
-   let key=geo.id+'_'+m.id,b=batches.get(key)
-   if(!b)batches.set(key,b={geo,m,list:[]})
-   if(grounded)y+=terrain.height(x,z)
-   decor.position.set(x,y,z);decor.rotation.set(tilt,turn,roll,'YXZ');decor.scale.set(w,h,d);decor.updateMatrix()
-   b.list.push([decor.matrix.clone(),shade])
-  }
+  const {draw,finish,section}=pipeline.batches((x,z)=>grounded?terrain.height(x,z):0)
   function shadow(x,z,w,d,turn=0){
    draw(shadeGeo,shadeMat,x,.018,z,w,d,1,turn,-Math.PI/2)
   }
@@ -138,7 +133,7 @@ function dawnWorld(G){
    obstacle(x,h/2,z,w,h,.94,wood,'wood',true)
    for(let n=0;n<4;n++)for(let a of [-1,1])draw(sack,cloth,x+a*w*.238,h*(.125+n*.25),z+.049*Math.sin(n+x),w*.631,.403,1.09,rng()*.12,0,0,.8+rng()*.4)
   }
-  const kit={draw,put,blockAt,obstacle,roofs,props,lights,shadow,label,flint,stone,steel,red,slate,blue,
+  const kit={draw,section,put,blockAt,obstacle,roofs,props,lights,shadow,label,flint,stone,steel,red,slate,blue,
    pine,bark,cloth,roof,post,owns,crag,sack,detail,rng,grass,reed,smoke}
   function building(x,z,kind,loft=false,skin={}){
    architecture.home(kit,x,z,kind,loft,skin)
@@ -518,11 +513,11 @@ function dawnWorld(G){
   }
   // Narrow the open road into two wet ruts between loose clusters of
   // grass, stones and saplings. These props never change the collision grid.
-  if(Z>=0)for(let k=0;k<(G.low?126:202);k++){
+  if(Z>=0)for(let k=0;k<[78,126,202,253,307][G.prefs.vegetation];k++){
    const x=X+detail()*size,z=Z+detail()*size
-   if(z<56||!outside(x,z,7.6)||farms.some(([u,v])=>Math.abs(u-x)<26&&Math.abs(v-z)<26)||foundry.some(([u,v])=>Math.abs(u-x)<18&&Math.abs(v-z)<18)||sites.some(q=>Math.abs(x-q.x)<9.7&&Math.abs(z-q.z)<7.41)||Math.abs(x)<2.55||Math.abs(x-29)<5&&z<101||z>904&&Math.abs(x)<8)continue
+   if(z<56||Math.abs(x)>647||!outside(x,z,7.6)||farms.some(([u,v])=>Math.abs(u-x)<26&&Math.abs(v-z)<26)||foundry.some(([u,v])=>Math.abs(u-x)<18&&Math.abs(v-z)<18)||sites.some(q=>Math.abs(x-q.x)<9.7&&Math.abs(z-q.z)<7.41)||Math.abs(x)<2.55||Math.abs(x-29)<5&&z<101||z>904&&Math.abs(x)<8)continue
    const angle=detail()*6.28,b=detail()
-   const n=G.low?2:3
+   const n=G.prefs.vegetation<2?2:3
    for(let j=0;j<n;j++){
     const w=.48+detail()*.78,u=x+Math.cos(angle+j)*.53,v=z+Math.sin(angle+j)*.81
     draw(grass,reed,u,-.024,v,w*1.62,w*(b<.5?.91:.53),w*1.58,angle+j,0,0,.81+detail()*.45)
@@ -537,27 +532,7 @@ function dawnWorld(G){
     shadow(x,z,2.11,2.32,0)
    }
   }
-  for(const {geo,m,list} of batches.values()){
-   const batch=new T.InstancedMesh(geo,m,list.length)
-   for(let [index,[matrix,v]] of list.entries()){
-    batch.setMatrixAt(index,matrix)
-    if(v!==1)batch.setColorAt(index,tint.setScalar(v))
-   }
-   if(air.shadow&&(m.isMeshPhongMaterial||m.isMeshLambertMaterial||m.isMeshStandardMaterial)){
-    batch.receiveShadow=true
-    batch.castShadow=geo!==flint&&geo!==grass&&geo!==fern
-   }
-   batch.userData.parts=list
-   batch.userData.limit=geo===crag?136:geo===flint?24:geo===grass||geo===fern||geo===bush?(G.low?25:34):
-    geo===leaves||geo===pine?(G.low?62:75):geo===shadeGeo?47:94
-   // Cache the full tile bounds once. A compacted near subset would lose
-   // valid transforms when the player later approached its opposite edge.
-   if(batch.computeBoundingSphere)batch.computeBoundingSphere()
-   else batch.frustumCulled=false
-   group.add(batch)
-  }
-  root.add(group)
-  return {walls,roofs,covers,group,thickets,props,lights,smoke}
+  return {walls,roofs,covers,...finish(),thickets,props,lights,smoke}
  }
  const coverPlants=[]
  // Dense shrubs partly break up a silhouette, especially while crouched.
@@ -577,7 +552,7 @@ function dawnWorld(G){
   }
   return hidden
  }
- let cell='',lastX=1e5,lastZ=1e5,roofs=[],covers=[],grid=new Map()
+ let cell='',lastX=1e5,lastZ=1e5,roofs=[],covers=[]
  const firesPool=[]
  G.roomLights=dawnLamps(G,root)
  function load(){
@@ -587,8 +562,7 @@ function dawnWorld(G){
    for(const [id,t] of tiles){
     const [x,z]=id.split(',').map(Number)
     if(Math.abs(x-a)>2||Math.abs(z-b)>2){
-     for(let m of t.group.children)m.dispose()
-     root.remove(t.group);tiles.delete(id)
+     pipeline.release(t);tiles.delete(id)
     }
    }
    for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
@@ -598,38 +572,13 @@ function dawnWorld(G){
   }
   if(Math.hypot(p.x-lastX,p.z-lastZ)<6&&!G.props.reload)return
   lastX=p.x;lastZ=p.z
-  // Fog hides the far canopy. Compact visible transforms on cell changes,
-  // not per frame. Keep the geometry buffers for a tile until eviction.
-  for(const tile of tiles.values())for(const batch of tile.group.children){
-   let n=0
-   const {parts,limit}=batch.userData
-   for(const [m,v] of parts){
-    const e=m.elements
-    if((p.x-e[12])**2+(p.z-e[14])**2>limit*limit)continue
-    batch.setMatrixAt(n,m)
-    if(batch.instanceColor)batch.setColorAt(n,tint.setScalar(v))
-    n++
-   }
-   batch.count=n;batch.visible=n>0
-   batch.instanceMatrix.needsUpdate=true
-   if(batch.instanceColor)batch.instanceColor.needsUpdate=true
-  }
-  roofs=[];covers=[];grid.clear();solid.length=0;coverPlants.length=0
-  solid.push(...slabs);terrain.load()
+  pipeline.compact(tiles.values())
+  roofs=[];covers=[];visibility.clear();solid.length=0;coverPlants.length=0
+  solid.push(...slabs);terrain.load();visibility.fixed(solid)
   for(const t of tiles.values()){
    roofs.push(...t.roofs)
    for(const b of t.thickets)if((b.x-p.x)**2+(b.z-p.z)**2<156)coverPlants.push(b)
-   for(const m of t.walls){
-    let {x,z}=m.position,w=m.scale.x/2,d=m.scale.z/2
-    if(Math.abs(x-p.x)>95+w||Math.abs(z-p.z)>95+d)continue
-    solid.push(m)
-    for(let i=Math.floor((x-w-.6)/5);i<=Math.floor((x+w+.6)/5);i++)
-     for(let j=Math.floor((z-d-.6)/5);j<=Math.floor((z+d+.6)/5);j++){
-      const k=i*1000+j
-      if(!grid.has(k))grid.set(k,[])
-      grid.get(k).push(m)
-     }
-   }
+   for(const m of t.walls)visibility.register(m)
    covers.push(...t.covers.filter(a=>a.position.distanceTo(p)<71))
   }
   G.props.load([...tiles.values()].flatMap(t=>t.props))
@@ -664,7 +613,7 @@ function dawnWorld(G){
   if(G.props?.blocked(x,z,h,radius))return false
   for(let m of grid.get(Math.floor(x/5)*1000+Math.floor(z/5))||[]){
    let v=m.position,b=m.scale
-   if(Math.abs(x-v.x)<b.x/2+radius&&Math.abs(z-v.z)<b.z/2+radius&&v.y+b.y/2>h+.14&&v.y-b.y/2<h+1.8)return false
+   if(Math.abs(x-v.x)<b.x/2+radius&&Math.abs(z-v.z)<b.z/2+radius&&v.y+b.y/2>h+(m.landing?.28:.14)&&v.y-b.y/2<h+1.8)return false
   }
   return true
  }
@@ -720,5 +669,5 @@ function dawnWorld(G){
   for(const q of sites)if(q.site==='mill')add(q.x-1,1,q.z,'motor')
   return list.slice(0,3)
  }
- G.world={root,terrain,clear,openCrate,surface,emitters,occluded:screened,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
+ G.world={root,terrain,clear,openCrate,surface,emitters,occluded:visibility.sight,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
 }

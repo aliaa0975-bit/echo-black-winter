@@ -131,6 +131,9 @@ const DawnRoute=(()=>{
   if(!Number.isSafeInteger(d.support)||d.support<0||d.walked<0||d.meds<0||d.meds>6)return false
   if(d.seq!==undefined&&(!Number.isSafeInteger(d.seq)||d.seq<0))return false
   if(d.feet!==undefined&&(!Number.isFinite(d.feet)||d.feet< -7||d.feet>32))return false
+  if(d.objects!==undefined&&(!d.objects||typeof d.objects!=='object'||Array.isArray(d.objects)||
+    !Object.entries(d.objects).every(([k,v])=>/^(door|glass|crate):/.test(k)&&
+     ([-1,0,1].includes(v)||k.startsWith('crate:')&&Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)))))return false
   if(d.friend&&(!Array.isArray(d.friend)||d.friend.length!==2||!d.friend.every(Number.isFinite)))return false
   if(d.battle){
    const b=d.battle

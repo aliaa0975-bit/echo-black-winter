@@ -162,7 +162,7 @@ function dawnPerformers(G){
   }
  }
  G.suppressModel=a=>{
-  if(visible(a))return true
+  if(visible(a)||a.visible&&G.visibility.hidden(a.position))return true
   const q=a.period
   if(!q)return false
   const distance=a.position.distanceToSquared(c.position)
@@ -178,9 +178,6 @@ function dawnPerformers(G){
   f[2]=conscious*(aim?.13*Math.sin(t*3):s)
   f[3]=conscious*(a.castRole&&clock<11?-.92:.71*Math.cos(k*.87))
   f[4]=conscious*(stress?.96:aim?.68:.11+.196*Math.sin(t*1.53))
-  if(a.fingers&&conscious&&run)for(const [i,hand] of a.fingers.entries()){
-   hand.rotation.x+=.067*Math.sin(3.13*t+i)+.235*(a.warm||0)+.16*(a.tug||0)
-  }
   return false
  }
 }
