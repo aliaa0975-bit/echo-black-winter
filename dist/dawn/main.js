@@ -13,9 +13,9 @@ function dawnEpisode(){
  G.low=settings.preset<2
  expedition=G;G.applyPreferences();G.hideHands=true
  c.position.set(0,1.62,920)
- havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnWorld(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
+ havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnKit(G);dawnPerformers(G);dawnWorld(G);dawnProps(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
  G.world.init()
- G.film=dawnIntro(G);G.film.direct(0);dawnLibrary(G)
+ G.film=dawnIntro(G);G.film.direct(0);dawnLibrary(G);dawnLens(G)
  G.closedAt=-1e4
  G.busy=()=>!run||G.overlay||G.film.active
  G.touchInput=rangeTouch(G);rangeViewport(G)
@@ -83,7 +83,7 @@ function dawnEpisode(){
   return true
  }
  G.present=()=>false
- G.draw=dt=>{G.world.draw();if(run){G.worldTick();G.traces.update(dt);G.motionRig.view()}}
+ G.draw=dt=>{G.world.draw();if(run){G.worldTick();G.kitStep();G.traces.update(dt);G.motionRig.view()}}
  G.restoreLook=()=>G.motionRig.restore()
  window.addEventListener('pointerdown',()=>{if(run&&!G.busy())G.input()},true)
  window.addEventListener('pointermove',e=>{if(run&&(e.movementX||e.movementY))G.input()})

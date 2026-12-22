@@ -79,7 +79,8 @@ function dawnLibrary(G){
      <strong>${title}</strong><small>${E.names[id-1][0]} · ${location}</small></button>`
    }).join('')}</div>
    <h3>الإنجازات  ${count} / ${medals.length}</h3><div class="medals">${medals.map(([code,name])=>
-    '<span class="'+(season.medals[code]?'unlocked':'')+'">'+(season.medals[code]?'✦ ':'◇ ')+name+'</span>').join('')}</div>`)
+    '<span class="'+(season.medals[code]?'unlocked':'')+'">'+(season.medals[code]?'✦ ':'◇ ')+name+'</span>').join('')}</div>
+   <p class="licences"><a target="_blank" rel="noopener" href="dawn/materials/credits.txt">حقوق الخامات الجديدة</a><a target="_blank" rel="noopener" href="models/credits.txt">المجسّمات والحركة</a><a target="_blank" rel="noopener" href="textures/credits.txt">الخامات الأصلية</a></p>`)
   for(const b of body.querySelectorAll('[data-chapter]'))b.onclick=()=>{
    const n=Number(b.dataset.chapter)
    if(!season.available(n))return

@@ -123,6 +123,7 @@ function echoCampaign(G){
   for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,o[k])
   G.hideHands=!o.hands||!!G.film?.active
   resolution=G.maxScale();slowTime=fastTime=0;resize()
+  G.gradeCanvas?.()
   if(portMix?.gain)portMix.gain.value=o.volume
  }
  G.scaleFrame=elapsed=>{

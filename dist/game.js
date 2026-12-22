@@ -3385,6 +3385,7 @@ function updateMuzzle(age,preview){
  }
  if(preview<0&&firedAt>=0&&lastFlash!==firedAt&&age<.09){flashAge=0;lastFlash=firedAt}
  let power=quiet?.062*(1-ease(flashAge,.004,.026)):1-ease(flashAge,.007,.054)
+ if(expedition?.dawn&&expedition.prefs.noFlash)power*=.047
  jet.visible=flash.visible=power>.001
  let size=(quiet?.21:1)*(preview>=0?(demoPistol?.238:.491):flashSize)*(1+.27*ease(flashAge,0,.045))
  jet.scale.set(size,size*.94,1);jet.material.rotation=preview>=0?Math.floor((preview+.03)/AK.period)*1.68:fireAngle
@@ -4827,10 +4828,10 @@ const gaitIK=(()=>{
   matrix.makeBasis(sideAxis,upper,hinge)
   hip.quaternion.setFromRotationMatrix(matrix)
   knee.rotation.set(Math.acos(clamp((distance*distance-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1))+bendOffset,0,0)
-  bootQ.setFromEuler(footAngles.set(q.tilt,q.angle,0,'YXZ'))
+  bootQ.setFromEuler(footAngles.set(q.tilt-(q.incline||0),q.angle,0,'YXZ'))
   boot.quaternion.copy(root.quaternion).multiply(hip.quaternion).multiply(knee.quaternion).invert().multiply(bootQ)
   let patch=a.footShade[i]
-  patch.position.set(q.localX+.038*Math.sin(q.angle),.015,q.localZ+.038*Math.cos(q.angle))
+  patch.position.set(q.localX+.038*Math.sin(q.angle),.015+(q.ground||0),q.localZ+.038*Math.cos(q.angle))
   patch.scale.set(.38*(1-.72*ease(q.rise,.018,.2)),.599*(1-.65*ease(q.rise,.038,.22)),1)
   patch.rotation.set(-Math.PI*.5,0,q.angle)
   l.planted=!q.swing?q:null
@@ -4863,7 +4864,13 @@ const gaitIK=(()=>{
    const span=Math.hypot(x-hx,z-hz)
    if(span>.463){x=hx+(x-hx)*.463/span;z=hz+(z-hz)*.463/span}
    q.localX=x+root.position.x;q.localZ=z+root.position.z
-   q.high=.132*co+toe*si+q.rise+(side===a.struckSide?.109*injured:0)
+   if(expedition?.dawn){
+    const x=q.x,z=q.z
+    q.ground=clamp(expedition.floor({x,z,y:p.y})-p.y,-.238,.238)
+    const ahead=expedition.floor({x:x+.17*Math.sin(q.yaw),z:z+.17*Math.cos(q.yaw),y:p.y})
+    q.incline=clamp(Math.atan2(ahead-p.y-q.ground,.17),-.34,.34)
+   }
+   q.high=.132*co+toe*si+q.rise+(side===a.struckSide?.109*injured:0)+(q.ground||0)
    const inside=reach*reach-((x-hx)**2+(z-hz)**2)
    // A straight knee is the height limit, not the animation target.
    let limit=q.high+Math.sqrt(Math.max(0,inside))*root.scale.y-.105*side*Math.sin(root.rotation.z)
@@ -4880,7 +4887,7 @@ const gaitIK=(()=>{
    const l=a.legs[i]
    l.hip.updateWorldMatrix(false,true)
    l.sole=floorUnderBoot(a,l,i)
-   low=Math.min(low,l.sole)
+   low=Math.min(low,l.sole-(l.step.ground||0))
   }
   const intent=Math.min(.043,a.legs[0].step.rise,a.legs[1].step.rise)
   const offset=.004+intent*ease(a.runBlend,.43,.84)-low
@@ -5982,7 +5989,7 @@ function updateFires(dt){
  }
  sparkPos.needsUpdate=true;embersGeo.setDrawRange(0,count)
 
- fireLight.intensity=near<12?(15+2.7*Math.sin(fireTime*23)+2*Math.cos(fireTime*11.6))*clamp((12-near)/4,0,1):0
+ fireLight.intensity=near<12?(expedition?.dawn?.46:1)*(15+2.7*Math.sin(fireTime*23)+2*Math.cos(fireTime*11.6))*clamp((12-near)/4,0,1):0
 }
 
 // Backlit haze in the distance, depth tested against the skyline.

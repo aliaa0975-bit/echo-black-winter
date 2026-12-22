@@ -8,7 +8,7 @@ function dawnIntro(G){
  for(const a of people){a.castRole='intro';a.gesture=true;a.rotation.y=0}
  lead.takeKnee=true;lead.duck=1
  const gun=joint(lead.hands[0],0,.066,.023)
- gun.rotation.set(-.37,Math.PI,-.31);gun.scale.setScalar(1.19)
+ gun.rotation.set(-.37,Math.PI,-.31);gun.scale.setScalar(1.117)
  let slide
  for(let k of ['frame','slide','mag','trigger','pipe','brass']){
   let part=pistol[k].clone()
@@ -35,7 +35,7 @@ function dawnIntro(G){
  const ammo=box(-.06,.03,.007,.08,.12,.16,0x484e4c,miller.hands[0])
  dawnRefuge(G,set,radioSet,pack,lid,table)
  const glow=new T.PointLight(0xffac58,3.24,5,1.7);glow.position.set(2.24,1.89,919);set.add(glow)
- const rim=new T.PointLight(0x8bdfff,9.4,6.86,1.8);rim.position.set(-2,2.65,915);set.add(rim)
+ const rim=new T.PointLight(0xb0daff,12.1,6.86,1.8);rim.position.set(-2,2.65,915);set.add(rim)
  lead.activity=(h,i)=>{
   const lift=ease(t,4.36,5.63),wipe=.081*Math.sin(t*6.07)
   h.position.set(i?.021+wipe*(1-lift):-.057,.27+.183*lift+i*.064,.413+.032*i+.04*Math.sin(t*2.66+i))
@@ -62,6 +62,8 @@ function dawnIntro(G){
   slide.position.z=.039*(ease(t,5,5.21)-ease(t,5.27,5.36))
   gun.rotation.z=-.31+.76*(ease(t,4.5,5.6)-ease(t,6.4,7.1))
   gun.rotation.y=Math.PI+.18*ease(t,4.33,5.58)-.43*ease(t,5.87,6.93)
+  // Rotate the pistol about the centre of the closed palm.
+  gun.position.set(.004,-.059,.025).applyQuaternion(gun.quaternion).multiplyScalar(-1.117)
   rag.visible=t<4.81
   const unfurl=ease(t,8.53,11.17)
   chart.scale.x=.07+.94*unfurl;chart.position.x=.91-.47*unfurl;roll.position.x=.89-.97*unfurl
@@ -82,7 +84,7 @@ function dawnIntro(G){
    cam([.42,1.18,920.97],[-.448,.77,919.34],t/3.4,-1.16,.776,917.41)
    line='٠٤:١٧  ·  قبل الفجر     /     غابة الصنوبر'
   }else if(t<7.4){
-   cam([-1.933,.735,917.93],[-1.708,.863,918.077],(t-3.4)/4,-1.23,.84,917.29)
+   cam([-1.853,.84,917.73],[-1.702,.889,917.786],(t-3.4)/4,-1.23,.899,917.221)
    line='مورغان  ·  الفجر قريب. ما عدنا وقت.'
   }else if(t<11.8){
    cam([1.33,1.83,919.344],[2.71,2.06,919.039],(t-7.4)/4.4,2.395,1.144,918.109)

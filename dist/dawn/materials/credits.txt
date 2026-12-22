@@ -12,3 +12,13 @@ https://polyhaven.com/a/grey_roof_tiles
 https://polyhaven.com/a/muddy_tracks
 https://polyhaven.com/a/rock_face_03
 https://polyhaven.com/a/sparse_grass
+
+Skin surface detail only (skin-color.jpg and skin-relief.jpg)
+Map-COL.jpg and Infinite-Level_02_Tangent_SmoothUV.jpg
+LPS Head, Lee Perry-Smith, Infinite-Realities. © I-R Entertainment Ltd.
+Licensed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Archive https://casual-effects.com/g3d/data10/research/model/lpshead/info.js
+Source https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+Original images are renamed here. The game samples skin pigmentation and
+microsurface relief in a shader on ECHO's own sculpt profiles and expressions.
+No scan geometry, face capture or motion from that model is included.

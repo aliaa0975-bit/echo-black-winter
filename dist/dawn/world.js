@@ -5,13 +5,14 @@ function dawnWorld(G){
  s.add(root)
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
  const air=dawnAtmosphere(G,root)
+ const architecture=dawnBuildings(G),industry=dawnIndustry(G,architecture),smokes=dawnPlumes(G,root)
  const wild=dawnWilds(G),{pine:leaves,grass,fern,fir,reed,bracken,bush}=wild
  const bark=new T.MeshLambertMaterial({map:woodsMap('bark'),color:0x897d70})
  const deckPaint=paint(0x767771)
  deckPaint.map=rust.clone();deckPaint.map.repeat.set(3,22);deckPaint.map.needsUpdate=true
  const footway=wood.clone();footway.map=wood.map.clone();footway.map.repeat.set(1,12);footway.map.needsUpdate=true
- const stone=new T.MeshPhongMaterial({map:woodsMap('lichen'),color:0x787b78,bumpMap:woodsMap('course',false),bumpScale:.04})
- const steel=paint(0x536069),red=paint(0x9b402c),roof=paint(0x434f51),cloth=new T.MeshLambertMaterial({color:0x827153,side:T.DoubleSide})
+ const stone=G.finish('rock_face_03',0x8b897d,.86,.04)
+ const steel=paint(0x536069),red=paint(0x9b402c),roof=paint(0x434f51),cloth=G.finish('denim_fabric_03',0xbba679,.91,0)
  const chalk=new T.MeshBasicMaterial({color:0xffcd71}),light=new T.MeshBasicMaterial({color:0xffdc94})
  const slate=masonry('broken_wall',2,1,0x938a7e),blue=masonry('blue_plaster_weathered',1,1,0xa8afb4)
  const soil=woodsMap('needles'),nor=woodsMap('nor',false),road=street.map
@@ -75,7 +76,8 @@ function dawnWorld(G){
   if(q.x>=2&&q.x<=6&&z<=60&& (z>=40||q.y<0))return -3.2*clamp((60-z)/24,0,1)
   if(Math.abs(q.x-29)<=2.5&&q.z>=76&&q.z<=98)return 8*(98-q.z)/22
   if(Math.abs(q.x-29)<=5&&q.z>=64&&q.z<=76)return 8
-  return terrain.height(q.x,q.z)
+  const natural=terrain.height(q.x,q.z)
+  return G.props?.floor(q,natural)??natural
  }
  const signs=new Map()
  function label(text){
@@ -100,7 +102,7 @@ function dawnWorld(G){
  const cuts=R.cuts.flatMap(q=>[{...q,far:true},{...q,x:q.exit[0],z:q.exit[1],far:false}])
  const decor=new T.Object3D(),tint=new T.Color()
  function tile(i,j){
-  const group=new T.Group(),batches=new Map(),walls=[],roofs=[],covers=[],thickets=[]
+  const group=new T.Group(),batches=new Map(),walls=[],roofs=[],covers=[],thickets=[],props=[],lights=[],smoke=[]
   const X=i*size,Z=j*size
   let grain=(Math.imul(i,193021)^Math.imul(j,413239)^71335)>>>0
   const detail=()=>{grain=(Math.imul(grain,1664525)+1013904223)>>>0;return grain/4294967296}
@@ -136,65 +138,10 @@ function dawnWorld(G){
    obstacle(x,h/2,z,w,h,.94,wood,'wood',true)
    for(let n=0;n<4;n++)for(let a of [-1,1])draw(sack,cloth,x+a*w*.238,h*(.125+n*.25),z+.049*Math.sin(n+x),w*.631,.403,1.09,rng()*.12,0,0,.8+rng()*.4)
   }
-  function building(x,z,kind,empty=false){
-   const broken=kind==='ruin',clinic=kind==='clinic',station=kind==='station',w=station?8:5,d=5
-   const m=clinic?blue:broken?slate:plaster
-   shadow(x,z,19,16);shadow(x+1,z+2,13,15)
-   put(x,.028,z,2*w,.052,10,wood)
-   put(x,.067,z+5.3,2.28,.138,.93,wall)
-   for(let a of [-1,1]){
-    put(x+a*(w-.08),1.81,z+d+.22,.42,3.69,.26,brick)
-    put(x+a*(w+.13),1.91,z+d-.75,.14,3.83,.14,steel)
-    for(let n=0;n<3;n++)put(x+a*(w+.14),n+1,z+d-.75,.21,.1,.21,iron)
-    if(broken){
-     for(let n=0;n<17;n++){
-      let u=x+a*(1.5+n%5*.51)
-      put(u,.12+Math.floor(n/5)*.208,z+d+.215,.47,.185,.13,brick)
-     }
-     for(let n=0;n<5;n++)put(x+1.9*n-3.83,3.63,z,.22,.18,10,wood,0,.03*n)
-    }
-   }
-   blockAt(x,1.8,z-d,2*w,3.6,.4,m)
-   for(let a of [-1,1]){
-    blockAt(x+a*w,1.82,z,.38,3.64,d*2,m)
-    const u=x+a*(w+1.14)*.5
-    blockAt(u,.55,z+d,w-1.14,1.1,.4,m)
-    blockAt(u,3,z+d,w-1.14,1.2,.4,m)
-    for(let side of [-1,1])blockAt(u+side*(w-1.14)*.35,1.75,z+d,(w-1.14)*.30,1.3,.4,m)
-    put(u,1.08,z+d,w*.54,.11,.68,wood)
-    put(u,1.74,z+d,.076,1.34,.11,wood)
-    if(!empty)put(x+a*2.9,.38,z-3.5,2,.76,.83,wood)
-    if(broken)for(let t=0;t<24;t++)draw(flint,stone,x+a*(1.8+rng()*4),.08,z+4+rng()*4,.7,.37,.38,rng()*5)
-    if(!empty&&(!broken||a<0))put(x+a*w*.5,4.06,z,w+1,.18,11.2,roof,0,0,-a*.19)
-    if(empty)for(let n=0;n<2;n++){
-     const v=4.8+n*3
-     blockAt(u,v,z+d,w-.1,2.9,.41,m)
-     put(u,v,z+d+.25,1.4,1.42,.12,rng()<.2?light:0x182021)
-     put(u,v,z+d+.33,.083,1.44,.09,wood)
-     blockAt(x+a*w,v,z,.4,3,10,m)
-    }
-   }
-   if(empty){blockAt(x,6.31,z-5,10,6,.39,m);blockAt(x,9.42,z,10.4,.34,10.5,roof)}
-   blockAt(x,3.07,z+d,2.3,1.08,.36,m)
-   if(!broken){roofs.push({x,z,y:3.63,w:2*w,d:10});blockAt(x,3.62,z,2*w,.12,10,wood,'wood')}
-   if(clinic){
-    put(x,3,z+5.24,2,.99,.085,0xd2d4ba)
-    put(x,3,z+5.31,.29,.89,.09,red);put(x,3,z+5.32,.91,.29,.09,red)
-   }else if(!empty)put(x,3,z+5.3,3.4,.8,.1,label(station?'محطة الشمال':broken?'البريد':'المخفر'))
-   if(!empty){
-    for(let a of [-1,1]){
-     put(x+a*2.6,1.79,z-4.76,2,1.25,.17,wood)
-     put(x+a*2.6,1.79,z-4.64,1.85,1.09,.1,0xb4aa86)
-    }
-    put(x,2.91,z-2,.81,.11,.28,light)
-    put(x,.73,z-1,2,.12,1.1,wood)
-    for(let a of [-1,1])put(x+a*.86,.37,z-1,.12,.74,.89,wood)
-    put(x,.83,z-1,.6,.07,.42,0xf1da9c)
-   }
-   for(let t=0;t<14;t++){
-    let a=t%2?1:-1
-    draw(flint,0x302e29,x+a*(1.4+rng()*(w-1.5)),.21+rng()*.78,z+5.21,.12+rng()*.2,.12,.05)
-   }
+  const kit={draw,put,blockAt,obstacle,roofs,props,lights,shadow,label,flint,stone,steel,red,slate,blue,
+   pine,bark,cloth,roof,post,owns,crag,sack,detail,rng,grass,reed,smoke}
+  function building(x,z,kind,loft=false,skin={}){
+   architecture.home(kit,x,z,kind,loft,skin)
   }
   function cavern(x,z,start){
    let d=start?12:8,w=start?6:5
@@ -277,11 +224,6 @@ function dawnWorld(G){
      obstacle(u,.31,z+.9,1.18,.62,2.39,steel)
     }
    }
-   if(k==='market')for(let k=0;k<4;k++){
-    const u=x+(k%2?1:-1)*(5+3*Math.floor(k/2))
-    for(let n=0;n<12;n++)draw(sack,n%3?0x9b4a22:0x879444,u+rng()*.8,1.02,z+rng()*.8-.4,.23,.21,.23)
-    put(u,1.67,z-2.1,1.54,1.98,.06,k%2?0x91472f:0x395764)
-   }
    if(k==='tower'){
     for(let a of [-1,1]){
      for(let j of [-1,1])blockAt(x+a*4.8,4,z+j*5.8,.45,8,.45,wood,'wood')
@@ -314,7 +256,8 @@ function dawnWorld(G){
     put(x,4.6,z,11,.25,9,roof,0,0,.09)
     roofs.push({x,z,w:11,d:9,y:4.55})
     draw(round,steel,x+2,1.5,z-1,2.33,.19,2.33,0,0,1.57)
-   }else if(k==='market'||k==='tent'){
+   }else if(k==='market')industry.market(kit,x,z)
+   else if(k==='tent'){
     for(let a of [-1,1]){
      const u=x+a*4
      for(let b of [-1,1])for(let t of [-1,1])put(u+1.7*b,1.42,z+2.3*t,.09,2.84,.09,wood)
@@ -357,6 +300,8 @@ function dawnWorld(G){
     pile(x+14,z-5,1.24);pile(x-12,z-9)
    }
   }
+  for(const [x,z] of farms)if(owns(x,z))industry.field(kit,x,z)
+  for(const [x,z] of foundry)if(owns(x,z))industry.factory(kit,x,z)
   if(owns(0,918))cavern(0,918,true)
   if(owns(0,811)){
    for(let k=0;k<28;k++)for(let side of [-1,1]){
@@ -373,6 +318,7 @@ function dawnWorld(G){
    put(q.x,2.8,q.z-.4,3.8,.75,.12,label(q.name))
   }
   for(let {x,z} of camps)if(owns(x,z)){
+   props.push({type:'crate',x:x+4.73,y:.52,z:z-3.78,w:1.04,h:1.04,thick:.88})
    draw(round,red,x,.44,z,.73,.88,.73)
    for(let n=0;n<3;n++)draw(round,steel,x,.12+.34*n,z,.77,.07,.77)
    obstacle(x,.44,z,.71,.88,.71,steel,'steel')
@@ -500,7 +446,8 @@ function dawnWorld(G){
    }
   }
   // Keep trees, apartment blocks and road furniture out of scripted spaces.
-  const clear=(x,z,rad)=>sites.every(q=>Math.hypot(x-q.x,z-q.z)>rad)&&cuts.every(q=>Math.hypot(x-q.x,z-q.z)>8)
+  const outside=(x,z,extent)=>village.every(([u,v])=>Math.abs(u-x)>extent||Math.abs(v-z)>extent)
+  const clear=(x,z,rad)=>outside(x,z,12.4)&&sites.every(q=>Math.hypot(x-q.x,z-q.z)>rad)&&cuts.every(q=>Math.hypot(x-q.x,z-q.z)>8)
   // A second ring of abandoned houses, beyond the three occupied rooms.
   for(let [x,z] of village){
    if(owns(x,z))building(x,z,x%2?'ruin':'house',true)
@@ -512,11 +459,14 @@ function dawnWorld(G){
     for(let k of [-1,1])put(x+k*4,.047,z,.23,.095,7.93,wall)
    }
    for(let x=-432;x<=432;x+=21)for(let z=-837;z< -100;z+=21){
-    if(!owns(x,z)||Math.abs(x)<16||Math.abs(x-Math.round(x/100)*100)<9||Math.abs(z-Math.round(z/100)*100)<9||!clear(x,z,19))continue
+    if(!owns(x,z)||foundry.some(([u,v])=>Math.abs(u-x)<24&&Math.abs(v-z)<24)||Math.abs(x)<16||Math.abs(x-Math.round(x/100)*100)<9||Math.abs(z-Math.round(z/100)*100)<9||!clear(x,z,19))continue
     if(rng()<.81)building(x,z,rng()<.61?'ruin':'house',true)
     else if(rng()<.6)truck(x,z)
     else pile(x,z)
    }
+  }
+  if(Z< -70)for(let x=-400;x<410;x+=100)for(let z=-842;z<-110;z+=47){
+   if(owns(x+5.38,z)&&clear(x+5.38,z,15))industry.street(kit,x+5.38,z)
   }
   // Telegraph poles and wires are a continuous visual guide to the exit.
   if(Z< -55)for(let z=-855;z< -76;z+=32){
@@ -570,7 +520,7 @@ function dawnWorld(G){
   // grass, stones and saplings. These props never change the collision grid.
   if(Z>=0)for(let k=0;k<(G.low?126:202);k++){
    const x=X+detail()*size,z=Z+detail()*size
-   if(z<56||Math.abs(x)<2.55||Math.abs(x-29)<5&&z<101||z>904&&Math.abs(x)<8)continue
+   if(z<56||!outside(x,z,7.6)||farms.some(([u,v])=>Math.abs(u-x)<26&&Math.abs(v-z)<26)||foundry.some(([u,v])=>Math.abs(u-x)<18&&Math.abs(v-z)<18)||sites.some(q=>Math.abs(x-q.x)<9.7&&Math.abs(z-q.z)<7.41)||Math.abs(x)<2.55||Math.abs(x-29)<5&&z<101||z>904&&Math.abs(x)<8)continue
    const angle=detail()*6.28,b=detail()
    const n=G.low?2:3
    for(let j=0;j<n;j++){
@@ -607,7 +557,7 @@ function dawnWorld(G){
    group.add(batch)
   }
   root.add(group)
-  return {walls,roofs,covers,group,thickets}
+  return {walls,roofs,covers,group,thickets,props,lights,smoke}
  }
  const coverPlants=[]
  // Dense shrubs partly break up a silhouette, especially while crouched.
@@ -629,6 +579,7 @@ function dawnWorld(G){
  }
  let cell='',lastX=1e5,lastZ=1e5,roofs=[],covers=[],grid=new Map()
  const firesPool=[]
+ G.roomLights=dawnLamps(G,root)
  function load(){
   const a=Math.floor(p.x/size),b=Math.floor(p.z/size),key=a+','+b
   if(cell!==key){
@@ -645,7 +596,7 @@ function dawnWorld(G){
     if(!tiles.has(id))tiles.set(id,tile(i,j))
    }
   }
-  if(Math.hypot(p.x-lastX,p.z-lastZ)<7)return
+  if(Math.hypot(p.x-lastX,p.z-lastZ)<6&&!G.props.reload)return
   lastX=p.x;lastZ=p.z
   // Fog hides the far canopy. Compact visible transforms on cell changes,
   // not per frame. Keep the geometry buffers for a tile until eviction.
@@ -681,6 +632,9 @@ function dawnWorld(G){
    }
    covers.push(...t.covers.filter(a=>a.position.distanceTo(p)<71))
   }
+  G.props.load([...tiles.values()].flatMap(t=>t.props))
+  smokes.load([...tiles.values()].flatMap(t=>t.smoke))
+  G.roomLights.load([...tiles.values()].flatMap(t=>t.lights))
   winter.zone(roofs,p)
   const nearest=fires.filter(f=>Math.hypot(f.x-p.x,f.z-p.z)<43)
   firesPool.forEach(({group},i)=>{
@@ -707,9 +661,18 @@ function dawnWorld(G){
   if(!G.data.done.gateB&&Math.abs(z+673)<.54&&x>166.5&&x<177.5)return false
   if(z<61&&!G.data.done.counter&&Math.abs(x)<9&&z>39)return false
   if(u<=60&&u>=40&&x>5.6&&x<6.29)return false
+  if(G.props?.blocked(x,z,h,radius))return false
   for(let m of grid.get(Math.floor(x/5)*1000+Math.floor(z/5))||[]){
    let v=m.position,b=m.scale
    if(Math.abs(x-v.x)<b.x/2+radius&&Math.abs(z-v.z)<b.z/2+radius&&v.y+b.y/2>h+.14&&v.y-b.y/2<h+1.8)return false
+  }
+  return true
+ }
+ function openCrate(x,z,b){
+  if(Math.hypot(x-p.x,z-p.z)<.87||Math.abs(terrain.height(x,z)-(b.position.y-b.scale.y/2))>.76)return false
+  for(const m of grid.get(Math.floor(x/5)*1000+Math.floor(z/5))||[]){
+   const a=m.position,v=m.scale
+   if(Math.abs(x-a.x)<(v.x+b.scale.x)/2&&Math.abs(z-a.z)<(v.z+b.scale.z)/2&&a.y-v.y/2<b.position.y+.47)return false
   }
   return true
  }
@@ -730,7 +693,7 @@ function dawnWorld(G){
  }
  function draw(){
   const t=fireTime,day=G.weather.day
-  undergrowthTime.value=t;duskShift.value=day
+  smokes.draw(t);G.roomLights.draw(p,t);undergrowthTime.value=t;duskShift.value=day
   wild.light(day);air.update(day,t,room(p.x,p.z)||bridge(p)&&p.y<0)
  }
  G.floor=floor;G.bridge=bridge;G.room=room
@@ -757,5 +720,5 @@ function dawnWorld(G){
   for(const q of sites)if(q.site==='mill')add(q.x-1,1,q.z,'motor')
   return list.slice(0,3)
  }
- G.world={root,terrain,clear,surface,emitters,occluded:screened,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
+ G.world={root,terrain,clear,openCrate,surface,emitters,occluded:screened,concealment,obstructed,load,init,draw,camps,cuts,get covers(){return covers}}
 }

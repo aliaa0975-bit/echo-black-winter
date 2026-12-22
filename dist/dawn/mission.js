@@ -36,8 +36,8 @@ function dawnMission(G){
   for(let key of boxes)try{localStorage.removeItem(storeKey+key)}catch{}
  }
  G.travel=(x,z,y=0)=>{
-  p.set(x,y,z);G.feet=G.floor(p);p.y=G.feet+1.62
-  W.load();s.updateMatrixWorld(true)
+  p.set(x,y,z);W.load();G.feet=G.floor(p);p.y=G.feet+1.62
+  s.updateMatrixWorld(true)
  }
  G.placeFriend=()=>{
   if(helper){G.removeActor(helper);helper=null}
@@ -50,7 +50,7 @@ function dawnMission(G){
  G.restore=d=>{
   G.data=d;savedKit=d.loadout;setup(0,true)
   woods=city=true;wave=2
-  action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset()
+  action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset();G.props.reset()
   G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=-.02
   G.placeFriend()
  }
@@ -146,6 +146,7 @@ function dawnMission(G){
   G.message('عبرت '+q.name,2)
  }
  function prompt(q){
+  if(q.prop)return q.text
   if(q.cache)return 'تزوّد بالذخيرة والضماد'
   if(q.far!==undefined)return G.data.opened[q.id]?'اعبر '+q.name:q.far?'افتح '+q.name:'مغلق من الجهة الثانية'
   if(q.kind==='hold')return 'بدء الدفاع'
@@ -158,6 +159,7 @@ function dawnMission(G){
   if(G.busy())return true
   if(!near)return false
   const q=near
+  if(q.prop){G.props.toggle(q.prop);return true}
   if(q.cache){
    const d=G.data
    if(d.used[q.id])return true
@@ -246,6 +248,7 @@ function dawnMission(G){
    else if((action.time+=dt)>=action.duration){G.complete(q);return}
   }
   near=d.battle?null:W.cuts.find(k=>dist(k)<3.4)||(!['walk','cross'].includes(q?.kind)?q:null)
+  if(!near&&!offer)near=G.props.near()
   if(!near&&!offer&&!d.battle){
    const camp=W.camps.find(o=>!d.used[o.q.id]&&Math.hypot(p.x-o.x-3,p.z-o.z+2)<2.68)
    if(camp)near={cache:true,id:camp.q.id}
@@ -285,7 +288,7 @@ function dawnMission(G){
   if(G.inCombat())G.data.combat+=elapsed
  }
  G.step=dt=>{
-  G.touchInput.step();timing()
+  G.touchInput.step();timing();G.props.update(dt)
   G.patrolTick(dt)
   if(!run)return
   follow(dt);tasks(dt)

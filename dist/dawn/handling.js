@@ -8,7 +8,8 @@ function dawnHandling(G){
  let moving=0,side=0,turn=0,breath=0,adrenaline=0,wall=0,wallTest=0,near=false
  let start=0,since=0,next=4.3,index=0,action='',weight=0,stage=0,manual=false
  let glance=0,inspect=0,shift=0,scan=0,lookX=0,lookY=0,bank=0,applied=false
- let quiet=false,ready=0,raised=0
+ let quiet=false,ready=0,raised=0,reaching=-4
+ const reach=()=>{cancel(true);reaching=clock}
  const smooth=(from,to,rate,dt)=>from+(to-from)*(1-Math.exp(-rate*dt))
  const interval=(t,a,b,d,e)=>ease(t,a,b)-ease(t,d,e)
  const schedule=['ground','inspect','survey','grip','ground','survey','inspect','grip']
@@ -98,7 +99,7 @@ function dawnHandling(G){
   if(k<.0001)return
   const small=1-ease(c.aspect,.62,1.51),short=sidearm?.64:1
   const hurry=ease(moving,.31,.97)*(1-ready*.66)
-  const close=wall*(1-ready*.81)
+  const close=Math.max(wall*(1-ready*.81),.77*interval(clock-reaching,0,.17,.32,.54))
   const free=(1-ready)*(1-.8*inspect)*(1-.9*close)
   const rest=free*(1-.9*hurry)
   const sway=Math.sin(step-.46)*moving*G.motion
@@ -127,6 +128,12 @@ function dawnHandling(G){
   return inspect*interval(stage,1.32,1.58,1.81,1.96)
  }
  function grip(palm,digits){
+  const forward=interval(clock-reaching,0,.21,.34,.56)
+  if(forward>0&&!loading&&!held){
+   palm.position.y+=.042*forward;palm.position.z-=.119*forward;palm.position.x-=.096*forward
+   palm.rotation.z-=.61*forward;palm.rotation.y+=.29*forward
+   for(let f of digits)f.rotation.z-=.67*forward
+  }
   const stretch=inspect*interval(stage,.61,1.14,2.1,2.61)
   const adjust=shift*interval(stage,.09,.56,1.12,1.8)
   if(stretch+adjust<.001)return
@@ -160,7 +167,7 @@ function dawnHandling(G){
  function restore(){
   if(applied){c.quaternion.copy(original);applied=false}
  }
- G.motionRig={step:stepMotion,carry,press,grip,view,restore,request,cancel,reset,
+ G.motionRig={step:stepMotion,carry,press,grip,reach,view,restore,request,cancel,reset,
   get name(){return action||(wall>.5?'close':moving>.3?'moving':ready>.5?'ready':'rest')},
   get blur(){return G.low||G.prefs.reduced?0:inspect*.39}}
 }

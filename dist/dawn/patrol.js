@@ -176,6 +176,7 @@ function dawnPatrol(G){
  function noise(where,kind,reach){
   for(let a of bots)inform(a,where,kind,reach)
  }
+ G.noise=noise
  G.fired=()=>noise(p,'shot',quietShot?(sidearm?7:10):sidearm?41:55)
  G.hearStep=effort=>{
   if(effort<.1)return
