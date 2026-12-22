@@ -178,7 +178,7 @@ function dawnPatrol(G){
   for(let a of bots)inform(a,where,kind,reach)
  }
  G.noise=noise
- G.fired=()=>noise(p,'shot',quietShot?(sidearm?7:10):sidearm?41:55)
+ G.fired=()=>{G.controls?.buzz('shot');noise(p,'shot',quietShot?(sidearm?7:10):sidearm?41:55)}
  G.hearStep=effort=>{
   if(effort<.1)return
   const echo=G.shelter(p)||G.bridge(p)?1.16:1-.16*G.weather.storm
@@ -587,5 +587,5 @@ function dawnPatrol(G){
   stream();battle(dt)
   if(!G.inCombat()&&hp<52&&clock-lastNoise>9)hp=Math.min(52,hp+dt*3.25)
  }
- G.hit=n=>{lastNoise=clock;return n}
+ G.hit=n=>{lastNoise=clock;if(n>0)G.controls?.buzz('damage');return n}
 }

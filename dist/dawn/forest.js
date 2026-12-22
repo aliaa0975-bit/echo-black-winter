@@ -24,7 +24,7 @@ function dawnForest(G){
   document.title='صدى | غابة الصنوبر'
   $('menu').querySelector('small span').textContent='FOREST'
   $('chapterList').hidden=$('chapterNext').hidden=$('dawnBack').hidden=true
-  $('goal').textContent='غابة الصنوبر'
+  $('goal').textContent=G.recovered?'غابة الصنوبر · استعدنا آخر حفظ سليم':'غابة الصنوبر'
   $('campaign').textContent=G.read()?'دخول من البداية':'ادخل الغابة'
   $('campaign').onclick=()=>{
    if(G.read()&&!confirm('تبدأ تجربة الغابة من جديد؟ حفظ الحلقة يبقى مثل ما هو.'))return
@@ -46,7 +46,7 @@ function dawnForest(G){
    <div>${skies.map(([name],i)=>'<button data-light="'+i+'">'+name+'</button>').join('')}</div>
    <p>افتح الإعدادات من قائمة التوقف لتعديل الخامات والظلال والإضاءة.</p>
    <button id="forestSave">احفظ هنا</button></div>`)
-  $('forestSave').onclick=()=>{if(G.save())G.closePanel()}
+  $('forestSave').onclick=()=>{if(G.save())G.closePanel();else $('forestSave').textContent='تعذّر الحفظ على الجهاز'}
   for(const b of document.querySelectorAll('[data-light]'))b.onclick=()=>{
    const [,hour,weather]=skies[Number(b.dataset.light)]
    G.data.atmosphere={at:G.data.activeTime,hour,weather}

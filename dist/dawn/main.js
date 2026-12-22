@@ -21,8 +21,10 @@ function dawnEpisode(){
  G.closedAt=-1e4
  G.busy=()=>!run||G.overlay||G.film.active
  G.touchInput=rangeTouch(G);rangeViewport(G)
+ if(G.trial)dawnControls(G)
 
  G.launch=action=>{
+  G.controls?.resumeSensor()
   if(!G.trial&&action==='new'&&G.started&&!G.film.active){
    G.resetSlots()
    const target=new URL(G.href(G.index))
@@ -53,7 +55,7 @@ function dawnEpisode(){
  }
  G.beforeFinish=state=>{
   if(!run)return true
-  G.touchInput.reset();G.soundscape.stop()
+  G.touchInput.reset();G.controls?.reset();G.soundscape.stop()
   if(state==='pause'&&!G.film.active&&!G.inCombat())G.save()
   return false
  }
@@ -81,6 +83,7 @@ function dawnEpisode(){
   return false
  }
  G.frame=(t,dt)=>{
+  G.controls?.tick(dt)
   if(G.overlay)return true
   if(!G.film.active){G.scaleFrame(G.frameElapsed||dt);return false}
   if(run){clock+=dt;G.film.direct(dt);if(run)audioFrame()}

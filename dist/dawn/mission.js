@@ -5,7 +5,27 @@ function dawnMission(G){
  let lastSave=-60,action=null,helper=null,previous=0,watch=0,memory=null,saveError=false
  let near=null,lead=null,lookTime=0,exitTimer=0,threat=null
  const boxes=['a','b']
+ const archive=G.trial?EchoArchive.make({
+  getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)
+ },storeKey,R.valid):null
+ let replacing=false
+ if(archive){
+  G.archive=archive
+  const suspend=()=>{
+   if(!G.started||!run||G.film?.active||G.inCombat()||hp<=0||action)return
+   if(clock-lastSave>.1)G.save()
+  }
+  window.addEventListener('pagehide',suspend)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
+ }
  function latest(){
+  if(archive){
+   if(replacing)return memory
+   const rec=archive.read()
+   G.recovered=rec.recovered
+   if(memory&&memory.seq>=(rec.data?.seq||0))return memory
+   return rec.data
+  }
   const list=[memory]
   for(let key of boxes){
    try{list.push(JSON.parse(localStorage.getItem(storeKey+key)))}catch{}
@@ -18,12 +38,18 @@ function dawnMission(G){
   rememberKit()
   const d=G.data
   Object.assign(d,{x:p.x,z:p.z,yaw,hp,feet:G.feet,loadout:savedKit,seq:(d.seq||0)+1})
+  if(G.trial)d.pitch=pitch
   if(helper&&d.follower)d.friend=[helper.position.x,helper.position.z]
   memory=JSON.parse(JSON.stringify(d));lastSave=clock
   try{
-   const key=storeKey+boxes[d.seq%2]
-   localStorage.setItem(key,JSON.stringify(memory))
-   if(JSON.parse(localStorage.getItem(key)).seq!==d.seq)throw Error('write')
+   if(archive){
+    d.seq=archive.put(memory,replacing)
+    replacing=false;saveError=false;G.noStorage=false
+   }else{
+    const key=storeKey+boxes[d.seq%2]
+    localStorage.setItem(key,JSON.stringify(memory))
+    if(JSON.parse(localStorage.getItem(key)).seq!==d.seq)throw Error('write')
+   }
    G.savedUntil=clock+2.5
    return true
   }catch{
@@ -33,6 +59,7 @@ function dawnMission(G){
  }
  G.resetSlots=()=>{
   memory=null
+  if(archive){replacing=true;return}
   for(let key of boxes)try{localStorage.removeItem(storeKey+key)}catch{}
  }
  G.travel=(x,z,y=0)=>{
@@ -51,7 +78,7 @@ function dawnMission(G){
   G.data=d;savedKit=d.loadout;setup(0,true)
   woods=city=true;wave=2
   action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset();G.props.reset()
-  G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=-.02
+  G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=G.trial?(d.pitch??-.02):-.02
   // Old saves may land in a newly furnished room or inside an old door
   // swing. Recover locally on the same storey before trying a safe start.
   if(!W.clear(p.x,p.z,G.feet)){
@@ -63,7 +90,7 @@ function dawnMission(G){
     if(Math.abs(y-h)>.62||!W.clear(u,v,h))continue
     G.travel(u,v,h);ok=true;break
    }
-   if(!ok){const q=R.fresh();G.travel(q.x,q.z)}
+   if(!ok){const q=G.trial?{x:-64,z:686}:R.fresh();G.travel(q.x,q.z)}
   }
   G.placeFriend()
  }

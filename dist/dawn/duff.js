@@ -39,7 +39,7 @@ function dawnDuff(G,paths){
  const material=new T.MeshStandardMaterial({map:color('forest_leaves_04'),
   normalMap:data('forest_leaves_04-normal'),roughness:.9,metalness:0})
  const uniforms={
-  densityAtlas:{value:G.field},tracksChart:{value:paths},pineDetail:{value:data('forest_leaves_04-rgb')},
+  densityAtlas:{value:G.densityField},tracksChart:{value:paths},pineDetail:{value:data('forest_leaves_04-rgb')},
   mossColor:{value:color('brown_mud_leaves_01')},trackColor:{value:color('muddy_tracks')},
   mossNormal:{value:detailed?data('brown_mud_leaves_01-normal'):null},trackNormal:{value:data('muddy_tracks-normal')},
   mossDetail:{value:detailed?data('brown_mud_leaves_01-rgb'):null},trackDetail:{value:data('muddy_tracks-rgb')},

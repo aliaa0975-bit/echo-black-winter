@@ -91,7 +91,7 @@ function dawnGrove(G){
  }
  const sacking=new T.MeshStandardMaterial({map:G.texture('cotton_jersey'),roughness:.87,metalness:0,color:0x948572,side:T.DoubleSide})
  sacking.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{moist:G.sky.wet,frost:G.sky.snow,weathering:{value:G.field}})
+  Object.assign(shader.uniforms,{moist:G.sky.wet,frost:G.sky.snow,weathering:{value:G.densityField}})
   shader.vertexShader='varying vec3 clothPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    clothPos=(instanceMatrix*vec4(position,1.)).xyz;`)

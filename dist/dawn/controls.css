@@ -1,0 +1,21 @@
+html[data-forest] #hud #comms #message,html[data-forest] #dawnAlert,html[data-forest] #dawnObj,html[data-forest] #dawnDir{font-size:calc(clamp(12px,1.82vh,16px) * var(--echo-reading,1))}
+html[data-forest] #library :is(.toggle,.option,.slider,p){font-size:calc(14px * var(--echo-reading,1))}
+#touchInsets{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#touchLayout{position:fixed;box-sizing:border-box;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;color:#f6eccf;padding:0;margin:0;border:0;background:radial-gradient(circle,#142524d9,#071113f7);font:500 14px/1.45 var(--arabic),Arial;touch-action:none;overflow:hidden}
+#touchLayout::before{position:absolute;content:'';inset:0;background:repeating-linear-gradient(90deg,#ffffff0a 0px 1px,transparent 1px 5vw),repeating-linear-gradient(0deg,#ffffff0a 0px 1px,transparent 1px 5vh);pointer-events:none}
+#touchLayout header{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;position:absolute;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(96vw,480px);padding:4px 7px;gap:6px;z-index:3;background:#0b181df5;border:1px solid #b0b3a833;border-radius:10px}
+#touchLayout button,#library .input-extra{position:static;padding:6px 9px;min-height:35px;color:#f8ebd4;background:#243735;border:1px solid #84998d77;border-radius:7px;cursor:pointer;font:inherit}
+#library .input-extra{display:block;margin-top:12px;width:100%}
+#touchLayout label{padding-right:6px}
+#touchLayout #sizeKey{width:108px;accent-color:#f6c781}
+#touchLayout #sizeValue{font:12px monospace;color:#f6c781}
+#touchLayout #keepKeys{background:#efc075;color:#041317}
+#touchLayout #keepKeys:disabled{opacity:.42}
+#touchLayout #touchHint{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);max-width:42%;pointer-events:none;text-align:center;margin:0;color:#fff5d8;font:inherit;font-size:13px}
+#touchLayout button.locationKey,#hud .placedKey{position:fixed!important;inset:auto!important;left:var(--key-x)!important;top:var(--key-y)!important;width:var(--key-w)!important;height:var(--key-h)!important;transform:translate(-50%,-50%)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box;touch-action:none!important;pointer-events:auto;line-height:1.15}
+#touchLayout button.locationKey{border-radius:50%;background:#26464aef;cursor:grab;padding:0;font-weight:700;font-size:12px}
+#touchLayout button.locationKey[aria-pressed=true]{border:2px solid #f5cc81;background:#755b2c}
+#touchLayout button.locationKey.overlap{border:2px solid #ff826f;background:#782e21}
+#hud #use.placedKey{font-size:11px;padding:4px;overflow-wrap:break-word}
+#hud #pad.placedKey #stick{width:37%;height:37%;left:31.5%;top:31.5%;margin:0}
+@media(max-height:310px){#touchLayout #touchHint{display:none}}

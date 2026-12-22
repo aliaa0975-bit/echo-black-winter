@@ -113,6 +113,19 @@ function dawnLibrary(G){
    <fieldset><legend>التحكّم والكاميرا</legend>${range('look','حساسية النظر',.3,2.2,.05)}${range('fov','مجال الرؤية °',49,91,1)}
     ${range('motion','اهتزاز الكاميرا',0,1,.05)}${range('lift','ارتفاع أزرار اللمس',10,30,1)}
     ${check('reduced','حركة خفيفة')}${check('lefty','عكس جهات اللمس')}${check('noFlash','تقليل الوميض')}${check('contrast','تباين عالٍ')}${check('hands','إظهار السلاح واليدين')}</fieldset>
+   ${G.trial?`<fieldset><legend>التحكّم وإمكانية القراءة</legend>
+    ${range('textSize','حجم النصوص',.85,1.55,.05)}
+    ${check('gamepad','استخدام يد التحكم')}
+    ${range('padLook','حساسية عصا النظر',.4,2.3,.05)}
+    ${range('deadzone','المنطقة الميتة للعصا',.06,.38,.01)}
+    ${check('invertPad','عكس الاتجاه العمودي للعصا')}
+    ${check('rumble','اهتزاز الجهاز أو يد التحكم عند الدعم')}
+    <p>العصا اليسرى للحركة واليمنى للنظر. ⁦LT / RT⁩ للتقريب والإطلاق، ⁦A⁩ للتفاعل، ⁦B⁩ للانحناء، ⁦X⁩ للتلقيم، ⁦Y⁩ للتبديل، ⁦LB / RB⁩ للكاتم والقنبلة. السهمان ↑ للضماد و↓ لفحص السلاح.</p>
+    ${touch?`<button class="input-extra" id="moveKeys">رتّب أزرار اللمس</button>
+    <p>ترتيب مستقل لكل اتجاه شاشة.</p>
+    ${window.DeviceMotionEvent&&isSecureContext?
+    `${check('gyro','توجيه النظر بإمالة الجهاز')}${range('gyroLook','حساسية الجيروسكوب',.25,3,.05)}<p id="motionInfo">يلزم سماح الجهاز بالوصول إلى مستشعر الحركة.</p>`:'<p>مستشعر الحركة غير متاح في هذا المتصفح.</p>'}`:''}
+   </fieldset>`:''}
    <fieldset><legend>الصوت</legend>${range('volume','الصوت العام',0,1)}${range('score','الموسيقى',0,1)}
     ${range('speech','النداءات',0,1)}${range('fx','أصوات البيئة والمؤثرات',0,1)}${check('subtitles','نصّ النداءات')}
     <p>تُحفظ الخيارات على هذا الجهاز. الحفظ التلقائي مستقل لكل حلقة.</p></fieldset>
@@ -142,8 +155,19 @@ function dawnLibrary(G){
    update()
   }
   update()
-  $('applyDevice').onclick=()=>{
+  if($('moveKeys'))$('moveKeys').onclick=()=>G.controls.layout.edit()
+  $('applyDevice').onclick=async()=>{
    const reload=needsBuild()
+   if(G.controls&&draft.gyro&&!G.controls.gyro&&$('motionInfo')){
+    const allowed=await G.controls.ask()
+    if(!allowed){
+     $('motionInfo').textContent='ما حصلنا على إذن الحركة. تگدر تسمح بيه من إعدادات الجهاز أو تحفظ من دونه.'
+     draft.gyro=false;body.querySelector('[name=gyro]').checked=false
+     $('libMessage').textContent='تعذّر تفعيل الميل. احفظ مجدداً لتطبيق الخيارات الأخرى.'
+     $('motionInfo').scrollIntoView({block:'nearest'})
+     return
+    }
+   }
    if(reload&&mode==='pause'&&!G.save(true)){$('libMessage').textContent='تعذّر حفظ التقدم. لن نعيد التحميل.';return}
    Object.assign(o,draft)
    G.applyPreferences()

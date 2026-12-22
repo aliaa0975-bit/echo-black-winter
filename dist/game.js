@@ -9286,7 +9286,7 @@ function wound(a,n,source=c.position,point=null,zone='',side=0){
 let burstCount=0,flashSize=1
 function fireStep(dt){
  rangeSystems?.touchInput?.step()
- if(!kitFree()||!(held||queued)||clock+1e-9<next)return
+ if(!kitFree()||!(held||queued||expedition?.controls?.trigger)||clock+1e-9<next)return
  // Keep fractional overshoot for continuous fire only. No debt after idle or reload.
  let due=queued?clock:Math.max(next,clock-dt)
  queued=false
@@ -9424,7 +9424,7 @@ function move(dt){
  if(expedition&&!expedition.dawn)return expedition.move(dt)
  if(rangeSystems?.horizon.drive(dt))return
  stance+=((crouched?1:0)-stance)*(1-Math.exp(-dt*12))
- let f=jy+(keys.KeyW?1:0)-(keys.KeyS?1:0),l=jx+(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=(zoom?2.3:5)*(1-.53*stance)*(rangeSystems?.mobility??1)*dt/Math.max(1,Math.hypot(l,f))
+ let f=jy+(expedition?.controls?.y||0)+(keys.KeyW?1:0)-(keys.KeyS?1:0),l=jx+(expedition?.controls?.x||0)+(keys.KeyD?1:0)-(keys.KeyA?1:0),speed=(zoom?2.3:5)*(1-.53*stance)*(rangeSystems?.mobility??1)*dt/Math.max(1,Math.hypot(l,f))
  let p=c.position,co=Math.cos(yaw),si=Math.sin(yaw)
  function clear(){return bots.every(a=>{
  if(!a.high)return keepingSpace(p.x,p.z,a.position,x,z)

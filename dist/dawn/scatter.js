@@ -9,7 +9,7 @@ function dawnScatter(G,uniforms,quad,type){
  const steps=(mobile?[0,5,7,9,11]:[0,7,12,17,25])[q]
  const rt=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  Object.assign(uniforms,{
-  nearFog:{value:rt.texture},directionDepth:{value:null},mistField:{value:G.field},
+  nearFog:{value:rt.texture},directionDepth:{value:null},mistField:{value:G.densityField},
   mistMatrix:{value:sun.shadow.matrix},fogSize:{value:new T.Vector2()},
   eyePoint:{value:c.position},lampPoint:{value:fireLight.position},lampStrength:{value:0},
   mistSun:{value:new V()},mistPower:{value:new V()},fogFloor:{value:0},

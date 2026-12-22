@@ -4,7 +4,7 @@ function dawnWorld(G){
  const R=G.route,p=c.position,root=new T.Group(),tiles=new Map(),size=64
  s.add(root)
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
- if(G.trial)G.field=dawnField()
+ if(G.trial)G.densityField=dawnField()
  const air=dawnAtmosphere(G,root)
  const architecture=dawnBuildings(G),industry=dawnIndustry(G,architecture),smokes=dawnPlumes(G,root)
  const bio=G.trial?(G.bio=dawnGrove(G)):null

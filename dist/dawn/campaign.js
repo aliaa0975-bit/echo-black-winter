@@ -28,6 +28,10 @@ const EchoCampaign=(()=>{
    out[k]=clamp(Number.isFinite(x)?x:v,a,b)
   }
   for(const k of ['noFlash','reduced','contrast','lefty','hands','subtitles'])if(typeof old[k]==='boolean')out[k]=old[k]
+  for(const [k,min,max,v] of [['padLook',.4,2.3,1],['deadzone',.06,.38,.16],['gyroLook',.25,3,.95],['textSize',.85,1.55,1]])
+   out[k]=Number.isFinite(old[k])?clamp(old[k],min,max):v
+  out.gamepad=old.gamepad!==false
+  for(const k of ['gyro','invertPad','rumble'])out[k]=old[k]===true
   return out
  }
  function setLevel(preset,o){
@@ -125,7 +129,7 @@ function echoCampaign(G){
   for(let k of ['lefty','contrast','reduced','noFlash'])$('hud').classList.toggle(k,o[k])
   G.hideHands=!o.hands||!!G.film?.active
   resolution=G.maxScale();slowTime=fastTime=0;resize()
-  G.gradeCanvas?.()
+  G.gradeCanvas?.();G.controls?.apply()
   if(portMix?.gain)portMix.gain.value=o.volume
  }
  G.scaleFrame=elapsed=>{

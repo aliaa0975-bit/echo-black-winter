@@ -6,7 +6,7 @@ function dawnAtmosphere(G,root){
  const clouds={value:surfaceMap},ready={value:0},ridge={value:0}
  const material=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
-  uniforms:{haze:hazeTint,day:duskShift,grain:{value:G.field||surfaceMap},clouds,ready,ridge,time:undergrowthTime,sunDir:w.sun,twilight:w.warm,front:w.storm,weatherDust:w.dust,wind:w.wind,flash:{value:0},aurora:{value:G.map.aurora?1:0}},
+  uniforms:{haze:hazeTint,day:duskShift,grain:{value:G.densityField||surfaceMap},clouds,ready,ridge,time:undergrowthTime,sunDir:w.sun,twilight:w.warm,front:w.storm,weatherDust:w.dust,wind:w.wind,flash:{value:0},aurora:{value:G.map.aurora?1:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`
