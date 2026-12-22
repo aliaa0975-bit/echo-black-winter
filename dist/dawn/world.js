@@ -6,6 +6,8 @@ function dawnWorld(G){
  const sack=new T.IcosahedronGeometry(.5,1),pine=barkShape(true),crag=cragShape(),flint=new T.IcosahedronGeometry(.5,0)
  const air=dawnAtmosphere(G,root)
  const architecture=dawnBuildings(G),industry=dawnIndustry(G,architecture),smokes=dawnPlumes(G,root)
+ const bio=G.trial?(G.bio=dawnGrove(G)):null
+ if(bio)pine.userData.beyond=bio.near
  const wild=dawnWilds(G),{pine:leaves,grass,fern,fir,reed,bracken,bush}=wild
  const bark=new T.MeshLambertMaterial({map:woodsMap('bark'),color:0x897d70})
  const deckPaint=paint(0x767771)
@@ -482,9 +484,12 @@ function dawnWorld(G){
     Math.abs(x-29)<8&&z<104&&z>62)continue
    let w=.36+rng()*.42,h=7+rng()*12,angle=rng()*6.28
    if(t<9){
-    draw(crag,stone,x,.18,z,2.1,h*.159,2.4,angle)
+    if(bio){
+     bio.close(draw,t%2?'slate':'gneiss',x,.21,z,.92,h*.088,.69,angle)
+    }else draw(crag,stone,x,.18,z,2.1,h*.159,2.4,angle)
     obstacle(x,.64,z,1.56,1.32,1.71,stone,'stone',true)
    }else{
+    if(bio)bio.tree(kit,x,z,w,h,angle,t)
     draw(pine,bark,x,-.12,z,w,h,w,angle)
     const span=Math.min(13.4,h*(.72+.23*detail()))
     draw(leaves,fir,x,.39+rng()*.94,z,span,h*.994,span,angle,0,0,.73+rng()*.47)
@@ -522,10 +527,12 @@ function dawnWorld(G){
     const w=.48+detail()*.78,u=x+Math.cos(angle+j)*.53,v=z+Math.sin(angle+j)*.81
     draw(grass,reed,u,-.024,v,w*1.62,w*(b<.5?.91:.53),w*1.58,angle+j,0,0,.81+detail()*.45)
    }
+   if(bio)bio.roadside(draw,x,z,angle,.81+.71*b,k)
    if(b>.885)draw(fern,bracken,x,0,z,.97,.65,.97,angle)
    if(k%4===1)draw(flint,stone,x,.024,z,.16+detail()*.27,.075,.22,angle)
    if(b<.077&&z>110&&Math.abs(x)>4.7&&clear(x,z,12)){
     const h=1.61+2.38*detail()
+    if(bio)bio.close(draw,'trunk',x,-.034,z,.141,h/18.5,.141,angle)
     draw(pine,bark,x,0,z,.109,h,.109,angle)
     draw(leaves,fir,x,-.19,z,1.34*h,h,1.34*h,angle,0,0,1.06)
     thickets.push({x,z,r:h*.29,h:h*.81})
@@ -605,6 +612,7 @@ function dawnWorld(G){
  }
  function clear(x,z,y,radius=.36){
   const q={x,z,y},h=floor(q),u=Math.abs(z)
+  if(G.trial&&(Math.abs(x)>630||z<154||z>882))return false
   if(x< -684||x>684||z< -867||z>927||Math.abs(h-y)>.55)return false
   if(u<40&&(x< -7.45||x>5.57||h<0&&x<2.39))return false
   if(!G.data.done.gateB&&Math.abs(z+673)<.54&&x>166.5&&x<177.5)return false

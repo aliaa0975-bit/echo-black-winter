@@ -88,6 +88,20 @@ const DawnTactics=(()=>{
   }
   return true
  }
- return {visibleRange,notice,hear,segmentShielded,selectCover,openLane}
+ // Utility is scored only from observations, local morale and visible
+ // squad actions. It has no player coordinates or map-wide alarm access.
+ function intent(o){
+  const risk=Math.max(o.wound,1-o.morale)
+  const scores={
+   retreat:(o.range<7.7?2.3:0)+risk*1.74+(o.wound>.65?.54:0),
+   screen:o.covering&&!o.pinned&&!o.blocked?1.41+.44*o.morale:0,
+   shift:o.flanker&&!o.covering?(.54+(o.backed?.69:0)+.27*o.trait+o.morale*.29):0,
+   shelter:.89+(o.pinned?.88:0)+(o.blocked?.46:0)+.24*(1-o.trait)
+  }
+  let pick='shelter'
+  for(const key in scores)if(scores[key]>scores[pick])pick=key
+  return pick
+ }
+ return {visibleRange,notice,hear,segmentShielded,selectCover,openLane,intent}
 })()
 if(typeof module!=='undefined')module.exports=DawnTactics

@@ -1,7 +1,7 @@
 function dawnMission(G){
  const R=G.route,p=c.position,W=G.world
  const dist=q=>Math.hypot(p.x-q.x,p.z-q.z)
- const storeKey=EchoCampaign.chapterKey(G.index),clampTime=()=>performance.now()/1000
+ const storeKey=G.trial?'echo.forest.1.':EchoCampaign.chapterKey(G.index),clampTime=()=>performance.now()/1000
  let lastSave=-60,action=null,helper=null,previous=0,watch=0,memory=null,saveError=false
  let near=null,lead=null,lookTime=0,exitTimer=0,threat=null
  const boxes=['a','b']
@@ -89,6 +89,7 @@ function dawnMission(G){
   W.load()
  }
  G.targets=()=>{
+  if(G.trial)return []
   const d=G.data
   if(d.battle)return [R.byId[d.battle.id]]
   if(d.follower&&R.byId[d.follower].key!=='support')return [R.next(d,R.byId[d.follower].key)]
@@ -260,7 +261,7 @@ function dawnMission(G){
    if(action.q!==q){action=null;G.message('ابقَ قريباً لإكمال المهمة',1.3)}
    else if((action.time+=dt)>=action.duration){G.complete(q);return}
   }
-  near=d.battle?null:W.cuts.find(k=>dist(k)<3.4)||(!['walk','cross'].includes(q?.kind)?q:null)
+  near=d.battle||G.trial?null:W.cuts.find(k=>dist(k)<3.4)||(!['walk','cross'].includes(q?.kind)?q:null)
   if(!near&&!offer)near=G.props.near()
   if(!near&&!offer&&!d.battle){
    const camp=W.camps.find(o=>!d.used[o.q.id]&&Math.hypot(p.x-o.x-3,p.z-o.z+2)<2.68)
@@ -284,7 +285,8 @@ function dawnMission(G){
   if(d.battle)threat=bots.filter(a=>a.reinf).sort((a,b)=>dist(a.position)-dist(b.position))[0]
   if(threat)lead=threat.position
   if(G.atLookout()&&target?.kind!=='look')lead={x:29,z:99}
-  if(lead)G.compass(target,lead,!!threat,helper?dist(helper.position):0,lookTime)
+  if(G.trial)G.compass({kind:'trial'},p,false,0,0)
+  else if(lead)G.compass(target,lead,!!threat,helper?dist(helper.position):0,lookTime)
  }
  G.timerStart=()=>{watch=previous=clampTime()}
  G.input=()=>{watch=clampTime();G.motionRig.cancel()}

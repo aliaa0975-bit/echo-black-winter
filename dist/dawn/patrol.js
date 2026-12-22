@@ -133,6 +133,7 @@ function dawnPatrol(G){
  }
  function initGuard(a){
   Object.assign(a,{role:['watch','left','right','rear'][a.watch%4],laneSide:a.watch%2?-1:1,
+   trait:EchoGround.hash(Math.floor(a.station.x),Math.floor(a.station.z),a.watch+1),
    certainty:0,scanning:false,lastScan:clock,inbox:null,reportedAt:-10,lastReport:-40,
    nextCall:0,lastStartle:-10,lastSignal:-12,lastVisual:-30,lastThreat:-60,lost:false,
    nextSearch:0,searchIndex:0,enterTime:clock,activityName:'station',entered:clock,
@@ -215,7 +216,8 @@ function dawnPatrol(G){
  function look(a,d){
   if(clock<a.scanAt)return
   const elapsed=Math.min(.21,clock-a.lastScan)
-  a.lastScan=clock;a.scanAt=clock+.108+.013*a.voice
+  const budget=a.alert||a.inbox||a.investigate>clock||a.scanning?0:d>52?.21:d>32?.067:0
+  a.lastScan=clock;a.scanAt=clock+.105+.014*a.voice+budget
   const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead
   const facing=((p.x-v.x)*Math.sin(heading)+(p.z-v.z)*Math.cos(heading))/Math.max(.01,d)
   const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
@@ -337,7 +339,8 @@ function dawnPatrol(G){
  }
  function routine(a){
   const o=a.station,u=a.position
-  const shift=Math.floor((clock+Math.abs(o.x)*.7)/16)%o.n
+  const period=G.weather.day>.72?21:G.weather.cold>.6?13:16
+  const shift=Math.floor((clock+Math.abs(o.x)*.7)/period)%o.n
   const warming=!a.reinf&&shift!==a.watch&&a.watch<2&&o.id!=='deck'
   if(warming){
    a.patrolPoint=null
@@ -357,13 +360,18 @@ function dawnPatrol(G){
   }
   if(!a.patrolPoint||clock>a.nextRoutine){
    const angle=.53*(a.lap=(a.lap||0)+1)+a.watch*1.97+Math.abs(o.x)*.2
-   const radius=o.id==='deck'?3.2:6+rand()*4
+   const radius=o.id==='deck'?3.2:5.6+rand()*3.8+G.weather.day*2-G.weather.storm
+   const shelter=G.weather.rain>.77&&a.watch>0&&a.lap%3===2
+   if(shelter){
+    const spot=W.covers.find(m=>dist(m.position,u)<9&&m.scale.y>.94)
+    if(spot) a.listenYaw=Math.atan2(spot.position.x-u.x,spot.position.z-u.z)
+   }
    a.patrolPoint=groundPoint(a,o.x+Math.sin(angle)*radius,o.z+3+Math.cos(angle)*radius)
    a.nextRoutine=clock+9.6+rand()*4.8
-   a.listenYaw=angle
+   if(!shelter)a.listenYaw=angle
    if(!a.patrolPoint)a.patrolPoint=a.homePoint
   }
-  if(go(a,a.patrolPoint,1.04+.16*a.voice,.71)){state(a,'patrol');return}
+  if(go(a,a.patrolPoint,.97+.13*a.voice+.26*a.trait+.18*G.weather.storm,.71)){state(a,'patrol');return}
   state(a,'watch')
   face(a,a.listenYaw+Math.sin(clock*.83+a.home)*.91)
  }
@@ -435,19 +443,21 @@ function dawnPatrol(G){
   return true
  }
  function plan(a,d,suppressed){
-  const u=a.position,retreat=d<7.7||a.morale<.42||a.wounded>.66
+  const u=a.position
   const flanker=a.role==='right'||a.role==='left'
   const friends=bots.filter(b=>b!==a&&assigned(b)===assigned(a)&&b.alert&&dist(b.position,u)<27)
   const onMove=friends.some(b=>b.moveGoal&&b.moveGoal[2]>1.98)
   const supporting=friends.some(b=>b.visibleTarget&&!b.moveGoal&&b.magTime<=clock)
   const crossing=a.blockedAt&&clock-a.blockedAt>.63
+  a.intent=Tactics.intent({range:d,wound:a.wounded,morale:a.morale,trait:a.trait,flanker,
+   pinned:suppressed,blocked:!!crossing,covering:onMove&&d<31,backed:supporting})
+  const retreat=a.intent==='retreat'
   const needMove=retreat||suppressed||crossing
-  const turn=(Math.floor(clock/3.8)+a.watch)%2===0
-  const flank=flanker&&!retreat&&(!friends.length||supporting||turn)
+  const flank=a.intent==='shift'
   const old=a.cover
   release(a);a.stanceAt=clock+3.85+rand()*2.4
   // Keep a rifle in position while a teammate crosses open ground.
-  if(!needMove&&onMove&&d<31){a.stanceAt=clock+1.18;return}
+  if(!needMove&&a.intent==='screen'){a.stanceAt=clock+.87+.48*a.trait;return}
   let dest=Tactics.selectCover({from:u,contact:a.memory,side:a.laneSide,retreat,flank,old},
    W.covers,(x,z)=>W.clear(x,z,u.y,.36),m=>bots.some(b=>b!==a&&b.cover===m))
   if(dest&&!crossing&&(!retreat||dist(dest,a.memory)>d-.5)){

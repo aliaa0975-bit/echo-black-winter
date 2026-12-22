@@ -4,7 +4,7 @@
 function dawnPerformers(G){
  const high=G.prefs.textures>1
  const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')
- const uniforms={skinDetail:{value:pigment},skinNormal:{value:relief},fabricWeave:{value:G.texture('denim_fabric_03')},surfaceNoise:{value:surfaceMap},
+ const uniforms={keyDirection:G.sky.sun,skinDetail:{value:pigment},skinNormal:{value:relief},fabricWeave:{value:G.texture('denim_fabric_03')},surfaceNoise:{value:surfaceMap},
   raincoat:G.sky.wet,drivenDust:G.sky.dust,iceCloth:G.sky.snow,moment:G.sky.time,breeze:G.sky.wind}
  const face=new T.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:0,side:T.DoubleSide})
  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.81,side:T.DoubleSide})
@@ -27,6 +27,7 @@ function dawnPerformers(G){
    shader.fragmentShader=`uniform sampler2D surfaceNoise,fabricWeave,skinDetail,skinNormal;
     varying vec3 bodyPos,bodyN;
     uniform float raincoat,drivenDust,iceCloth,moment;
+    uniform vec3 keyDirection;
     `+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec3 b=bodyPos;
@@ -52,6 +53,18 @@ function dawnPerformers(G){
      vec3 pigment=mix(vec3(.743,.654,.56),vec3(.91,.921,.94),pear.r);
      vec2 dermatome=vec2(.5+b.x*(2.11+.76*smoothstep(.03,.079,abs(b.x))),.612+2.39*b.y+.048*abs(b.x));
      vec3 tissue=texture2D(skinDetail,dermatome).rgb;
+     ${high&&!G.device.mobile?`
+     // Separable chromatic diffusion radii in the local skin projection.
+     // Red light travels further in tissue than blue. Thin rims transmit
+     // directional light from behind the cheek and pinna.
+     vec2 dx=vec2(.0047,0.),dy=dx.yx;
+     vec3 spread=.25*(texture2D(skinDetail,dermatome+dx).rgb+texture2D(skinDetail,dermatome-dx).rgb+
+      texture2D(skinDetail,dermatome+dy).rgb+texture2D(skinDetail,dermatome-dy).rgb);
+     tissue=mix(tissue,spread,vec3(.55,.29,.135));
+     float transmit=pow(max(0.,-dot(normalize(mat3(viewMatrix)*keyDirection),normalize(vNormal))),2.);
+     float thin=smoothstep(.057,.087,abs(b.x))+.24*nose;
+     totalEmissiveRadiance+=vec3(.165,.033,.022)*transmit*thin;
+     `:''}
      vec3 relief=texture2D(skinNormal,dermatome).rgb*2.-1.;
      float orbital=1.-smoothstep(.3,1.,length((a-vec2(.033,.033))*vec2(51.,132.)));
      float detail=side*(1.-orbital)*smoothstep(-.082,-.053,b.y)*(1.-smoothstep(.055,.094,b.y));

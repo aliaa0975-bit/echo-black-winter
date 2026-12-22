@@ -42,7 +42,8 @@ function dawnClimate(G){
   storm:{value:0},sun:{value:new V(0,1,-.4)},light:{value:1},warm:{value:0},heat:{value:0},time:{value:0}}
  let bolt=-1,clap=0
  G.refreshClimate=(t,dt=0)=>{
-  const sea=EchoClimate.sample(G.map,t)
+  const q=G.trial&&G.data.atmosphere
+  const sea=q?EchoClimate.sample({...G.map,start:q.hour-q.weather/90},t-q.at+q.weather):EchoClimate.sample(G.map,t)
   Object.assign(w,sea)
   const under=G.map.sealed
   if(under){w.rain=w.snow=w.dust=w.ground=w.flash=w.wetness=0}

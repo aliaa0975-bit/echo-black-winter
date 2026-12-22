@@ -1,5 +1,5 @@
 function dawnEpisode(){
- const G={dawn:true,state:HavenRules.begin(),prefs:{look:1,fx:1,volume:1},horizon:{riding:false,hitVehicle:()=>false},
+ const G={trial:EchoGrove.requested,dawn:true,state:HavenRules.begin(),prefs:{look:1,fx:1,volume:1},horizon:{riding:false,hitVehicle:()=>false},
   lastEnemyShot:-25,feet:0,low:touch,started:false,overlay:false,hideHands:true,weather:{wetness:.93},
   voice:{name:k=>callSigns[k],mix:()=>1,local:()=>false,caption:(id,line)=>line},
   markLimit:128,traffic:()=>false,foot:()=>false,impact:()=>{},fieldOfView:a=>a<1?78:64}
@@ -11,17 +11,19 @@ function dawnEpisode(){
   else if(matchMedia('(prefers-reduced-motion: reduce)').matches)settings.reduced=true
  }catch{}
  G.low=settings.preset<2
- expedition=G;G.applyPreferences();G.hideHands=true
- c.position.set(0,1.62,920)
+ expedition=G;dawnDisplay(G);G.applyPreferences();G.hideHands=true
+ if(G.trial){c.position.set(-31,1.62,680);G.map.start=6.82}
+ else c.position.set(0,1.62,920)
  havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnKit(G);dawnPerformers(G);dawnWorld(G);dawnProps(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
  G.world.init()
- G.film=dawnIntro(G);G.film.direct(0);dawnLibrary(G);dawnLens(G)
+ G.film=G.trial?dawnForest(G):dawnIntro(G);G.film.direct(0);dawnLibrary(G);dawnLens(G)
+ if(G.trial)G.forestMenu()
  G.closedAt=-1e4
  G.busy=()=>!run||G.overlay||G.film.active
  G.touchInput=rangeTouch(G);rangeViewport(G)
 
  G.launch=action=>{
-  if(action==='new'&&G.started&&!G.film.active){
+  if(!G.trial&&action==='new'&&G.started&&!G.film.active){
    G.resetSlots()
    const target=new URL(G.href(G.index))
    target.searchParams.set('replay','1');location.replace(target);return
@@ -37,7 +39,8 @@ function dawnEpisode(){
     if(G.film.active)G.film.skip(false)
     G.restore(d);G.beginWalk(false)
    }else{
-    G.resetSlots();$('dawnFilm').hidden=false;G.started=true
+    if(G.trial)G.forestStart()
+    else{G.resetSlots();$('dawnFilm').hidden=false;G.started=true}
    }
    audioFrame();if(!G.film.active)lockView()
   })
@@ -81,7 +84,7 @@ function dawnEpisode(){
   if(G.overlay)return true
   if(!G.film.active){G.scaleFrame(G.frameElapsed||dt);return false}
   if(run){clock+=dt;G.film.direct(dt);if(run)audioFrame()}
-  else if(mode==='intro'){c.position.set(.07,1.09,919.46);c.lookAt(c.aspect>1?-2.13:-1.39,.73,917.36)}
+  else if(mode==='intro'&&!G.trial){c.position.set(.07,1.09,919.46);c.lookAt(c.aspect>1?-2.13:-1.39,.73,917.36)}
   if(!G.film.active)return true
   G.world.draw();updateFires(run?dt:0);animateActors();renderEcho()
   return true
@@ -95,7 +98,8 @@ function dawnEpisode(){
   if(!touch&&G.hadLock&&run&&!G.busy()&&!document.pointerLockElement&&performance.now()-G.closedAt>300)finish('pause')
   G.hadLock=!G.overlay&&!!document.pointerLockElement
  })
- dawnColumn(G)
+ if(!G.trial)dawnColumn(G)
+ else G.worldTick=()=>{}
  G.conclude=()=>dawnFinale(G)
  resize()
  document.documentElement.removeAttribute('data-dawn-loading')
@@ -106,4 +110,10 @@ function dawnEpisode(){
  }
  return G
 }
-if(fieldOnly&&document.documentElement?.hasAttribute?.('data-dawn'))dawnEpisode()
+if(fieldOnly&&document.documentElement?.hasAttribute?.('data-dawn')){
+ if(EchoGrove.requested)EchoGrove.prepare().then(dawnEpisode).catch(e=>{
+  console.error(e)
+  document.documentElement.setAttribute('data-dawn-loading','failed')
+ })
+ else dawnEpisode()
+}

@@ -70,6 +70,7 @@ function dawnUI(G){
   $('dawnCheck').hidden=!(G.savedUntil>clock)||G.noStorage
   $('dawnAlert').hidden=clock>=until
   let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':bots.some(a=>a.alert&&a.activityName==='search')?'فقدوا أثرك':''
+  if(G.trial){$('progress').textContent=alert||'الغابة';return}
   const name=G.atLookout()&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
   $('dawnObj').textContent=name
   const text=(lookout&&zoom?Math.round(look*50)+'٪':distance(lead)+' م')+
@@ -119,6 +120,7 @@ function dawnUI(G){
  G.journal=()=>{
   if(G.overlay){G.closePanel();return}
   if(G.busy())return
+  if(G.trial){G.forestPanel(panel);return}
   const d=G.data,goals=G.targets(),target=G.target()
   panel(`<div class="journal"><div><canvas id="dawnAtlas" width="600" height="760" aria-label="خريطة المنطقة"></canvas>
    <p>▲ أنت  ·  ● هدف  ·  □ ممر مختصر</p></div><div>

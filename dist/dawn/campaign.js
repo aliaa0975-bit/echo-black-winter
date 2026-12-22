@@ -20,6 +20,7 @@ const EchoCampaign=(()=>{
   const n=base.quality==='lite'?0:base.quality==='fine'?3:mobile?1:2
   const preset=Number.isInteger(old.preset)?clamp(old.preset,0,4):n
   Object.assign(out,{preset,adaptive:old.adaptive!==false,grade:old.grade!==false})
+  out.pixelTarget=[0,-1,1280,1920,2560,3840].includes(old.pixelTarget)?old.pixelTarget:0
   for(const [i,k] of levels.entries())out[k]=Number.isInteger(old[k])?clamp(old[k],0,4):presets[preset][i]
   for(const [k,a,b,v] of [['look',.3,2.2,1],['lift',10,30,19],['fov',49,91,66],['fx',0,1,1],['volume',0,1,.92],
     ['motion',0,1,.88],['score',0,1,.42],['speech',0,1,1]]){
@@ -85,10 +86,11 @@ function echoCampaign(G){
  const first={id:1,title:'قبل الفجر',location:'غابة الصنوبر',route:DawnRoute,terrain:'island',climate:'front',start:4.28}
  const maps=[first]
  const id=Number(new URLSearchParams(location.search).get('chapter'))
- const season=EchoCampaign.season(db,maps,id)
+ const season=EchoCampaign.season(G.trial?{getItem:()=>null,setItem:()=>{}}:db,maps,id)
  Object.assign(G,{season,map:season.map,route:season.map.route,index:season.current})
  G.data=G.route.fresh()
  G.unlock=code=>{
+  if(G.trial)return
   const title=season.earn(code)
   if(title)G.notify?.(title)
  }
@@ -114,7 +116,7 @@ function echoCampaign(G){
    return true
   }catch{return false}
  }
- G.maxScale=()=>[.84,1.08,1.35,1.64,2][G.prefs.preset]
+ G.maxScale=()=>1
  G.applyPreferences=()=>{
   const o=G.prefs
   G.motion=o.reduced?Math.min(.23,o.motion):o.motion
@@ -131,7 +133,7 @@ function echoCampaign(G){
   const t=Math.min(.13,elapsed)
   slowTime=t>.036?slowTime+t:Math.max(0,slowTime-t*.48)
   fastTime=t<.023?fastTime+t:Math.max(0,fastTime-t*2)
-  const max=Math.min(devicePixelRatio||1,G.maxScale())
+  const max=G.maxScale()
   if(slowTime>1.45&&resolution>.67){resolution=Math.max(.66,Math.min(resolution,max)-.12);slowTime=0;resize()}
   else if(fastTime>5&&resolution<max){resolution=Math.min(max,resolution+.09);fastTime=0;resize()}
  }

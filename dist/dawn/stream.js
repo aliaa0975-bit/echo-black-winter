@@ -11,6 +11,7 @@ function dawnStream(G,root,air,types){
  const statistics={resident:0,submitted:0,detail:0,coarse:0,queries:0,hidden:0}
  G.streamStats=statistics
  function range(geo){
+  if(geo.userData.range)return geo.userData.range
   if(geo===leaves)return needleRange
   if(geo===pine||geo===distantPine)return canopy
   if(geo===grass||geo===bush||geo===fern)return brush
@@ -92,6 +93,7 @@ function dawnStream(G,root,air,types){
      }else{
       const d=(p.x-matrix[st+12])**2+(p.z-matrix[st+14])**2
       if(d>limit2||far&&d<=needleRange*needleRange)continue
+      if(batch.geometry.userData.beyond&&d<=batch.geometry.userData.beyond**2)continue
      }
      for(let j=0;j<16;j++)arr[16*at+j]=matrix[st+j]
      if(tones)batch.setColorAt(at,tint.setScalar(tones[i]))

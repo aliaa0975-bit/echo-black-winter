@@ -62,7 +62,7 @@ function dawnWilds(G){
  },256)
  function sprays(reed){
   const vertices=[],uv=[],colors=[],indices=[]
-  const count=reed?3:[37,47,64,84,106][G.prefs.vegetation]
+  const count=reed?3:(G.bio?[102,138,188,227,286]:[37,47,64,84,106])[G.prefs.vegetation]
   for(let i=0;i<count;i++){
    const v=i/count,a=reed?i*1.047:2.399963*i+roll()*.21
    const cs=Math.sin(a),sn=Math.cos(a)
@@ -79,7 +79,11 @@ function dawnWilds(G){
     for(let j of [-1,1]){
      const d=half*j
      vertices.push(cs*rad+sn*d,y+dy*f-off+orientation*d,sn*rad-cs*d)
-     uv.push(j===1?1:0,f)
+     if(!reed&&G.bio){
+      const tile=i%3
+      const rect=tile===0?[.164,.669,.421,.98]:tile===1?[.336,.19,.62,.554]:[.65,.174,.977,.56]
+      uv.push(j===1?rect[2]:rect[0],rect[1]+(rect[3]-rect[1])*f)
+     }else uv.push(j===1?1:0,f)
      let b=tint*(reed?.29+.94*f:.55+.6*f)
      colors.push(b,b,b)
     }
@@ -181,10 +185,11 @@ function dawnWilds(G){
   return m
  }
  const pine=sprays(false),grass=sprays(true),bush=leafGeometry('shrub')
- const fir=needles(cone,.165,.235),reed=needles(tuftMap,.17,.21),leaves=needles(woodsMap('shrub'),.056,.3)
+ const fir=needles(G.bio?.twig||cone,.165,G.bio?.32:.235),reed=needles(tuftMap,.17,.21),leaves=needles(woodsMap('shrub'),.056,.3)
  const fern=leafGeometry('bracken'),bracken=needles(woodsMap('bracken'),.046,.263)
  function light(day){
   sunlit.value.set(.263+day*.37,.326+day*.4,.37+day*.26)
+  if(G.bio)sunlit.value.multiplyScalar(1.46)
   heat.value.copy(fireLight.position)
   if(fireLight.intensity<.5)heat.value.y=-100
  }

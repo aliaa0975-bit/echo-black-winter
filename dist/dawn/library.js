@@ -100,7 +100,14 @@ function dawnLibrary(G){
    <input type="range" dir="ltr" name="${key}" min="${min}" max="${max}" step="${step}" value="${o[key]}"></label>`
   const check=(key,title)=>`<label class="toggle"><input type="checkbox" name="${key}" ${o[key]?'checked':''}>${title}</label>`
   show('إعدادات اللعبة',`<div class="mix">
-   <fieldset><legend>الصورة</legend>${select('preset','جودة العرض')}${E.levels.map((k,i)=>select(k,hardware[i])).join('')}
+   <fieldset><legend>الصورة</legend>
+    <div class="pixelReadout">دقّة الرسم الحالية <bdi id="actualPixels">${G.displayReadout().current}</bdi></div>
+    <label class="option"><span>دقّة الرسم</span><select name="pixelTarget">
+     ${EchoDisplay.edges.filter(e=>e<=G.device.maxEdge&&(!G.device.mobile||e<=1920)).map((v,i)=>
+     '<option value="'+v+'" '+(v===o.pixelTarget?'selected':'')+'>'+(['تلقائية','دقّة الشاشة','HD · 1280','Full HD · 1920','QHD · 2560','4K · 3840'][i])+'</option>').join('')}
+    </select></label>
+    <p id="targetSize"></p>
+    ${select('preset','جودة العرض')}${E.levels.map((k,i)=>select(k,hardware[i])).join('')}
     ${check('adaptive','تعديل الدقّة تلقائياً')}${check('grade','التدرّج اللوني السينمائي')}
     <p id="applyHint"></p></fieldset>
    <fieldset><legend>التحكّم والكاميرا</legend>${range('look','حساسية النظر',.3,2.2,.05)}${range('fov','مجال الرؤية °',49,91,1)}
@@ -113,11 +120,17 @@ function dawnLibrary(G){
   const inputs=body.querySelectorAll('[name]')
   const needsBuild=()=>['preset',...E.levels].some(k=>draft[k]!==o[k])
   function update(){
+   const scale=EchoDisplay.fit(draft,renderWidth,renderHeight,devicePixelRatio||1,G.device)
+   $('actualPixels').textContent=G.displayReadout().current
+   $('targetSize').textContent='الحدّ حسب الشاشة والجهاز  ⁦'+Math.floor(renderWidth*scale)+' × '+Math.floor(renderHeight*scale)+'⁩'+(draft.adaptive?'  ·  يقل تلقائياً عند بطء الرسم':'')
    const blocked=needsBuild()&&mode==='pause'&&(G.inCombat()||G.film.active||!!G.data.battle)
    $('applyDevice').disabled=blocked
    $('applyDevice').textContent=needsBuild()?'حفظ وإعادة تحميل':'حفظ'
    $('applyHint').textContent=!needsBuild()?'':blocked?'غيّر مستوى الرسومات بعد المشهد والاشتباك.':'تحتاج تغييرات الرسومات إعادة تجهيز الخريطة. تبقى نقطة الحفظ.'
   }
+  const reflow=()=>{if(dialog.open&&$('actualPixels'))update()}
+  window.addEventListener('resize',reflow)
+  dialog.addEventListener('close',()=>window.removeEventListener('resize',reflow),{once:true})
   for(const el of inputs)el.oninput=()=>{
    const key=el.name
    draft[key]=el.type==='checkbox'?el.checked:Number(el.value)

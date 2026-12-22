@@ -14,7 +14,7 @@ let zoom=false,resolution=touch?1.15:1.6,slowTime=0,fastTime=0
 let renderWidth=0,renderHeight=0,pixelScale=0
 function resize(){
  const w=document.body.clientWidth||innerWidth,h=document.body.clientHeight||innerHeight
- let scale=Math.min(devicePixelRatio,resolution)
+ let scale=expedition?.renderRatio?expedition.renderRatio(w,h):Math.min(devicePixelRatio,resolution)
  c.aspect=w/h;c.fov=(echoLayer()?echoLayer().fieldOfView(c.aspect):c.aspect<1?78:62)*(zoom?.62:1);c.updateProjectionMatrix()
  if(w===renderWidth&&h===renderHeight&&pixelScale===scale)return
  renderWidth=w;renderHeight=h;pixelScale=scale
