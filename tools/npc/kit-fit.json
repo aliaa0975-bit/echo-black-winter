@@ -1,0 +1,21 @@
+{
+  "shell": {"reference": [-7500, 6662, -47], "offset": [0, 0, -4], "scale": [0.171, 0.188, 0.189], "triangles": 2200, "parts": ["helmet_body", "chinstrap_nuts", "internal_padding", "back clip"]},
+  "strap": {"reference": [-7500, 6662, -47], "offset": [0, 0, -2], "scale": [0.184, 0.168, 0.194], "triangles": 970, "parts": ["chinstrap", "chinstrap_adjustment", "chinstrap_buckle", "adjuster_nut", "adjuster_pad"]},
+  "comms": {"reference": [-9396, 6615, -53], "offset": [0, 0, -5], "scale": [0.18, 0.185, 0.187], "triangles": 4620, "parts": ["Sphere", "Plane.001", "Sphere.001", "Sphere.002", "frontmount.001", "active_mics.001", "earpads.001", "headset_body.001", "mic.001", "microd.001", "rubber_gromets.001", "speakers.001"]},
+  "bridge": {"reference": [-7500, 6662, -47], "offset": [0, 0, -4], "scale": [0.171, 0.188, 0.189], "triangles": 1180, "parts": ["frontmount", "tape", "strapratchet", "straplock", "strapclip", "nvgstrap", "foldingmount", "foldingmount.001", "dustcaps", "nightvisiontubes"]},
+  "carrier": {"reference": [-7456, 4523, -175], "offset": [0, 301, -13], "scale": [0.21, 0.207, 0.177], "triangles": 6100, "parts": ["plate_carrier_01_main", "plate_carrier_01_main.002", "molle_loops_mpc01", "grabhandle_mpc01", "lable_mpc01", "padding_mpc01", "velcro_mpc01"]},
+  "light": {"reference": [-4334, 4474, -43], "offset": [0, 302, -10], "scale": [0.224, 0.206, 0.231], "triangles": 4500, "parts": ["Cube", "Cube.001", "Cube.002", "Cube.003", "Cube.004"]},
+  "webbing": {"reference": [-9836, 3719, -58], "offset": [0, 52, -7], "scale": [0.213, 0.156, 0.21], "triangles": 1480, "parts": ["molle_belt_main", "molle_loops_mlb", "padding_belt", "plate_carrier_01_main.001", "strap_belt"]},
+  "flask": {"reference": [-5831, 6802, -24], "offset": [0, 0, 0], "scale": [0.228, 0.217, 0.225], "triangles": 1580, "parts": ["hydo_pouch_buckles", "hydo_pouch_main", "molle_loops_hdp", "popers_hdp"]},
+  "medic": {"reference": [-4466, 6945, -48], "offset": [0, 0, 0], "scale": [0.158, 0.167, 0.16], "triangles": 750, "parts": ["med_pouch_backing", "med_pouch_main", "med_pouch_poppers", "med_pouch_zip", "med_pouch_zipper", "molle_loops_mdp"]},
+  "radio": {"reference": [-3146, 7282, 34], "offset": [0, 0, 0], "scale": [0.191, 0.197, 0.18], "triangles": 1150, "parts": ["radio", "radio_pouch_main", "molle_strapiing_rdp", "556_mag_pouch_02_popers.006"]},
+  "supply": {"reference": [-2082, 6919, 28], "offset": [0, 0, 0], "scale": [0.179, 0.171, 0.17], "triangles": 920, "parts": ["util_pouch_main", "util_pouch_poppers", "zip_utp", "zipper_utp", "molle_loops_utp"]},
+  "pouch": {"reference": [-9137, 5052, -9], "offset": [0, 0, 0], "scale": [0.17, 0.154, 0.15], "triangles": 660, "parts": ["556_mag_01", "556_mag_pouch_01_bungy", "556_mag_pouch_01_main", "556_mag_pouch_02_poppers.001", "molle_loops_mgp01", "pull_tap_mag_pouch"]},
+  "double": {"reference": [-10135, 4976, 36], "offset": [0, 0, 0], "scale": [0.161, 0.146, 0.127], "triangles": 660, "parts": ["556_mag_02a", "556_mag_02b", "556_mag_pouch_02_elastic", "556_mag_pouch_02_main", "556_mag_pouch_02_poppers", "molle_loops_mgp02"]},
+  "thigh": {"reference": [-5186, 2311, 153], "offset": [171, -157, 14], "scale": [0.173, 0.157, 0.17], "triangles": 842, "parts": ["trouser_side_pocket_main", "trouser_side_pocket_seams"]},
+  "pad": {"reference": [-4105, 2329, 0], "offset": [0, -9, 5], "scale": [0.193, 0.161, 0.2], "triangles": 1780, "parts": ["knee_pad_clips", "knee_pad_front", "knee_pad_main", "knee_padding", "elastic", "rivets_knp", "strap_nuts_knp"]},
+  "boot": {"reference": [-9255, 2534, -320], "offset": [0, 0, 0], "scale": [0.199, 0.209, 0.191], "triangles": 2630, "parts": ["boot_main", "heel", "horn_loop", "laces", "rim", "sole", "toe", "tongue", "upper"]},
+  "fieldboot": {"reference": [-10176, 2490, -320], "offset": [0, 0, 0], "scale": [0.195, 0.212, 0.191], "triangles": 2660, "parts": ["heel.001", "horn_loop.001", "laces.001", "rim.001", "tongue.001", "upper.001"]},
+  "arm": {"reference": [-5977, 2308, 43], "offset": [0, 0, 0], "scale": [0.178, 0.184, 0.178], "triangles": 626, "parts": ["shirt_deltoid_pocket_main", "pocket_velcro"]},
+  "watch": {"reference": [-6840, 902, -63], "offset": [0, 0, 0], "scale": [0.183, 0.276, 0.248], "triangles": 780, "parts": ["watch_body", "watch_buttons", "watch_clasp", "watch_face", "watch_screen", "watch_strap", "watch_strap_boot"]}
+}
