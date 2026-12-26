@@ -1,0 +1,986 @@
+{
+  "contacts": {
+    "runs": 256,
+    "planted": 75605,
+    "lost": 0,
+    "maxSlip": 0,
+    "stanceMin": 1.1744,
+    "stanceMax": 1.2146,
+    "swingMin": 0,
+    "headMax120": 32.3667,
+    "notes": "Consecutive flat supports only. Rates are simulation steps per second. Only trail keeps the real terrain."
+  },
+  "poses": {
+    "locations": [
+      {
+        "x": -35.246476638317105,
+        "y": 0.2476137354180446,
+        "z": 688.9319554775954,
+        "height": 0.42523325100541093,
+        "kind": "wood"
+      },
+      {
+        "x": -20.015905457735062,
+        "y": 0.007184608130765571,
+        "z": 675.4263138085604,
+        "height": 0.45859980284702034,
+        "kind": "wood"
+      }
+    ],
+    "checks": [
+      {
+        "id": "well-0",
+        "pose": "kneel",
+        "metres": 0,
+        "samples": 31,
+        "clips": [
+          "kneel",
+          "rise",
+          "shift"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 921.21,
+          "pack": 620.09,
+          "rifle": 78.88
+        }
+      },
+      {
+        "id": "well-0",
+        "pose": "crawl",
+        "metres": 0.8310758008129824,
+        "samples": 31,
+        "clips": [
+          "crawl",
+          "shift"
+        ],
+        "minimumMm": {
+          "body": 1.19,
+          "face": 395.54,
+          "pack": 543.41,
+          "rifle": 56.63
+        }
+      },
+      {
+        "id": "well-0",
+        "pose": "sit",
+        "metres": 0,
+        "samples": 31,
+        "clips": [
+          "shift",
+          "sit",
+          "standUp"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 1017.7,
+          "pack": 716.98,
+          "rifle": 122.85
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "kneel",
+        "metres": 0,
+        "samples": 31,
+        "clips": [
+          "kneel",
+          "rise",
+          "scan",
+          "stand"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 967.22,
+          "pack": 583.29,
+          "rifle": 205.31
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "crawl",
+        "metres": 0.8182410130690414,
+        "samples": 31,
+        "clips": [
+          "crawl",
+          "scan",
+          "stand"
+        ],
+        "minimumMm": {
+          "body": 1.19,
+          "face": 381.87,
+          "pack": 535.34,
+          "rifle": 56.9
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "sit",
+        "metres": 0,
+        "samples": 31,
+        "clips": [
+          "scan",
+          "sit",
+          "stand",
+          "standUp"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 1061.4,
+          "pack": 689.58,
+          "rifle": 223.77
+        }
+      }
+    ]
+  },
+  "controls": [
+    {
+      "quality": 1,
+      "buffer": [
+        844,
+        390
+      ],
+      "touch": true,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 3.9189,
+      "yawDelta": 0.1479,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": null,
+      "parentSeparationVerified": false,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    },
+    {
+      "quality": 0,
+      "buffer": [
+        721,
+        339
+      ],
+      "touch": true,
+      "androidUA": true,
+      "browser": "156.0.8078.79",
+      "assets": 6,
+      "travelM": 3.8747,
+      "yawDelta": 0.1479,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": null,
+      "parentSeparationVerified": false,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    },
+    {
+      "quality": 2,
+      "buffer": [
+        820,
+        461
+      ],
+      "touch": false,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 4.0506,
+      "yawDelta": -0.783,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": 0.0,
+      "parentSeparationVerified": false,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    },
+    {
+      "quality": 3,
+      "buffer": [
+        660,
+        372
+      ],
+      "touch": false,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 4.0506,
+      "yawDelta": -0.6119,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": null,
+      "parentSeparationVerified": false,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    },
+    {
+      "quality": 4,
+      "buffer": [
+        592,
+        333
+      ],
+      "touch": false,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 4.0506,
+      "yawDelta": -0.5481,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": null,
+      "parentSeparationVerified": false,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    }
+  ],
+  "profiles": {
+    "V87": {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "width": 640,
+      "height": 360,
+      "quality": 1,
+      "startMs": 17395.81718300178,
+      "characters": 0,
+      "assets": [],
+      "metrics": {
+        "spawn": {
+          "ms": 51.20000000298023,
+          "actors": [
+            "well-0",
+            "well-1"
+          ]
+        },
+        "before": {
+          "usedSize": 19618384,
+          "totalSize": 20500480,
+          "embedderHeapUsedSize": 2649232,
+          "backingStorageSize": 101723397
+        },
+        "pair": {
+          "distance": 4.45,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 14.6,
+            "p95": 23.3,
+            "mean": 19.275
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 389.35,
+            "p95": 432,
+            "mean": 401.4875
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 383.8622,
+            "p95": 438.6434,
+            "mean": 377.8251
+          },
+          "calls": {
+            "n": 8,
+            "median": 117.0,
+            "p95": 117,
+            "mean": 117.0
+          },
+          "objects": {
+            "geometries": 70,
+            "textures": 61
+          },
+          "tris": 382468,
+          "harnessMs": {
+            "n": 8,
+            "median": 423.45,
+            "p95": 460.9,
+            "mean": 423.375
+          }
+        },
+        "close": {
+          "distance": 1.1,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 15.65,
+            "p95": 21,
+            "mean": 15.1375
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 355.6,
+            "p95": 505.6,
+            "mean": 421.1375
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 352.4548,
+            "p95": 504.3727,
+            "mean": 425.3461
+          },
+          "calls": {
+            "n": 8,
+            "median": 103.0,
+            "p95": 103,
+            "mean": 102.875
+          },
+          "objects": {
+            "geometries": 73,
+            "textures": 65
+          },
+          "tris": 273111,
+          "harnessMs": {
+            "n": 8,
+            "median": 383.4,
+            "p95": 523.8,
+            "mean": 448.325
+          }
+        },
+        "medium": {
+          "distance": 8.5,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 14.0,
+            "p95": 31.1,
+            "mean": 20.425
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 423.75,
+            "p95": 657.6,
+            "mean": 465.375
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 354.128,
+            "p95": 531.6163,
+            "mean": 385.4504
+          },
+          "calls": {
+            "n": 8,
+            "median": 122.0,
+            "p95": 122,
+            "mean": 122.0
+          },
+          "objects": {
+            "geometries": 73,
+            "textures": 66
+          },
+          "tris": 405182,
+          "harnessMs": {
+            "n": 8,
+            "median": 475.65,
+            "p95": 676.6,
+            "mean": 499.375
+          }
+        },
+        "far": {
+          "distance": 29,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 17.25,
+            "p95": 23,
+            "mean": 18.175
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 517.25,
+            "p95": 711.6,
+            "mean": 548.9625
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 494.4284,
+            "p95": 714.9913,
+            "mean": 541.7324
+          },
+          "calls": {
+            "n": 8,
+            "median": 164.0,
+            "p95": 164,
+            "mean": 164.0
+          },
+          "objects": {
+            "geometries": 75,
+            "textures": 69
+          },
+          "tris": 479130,
+          "harnessMs": {
+            "n": 8,
+            "median": 544.45,
+            "p95": 735,
+            "mean": 580.975
+          }
+        },
+        "cpuTimeWithWarmup": {
+          "Timestamp": 2.106985,
+          "LayoutDuration": 0.001967,
+          "RecalcStyleDuration": 0.000534,
+          "ScriptDuration": 0.002334,
+          "TaskDuration": 2.09083
+        },
+        "simulationMs": {
+          "n": 600,
+          "median": 1.8,
+          "p95": 5.7,
+          "mean": 2.4023
+        },
+        "patrol": {
+          "characters": {
+            "2": 600
+          },
+          "activity": {
+            "warm": 600,
+            "patrol": 384,
+            "watch": 216
+          }
+        },
+        "after": {
+          "usedSize": 23757316,
+          "totalSize": 24694784,
+          "embedderHeapUsedSize": 2893440,
+          "backingStorageSize": 103408027
+        },
+        "poseBatchMs": {
+          "1": {
+            "n": 180,
+            "median": 0.2,
+            "p95": 2.3,
+            "mean": 0.6906
+          },
+          "2": {
+            "n": 180,
+            "median": 0.2,
+            "p95": 1.7,
+            "mean": 0.4289
+          },
+          "6": {
+            "n": 180,
+            "median": 0.6,
+            "p95": 2.7,
+            "mean": 1.0711
+          },
+          "12": {
+            "n": 180,
+            "median": 2.3,
+            "p95": 8.2,
+            "mean": 3.315
+          }
+        },
+        "poseNote": "1/2/6/12 controller calls on the same two resident actors. No claim of 12 independent visible actors.",
+        "live": {
+          "counter": {
+            "frames": 46,
+            "activeSeconds": 25.532300000000003,
+            "averageFPS": 1.801639491937663,
+            "averageFrameMs": 555.0500000000001,
+            "approximateOnePercentLowFPS": 0.6184291898577613,
+            "maxFrameMs": 1616.5,
+            "maxDrawCalls": 22,
+            "maxTriangles": 26798,
+            "maxTextureObjects": 75,
+            "started": "2026-12-26T16:48:25.015Z",
+            "finished": "2026-12-26T16:48:50.559Z",
+            "recording": false,
+            "settings": {
+              "quality": "Medium",
+              "targetFPS": 0,
+              "adaptive": false,
+              "resolution": "640 × 360",
+              "mobile": false,
+              "logicalCores": 5,
+              "approximateDeviceMemoryGB": 16
+            },
+            "route": null,
+            "cpuCallback": {
+              "samples": 47,
+              "averageMs": 31.57021276605256,
+              "maxMs": 137.69999999552965
+            },
+            "gpuRender": {
+              "samples": 2,
+              "averageMs": 445.8402155,
+              "maxMs": 489.063226,
+              "supported": true,
+              "discarded": 0,
+              "pending": 1
+            },
+            "peakReportedJSHeapBytes": 130457814,
+            "targetDurationSeconds": 1800,
+            "scope": "Active shown frames; CPU callback elapsed and sampled WebGL2 GPU render time only. JS heap is not total RAM. No power, temperature or VRAM measurement."
+          },
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "states": [
+            "return",
+            "patrol"
+          ],
+          "intervals": 46,
+          "actualElapsed": 25.532300000000003,
+          "callbackHz": 1.801639491937663,
+          "glError": 0,
+          "width": 640,
+          "height": 360,
+          "run": true,
+          "alive": 2,
+          "cpuWithWarmup": {
+            "Timestamp": 31.720682,
+            "LayoutDuration": 0.152757,
+            "RecalcStyleDuration": 0.028731,
+            "ScriptDuration": 5.167109,
+            "TaskDuration": 5.627778
+          }
+        },
+        "end": {
+          "usedSize": 24167680,
+          "totalSize": 25219072,
+          "embedderHeapUsedSize": 3046808,
+          "backingStorageSize": 103009568
+        }
+      }
+    },
+    "V88": {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "width": 640,
+      "height": 360,
+      "quality": 1,
+      "startMs": 13620.980562001932,
+      "characters": 367.5,
+      "assets": [
+        {
+          "name": "head.bin?v=88",
+          "ms": 303.8999999985099,
+          "bytes": 704436
+        },
+        {
+          "name": "motion.bin?v=88",
+          "ms": 141.10000000149012,
+          "bytes": 180340
+        },
+        {
+          "name": "gear.bin?v=88",
+          "ms": 318.29999999701977,
+          "bytes": 693464
+        },
+        {
+          "name": "body.bin?v=88",
+          "ms": 142.89999999850988,
+          "bytes": 136823
+        },
+        {
+          "name": "skin-specular.jpg?v=88",
+          "ms": 306.69999999552965,
+          "bytes": 682006
+        },
+        {
+          "name": "uniform.jpg?v=88",
+          "ms": 331.1000000014901,
+          "bytes": 529349
+        },
+        {
+          "name": "seams.jpg?v=88",
+          "ms": 355.20000000298023,
+          "bytes": 679699
+        }
+      ],
+      "metrics": {
+        "spawn": {
+          "ms": 42.30000000447035,
+          "actors": [
+            "well-0",
+            "well-1"
+          ]
+        },
+        "before": {
+          "usedSize": 20072668,
+          "totalSize": 21024768,
+          "embedderHeapUsedSize": 2710792,
+          "backingStorageSize": 105191528
+        },
+        "pair": {
+          "distance": 4.45,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 18.55,
+            "p95": 46.4,
+            "mean": 30.025
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 521.0,
+            "p95": 883.8,
+            "mean": 709.4875
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 518.7946,
+            "p95": 854.8566,
+            "mean": 700.7703
+          },
+          "calls": {
+            "n": 8,
+            "median": 119.0,
+            "p95": 119,
+            "mean": 119.0
+          },
+          "objects": {
+            "geometries": 70,
+            "textures": 66
+          },
+          "tris": 376929,
+          "harnessMs": {
+            "n": 8,
+            "median": 559.85,
+            "p95": 915.6,
+            "mean": 742.25
+          }
+        },
+        "close": {
+          "distance": 1.1,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 13.3,
+            "p95": 15.3,
+            "mean": 13.575
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 411.85,
+            "p95": 694.6,
+            "mean": 462.775
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 537.1678,
+            "p95": 711.279,
+            "mean": 499.7684
+          },
+          "calls": {
+            "n": 8,
+            "median": 104.0,
+            "p95": 104,
+            "mean": 103.875
+          },
+          "objects": {
+            "geometries": 77,
+            "textures": 71
+          },
+          "tris": 325299,
+          "harnessMs": {
+            "n": 8,
+            "median": 561.35,
+            "p95": 757.6,
+            "mean": 534.2125
+          }
+        },
+        "medium": {
+          "distance": 8.5,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 13.15,
+            "p95": 19.7,
+            "mean": 15.1125
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 358.2,
+            "p95": 406.2,
+            "mean": 366.975
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 358.7573,
+            "p95": 414.2862,
+            "mean": 367.3429
+          },
+          "calls": {
+            "n": 8,
+            "median": 124.0,
+            "p95": 124,
+            "mean": 124.0
+          },
+          "objects": {
+            "geometries": 77,
+            "textures": 72
+          },
+          "tris": 399643,
+          "harnessMs": {
+            "n": 8,
+            "median": 388.85,
+            "p95": 436.6,
+            "mean": 389.975
+          }
+        },
+        "far": {
+          "distance": 29,
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "submittedMs": {
+            "n": 8,
+            "median": 10.2,
+            "p95": 15.1,
+            "mean": 11.2125
+          },
+          "syncFrameMs": {
+            "n": 8,
+            "median": 408.15,
+            "p95": 566.4,
+            "mean": 448.925
+          },
+          "queryMs": {
+            "n": 8,
+            "median": 402.5193,
+            "p95": 480.8886,
+            "mean": 423.9798
+          },
+          "calls": {
+            "n": 8,
+            "median": 162.0,
+            "p95": 162,
+            "mean": 162.0
+          },
+          "objects": {
+            "geometries": 85,
+            "textures": 77
+          },
+          "tris": 451534,
+          "harnessMs": {
+            "n": 8,
+            "median": 420.15,
+            "p95": 590.8,
+            "mean": 465.6
+          }
+        },
+        "cpuTimeWithWarmup": {
+          "Timestamp": 3.061863,
+          "LayoutDuration": 0.011719,
+          "RecalcStyleDuration": 0.00042,
+          "ScriptDuration": 0.000255,
+          "TaskDuration": 3.05486
+        },
+        "simulationMs": {
+          "n": 600,
+          "median": 1.3,
+          "p95": 9.3,
+          "mean": 2.5872
+        },
+        "patrol": {
+          "characters": {
+            "2": 600
+          },
+          "activity": {
+            "warm": 600,
+            "patrol": 372,
+            "watch": 228
+          }
+        },
+        "after": {
+          "usedSize": 24673904,
+          "totalSize": 25481216,
+          "embedderHeapUsedSize": 2977456,
+          "backingStorageSize": 114064929
+        },
+        "poseBatchMs": {
+          "1": {
+            "n": 180,
+            "median": 0.1,
+            "p95": 1.4,
+            "mean": 0.2872
+          },
+          "2": {
+            "n": 180,
+            "median": 0.2,
+            "p95": 1,
+            "mean": 0.3828
+          },
+          "6": {
+            "n": 180,
+            "median": 0.7,
+            "p95": 5.7,
+            "mean": 2.1617
+          },
+          "12": {
+            "n": 180,
+            "median": 1.7,
+            "p95": 6.3,
+            "mean": 2.3611
+          }
+        },
+        "poseNote": "1/2/6/12 controller calls on the same two resident actors. No claim of 12 independent visible actors.",
+        "live": {
+          "counter": {
+            "frames": 46,
+            "activeSeconds": 19.265899999999995,
+            "averageFPS": 2.387638262422208,
+            "averageFrameMs": 418.8239130434781,
+            "approximateOnePercentLowFPS": 1.2755102040816326,
+            "maxFrameMs": 783.1999999999971,
+            "maxDrawCalls": 22,
+            "maxTriangles": 26798,
+            "maxTextureObjects": 83,
+            "started": "2026-12-26T16:50:35.817Z",
+            "finished": "2026-12-26T16:50:55.092Z",
+            "recording": false,
+            "settings": {
+              "quality": "Medium",
+              "targetFPS": 0,
+              "adaptive": false,
+              "resolution": "640 × 360",
+              "mobile": false,
+              "logicalCores": 5,
+              "approximateDeviceMemoryGB": 16
+            },
+            "route": null,
+            "cpuCallback": {
+              "samples": 47,
+              "averageMs": 29.72765957437297,
+              "maxMs": 160
+            },
+            "gpuRender": {
+              "samples": 2,
+              "averageMs": 311.7622045,
+              "maxMs": 365.792757,
+              "supported": true,
+              "discarded": 0,
+              "pending": 1
+            },
+            "peakReportedJSHeapBytes": 141970704,
+            "targetDurationSeconds": 1800,
+            "scope": "Active shown frames; CPU callback elapsed and sampled WebGL2 GPU render time only. JS heap is not total RAM. No power, temperature or VRAM measurement."
+          },
+          "visible": [
+            "well-0",
+            "well-1"
+          ],
+          "states": [
+            "return",
+            "patrol"
+          ],
+          "intervals": 46,
+          "actualElapsed": 19.265899999999995,
+          "callbackHz": 2.387638262422208,
+          "glError": 0,
+          "width": 640,
+          "height": 360,
+          "run": true,
+          "alive": 2,
+          "cpuWithWarmup": {
+            "Timestamp": 26.989836,
+            "LayoutDuration": 0.111697,
+            "RecalcStyleDuration": 0.043419,
+            "ScriptDuration": 6.83272,
+            "TaskDuration": 7.269854
+          }
+        },
+        "end": {
+          "usedSize": 25110936,
+          "totalSize": 26267648,
+          "embedderHeapUsedSize": 3273376,
+          "backingStorageSize": 114065604
+        }
+      }
+    }
+  }
+}

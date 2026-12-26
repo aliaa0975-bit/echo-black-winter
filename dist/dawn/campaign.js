@@ -2,6 +2,21 @@
 // separate lifetimes. Replaying a chapter never removes an unlock or a badge.
 const EchoCampaign=(()=>{
  const key='echo.dawn.season.v1',prefsKey='echo.dawn.settings.v2'
+ // A nested forest review shares the stable site's origin. Read its control
+ // preferences once as defaults, but never replace its saves or preferences.
+ const review=typeof location!=='undefined'&&/^\/forest\/(?:index\.html)?$/.test(location.pathname)
+              &&new URLSearchParams(location.search).get('forest')==='1'
+ const prefix=review?'review.forest.':''
+ const storage={
+  getItem(k){
+   const v=localStorage.getItem(prefix+k)
+   if(review&&v===null&&[prefsKey,'echo.dawn.camera','echo.forest.touch.v1','echo.range.prefs.v1'].includes(k))
+    return localStorage.getItem(k)
+   return v
+  },
+  setItem:(k,v)=>localStorage.setItem(prefix+k,v),
+  removeItem:k=>localStorage.removeItem(prefix+k)
+ }
  const chapterKey=(id,story=false,preview=false)=>(story?(preview?'echo.blackwinter.preview.':'echo.blackwinter.'):'echo.dawn.')+id+'.'
  const labels=['Low','Medium','High','Ultra','Cinematic']
  const levels=['textures','shadows','lighting','vegetation','weather']
@@ -85,12 +100,12 @@ const EchoCampaign=(()=>{
   }
   return {current,map,maps,cleared,medals,earn,available,finish,get saved(){return saved}}
  }
- return {chapterKey,options,labels,presets,levels,awards,setLevel,season,names,key,prefsKey}
+ return {storage,chapterKey,options,labels,presets,levels,awards,setLevel,season,names,key,prefsKey}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=EchoCampaign
 
 function echoCampaign(G){
- const db={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}
+ const db=EchoCampaign.storage
  const first={id:1,title:'قبل الفجر',location:'غابة الصنوبر',route:DawnRoute,terrain:'island',climate:'front',start:4.28}
  const params=new URLSearchParams(location.search)
  G.seasonMode=!G.trial&&params.get('prologue')!=='1';G.previewMode=G.seasonMode&&params.get('preview')==='1'

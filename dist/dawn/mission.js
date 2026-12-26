@@ -5,9 +5,7 @@ function dawnMission(G){
  let lastSave=-60,action=null,helper=null,previous=0,watch=0,inputAt=-100,memory=null,saveError=false
  let near=null,lead=null,lookTime=0,exitTimer=0,threat=null
  const boxes=['a','b']
- const archive=(G.trial||G.seasonMode)?EchoArchive.make({
-  getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)
- },storeKey,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode)):null
+ const archive=(G.trial||G.seasonMode)?EchoArchive.make(EchoCampaign.storage,storeKey,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode)):null
  let replacing=false
  if(archive){
   G.archive=archive

@@ -5,8 +5,23 @@ from field import options,game
 cli=options()
 cli.add_argument('--snap',action='store_true')
 cli.add_argument('--reload-save',action='store_true')
+cli.add_argument('--isolated',action='store_true',help='Run at the nested review path and prove the parent slots survive.')
 args=cli.parse_args()
-with game(args) as g:
+init=''
+if args.isolated:
+    assert args.route.startswith('/forest/?forest=1')
+    init="""{
+      const parentSlots=['echo.forest.1.a','echo.forest.1.b','echo.dawn.camera','echo.forest.touch.v1','echo.dawn.settings.v2']
+      if(!localStorage.getItem('echo.forest.1.a')){
+       localStorage.setItem(parentSlots[0],'original A')
+       localStorage.setItem(parentSlots[1],'original B')
+       localStorage.setItem(parentSlots[2],'normal')
+       localStorage.setItem(parentSlots[3],'{}')
+      }
+      window.parentSave=()=>parentSlots.map(k=>localStorage.getItem(k))
+      window.untouched=parentSave()
+    }"""
+with game(args,extra=init) as g:
     page=g.page
     if args.touch:
         dev=page.context.new_cdp_session(page)
@@ -97,6 +112,18 @@ with game(args) as g:
     assert fired['rounds']<start['rounds'] and not fired['held']
     assert reloading['loading'] and ready['rounds']>fired['rounds']
     assert aimed['zoom'] and saved['ok'] and ready['run']
+    if args.isolated:
+        protected=g.eval("""()=>{
+         const ok=G.savePreferences()
+         return {ok,parent:parentSave(),before:untouched,
+           keys:Object.keys(localStorage).filter(k=>k.startsWith('review.forest.')).sort()}
+        }""")
+        assert protected['ok'] and protected['parent']==protected['before']
+        assert 'review.forest.echo.dawn.settings.v2' in protected['keys']
+        assert 'review.forest.echo.dawn.camera' in protected['keys']
+        assert 'review.forest.echo.forest.1.a' in protected['keys']
+        data['protectedSlots']=protected
+        g.save('controls.json',data)
     if args.reload_save:
         page.reload(wait_until='load')
         g.ready(None)
@@ -104,6 +131,7 @@ with game(args) as g:
         page.locator('#start').click()
         page.wait_for_function('run&&G.started')
         after=state()
+        if args.isolated:assert g.eval('parentSave()')==protected['before']
         data['afterReload']=after
         g.save('controls.json',data)
         assert abs(after['x']-saved['x'])+abs(after['z']-saved['z'])<.05

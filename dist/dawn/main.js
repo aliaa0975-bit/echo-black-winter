@@ -6,7 +6,7 @@ function dawnEpisode(){
  echoCampaign(G)
  const settings=G.prefs
  try{
-  const motion=localStorage.getItem('echo.dawn.camera')
+  const motion=EchoCampaign.storage.getItem('echo.dawn.camera')
   if(motion!==null)settings.reduced=motion==='soft'
   else if(matchMedia('(prefers-reduced-motion: reduce)').matches)settings.reduced=true
  }catch{}

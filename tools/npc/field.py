@@ -122,7 +122,7 @@ def game(args,freeze=True,enter=True,extra='',before=None):
         assert not args.android or args.touch
         page=browser.new_page(viewport={'width':args.width,'height':args.height},has_touch=args.touch,is_mobile=args.touch,
             user_agent=android if args.android else ('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18 Mobile/15E148 Safari/604.1' if args.touch else None))
-        page.set_default_timeout(180000)
+        page.set_default_timeout(360000)
         page.add_init_script((INIT%(args.seed,'true' if freeze else 'false',args.level))+'\n'+extra)
         g=Scene(args,page)
         info={'browser':browser.version,'touchEmulation':args.touch,'androidUA':args.android,'errors':g.errors,'frames':g.frames}

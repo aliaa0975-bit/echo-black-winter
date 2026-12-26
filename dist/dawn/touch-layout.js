@@ -4,7 +4,7 @@ function dawnTouchLayout(G){
  const E=EchoControls,ids=Object.keys(E.buttons),key='echo.forest.touch.v1'
  const db={portrait:{},landscape:{}}
  try{
-  const record=JSON.parse(localStorage.getItem(key)||'{}')
+  const record=JSON.parse(EchoCampaign.storage.getItem(key)||'{}')
   for(const name of Object.keys(db))db[name]=E.layout(record?.[name])
  }catch{}
  const inset=document.createElement('i')
@@ -112,7 +112,7 @@ function dawnTouchLayout(G){
   $('undoKeys').onclick=()=>root.close()
   $('keepKeys').onclick=()=>{
    const change=reset?{}:E.layout(draft)
-   try{localStorage.setItem(key,JSON.stringify({...db,[user]:change}))}
+   try{EchoCampaign.storage.setItem(key,JSON.stringify({...db,[user]:change}))}
    catch{$('touchHint').textContent='تعذّر الحفظ على الجهاز.';return}
    db[user]=change;apply();root.close()
   }

@@ -52,7 +52,7 @@ const EchoPeople=(()=>{
    const jobs=['head','motion','gear','body'].map(get)
    if(typeof Image!=='undefined'){
     let low=false
-    try{low=JSON.parse(localStorage.getItem(EchoCampaign.prefsKey))?.preset===0}catch{}
+    try{low=JSON.parse(EchoCampaign.storage.getItem(EchoCampaign.prefsKey))?.preset===0}catch{}
     jobs.push(image('skin-specular.jpg'),image('uniform.jpg'))
     if(!low)jobs.push(image('seams.jpg'))
    }

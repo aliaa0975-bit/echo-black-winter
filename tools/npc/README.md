@@ -56,3 +56,41 @@ Both sources use 68-joint armatures. The FBX input is read in Blender using rest
 After the uniform build, run `python3 tools/npc/bake-folds.py "$WORK/output/body.bin" "$WORK/body.bin"`. Use this final body bank and both JPEG atlases from output in `dist/human/`. The bake takes 96 rays per welded garment vertex in its fitted bind space. The game multiplies each colour by this visibility, without adding a map sampler.
 
 `node tests/human-feet.cjs` uses the existing engine, a minimal DOM/renderer stub, synthetic surfaces and an actual dressed guard. For detailed logs use `node tools/npc/quick.cjs 30,120 walk,switch,stairs /tmp/boots.json`. For the forest and GL run `python3 tools/npc/contacts.py --mesa --out /tmp/contacts --full`. The `trail` case retains the forest terrain. Other paths substitute specified height functions and bypass obstacle steering to isolate contact behaviour. The raw stair finite-difference statistic crosses risers and is reported alongside the upright normal of the actual horizontal treads. Only the latter measures boot alignment on the stair itself. The camera tests in `look.py --full` use the same guard in the game with scripted positions. A separate free patrol run is necessary to exercise tactical decisions.
+
+## Reproducing the V88 review
+
+The public source intentionally omits the pre-existing radio WAV. Restore the original from the owner's V87 handoff in dist/audio, locally only. The release verifier checks the original digest. Install Python Playwright and Chromium for a local browser check. The profile in the report used Linux Chromium 156.0.8078.79 and Mesa llvmpipe. Timing measurements require an idle machine without other benchmarks. Tests run against the actual ECHO scripts in a fresh disposable browser profile. This harness never contacts a deployed game, the user's device or a signed-in browser.
+
+```sh
+node tools/check.cjs
+work=$(mktemp -d)
+mkdir -p "$work/tools"
+cp tools/serve.py "$work/tools/"
+python3 -B tools/npc/release.py --out "$work/dist/forest"
+field=(--mesa --root "$work" --route '/forest/?forest=1&v=88')
+paths=(rest stroll walk run dash back side sideRun diagonal turn turnRound hook reverse switch halt knee aim blend ramp downhill cross stairs downstairs rock rough runSlope trail seated prone pause restart spinStart)
+python3 -B tools/npc/contacts.py "${field[@]}" --out "$work/steps" --full --ids well-0 well-1 --cases "${paths[@]}"
+python3 -B tools/npc/postures.py "${field[@]}" --out "$work/poses" --snap --width 740 --height 444 --step .167
+python3 -B tools/npc/controls.py "${field[@]}" --out "$work/handset" --isolated --touch --width 844 --height 390 --reload-save
+python3 -B tools/npc/controls.py "${field[@]}" --out "$work/keys" --isolated --level 2 --width 820 --height 461 --reload-save
+python3 -B tools/npc/assess.py --contacts "$work/steps/contacts.json" --postures "$work/poses/postures.json" --controls "$work/handset" "$work/keys" --out "$work/results.json"
+python3 -B tools/npc/offline.py "${field[@]}" --out "$work/cache" --upgrade --width 640 --height 360
+python3 -B tools/npc/offline.py "${field[@]}" --out "$work/mobile" --touch --android --level 0 --width 820 --height 386
+python3 -B tools/npc/encounter.py "${field[@]}" --out "$work/encounter" --snap --seconds 41 --hz 30
+python3 -B tools/npc/indoor.py "${field[@]}" --out "$work/stairs" --id well-0 --hz 30
+python3 -B tools/npc/falls.py "${field[@]}" --out "$work/falls" --id well-1 --hz 60
+python3 -B tools/npc/population.py "${field[@]}" --out "$work/crowd" --render 4 --hz 60 --width 640 --height 360
+```
+
+Use Bash for the array variables. The root and the nested route are normally identical except for storage isolation. The nested route reads existing control preferences for defaults. Its own saves and subsequent preference changes are private to the review. The regular root keeps its old slot names. An origin change requires a manual transfer using the existing export/import buttons if a previous checkpoint is wanted.
+
+For the reference use an isolated checkout of `backup/forest-v87-runtime` with its original local audio. Use the same launch settings for both profiles. The measurement driver stubs the recursive scheduling of the main frame, then passes the actual browser RAF timestamps to that same production frame with the built-in benchmark enabled. It also runs controlled pose sweeps, 600 timed simulation steps and 8 synchronous GPU readbacks per view. The input harness controls the update clock separately from DOM events. All these runs use scripted inputs. They are neither a claim about human perception of every transition nor hardware performance estimates.
+
+```sh
+profile=(--mesa --width 640 --height 360 --samples 8 --updates 600 --live 46)
+python3 -B tools/npc/measure.py "${profile[@]}" --root "$V87" --out "$work/v87"
+python3 -B tools/npc/measure.py "${profile[@]}" --out "$work/v88"
+python3 -B tools/npc/assess.py --profile "$work/v87" "$work/v88" --out "$work/comparison.json"
+```
+
+When intentionally rebuilding an asset, verify its origin, licence, hashes, schema and bone mapping first. Update the byte and SHA-256 pins in `dist/human/people.js`, then use `python3 -B tools/npc/release.py --update`. Current release validation without that flag never changes the source. Each packaged output directory must be new. Retain a verified previous deployment, and check the accessible route and every new bank after publication.
