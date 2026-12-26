@@ -1,0 +1,18 @@
+# ECHO · Human NPC integration plan
+
+The requirement text in [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) governs this branch. The review target is the existing `?forest=1` entry from `feature/forest-pc-mobile`. No engine change, map edits, new episodes, purchases, new services or new sign-in.
+
+## Gates
+
+1. **Protect and inspect** (01–06, 19, 22, 25). Identify the working tree, branches, game route and hardware. Verify backup and record the cold launch, rig, perception, interaction, gait and render baseline. Check for local changes before writing.
+2. **Select and license assets** (07, 08, 12, 19–21). Trace provenance and permissions. Reject incompatible distribution terms. Inspect proportions, axes, vertex costs, pose reference and motion provenance. Keep imported data reproducible and small.
+3. **Single sentry** (02, 07–17). Work on `well-0`, an existing guard at the first forest barrel. Keep other guards on the control path initially. Check portrait geometry, eye contact, body, clothing, lighting and gear. Drive animation from recorded movement and actual collision-resolved travel. Follow with ground contact, body weight, direction changes, layered reactions, limited perception, environmental affordances, physics and recovery.
+4. **Accept or repair** (17, 22–25). Measure both weighted soles at 20, 30, 60 and 120 Hz and render the actual sentry. Exercise spotting, sound, occlusion, shooting, threat response, terrain, transitions and death. Compare against the reference. Reject nonfinite transforms, blocked fire through walls, foot drift regressions, missing clips, new cold-start errors or invalid saves. Correct and retest before varying patrols.
+5. **Generalize and tune** (07–18, 23–25). Retain a single-patrol-member comparison path. Use shared resources, per-person profiles, active view distance, frame budget and the existing quality controls. Check the whole patrol for synchronization, variation, memory, collisions, re-entry, falls and workload. Preserve story, range and field entry points.
+6. **Integration and delivery** (03, 05, 18–27). Run regression checks, compare CPU and whole-frame rendering with the same harness, produce review footage and checklist, record asset and device limits, push the isolated branch and prepare the same private Site for a test build. Keep previous access, original save slots and rollback. No release claim from a build alone. The owner approves merges, final realism and any future change of workstream.
+
+## Ownership
+
+- The existing engine owns control input, camera, navigation, approved movement and weapon outcomes. The character layer receives observations and resolved displacement. Feet are contacts in world space. Clip motion may influence timing, balance, swing and pose and must never apply a second root translation.
+- Body control order is observation, intent, constrained travel, animation/contact proposal, balance, pose layers, ground and hand solves, then secondary movement and render detail. Airborne control and death bypass locomotion. Interactions and damage have precedence over optional idle and expression layers.
+- Browser renderer, installed engines, licensing, physical hardware and long human playtests are distinct evidence categories. Record gaps in [PROGRESS.md](PROGRESS.md). Each phase must link to code and checks. Keep the whole source specification intact.

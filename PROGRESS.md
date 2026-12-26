@@ -1,0 +1,29 @@
+# ECHO · Human NPC work log
+
+## Checkpoint 1 — protected reference
+
+- Upstream `feature/forest-pc-mobile` was `d0279609f5a88b83319503676a347ff8b615d8ac`. It contains the earlier ECHO gait commit `e75f6b2`, original map integration `0d58cf3`, episode work `43d6e00`, and forest rendering and touch changes. The other programmer's work is the starting point. `main` at `1f651c7` is earlier. The live build was separately checked, with a clean working tree and the same deployed dist tree as `e75f6b2`.
+- Original working tree clean. Inspected history, tags, remotes and files. Full Git bundle verified with `git bundle verify`. Verified remote `backup/before-human-npc-d027960` at the exact same SHA. Local reference is a detached worktree. No branch reset, force push or edits to the upstream branch. Use a fresh checkout of the backup to reproduce. Restore an earlier private deployment through the Site version history if needed.
+- Existing runtime is a buildless Three.js/WebGL game with Web Audio. Launch on the existing `?forest=1` route. HTML loads the render engine, rig, global simulation, then Dawn modules. Linux x86-64, Node 24, Blender 4.3.2, Python 3.12, FFmpeg and OpenGL ES via ANGLE with Mesa llvmpipe available here. No Unity or Unreal project files in Git. Neither editor is available in this executor. No access to the owner's laptop. Unity and UE-specific import mechanisms are **NOT_APPLICABLE** to the unchanged engine. No charges or subscriptions.
+- `node tools/check.cjs` on the reference passed **66** test scripts and cue verification. The managed browser tool failed to initialize. Offline rendering runs the actual game's scripts, scene, textures, shaders and game logic with a DOM fixture and native GLES, stubbing the audio launch gesture. This is not a device, browser, GPU or human acceptance test.
+
+## Baseline diagnosis
+
+- `dist/rig.js` has weighted mesh arrays. `dist/game.js` defines the actor joints and analytic leg, firing and recoil solves. `dist/episode/period.js` builds clothing and faces, while `dist/dawn/performers.js` scales actors and adds material and expression channels. The head had a simple sculpt and locally projected pigmentation. Eye motion moved a patch of the portrait. The sampled relief did not change the final lighting normal. Close views expose rigid eyelids and uniform gear.
+- The live `paceInfantry` and `walk` code synthesizes steps and upper-body cycles. The credits mention historical walk/run curves. The forest path examined here lacked a motion file sampler driving these joints. Gait is already tied to distance with two-bone IK, but world-space foot anchors were treated as unscaled local distances. Later clamping moved planted boots. Contact height used one centre and one forward sample, with no cross-slope normal, then a shared lift. The actor's floor was reset after solving. These issues are visible particularly during side and direction changes.
+- Baseline used the two actual `well` patrol members across 14 movement paths at 20/30/60/120 Hz (112 runs). The contact probe skins 65 weighted vertices per boot. Worst per-run 95th percentile midstance ankle shift per update was 29.95 mm laterally and 70.79 mm in a reversal. Maximum cross-slope 95th percentile normal error was 16.62°. Worst signed clearance in the uneven track was −44.9 mm. This is a scripted measurement with path collision isolated, separate from live AI play.
+- `dist/dawn/tactics.js` and `patrol.js` already have an occlusion-aware view cone, sound inbox, utility selection, covers and local pathfinding. `game.js` already has reload, hits, angular following, fractional aim, falling, ragdoll-style constraints and streaming cleanup. The near-miss callback could use the current camera to construct a hidden shooter's bearing. Profiles, contact and pose were not unified. Programmatic deaths need to respect the forest's local elevation.
+- Baseline simulation on this Linux host (500 updates after warm-up) had a 1.46 ms median, 5.98 ms p95. A controller-only sweep for 1/2/6/12 posed actors had medians 0.094/0.197/0.614/1.282 ms. Software GLES took 68.42 ms median near and 96.61 ms far for the recorded 640×360 Medium test camera, 8 synchronized samples each. Neither figure predicts a phone's frame rate.
+
+## Gates and remaining work
+
+| Sections | Status | Evidence or missing step |
+| --- | --- | --- |
+| 01–06 | IN_PROGRESS | Inspection and branch protection recorded above. Owner laptop inaccessible. No engine migration. |
+| 07–17 | IN_PROGRESS | Single-guard integration and evaluation pending. |
+| 18 | IN_PROGRESS | Linux baseline sampled. Physical Android, iOS and Windows checks pending. |
+| 19–21 | IN_PROGRESS | See [source ledger](THIRD_PARTY_LICENSES.md). No purchases. |
+| 22–26 | IN_PROGRESS | Compare, fix, test, document and prepare a review build. |
+| 27 | IN_PROGRESS | No change of workstream. Owner's playtest remains required. |
+
+Resume with the original forest patrol on the isolated branch. Cross-check [the complete master](PROJECT_REQUIREMENTS.md) and [gates](IMPLEMENTATION_PLAN.md) at each checkpoint.
