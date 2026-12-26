@@ -43,7 +43,7 @@ eval(boot+'\n;('+check.toString()+')()')
 function check(){
  const G=rangeSystems
  assert(!expedition&&!fieldOnly)
- assert.equal(reels.length,4)
+ assert.deepEqual(reels.map(r=>r.file),['action37','control-en37','horizon37','ak37','metal68','radio-squelch80'])
  assert.equal(G.latest(),null)
  function advance(n=1){
   for(let i=0;i<n;i++){

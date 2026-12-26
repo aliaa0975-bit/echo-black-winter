@@ -38,8 +38,9 @@ globalThis.window={webkitAudioContext:Device37,addEventListener:(name,handler)=>
 globalThis.fetch=async(path,init)=>{
  const file=path.split('/').pop().split('.')[0]
  const reel=reels.find(r=>r.file===file)
- const ext=file==='ak37'?'.wav':'.mp3'
- assert(reel&&path.endsWith(ext+'?v=37'),path)
+ const ext=['ak37','metal68','radio-squelch80'].includes(file)?'.wav':'.mp3'
+ const version={metal68:68,'radio-squelch80':80}[file]||37
+ assert(reel&&path.endsWith(ext+'?v='+version),path)
  hits37[file]=(hits37[file]||0)+1
  if(slow37)await new Promise(next=>resolves37.push({file,next}))
  if(broken37===file)throw Error('network offline')

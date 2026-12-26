@@ -61,7 +61,8 @@ const world=vm.createContext({
  Option:class{constructor(text,value){this.value=value;this.text=text}},
  requestAnimationFrame:cb=>{render=cb;return 1},cancelAnimationFrame:()=>{render=null},
  async fetch(url){
-  const [_,name]=url.match(/^audio\/(.+)\.(?:mp3|wav)\?v=37$/)
+  const [_,name,v]=url.match(/^audio\/(.+)\.(?:mp3|wav)\?v=(37|68|80)$/)
+  assert.equal(v,({'radio-squelch80':'80',metal68:'68'})[name]||'37')
   const raw=fs.readFileSync(dir+url.split('?')[0])
   hits[name]=1+(hits[name]||0)
   if(block)await wait
@@ -114,16 +115,16 @@ async function main(){
   assert(!/[\u0600-\u06ff]/.test(opt.text))
   await dom.speak.onclick()
   assert.equal(dom.now.textContent,opt.text)
-  assert.equal(events.length,1)
-  assert.equal(events[0].src.buffer.file,'control-en37')
-  assert.equal(events[0].off,run('lineTimes[choices[list.selectedIndex]][0]'))
+  const radio=run("('ru'.includes(vox[choices[list.selectedIndex]][0][0])||/^radioYes[12]$/.test(choices[list.selectedIndex]))")
+  assert.deepEqual(events.map(e=>e.src.buffer.file),radio?['radio-squelch80','control-en37','radio-squelch80']:['control-en37'])
+  assert.equal(events[radio?1:0].off,run('lineTimes[choices[list.selectedIndex]][0]'))
  }
  run('ctx.currentTime+=25');render();assert(dom.stop.disabled)
  await gun('air').onclick()
  listeners.keydown({key:'Escape'});assert(dom.stop.disabled)
  await gun('battle').onclick()
  listeners.pagehide();assert(dom.stop.disabled)
- assert.deepEqual(hits,{ak37:1,action37:1,horizon37:1,'control-en37':1})
+ assert.deepEqual(hits,{ak37:1,action37:1,horizon37:1,'control-en37':1,'radio-squelch80':1})
  console.log('Listening page OK. All 24 mixes, 173 English lines, original AK and cancellation during loading')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
