@@ -145,4 +145,3 @@ if __name__=='__main__':
     args=options().parse_args()
     with game(args) as g:
         print(g.shoot('ingame',gun=True))
-

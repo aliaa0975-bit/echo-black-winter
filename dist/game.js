@@ -4684,7 +4684,8 @@ function refillGuard(a){
  if(samples)a.handling=[located('clipOut',p,.39,1,.36),located('clipSeat',p,.45,1,1.21),located('clipBolt',p,.37,1,1.51)]
 }
 function trackTarget(a,dt){
- let focus=a.face||c.position
+ let focus=a.face||(a.human?(a.visibleTarget?a.memory:null):c.position)
+ if(!focus){a.turnRate*=Math.exp(-12*dt);a.turnError=0;return}
  let target=Math.atan2(focus.x-a.position.x,focus.z-a.position.z)
  let offset=target-a.rotation.y
  let delta=Math.atan2(Math.sin(offset),Math.cos(offset))
@@ -4940,7 +4941,7 @@ function floorUnderBoot(a,leg,i){
  const shin=soleShin.multiplyMatrices(leg.knee.matrixWorld,bones[index]).elements
  const boot=soleBoot.multiplyMatrices(leg.boot.matrixWorld,bones[index+1]).elements
  let y=Infinity
- for(const sample of soleSamples[i]){
+ for(const sample of a.human?.soles[i]||soleSamples[i]){
   const x=sample[0],h=sample[1],z=sample[2],w=sample[3]
   const u=boot[1]*x+boot[5]*h+boot[9]*z+boot[13]
   const v=shin[1]*x+shin[5]*h+shin[9]*z+shin[13]
@@ -5195,6 +5196,7 @@ function restWeight(a,loadMag){
 function shoulderRifle(a,breath,load){
  let gun=a.rifle,run=a.runBlend,aim=a.ready,loadMag=fieldReload(a)
  mountRifle(a,gun,breath,load,loadMag)
+ if(a.human)expedition.human.mount(a,gun,loadMag)
  const rest=restWeight(a,loadMag),lower=Math.max(rest,.3*(a.dip||0))
  if(lower>.001){
   gun.position.x-=.085*lower;gun.position.y-=.17*lower;gun.position.z-=.035*lower
@@ -5547,7 +5549,8 @@ function walk(a,dt){
  let detour=passTeammate(a,vx,vz)
  if(detour)[vx,vz]=detour
  let response=1-Math.exp(-10*dt)
- if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){
+ if(a.human&&!a.jump)expedition.human.velocity(a,dt,vx,vz,hiding)
+ else if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){
   // The desired velocity comes from the existing game brain. Acceleration
   // and stopping now feed the same body controller as the measured feet.
   [a.velocity,a.advance]=DawnCharacterRig.steer(a.characterRig,vx,vz,a.velocity,a.advance,dt)
@@ -5566,6 +5569,11 @@ function walk(a,dt){
   // Update terrain before solving the current frame, not afterwards.
   a.position.y=expedition.floor(a.position)
   a.motionFrame??={};a.motionFrame.side=speed*2.6;a.motionFrame.forward=forward*2.6;a.motionFrame.groundX=a.position.x;a.motionFrame.groundZ=a.position.z
+ }
+ if(a.human){
+  a.motionDt=dt
+  if(!a.jump&&!a.high){expedition.human.walk(a,dt,travel,dist,hiding);return}
+  a.human.feet.air=true
  }
  const step=paceInfantry(a,dt,travel,speed,forward,dist)
  let power=clamp(Math.hypot(a.position.x-prevX,a.position.z-prevZ)/Math.max(.0001,dt*2.6),0,1)

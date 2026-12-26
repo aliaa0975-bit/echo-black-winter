@@ -43,6 +43,7 @@ function dawnPatrol(G){
   a.position.y=G.floor(a.position);a.wait=1.2+.2*i
   G.period.soldier(a)
   initGuard(a)
+  G.human?.attach(a)
  }
  const countFor=q=>G.seasonMode?Math.max(1,Math.min(5,Math.round(q.unit*({easy:.75,normal:1,hard:1.25}[G.data.difficulty]||1)))):q.unit
  G.guardsLeft=q=>{

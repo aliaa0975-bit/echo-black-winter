@@ -16,6 +16,7 @@ function dawnEpisode(){
  else if(G.seasonMode)c.position.set(G.map.startPoint.x,1.62,G.map.startPoint.z)
  else c.position.set(0,1.62,920)
  havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnKit(G);dawnPerformers(G);dawnWorld(G);dawnProps(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
+ if(G.trial&&typeof EchoPeople!=='undefined')EchoPeople.install(G)
  G.world.init()
  G.film=G.trial?dawnForest(G):G.seasonMode?dawnSeasonIntro(G):dawnIntro(G);G.film.direct(0);dawnLibrary(G);dawnLens(G)
  if(G.trial)G.forestMenu()

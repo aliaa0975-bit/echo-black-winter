@@ -1,0 +1,35 @@
+ECHO • Advanced Human NPC
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+MotionBuilder BVH conversion by Bruce Hahne, CGspeed, 2010.
+Clips retargeted, resampled and adapted to ECHO's game skeleton.
+
+Infinite, 3D Head Scan by Lee Perry-Smith, Infinite-Realities.
+© I-R Entertainment Ltd. Based on work at www.triplegangers.com.
+https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+CC BY 3.0 Unported — https://creativecommons.org/licenses/by/3.0/
+Adapted to fictional game identities with new geometry, expressions, shading,
+occlusion and levels of detail. No endorsement is implied.
+
+MakeHuman team, Data Collection AB, Joel Palmius and Jonas Hauquier.
+HM08 rig landmarks and eye helpers, MPFB facial shape targets, CC0 1.0.
+https://github.com/makehumancommunity/makehuman
+https://github.com/makehumancommunity/mpfb2
+Adapted to ECHO's head and animation rig.
+Other game credits remain in the respective asset directories.
+
+Military Character Kit 1.1 by Britdawgmasterfunk
+https://www.blendswap.com/blend/27959
+CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Selected equipment, fitted and retopologized for the animated ECHO characters.
+
+This work adapts both versions of "Soldier" by doctortex.
+https://sketchfab.com/3d-models/soldier-b3da5a50991d4bf5bc3ff92d066c1871
+https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03
+https://sketchfab.com/doctortex
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+Both clothed human bodies have been re-proportioned, retargeted, reweighted,
+texture-atlased, and adapted to the ECHO hands, face, boots and field kit.
+The creator does not endorse the adaptation. Original animation not used.
