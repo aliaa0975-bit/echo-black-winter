@@ -11,3 +11,5 @@
 *.wav binary
 *.mp3 binary
 *.mp4 binary
+PROJECT_REQUIREMENTS.md text eol=lf
+*.patch text eol=lf

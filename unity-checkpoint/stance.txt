@@ -1,0 +1,28 @@
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+SLOPE START
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=20 common support vertices=1306 mean interval=0.133s ankle travel=1.81cm mean vertex travel=0.63cm min vertex travel=0.28cm max vertex travel=2.17cm intervals mean >3cm=0 mean foot rotation=9.7deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=40 common support vertices=2460 mean interval=0.133s ankle travel=2.10cm mean vertex travel=0.69cm min vertex travel=0.32cm max vertex travel=2.34cm intervals mean >3cm=0 mean foot rotation=10.9deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=60 common support vertices=3760 mean interval=0.133s ankle travel=2.49cm mean vertex travel=0.79cm min vertex travel=0.39cm max vertex travel=3.16cm intervals mean >3cm=0 mean foot rotation=12.0deg
+ECHO HORIZONTAL STANCE actor 1 m_walk_start same-lock pairs=20 common support vertices=2208 mean interval=0.133s ankle travel=0.94cm mean vertex travel=0.96cm min vertex travel=0.27cm max vertex travel=7.72cm intervals mean >3cm=2 mean foot rotation=7.8deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=80 common support vertices=5198 mean interval=0.133s ankle travel=2.51cm mean vertex travel=0.76cm min vertex travel=0.38cm max vertex travel=3.16cm intervals mean >3cm=0 mean foot rotation=11.9deg
+SLOPE DONE
+ECHO HORIZONTAL STANCE actor 1 m_walk_start same-lock pairs=26 common support vertices=2538 mean interval=0.133s ankle travel=1.50cm mean vertex travel=0.99cm min vertex travel=0.40cm max vertex travel=7.72cm intervals mean >3cm=2 mean foot rotation=9.4deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=81 common support vertices=5241 mean interval=0.133s ankle travel=2.48cm mean vertex travel=0.76cm min vertex travel=0.38cm max vertex travel=3.16cm intervals mean >3cm=0 mean foot rotation=11.8deg
+ECHO HORIZONTAL STANCE actor 1 m_walk_stop same-lock pairs=17 common support vertices=1804 mean interval=0.133s ankle travel=1.27cm mean vertex travel=0.56cm min vertex travel=0.26cm max vertex travel=2.54cm intervals mean >3cm=0 mean foot rotation=5.4deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=12 common support vertices=349 mean interval=0.133s ankle travel=7.12cm mean vertex travel=2.21cm min vertex travel=1.13cm max vertex travel=5.88cm intervals mean >3cm=2 mean foot rotation=30.5deg
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+ECHO RECORDED pose source bound: 9 exact native skeleton bones; two real Rokoko gaits
+SLOPE START
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=20 common support vertices=1128 mean interval=0.133s ankle travel=3.36cm mean vertex travel=0.50cm min vertex travel=0.20cm max vertex travel=2.48cm intervals mean >3cm=0 mean foot rotation=12.9deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=40 common support vertices=2368 mean interval=0.133s ankle travel=3.23cm mean vertex travel=0.50cm min vertex travel=0.21cm max vertex travel=2.48cm intervals mean >3cm=0 mean foot rotation=12.9deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=60 common support vertices=3603 mean interval=0.133s ankle travel=3.27cm mean vertex travel=0.53cm min vertex travel=0.20cm max vertex travel=2.79cm intervals mean >3cm=0 mean foot rotation=13.0deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=80 common support vertices=5029 mean interval=0.133s ankle travel=3.29cm mean vertex travel=0.52cm min vertex travel=0.19cm max vertex travel=2.79cm intervals mean >3cm=0 mean foot rotation=13.0deg
+ECHO HORIZONTAL STANCE actor 1 m_walk_start same-lock pairs=20 common support vertices=2206 mean interval=0.133s ankle travel=0.95cm mean vertex travel=0.84cm min vertex travel=0.18cm max vertex travel=7.51cm intervals mean >3cm=2 mean foot rotation=7.8deg
+SLOPE DONE
+ECHO HORIZONTAL STANCE actor 1 m_walk_start same-lock pairs=26 common support vertices=2536 mean interval=0.133s ankle travel=1.56cm mean vertex travel=0.71cm min vertex travel=0.15cm max vertex travel=7.51cm intervals mean >3cm=2 mean foot rotation=9.4deg
+ECHO HORIZONTAL STANCE actor 1 Walk same-lock pairs=84 common support vertices=5247 mean interval=0.133s ankle travel=3.30cm mean vertex travel=0.52cm min vertex travel=0.18cm max vertex travel=2.79cm intervals mean >3cm=0 mean foot rotation=13.0deg
+ECHO HORIZONTAL STANCE actor 1 m_walk_stop same-lock pairs=17 common support vertices=1786 mean interval=0.133s ankle travel=1.35cm mean vertex travel=0.35cm min vertex travel=0.10cm max vertex travel=1.32cm intervals mean >3cm=0 mean foot rotation=5.4deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=12 common support vertices=337 mean interval=0.133s ankle travel=7.86cm mean vertex travel=1.83cm min vertex travel=0.89cm max vertex travel=5.70cm intervals mean >3cm=2 mean foot rotation=30.5deg

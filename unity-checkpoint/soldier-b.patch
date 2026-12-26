@@ -1,0 +1,111 @@
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+index 711700c..4ac09eb 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+@@ -6,7 +6,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     class Leg{
+         public Transform thigh,calf,foot,toe;
+         public float restToe,idleToeHeight,offset,plantWeight; public bool planted,hasPrevious; public Vector3 anchor,previousLocal; public int plantSequence;
+-        public BootPoint[] bootPoints; public Vector3[] pivotWorld,pivotCandidate; public float[] pivotGap,pivotPredictedGap; public int pivotSequence=-1; public Vector3 goal,rawFoot,soleLocal; public bool soleMeasured; public Quaternion goalRotation; public float target,rawGap; public bool prepared; public bool Valid=>thigh&&calf&&foot&&toe;
++        public BootPoint[] clearancePoints; public BootPoint[] bootPoints; public Vector3[] pivotWorld,pivotCandidate; public float[] pivotGap,pivotPredictedGap; public int pivotSequence=-1; public Vector3 goal,rawFoot,soleLocal; public bool soleMeasured; public Quaternion goalRotation; public float target,rawGap; public bool prepared; public bool Valid=>thigh&&calf&&foot&&toe;
+     }
+     Leg left,right;
+     bool calibrated; bool nativeAvatar;
+@@ -171,6 +171,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         if(worldBounds.size.magnitude>1.5f||worldBounds.size.magnitude<.15f||Vector3.Distance(worldBounds.center,transform.position)>1.2f){Debug.LogError($"ECHO ACTUAL BOOT MESH invalid coordinate conversion {worldBounds}");Destroy(meshAuditBake);meshAuditSkin=null;meshAuditNext=float.PositiveInfinity;return false;} Debug.Log($"ECHO ACTUAL BOOT MESH actor {playable.index} init: {verts.Length} vertices, left={l}, right={r}; renderer={meshAuditSkin.name}; world bounds={worldBounds}");
+         return l>50&&r>50;
+     }
++    [System.NonSerialized] public bool SlopeAudit;
+     void AuditBootMesh(){
+         if(float.IsPositiveInfinity(meshAuditNext)||!meshAuditSkin&&!InitBootMeshAudit())return;
+         if(Time.time<meshAuditNext||(!left.planted&&!right.planted))return;
+@@ -191,6 +192,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         }
+         for(int side=0;side<2;side++){
+             if(hits[side]<50||!float.IsFinite(minimum[side]))continue;
++            if(SlopeAudit && playable.index==1 && Ground((side==0?left:right).foot.position,out var floorHit)) Debug.Log($"SLOPE SAMPLE {Time.frameCount} {side} {clip} {Vector3.Angle(floorHit.normal,Vector3.up):F3} {minimum[side]*100:F4}");
+             AuditStance(side,side==0?left:right,transition?clip:playable.Motion,minimum[side]); float cm=minimum[side]*100; AuditContactOutlier(side,side==0?left:right,clip,cm);
+             if(transition){
+                 if(!transitionAudit.TryGetValue(clip,out var w)){w=new ContactWindow();transitionAudit.Add(clip,w);}
+@@ -300,6 +302,22 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+                 error=Mathf.Max(error,Vector3.Distance(point.World(),world[i]));points.Add(point);
+             }
+             if(error<.025f&&points.Count>=8)leg.bootPoints=points.ToArray();
++            // Keep the original pivot set for stance locking. Add a finer
++            // underside only to the post-solve collision check on soldier B.
++            if(playable.index==1 && leg.bootPoints!=null){
++                var cells=new System.Collections.Generic.Dictionary<Vector2Int,int>();
++                foreach(int idx in indices){
++                    Vector3 v=transform.InverseTransformDirection(world[idx]-leg.foot.position);
++                    var cell=new Vector2Int(Mathf.FloorToInt(v.x/.018f),Mathf.FloorToInt(v.z/.018f));
++                    if(!cells.TryGetValue(cell,out int prev)||world[idx].y<world[prev].y)cells[cell]=idx;
++                }
++                var underside=new System.Collections.Generic.List<BootPoint>();
++                foreach(int idx in cells.Values){
++                    var sample=new BootPoint{bones=bones,bind=bind,weight=weights[idx],vertex=vertices[idx]};
++                    if(Vector3.Distance(sample.World(),world[idx])<.005f)underside.Add(sample);
++                }
++                if(underside.Count>=points.Count)leg.clearancePoints=underside.ToArray();
++            }
+             Debug.Log($"ECHO BOOT HULL actor {playable.index} side={(leg==left?"L":"R")} samples={points.Count} bind accuracy={100*error:F2}cm active={leg.bootPoints!=null}");
+         }
+     }
+@@ -337,6 +355,10 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+             correction+=Vector3.ProjectOnPlane(l.pivotWorld[i]-l.pivotCandidate[i],Vector3.up)*w;total+=w;
+         }
+         if(total<.08f)return planar;
++        if(playable.index==1){
++            float cap=playable.Motion=="Run"?.29f:.245f;
++            return Vector3.ClampMagnitude(planar+Vector3.ClampMagnitude(correction/total,cap),cap);
++        }
+         return Vector3.ClampMagnitude(planar+Vector3.ClampMagnitude(correction/total,.18f)*.96f,.22f);
+     }
+     void RememberSolePivot(Leg l){
+@@ -398,24 +420,41 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         hipApplied=pelvis.parent?pelvis.parent.InverseTransformVector(world):world;
+         pelvis.localPosition+=hipApplied;
+     }
+-    void SolvePrepared(Leg l,ref float requested,ref float residual){
+-        if(!l.prepared)return;
++    bool FitAnkle(Leg l,Vector3 target){
++
+         Vector3 a=l.thigh.position,b=l.calf.position,c=l.foot.position;
+-        Vector3 axis=l.goal-a;float raw=axis.magnitude;
++        Vector3 axis=target-a;float raw=axis.magnitude;
+         float upper=Vector3.Distance(a,b),lower=Vector3.Distance(b,c);
+-        if(upper<.05f||lower<.05f||raw<.001f)return;
++        if(upper<.05f||lower<.05f||raw<.001f)return false;
+         axis/=raw;
+         float dist=Mathf.Clamp(raw,Mathf.Abs(upper-lower)+.002f,upper+lower-.003f);
+         Vector3 bend=Vector3.ProjectOnPlane(b-a,axis);
+         if(bend.sqrMagnitude<.00001f)bend=Vector3.ProjectOnPlane(transform.forward,axis);
+-        if(bend.sqrMagnitude<.00001f)return;
++        if(bend.sqrMagnitude<.00001f)return false;
+         bend.Normalize();
+         float along=(upper*upper+dist*dist-lower*lower)/(2*dist);
+         float across=Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
+         Vector3 knee=a+axis*along+bend*across,ankle=a+axis*dist;
+         l.thigh.rotation=Quaternion.FromToRotation(b-a,knee-a)*l.thigh.rotation;
+         l.calf.rotation=Quaternion.FromToRotation(l.foot.position-l.calf.position,ankle-l.calf.position)*l.calf.rotation;
+-        l.foot.rotation=l.goalRotation;RememberSolePivot(l);
++        l.foot.rotation=l.goalRotation;return true;
++    }
++    // Skinning can move the sole below the predicted rigid hull when the knee bends.
++    // Refit only the supporting leg. Preserve the horizontal lock and captured rotation.
++    void ClearBootPenetration(Leg l){
++        if(!nativeAvatar || playable.index!=1 || l.bootPoints==null)return;
++        float lift=0f;
++        foreach(var sample in l.clearancePoints ?? l.bootPoints){
++            Vector3 point=sample.World();
++            if(Ground(point,out var hit))lift=Mathf.Max(lift,hit.point.y-point.y);
++        }
++        if(lift>.0005f)
++            FitAnkle(l,l.foot.position+Vector3.up*Mathf.Min(lift+.001f,.04f));
++    }
++    void SolvePrepared(Leg l,ref float requested,ref float residual){
++        if(!l.prepared || !FitAnkle(l,l.goal))return;
++        if(l.planted || l.target>0)ClearBootPenetration(l);
++        RememberSolePivot(l);
+         requested+=Mathf.Abs(l.target);residual+=Vector3.Distance(l.goal,l.foot.position);
+         if(l.planted&&l.plantWeight>.85f&&rootVelocity.magnitude>.25f){
+             if(l.soleMeasured){var visiblePoint=l.foot.TransformPoint(l.soleLocal);if(Ground(visiblePoint,out var surface)){visibleSoleSum+=Mathf.Abs(visiblePoint.y-surface.point.y);visibleSoleSamples++;if(playable&&visibleSoleSamples%200==0)Debug.Log($"ECHO RENDERED SOLE actor {playable.index} {visibleSoleSamples} contacts mean {100*visibleSoleSum/visibleSoleSamples:F2} cm");}} if(Ground(l.toe.position,out var actual)){groundRawSum+=l.rawGap;groundCorrectedSum+=Mathf.Abs(l.toe.position.y-actual.point.y-l.restToe);GroundSamples++;GroundRawCm=100*groundRawSum/GroundSamples;GroundCorrectedCm=100*groundCorrectedSum/GroundSamples;}

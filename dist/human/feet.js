@@ -291,6 +291,25 @@ function echoContacts(G,performance){
  const thigh=.365,calf=hypot(.407,.01),span=thigh+calf,offset=atan2(.01,.407)
  // Pitch and bank around the *world* imprint. On stairs do not rotate a
  // boot to the impossible normal of two adjacent treads.
+ function soleHeight(a,q,i,x,z,y,r){
+   const sx=a.scale.x,sy=a.scale.y,j=q.j,home=a.position
+   const points=a.human.soles[i]
+   let low=-Infinity
+   // Exact rigid support hull under the near boot. Reuse the answer
+   // throughout flat support. Further away only probe the extreme profile.
+   const far=home.distanceToSquared(c.position)>400
+   const spacing=far?5:q.swing&&q.rise>.115?3:1
+   for(let k=0;k<points.length;k+=spacing){
+    const d=points[k],x0=d[0]-.105*j,y0=d[1]-.128,z0=d[2]-.01
+    const height=(r[1]*x0+r[5]*y0+r[9]*z0)*sy
+    const X=x+(r[0]*x0+r[4]*y0+r[8]*z0)*sx
+    const Z=z+(r[2]*x0+r[6]*y0+r[10]*z0)*sx
+    const ground=floor(X,Z,home.y)
+    // Edges more than one safe step above the support are obstructions.
+    low=max(low,(ground-y>.302?y:ground)-height)
+   }
+   return low
+ }
  function align(a,f,q,i){
   const sx=a.scale.x,sy=a.scale.y,j=q.j,home=a.position
   const locked=q.grip&&abs(q.tilt)<1e-6
@@ -318,23 +337,9 @@ function echoContacts(G,performance){
    const slope=pitch*(1-.42*swing)
    const Y=slope+turn
    const r=basis.makeRotationFromEuler(angles.set(Y,facing,vert,'YXZ')).elements
-   const points=a.human.soles[i]
-   let low=-Infinity
-   // Exact rigid support hull under the near boot. Reuse the answer
-   // throughout flat support. Further away only probe the extreme profile.
-   const far=home.distanceToSquared(c.position)>400
-   const spacing=far?5:q.swing&&q.rise>.115?3:1
-   for(let k=0;k<points.length;k+=spacing){
-    const d=points[k],x0=d[0]-.105*j,y0=d[1]-.128,z0=d[2]-.01
-    const height=(r[1]*x0+r[5]*y0+r[9]*z0)*sy
-    const X=x+(r[0]*x0+r[4]*y0+r[8]*z0)*sx
-    const Z=z+(r[2]*x0+r[6]*y0+r[10]*z0)*sx
-    const ground=floor(X,Z,home.y)
-    // Edges more than one safe step above the support are obstructions.
-    low=max(low,(ground-y>.302?y:ground)-height)
-   }
+   const low=soleHeight(a,q,i,x,z,y,r)
    q.angleX=Y;q.angleZ=vert
-   q.floorY=y;q.bottom=low+.0012;q.cached=locked&&!far
+   q.floorY=y;q.bottom=low+.0012;q.cached=locked&&home.distanceToSquared(c.position)<=400
    q.sampleX=x;q.sampleZ=z;q.footYaw=facing
   }else{x=q.sampleX;z=q.sampleZ}
   q.ground=q.floorY-home.y
@@ -447,6 +452,16 @@ function echoContacts(G,performance){
      const back=min(1,stop/d)
      pt.x=hip.x+back*x;pt.z=hip.z+back*z
      q.localX=pt.x;q.localZ=pt.z
+     // Reach limiting shifts a swinging boot horizontally after align().
+     // Re-sample the actual footprint without moving the planned landing.
+     const yaw=a.rotation.y,cs=cos(yaw),sn=sin(yaw),home=a.position
+     const X=home.x+(cs*pt.x+sn*pt.z)*a.scale.x
+     const Z=home.z+(cs*pt.z-sn*pt.x)*a.scale.x
+     const y=floor(X,Z,home.y)
+     const r=basis.makeRotationFromEuler(angles.set(q.angleX,q.yaw,q.angleZ,'YXZ')).elements
+     q.ground=y-home.y
+     q.bottom=soleHeight(a,q,i,X,Z,y,r)+.0012
+     pt.y=q.high=max(pt.y,(q.bottom-home.y+q.rise)/a.scale.y)
     }
    }
    solve(a,leg,q,i,f,h.motion)

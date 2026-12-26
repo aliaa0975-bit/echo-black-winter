@@ -196,7 +196,7 @@ function echoAppearance(G,head){
   const alive=a.hp>0,w=f.face.morphTargetInfluences
   const tired=h.fatigue||0,notice=clock-Math.max(a.startle??-9,a.lastStartle??-9)
   const start=alive&&notice>=0?Math.max(0,1-notice/.61):0
-  const stress=alive?Math.min(1,.09+(a.under>clock?.7:0)+(a.alert?.38:0)+(a.fear||0)*.46):0
+  const stress=alive?Math.min(1,.09+(a.under>clock?.7:0)+(a.alert?.38:0)+(a.fear||0)*.46+.42*(h.startleWeight||0)):0
   if(clock>f.blink+.27){
    f.blinks++
    f.blink=clock+(random(id,f.blinks+131)*3.56+1.6)*(1.05-.22*stress-.26*tired)
@@ -219,7 +219,7 @@ function echoAppearance(G,head){
    f.y=(2*random(id,k+370)-1)*focus*.57
   }
   const k=1-Math.exp(-dt*42)
-  f.lookX=approach(f.lookX,clamp(f.x+(a.lookLead||0)*.4,-.33,.33),k)
+  f.lookX=approach(f.lookX,clamp(f.x+(a.lookLead||0)*.4+.29*(h.orient||0),-.33,.33),k)
   f.lookY=approach(f.lookY,f.y+.06*tired,k)
   for(let i=0;i<2;i++){
    const eye=f.eyes[i]

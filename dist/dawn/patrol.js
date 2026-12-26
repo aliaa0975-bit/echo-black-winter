@@ -170,6 +170,7 @@ function dawnPatrol(G){
   const report=Tactics.hear(u,{...from,at:clock,kind,radius:kind==='report'?74:radius},blocked,
     Math.floor(clock*1.5)+a.watch*1.7+a.home*.083)
   if(!report)return
+  if(a.human)report.at+=.04+.095*a.human.caution+.13*a.human.fatigue
   if(kind==='report')report.at+=.32+.09*a.voice
   if(a.inbox&&a.inbox.at<report.at)report.at=a.inbox.at
   a.inbox=report
@@ -210,6 +211,12 @@ function dawnPatrol(G){
   if(a.investigate<clock&&!a.alert){
    callout(a,'heard');a.restAt=clock+.54+.12*a.voice
   }
+  if(a.human){
+   // Store the estimated sound origin once. Do not track the unseen player.
+   const h=a.human
+   h.cueX=q.x;h.cueZ=q.z;h.cueAt=clock
+   h.surprise=q.kind==='step'?.28:q.kind==='report'?.16:.84
+  }
   a.memory.set(q.x,q.y,q.z);a.heardKind=q.kind;a.lastReport=clock
   a.investigate=clock+(q.kind==='step'?7:11);a.nextSearch=0;a.searchIndex=0
   if(q.kind!=='step'){alert(a,.42);a.lastThreat=clock}
@@ -219,13 +226,13 @@ function dawnPatrol(G){
   const elapsed=Math.min(.21,clock-a.lastScan)
   const budget=a.alert||a.inbox||a.investigate>clock||a.scanning?0:d>52?.21:d>32?.067:0
   a.lastScan=clock;a.scanAt=clock+.105+.014*a.voice+budget
-  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead
+  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead+(a.human?.orient||0)
   const facing=((p.x-v.x)*Math.sin(heading)+(p.z-v.z)*Math.cos(heading))/Math.max(.01,d)
   const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
   const obscured=d<range?W.concealment(v,p):0
   const sight=(d<range*(1-obscured*(a.alert?.31:.58))||d<1.9)&&observes(a)
   if(sight){
-   a.certainty=Math.min(1,a.certainty+elapsed*(1-.62*obscured)/Tactics.notice(d,facing,crouched,pace,a.alert,a.elite))
+   a.certainty=Math.min(1,a.certainty+elapsed*(a.human?1-.21*a.human.fatigue:1)*(1-.62*obscured)/Tactics.notice(d,facing,crouched,pace,a.alert,a.elite))
    a.turnTo.copy(p);a.lastVisual=clock
   }else a.certainty=Math.max(0,a.certainty-elapsed*.94)
   a.scanning=sight&&a.certainty<1
@@ -235,7 +242,7 @@ function dawnPatrol(G){
   }
   a.visibleTarget=true;a.memory.copy(p);a.lastSight=a.lastThreat=lastFoe=clock
   a.inbox=null;a.heardKind='sight';a.lost=false;a.investigate=0;a.nextSearch=0
-  alert(a,.18+.061*a.voice)
+  alert(a,.18+.061*a.voice+(a.human?.fatigue||0)*.13)
   if(clock<a.reactAt)return
   if(!a.announced){
    a.announced=true;a.seen=true;callout(a,'eyes')

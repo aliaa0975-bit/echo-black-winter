@@ -12,6 +12,20 @@ function echoLocomotion(G,performance,contact){
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0
   contact.reset(a)
  }
+ // Attention follows the last audible estimate. Aim and injury retain priority.
+ function attention(a,h,dt){
+  const age=clock-h.cueAt
+  const listening=age>=0&&age<1.7&&!a.visibleTarget&&!a.scanning
+  const weight=listening?(1-fade(age,.52,1.7))*(1-a.ready):0
+  let target=0
+  if(weight>0){
+   const offset=Math.atan2(h.cueX-a.position.x,h.cueZ-a.position.z)-a.rotation.y-a.lookLead
+   target=clamp(Math.atan2(sin(offset),cos(offset)),-.57,.57)*weight
+  }
+  h.orient=respond(h.orient||0,target,dt,weight?12-3*h.fatigue:9)
+  const recoil=listening?h.surprise*fade(age,0,.1)*(1-fade(age,.1,.57))*weight:0
+  h.startleWeight=respond(h.startleWeight||0,recoil,dt,17)
+ }
  function posture(a,h,f,hiding,dt){
   const desire=h.posture
   const knee=hiding&&desire!=='sit'&&desire!=='crawl'
@@ -101,6 +115,7 @@ function echoLocomotion(G,performance,contact){
   const liftGun=a.canEngage&&!a.patrol&&clock>a.reactAt&&a.visibleTarget&&clock>=a.magTime&&
    !(abs(a.advance)>1.95&&dist>7)&&!hiding&&dist<51&&a.wait<.72&&a.flinch<.3
   a.ready=respond(a.ready,liftGun?1:0,dt,liftGun?10:6)
+  attention(a,h,dt)
   const aim=a.ready,weight=1-.81*aim
   a.runBlend=respond(a.runBlend,dash*weight*(1-a.duck),dt,dash>a.runBlend?8:14)
   const run=a.runBlend
@@ -131,11 +146,11 @@ function echoLocomotion(G,performance,contact){
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
   const rider=.47+.53*weight
   const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
-  chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim,
+  chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
-   .109-.17*tilt-spine*rider*.61+a.lookLead+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
+   .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
   const firePoint=a.visibleTarget?c.position:a.memory
   if(a.visibleTarget&&firePoint)head.rotation.x-=.46*Math.atan2(firePoint.y-p.y-1.56,dist)
