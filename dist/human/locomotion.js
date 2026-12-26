@@ -56,11 +56,31 @@ function echoLocomotion(G,performance,contact){
  const offset=new V(),pivot=new V(),wrist=new V()
  const cheek=new T.Quaternion().setFromEuler(new T.Euler(-.032,.019,.231,'YXZ'))
  const look=new T.Quaternion()
+ const carryInverse=new T.Quaternion(),line=new T.Quaternion(),plane=new T.Euler()
+ const grade=new V(),fromRoot=new V()
+ // Low movement is separate from the firing pose. Keep the stock by the
+ // supporting shoulder and align the barrel with the ground ahead.
+ function proneCarry(a,gun,w){
+  const f=a.human.feet,p=a.position,sy=a.scale.y
+  const yaw=a.rotation.y,cs=cos(yaw),sn=sin(yaw)
+  const brace=sin(2*Math.PI*f.phase)*f.move
+  const base=(G.floor(grade.set(p.x+.46*sn,p.y,p.z+.46*cs))-p.y)/sy
+  const front=(G.floor(grade.set(p.x+1.1*sn,p.y,p.z+1.1*cs))-p.y)/sy
+  const pitch=-clamp(Math.atan2(front-base,.64),-.43,.43)-.033
+  carryInverse.copy(a.root.quaternion).multiply(a.chest.quaternion).invert()
+  line.setFromEuler(plane.set(pitch,.49+.06*brace,-.37,'YXZ')).premultiply(carryInverse)
+  gun.quaternion.slerp(line,w)
+  fromRoot.copy(a.chest.position).applyQuaternion(a.root.quaternion).add(a.root.position)
+  pivot.set(-.163+.031*brace,.351+max(-.145,min(.23,base))+.015*brace,.537+.044*brace)
+   .sub(fromRoot).applyQuaternion(carryInverse)
+  gun.position.lerp(pivot,w)
+ }
  function mount(a,gun,mag){
   // Constraint in the original chest space. The receiver and the eye now
   // approach one line from opposite ends. Preserve some recoil in the
   // stock while keeping the cheek above the wood and the helmet clear.
   const h=a.human
+  if(h.feet.crawl>.01)proneCarry(a,gun,fade(h.feet.crawl,.04,.76))
   const aim=fade(a.ready,.17,.91)*(1-mag)*(1-fade(a.flinch,.012,.51))*
     fade(clock-a.struckAt,.138,.51)*(1-(a.jump?.reach||0))
   if(aim<.0002)return
@@ -122,7 +142,7 @@ function echoLocomotion(G,performance,contact){
   const fore=clamp(-.011*forward,-.042,.046)+(h.seatPosition??-.034)*seat-.053*crouch-.078*crawl
   const base=.862-.023*dash-.011*move-.009*h.load
   const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)
-  let y=base+rise-.014*load-.385*crouch+((h.seatHeight??.499)-base)*seat-.484*crawl
+  let y=base+rise-.014*load-.411*crouch+((h.seatHeight??.499)-base)*seat-.547*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))
   const roll=clamp(mocap[4]+x[4]*k,-.124,.124)
@@ -132,7 +152,7 @@ function echoLocomotion(G,performance,contact){
   const bend=clamp(mocap[5]*.86+k*x[5]*.53,-.148,.226)
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
   const rider=.47+.53*weight
-  const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
+  const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+1.11*crawl
   chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide,'YXZ')

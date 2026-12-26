@@ -125,7 +125,7 @@ function echoAppearance(G,head,spec){
   skinStyles.set(id,m)
   return m
  }
- const cornea=new T.BufferGeometry(),eyeMat=[]
+ const cornea=new T.BufferGeometry(),eyeMat=[],gaze=new V()
  {
   const {count,offset,indices}=table.eye
   cornea.setIndex(new T.BufferAttribute(read(Uint16Array,offset,indices),1))
@@ -148,10 +148,10 @@ function echoAppearance(G,head,spec){
      vec3 iris=tone*(.83+.25*sin(radius*16.)+fibres);
      iris*=1.-.70*smoothstep(.369,.455,radius);
      iris=mix(vec3(.003,.002,.001),iris,smoothstep(.139,.185,radius));
-     vec3 sclera=mix(vec3(.149,.127,.102),vec3(.068,.039,.023),smoothstep(.52,1.,radius));
+     vec3 sclera=mix(vec3(.127,.105,.084),vec3(.056,.033,.022),smoothstep(.48,.91,radius));
      vec3 eye=mix(iris,sclera,smoothstep(.444,.471,radius));
      float sparkle=1.-smoothstep(.021,.081,distance(v,vec2(-.104,.158)));
-     diffuseColor.rgb=eye*(1.-.25*smoothstep(.1,.45,v.y));
+     diffuseColor.rgb=eye*(1.-.41*smoothstep(.064,.37,v.y));
      totalEmissiveRadiance+=eye*.037+vec3(.261,.252,.239)*sparkle;
     `)
    }
@@ -175,8 +175,9 @@ function echoAppearance(G,head,spec){
   group.add(face)
   const eyes=[-1,1].map(side=>{
    const eye=new T.Mesh(cornea,eyeMat[id%eyeMat.length])
-   eye.scale.set(.01455*w,.01345,.0128)
-   eye.position.set(.0289*w*side,.0318,.0593)
+   eye.visible=false
+   eye.scale.set(.01386*w,.01297,.01243)
+   eye.position.set(.0289*w*side,.03156,.05903)
    group.add(eye)
    return eye
   })
@@ -209,7 +210,9 @@ function echoAppearance(G,head,spec){
   const shut=t<0?0:t<.068?T.MathUtils.smoothstep(t,0,.068):1-T.MathUtils.smoothstep(t,.082,.222)
   const flinch=clock-a.struckAt
   const blink=alive?clamp(shut+Math.max(0,1-flinch*7.2),0,1):.94
-  w[0]=.315+.685*blink
+  // Resting aperture varies with the brow and follows the gaze.
+  const lid=clamp(.408+.08*random(id,215)+f.lookY*.28+.047*stress,.33,.59)
+  w[0]=lid+(1-lid)*blink
   w[1]=approach(w[1],alive?.022+.055*tired+clamp(a.talking||0,0,1)*(.51+.27*Math.cos(clock*27)+.14*Math.sin(clock*41)):.13,1-Math.exp(-24*dt))
   w[2]=approach(w[2],stress,1-Math.exp(-9*dt))
   w[3]=approach(w[3],Math.max(start,alive?h.mind.alarm*.81:0),1-Math.exp(-22*dt))
@@ -222,9 +225,26 @@ function echoAppearance(G,head,spec){
    f.x=(2*random(id,k+170)-1)*focus
    f.y=(2*random(id,k+370)-1)*focus*.57
   }
-  const k=1-Math.exp(-dt*42)
-  f.lookX=approach(f.lookX,clamp(f.x+(a.lookLead||0)*.4+h.mind.head*.22,-.33,.33),k)
-  f.lookY=approach(f.lookY,f.y+.06*tired,k)
+  const k=1-Math.exp(-dt*32)
+  const env=h.environment
+  let target=a.visibleTarget&&a.alert?a.memory:env.reach>.14?env.hold:null
+  const peer=a.social?.peer
+  if(!target&&peer?.position&&peer.hp>0&&clock<peer.speaking){
+   target=gaze.copy(peer.position);target.y+=1.51-.61*(peer.duck||0)
+  }
+  let yaw=(a.lookLead||0)*.4+h.mind.head*.22,pitch=.045*tired
+  if(target){
+   // Personal sight memory, the latch or a speaking neighbour. Eye
+   // direction cannot reveal an occluded player to perception or aim.
+   f.group.worldToLocal(gaze.copy(target))
+   gaze.y-=.032;gaze.z-=.059
+   if(gaze.z>.12){
+    yaw=Math.atan2(gaze.x,gaze.z)
+    pitch=-Math.atan2(gaze.y,Math.hypot(gaze.x,gaze.z))
+   }
+  }
+  f.lookX=approach(f.lookX,clamp(f.x+yaw,-.314,.314),k)
+  f.lookY=approach(f.lookY,clamp(f.y+pitch,-.173,.216),k)
   for(let i=0;i<2;i++){
    const eye=f.eyes[i]
    eye.visible=blink<.97

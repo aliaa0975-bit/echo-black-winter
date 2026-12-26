@@ -32,7 +32,7 @@ with game(args) as g:
             print(n,'actors',d['visible'],'synchronous draw',d['ms'],flush=True)
             g.save('population.json',data)
     e=data['exercise']
-    assert e['invalid']==0 and e['inside']==0 and e['gap']>=.675
+    assert e['invalid']==0 and e['inside']==0 and e['gap']>=.675 and e['peakSpeed']>.5
     for n,row in data['groups'].items():
         assert row['invalid']==0 and row['inside']==0
         if int(n)>1:assert row['closest']>=.675

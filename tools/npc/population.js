@@ -28,7 +28,7 @@
  at(-31,683.5)
  const all=bots.slice()
  const styles=list(),groups={}
- const V0=new V(),eye=new V()
+ const eye=new V()
  const rows=[]
  for(let row=0;row<5;row++)for(let j=0;j<6;j++){
   const x=-31+(j-2.50)*(1.61+.15*row)+(row%2)*.28,z=675.7-row*1.61
@@ -91,21 +91,20 @@
     if(!Number.isFinite(a.head.getWorldPosition(eye).y+a.root.position.y))invalid++
    }
   }
-  return {cpu,clips:[...clips],invalid,inside,closest}
+  return {cpu,clips:[...clips],invalid,inside,closest:n>1?closest:null}
  }
  for(const n of [1,2,6,12])groups[n]=cost(n)
- // Let the full AI take control from the arranged start in this room.
+ // Let the full AI take control from the arranged starting positions.
  arrange(12)
  const states=new Set(),clips=new Set()
  let gap=Infinity,inside=0,invalid=0,peakSpeed=0
  const ai=[]
  for(let frame=0;frame<Math.round(10/dt);frame++){
   clock+=dt
+  hp=100
   const start=performance.now()
-  for(let j=0;j<12;j++){
-   const a=bots[j]
-   G.patrol(a,dt);trackTarget(a,dt);walk(a,dt);G.afterGuard(a,dt);a.updateMatrixWorld(true)
-  }
+  updateBots(dt)
+  for(const a of bots)a.updateMatrixWorld(true)
   if(frame>=30)ai.push(performance.now()-start)
   for(let j=0;j<12;j++){
    const a=bots[j]

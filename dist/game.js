@@ -5225,7 +5225,7 @@ function shoulderRifle(a,breath,load){
  hand.rotateZ(-1.157*open);hand.rotateX(.821*open)
  }
  if(expedition&&(a.gesture||expedition.dawn&&(a.performance?.gestureWeight>.005||a.characterRig?.shield>.005)))expedition.hand(a,hand,i,breath)
- if(a.human&&a.human.environment.reach>.001)expedition.human.surroundings.hand(a,i,hand)
+ if(a.human&&(a.human.environment.reach>.001||a.human.feet.crawl>.01))expedition.human.surroundings.hand(a,i,hand)
  if(i&&a.tug>0)hand.rotateZ(-1.02*a.tug)
  spanAxis.subVectors(hand.position,arm.position)
  let d=Math.max(.001,spanAxis.length()),u=elbow.upperLength,l=elbow.lowerLength

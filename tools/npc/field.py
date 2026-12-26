@@ -18,6 +18,7 @@ def options():
     cli.add_argument('--height', type=int, default=448)
     cli.add_argument('--level', type=int, choices=range(5), default=1)
     cli.add_argument('--touch', action='store_true')
+    cli.add_argument('--android', action='store_true',help='Android Chrome layout in emulation. Requires --touch.')
     cli.add_argument('--mesa', action='store_true', help='Linux headless software GLES for repeatable measurements')
     cli.add_argument('--seed', type=int, default=590305)
     return cli
@@ -117,12 +118,14 @@ def game(args,freeze=True,enter=True,extra='',before=None):
         else:
             flags+=['--enable-unsafe-swiftshader']
         browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags,env=env)
+        android='Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/145.0.0.0 Mobile Safari/537.36'
+        assert not args.android or args.touch
         page=browser.new_page(viewport={'width':args.width,'height':args.height},has_touch=args.touch,is_mobile=args.touch,
-            user_agent=('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18 Mobile/15E148 Safari/604.1' if args.touch else None))
+            user_agent=android if args.android else ('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18 Mobile/15E148 Safari/604.1' if args.touch else None))
         page.set_default_timeout(180000)
         page.add_init_script((INIT%(args.seed,'true' if freeze else 'false',args.level))+'\n'+extra)
         g=Scene(args,page)
-        info={'browser':browser.version,'touchEmulation':args.touch,'errors':g.errors,'frames':g.frames}
+        info={'browser':browser.version,'touchEmulation':args.touch,'androidUA':args.android,'errors':g.errors,'frames':g.frames}
         try:
             if before:before(g)
             t=time.perf_counter()

@@ -1,9 +1,11 @@
 // Isolate upper-body and equipment clearances on production rig and boots.
 // Calls walk/afterGuard on the actual avatar. Height values in metres.
-({id='well-0',posture='crawl',frames=150,hz=30,seat=null,snap=false})=>{
+({id='well-0',posture='crawl',frames=150,hz=30,seat=null,snap=false,interval=.2,grade=null})=>{
  const a=bots.find(b=>b.guardId===id)
  const at=a.position
- const x=at.x,z=at.z
+ const x=at.x,z=at.z,y=at.y
+ const original=G.floor
+ if(grade)G.floor=p=>y+(p.x-x)*grade[0]+(p.z-z)*grade[1]
  Object.assign(a,{alert:false,patrol:true,visibleTarget:false,canEngage:false,warm:0,magTime:0,flinch:0,
   turnRate:0,headLead:0,lookLead:0,torsoLead:0,signal:0,fireAt:-8,ready:0,takeKnee:false,
   talking:0,gesture:false,velocity:0,advance:0,wait:0,vector:[0,0],salvo:0,under:0,struckAt:-7,
@@ -30,7 +32,6 @@
    return +gap.toFixed(5)
  }
  const rows=[]
- const mods={leg:0,blade:0,arms:0,chest:0,pack:0}
  let minGap=Infinity
  for(let i=0;i<frames;i++){
    const t=i/hz,active=t>.32&&t<3.62,move=posture==='crawl'&&t>1.45&&t<3.27
@@ -39,7 +40,7 @@
    a.vector=[0,move?.48:0]
    clock+=dt
    walk(a,dt);G.afterGuard(a,dt);a.updateMatrixWorld(true)
-   if(i%Math.round(.2*hz)&&i!==frames-1)continue
+   if(i%Math.max(1,Math.round(interval*hz))&&i!==frames-1)continue
    const face=low(a.human.face.face),pack=low(a.human.pack),body=low(a.skin,true)
    let rifle=Infinity
    for(const bit of a.parts)if(bit.gun&&bit.m.geometry)rifle=Math.min(rifle,low(bit.m))
@@ -49,5 +50,6 @@
     chest:a.chest.rotation.x,face,pack,body,rifle,speed:a.human.feet.speed,walk:a.human.feet.step})
  }
  if(snap)camera()
- return {id,posture,rows,minGap,travel:Math.hypot(at.x-x,at.z-z)}
+ G.floor=original
+ return {id,grade,posture,rows,minGap,travel:Math.hypot(at.x-x,at.z-z)}
 }

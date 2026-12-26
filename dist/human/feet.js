@@ -46,7 +46,7 @@ function echoContacts(G,performance){
   if(request&&!f.intent){
    if(f.speed<.19&&f.settled){
     f.prep=.075+.042*h.load
-    performance.event(h,'launch',1,2.06,.73)
+    if(f.crawl<.2)performance.event(h,'launch',1,2.06,.73)
    }else f.prep=0
   }
   if(f.intent&&!request){
@@ -123,10 +123,13 @@ function echoContacts(G,performance){
   const facing=a.rotation.y+(q.finish?0:f.bearing*(f.stop?1-fade(1-f.speed,0,1):1))+turn
   const c=cos(facing),s=sin(facing)
   let x=j*f.width*a.scale.x,z=-j*.045*(1-f.move)
-  const kneeling=max(f.knee,a.takeKnee?.88:0)
-  z+=kneeling*(j>0?.199:-.258)
+  const kneeling=max(f.knee,a.takeKnee&&a.human.posture!=='crawl'?.88:0)
+  z+=kneeling*(j>0?.199:-.421)
   z+=f.seat*(a.human.seatPosition!=null?.064:.235)
-  if(f.crawl>.03)z-=.42*f.crawl
+  // Bring both boots behind the hips before moving on the forearms.
+  const trail=max(f.crawl,a.human.posture==='crawl'?fade(f.crawl,0,.41):0)
+  z-=.637*trail
+  x+=j*.096*trail
   const excess=max(0,(left-.22)*.63)
   const push=q.at===0&&f.tick<1.14?max(excess,.092):excess
   const vx=f.vx+clamp(f.ax*push,-.73,.73)
@@ -135,7 +138,7 @@ function echoContacts(G,performance){
   const wide=fade(abs(side),.45,.97)*(1-f.dash*.78)
   z+=j*wide*.048
   let px=p.x+x*c+z*s+vx*left*progress,pz=p.z-x*s+z*c+vz*left*progress
-  const reach=max(.25,seconds*f.speed+.39)
+  const reach=max(.25,seconds*f.speed+.39+.315*trail)
   const diff=hypot(px-p.x,pz-p.z)
   if(diff>reach){
    px=p.x+(px-p.x)*reach/diff;pz=p.z+(pz-p.z)*reach/diff
@@ -183,8 +186,8 @@ function echoContacts(G,performance){
    const q=a.legs[i].step,j=q.j
    let x=cos(yaw)*(q.x-p.x)-sin(yaw)*(q.z-p.z)
    let z=sin(yaw)*(q.x-p.x)+cos(yaw)*(q.z-p.z)
-   const desired=-j*.045+(j>0?.199:-.258)*f.knee+(a.human.seatPosition!=null?.064:.235)*f.seat
-   const cx=j*f.width*a.scale.x,cs=cos(yaw),sn=sin(yaw)
+   const desired=-j*.045+(j>0?.199:-.421)*f.knee+(a.human.seatPosition!=null?.064:.235)*f.seat-.637*f.crawl
+   const cx=j*(f.width*a.scale.x+.096*f.crawl),cs=cos(yaw),sn=sin(yaw)
    const stair=tread(p,p.x+cx*cs+desired*sn,p.z-cx*sn+desired*cs,yaw+j*.08)
    const diff=hypot(x-cx,z-desired-stair)
    const penalty=.235*abs(angle(q.yaw-yaw-.08*j))
@@ -423,6 +426,14 @@ function echoContacts(G,performance){
   const h=a.human,f=h.feet,m=advance(a,dt,travel)
   for(let i=0;i<2;i++)transfer(a,m,a.legs[i].step,dt,i,dist)
   const first=a.legs[0].step,second=a.legs[1].step
+  if(f.crawl>.005){
+   // Keep the ball of the foot behind the knee. Rotate about the
+   // metatarsals on support, lift and roll the toes during transfer.
+   for(const q of [first,second]){
+    q.tilt=mix(q.tilt,.815-.25*sin(Math.PI*q.phase),f.crawl)
+    q.rollBy=mix(q.rollBy,1,f.crawl)
+   }
+  }
   if(first.swing&&second.swing)f.flight=clamp(min(first.rise,second.rise)/.046,0,1)
   if(!first.swing&&!second.swing){
    if(!f.moving||f.adjusting){
@@ -444,6 +455,33 @@ function echoContacts(G,performance){
  }
  const inv=new T.Quaternion(),legAxis=new V(),hinge=new V(),down=new V(),matrix=new T.Matrix4()
  const local=new V(),footQ=new T.Quaternion(),legOffsets=[new V(),new V()]
+ const upLeg=new V(),arcUp=new V(),outward=new V(),padCentre=new V()
+ // Intersect the sphere of possible knee positions with the ground plane.
+ // If the proposed knee pad goes below grade, roll the knee outward along
+ // the two-bone solution circle without changing shin length or heel.
+ function padLimit(a,hip,axis,bend,j){
+  const root=a.root,p=a.position
+  const up=upLeg.set(0,1,0).applyQuaternion(inv)
+  const centre=padCentre.copy(hip.position).addScaledVector(axis,thigh*bend)
+  const radius=thigh*sqrt(max(0,1-bend*bend))
+  if(radius<.002)return
+  const sy=a.scale.y,cs=cos(a.rotation.y),sn=sin(a.rotation.y)
+  const base=root.position.y+centre.dot(up)
+  const normal=arcUp.copy(up).addScaledVector(axis,-up.dot(axis))
+  const size=normal.length()
+  if(size<.031)return
+  normal.multiplyScalar(1/size)
+  outward.crossVectors(normal,axis)
+  if((outward.x*cos(root.rotation.y)+outward.z*sin(root.rotation.y))*j<0)outward.negate()
+  for(let it=0;it<2;it++){
+   const v=local.copy(centre).addScaledVector(hinge,radius).applyQuaternion(root.quaternion).add(root.position)
+   const px=p.x+a.scale.x*(cs*v.x+sn*v.z),pz=p.z+a.scale.x*(cs*v.z-sn*v.x)
+   const level=(floor(px,pz,p.y)-p.y)/sy+.122
+   if(v.y>=level-.0005)return
+   const vertical=clamp((level-base)/(size*radius),-.9999,.9999)
+   hinge.copy(normal).multiplyScalar(vertical).addScaledVector(outward,sqrt(max(0,1-vertical*vertical)))
+  }
+ }
  function solve(a,l,q,i,f,m){
   const {hip,knee,boot}=l
   const root=a.root,j=l.j
@@ -461,6 +499,10 @@ function echoContacts(G,performance){
   side.normalize()
   hinge.crossVectors(axis,side).normalize()
   const bend=clamp((thigh*thigh+d*d-calf*calf)/(2*thigh*d),-1,1)
+  if(f.crawl>.003||f.knee>.16||f.seat>.31){
+   padLimit(a,hip,axis,bend,j)
+   side.crossVectors(hinge,axis).normalize()
+  }
   legAxis.copy(axis).multiplyScalar(-bend).addScaledVector(hinge,-sqrt(1-bend*bend))
   hinge.crossVectors(side,legAxis)
   hip.quaternion.setFromRotationMatrix(matrix.makeBasis(side,legAxis,hinge)).normalize()

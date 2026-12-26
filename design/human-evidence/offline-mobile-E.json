@@ -1,0 +1,76 @@
+[
+  {
+    "marker": {
+      "version": "V88",
+      "mode": "mobile",
+      "files": 273,
+      "bytes": 56071715
+    },
+    "count": 274,
+    "full": 68493177,
+    "mobile": 56071715
+  },
+  {
+    "started": {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "width": 714,
+      "height": 330,
+      "quality": 0,
+      "assets": [
+        {
+          "name": "head.bin?v=88",
+          "ms": 215.80000000074506,
+          "bytes": 704436
+        },
+        {
+          "name": "motion.bin?v=88",
+          "ms": 215.59999999776483,
+          "bytes": 180340
+        },
+        {
+          "name": "gear.bin?v=88",
+          "ms": 223.5,
+          "bytes": 693464
+        },
+        {
+          "name": "body.bin?v=88",
+          "ms": 223.30000000074506,
+          "bytes": 136823
+        },
+        {
+          "name": "skin-specular.jpg?v=88",
+          "ms": 244.89999999850988,
+          "bytes": 682006
+        },
+        {
+          "name": "uniform.jpg?v=88",
+          "ms": 249.5,
+          "bytes": 529349
+        }
+      ],
+      "characters": 251.20000000298023,
+      "jsHeap": 134975229,
+      "gl": 0,
+      "gpuTimer": true,
+      "devices": {
+        "mobile": true,
+        "ram": 16,
+        "thin": false,
+        "pixelBudget": 2280000,
+        "maxEdge": 16384
+      }
+    },
+    "actors": [
+      [
+        "well-0",
+        2,
+        "shift"
+      ],
+      [
+        "well-1",
+        7,
+        "scan"
+      ]
+    ]
+  }
+]

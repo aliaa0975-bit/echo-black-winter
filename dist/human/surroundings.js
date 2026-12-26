@@ -8,7 +8,8 @@ function echoSurroundings(G,motion){
  function init(a){
   a.human.environment={door:null,latch:null,reach:0,next:0,aim:new V(),hold:new V(),
    tight:0,blocked:0,check:0,stepTime:-5,retry:0,seat:null,restAt:clock+9,proneUntil:0,
-   safeUntil:0,passing:0,wall:0,side:0}
+   safeUntil:0,passing:0,wall:0,side:0,
+   palm:{at:-1,plant:null,goal:new V(),place:new V(),from:new V()}}
  }
  function crowded(a,dt,x,z){
   // Keep a little extra shoulder room while passing another actor. Do
@@ -209,10 +210,78 @@ function echoSurroundings(G,motion){
   a.rifle.rotation.z-=wall*.172+.21*e.reach
   a.rifle.rotation.x+=.176*wall+.396*e.reach
  }
+ // Measured lower contour of the original patrol rifle and its magazine
+ // in receiver space. Only the support pose changes, before both hand IKs.
+ const outline=[-.425,-.091,.039,-.302,-.089,.023,-.104,-.164,.025,
+   -.044,-.159,.025,.092,-.228,.026,.158,-.303,.026,.218,-.236,.026,
+   .315,-.053,.021,.427,-.018,.018,.586,-.029,.014,.64,-.017,.012]
+ const carryUp=new T.Matrix4()
+ function clearCarry(a,gun){
+  gun.updateWorldMatrix(true,false)
+  const e=a.human.environment,m=gun.matrixWorld
+  let needed=0
+  for(let i=0;i<outline.length;i+=3){
+   const z=outline[i],y=outline[i+1],x=outline[i+2]
+   for(let sign=-1;sign<=1;sign+=2){
+    world.set(x*sign,y,z).applyMatrix4(m)
+    // Use the same floor selection as the body on a stair landing.
+    const py=world.y;world.y=a.position.y
+    needed=max(needed,G.floor(world)+.022-py)
+   }
+  }
+  const previous=e.lift||0
+  // Acquire contact promptly and ease the clearance back down after a riser.
+  e.lift=min(.175,max(needed,previous-(a.motionDt||.016)*.51))
+  if(e.lift>.0001){
+   carryUp.copy(a.chest.matrixWorld).invert()
+   const b=carryUp.elements
+   gun.position.addScaledVector(axis.set(b[4],b[5],b[6]),e.lift)
+  }
+ }
+ const cuff=new T.Quaternion(),levelHand=new T.Quaternion()
+ const relaxed=new T.Quaternion().setFromEuler(new T.Euler(.18,.085,1.34,'YXZ'))
+ // The free glove takes weight while the trigger hand retains the stock.
+ // Keep one palm target in world space until the shoulder has passed it.
+ function supportPalm(a,e,hand){
+  const f=a.human.feet,w=fade(f.crawl,.18,.93),p=a.position
+  const q=e.palm,cs=cos(a.rotation.y),sn=sin(a.rotation.y)
+  const reach=.663+.037*a.human.seed
+  const X=p.x+.265*cs+reach*sn,Z=p.z-.265*sn+reach*cs
+  const stale=q.at<0||clock-q.at>1.27||hypot(q.place.x-X,q.place.z-Z)>.54
+  const phase=f.phase
+  if(stale||w<.16){
+   q.place.set(X,p.y,Z);q.at=clock;q.plant=true
+  }else if(q.plant){
+   const travelled=sn*(X-q.place.x)+cs*(Z-q.place.z)
+   if(travelled>.221||travelled>.14&&phase<.21||hypot(q.place.x-X,q.place.z-Z)>.28){
+    q.from.copy(q.place);q.plant=false;q.at=clock
+   }
+  }
+  let lift=0
+  if(!q.plant){
+   const t=clamp((clock-q.at)/.303,0,1)
+   q.goal.set(X+.048*sn,p.y,Z+.048*cs)
+   q.place.lerpVectors(q.from,q.goal,fade(t,0,1))
+   lift=.086*Math.sin(Math.PI*t)
+   if(t>=1)q.plant=true
+  }
+  q.place.y=p.y
+  q.place.y=G.floor(q.place)+.087*a.scale.y+lift
+  temp.copy(q.place);a.chest.worldToLocal(temp)
+  const arm=a.arms[1],elbow=a.elbows[1]
+  axis.subVectors(temp,arm.position).clampLength(.14,elbow.upperLength+elbow.lowerLength-.005)
+  hand.position.lerp(temp.copy(arm.position).add(axis),w)
+  cuff.copy(a.root.quaternion).multiply(a.chest.quaternion).invert()
+  levelHand.copy(cuff).multiply(relaxed)
+  hand.quaternion.slerp(levelHand,w)
+ }
  function hand(a,which,hand){
   if(!which)return
   const e=a.human.environment
-  if(e.reach<.001)return
+  if(e.reach<.001){
+   if(a.human.feet.crawl>.01)supportPalm(a,e,hand)
+   return
+  }
   // Convert the moving latch target only once after the torso is solved.
   temp.copy(e.hold);a.chest.worldToLocal(temp)
   const shoulder=a.arms[which].position,elbow=a.elbows[which]
@@ -220,5 +289,5 @@ function echoSurroundings(G,motion){
   hand.position.lerp(temp.copy(shoulder).add(axis),e.reach)
   hand.rotateX(-.31*e.reach);hand.rotateZ(-.58*e.reach)
  }
- return {init,decide,assess,pose,hand,crowded,stairs}
+ return {init,decide,assess,pose,hand,crowded,stairs,clearCarry}
 }

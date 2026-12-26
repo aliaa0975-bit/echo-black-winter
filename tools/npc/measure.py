@@ -15,9 +15,15 @@ def main():
     cli=options()
     cli.add_argument('--samples',type=int,default=16)
     cli.add_argument('--updates',type=int,default=600)
+    cli.add_argument('--live',type=int,default=0,help='Also run actual RAF callbacks and the original forest counter')
     args=cli.parse_args()
     with game(args) as g:
         result={}
+        meter=g.page.context.new_cdp_session(g.page)
+        meter.send('Performance.enable')
+        def cpu():
+            data=meter.send('Performance.getMetrics')['metrics']
+            return {m['name']:m['value'] for m in data if m['name'] in ['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration','Timestamp']}
         result['spawn']=g.eval("""()=>{
             const before=performance.now()
             G.travel(-31,680);clock+=.51;G.patrolTick(.016)
@@ -87,6 +93,7 @@ def main():
         g.eval('()=>{G.travel(-31,680);clock+=.6;G.patrolTick(.016);c.lookAt(targetActor.position)}')
         # This is the original simulation, including NPC AI. Damage/health are
         # reset during the benchmark to prevent the menu ending the trace.
+        begin=cpu()
         data=g.eval("""n=>{
            const result=[],characters={},activity={},frames=[]
            const dt=1/60
@@ -104,6 +111,8 @@ def main():
            }
            return {result,characters,activity}
         }""",args.updates)
+        finish=cpu()
+        result['cpuTimeWithWarmup']={k:round(finish[k]-v,6) for k,v in begin.items()}
         result['simulationMs']=summary(data.pop('result'))
         result['patrol']=data
         result['after']=g.heap()
@@ -134,4 +143,45 @@ def main():
         result['poseNote']='1/2/6/12 controller calls on the same two resident actors. No claim of 12 independent visible actors.'
         g.save('profile.json',result)
         print(result['simulationMs'],result['poseBatchMs'])
+        if args.live:
+            # The harness filters out the scheduled recursive frame only.
+            # Reuse every browser RAF timestamp, game input + simulation +
+            # rendering callback and active session counter for the live pass.
+            begin=cpu()
+            result['live']=g.eval("""count=>new Promise((resolve,reject)=>{
+              const history=[],visible=new Set(),states=new Set()
+              yaw=0;pitch=-.042;c.rotation.set(pitch,yaw,0,'YXZ')
+              let i=-7
+              const record=t=>{
+               try{
+                hp=100
+                if(i===0){
+                  if(!G.bench.start())throw Error('Forest counter unavailable')
+                }
+                frame(t)
+                if(i>=0){
+                  history.push(t)
+                  for(const a of bots)if(a.visible){visible.add(a.guardId);states.add(a.activityName)}
+                }
+                if(++i<=count)return requestAnimationFrame(record)
+                G.bench.session.stop()
+                const s=G.bench.session.report(),gl=r.getContext()
+                const span=(history.at(-1)-history[0])*.001
+                resolve({counter:s,visible:[...visible],states:[...states],intervals:history.length-1,
+                  actualElapsed:span,callbackHz:count/span,glError:gl.getError(),width:gl.drawingBufferWidth,
+                  height:gl.drawingBufferHeight,run,alive:bots.length})
+               }catch(err){reject(err)}
+              }
+              requestAnimationFrame(record)
+            })""",args.live)
+            finish=cpu()
+            result['live']['cpuWithWarmup']={k:round(finish[k]-v,6) for k,v in begin.items()}
+            result['end']=g.heap()
+            g.save('profile.json',result)
+            live=result['live']
+            print('Game frame counter',live['counter']['frames'],live['counter']['averageFPS'],
+                  'RAF',live['callbackHz'],'vis',live['visible'],flush=True)
+            assert live['run'] and live['glError']==0 and len(live['visible'])>=1
+            assert live['counter']['frames']==args.live
+        meter.detach()
 if __name__=='__main__':main()

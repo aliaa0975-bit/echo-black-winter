@@ -426,6 +426,7 @@ function dawnPatrol(G){
    prop.position.z-=.096*w
    prop.rotateX(.32*w)
   }
+  if(a.human&&a.duck>.065)G.human.surroundings.clearCarry(a,prop)
  }
  G.hand=(a,hand,i,b)=>{
   if(a.activity){a.activity(hand,i,b);return}
