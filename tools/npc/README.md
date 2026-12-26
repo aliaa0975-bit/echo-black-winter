@@ -38,3 +38,21 @@ cmp dist/human/gear.bin /tmp/echo-art/gear.bin
 ```
 
 Each finish is separated before simplification to retain the narrow straps and seam colours. The output contains 3 LODs, 32-ray visibility per vertex, positions in 0.02 mm increments, surface tags and the convex hull support points of both boot designs in hundredths of a millimetre. `kit-fit.json` gives the source object names, source reference coordinates converted to the game coordinate system in millimetres (+Y up, +Z forward), artist-to-actor scale and attachment offsets. The renderer fuses rigid parts and weighted garments on the soldier's existing bone palette. The hanging back load has its own pivot.
+
+## Two character rigs
+
+The American Soldier Rigged and Soldier models were supplied as Sketchfab GLBs with licence notices and artist attribution in the embedded asset extras and companion glTF packages. See [credits](../../dist/human/credits.txt) and [ledger](../../THIRD_PARTY_LICENSES.md). Use the 1,039,304-byte American GLB, 23,543,036-byte Soldier GLB and the American body tangent map from its source package. The builder checks content before decoding. The second, smaller Soldier GLB is an alternate export of the same artwork.
+
+```sh
+npm install --prefix /tmp/echo-npc-tools --no-audit --no-fund @napi-rs/canvas@1.2.1
+NODE_PATH=/tmp/echo-npc-tools/node_modules node tools/npc/bake-uniforms.cjs \
+  /tmp/american_soldier_rigged.glb /tmp/soldier.glb /tmp/mott_var01_body_n.tex.jpeg /tmp/echo-art
+for f in body.bin uniform.jpg seams.jpg
+do
+  cmp "dist/human/$f" "/tmp/echo-art/$f"
+done
+```
+
+The source bodies cover the jacket, sleeves, vest and pants. The conversion resolves the per-skin joint tables in the two files, adjusts physical ankle, knee, hip, shoulder, elbow and wrist offsets in metres, and reweights deformations through the armpit, elbow and boot seam. Source A-pose and T-pose arms remain in those poses in the vertex buffer. Four additional inverse bind matrices use the actual shoulder and elbow transforms from the game's existing skeleton, so both sleeve meshes can bend once from their own rest axes. The gloves, fingers and weapon remain attached to the original ECHO wrist constraint. The head and feet are the portrait and field boots described above. The American stock take has no verified capture provenance and is excluded. All locomotion is retargeted from the recorded library.
+
+The two artist uniforms share the same colour and tangent atlases, with UV gutters. The green trouser material only has a colour map and uses fabric detail normals. The binary bank has the same header convention as the other banks. Each body stores U16 indices, signed xyz in 1/16000 m, normalized U16 UVs, four U8 joints and normalized U8 weights. Do not distribute original personal download links.

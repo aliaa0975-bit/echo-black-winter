@@ -23,3 +23,17 @@ Military Character Kit 1.1 by Britdawgmasterfunk
 https://www.blendswap.com/blend/27959
 CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
 Selected equipment, fitted and retopologized for the animated ECHO characters.
+
+This work is based on "AMERICAN SOLDIER RIGGED" by RedVeil studio.
+https://sketchfab.com/3d-models/american-soldier-rigged-5b1967e7f83547be8a1c3ae656ab1ad4
+https://sketchfab.com/matheofrelin3
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+This work is based on "Soldier" by doctortex.
+https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03
+https://sketchfab.com/doctortex
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+
+Both clothed human bodies have been re-proportioned, retargeted, reweighted,
+texture-atlased, and adapted to the ECHO hands, face, boots and field kit.
+Neither contributor endorses the adaptation. Original animation not used.

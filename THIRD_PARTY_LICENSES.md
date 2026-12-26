@@ -13,6 +13,10 @@ Budget USD 0. The game and its commercial rights remain with the respective righ
 
 - **Military Character Kit 1.1**, Britdawgmasterfunk, Blender 3.0x asset provided by owner. [Artist's BlendSwap release 27959](https://www.blendswap.com/blend/27959), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This .blend release explicitly allows commercial use, adaptation and redistribution, with no attribution required. Also credited in `dist/human/credits.txt`. The [artist's description](https://sketchfab.com/3d-models/military-character-kit-11-cc0-bf37b98b99534ed2b5eb4507f0564e1d) explains the separate Sketchfab licence selector. Used the supplied CC0 Blender edition. Blender 4.3.2 decoded 173 mesh objects incl. 2 empty, no armature. 112 objects selected for 19 fitted, quantized, shaded equipment groups and three LODs. [Placement and names](tools/npc/kit-fit.json). The kit contains equipment and boots. The character's body, eye joints, articulated rig and animations come from the other sources above and below. The game loads the adapted geometry and support envelopes at `dist/human/gear.bin`, fitted by `dist/human/kit.js`. No private link, original 104 MB scene or external server in the runtime.
 
+- **AMERICAN SOLDIER RIGGED**, [RedVeil studio](https://sketchfab.com/matheofrelin3), [source](https://sketchfab.com/3d-models/american-soldier-rigged-5b1967e7f83547be8a1c3ae656ab1ad4), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The owner supplied the rig, source materials and alternate export with licence. The GLB author, link and licence match the bundled licence.txt. Commercial use, adaptation and redistribution permitted with attribution, licence link, retained notices and indication of changes. 66-joint skin. Refit torso, limbs and vest for the field rig. Resolved and reweighted the A-pose sleeves. No bundled stock animation used.
+- **Soldier**, [doctortex](https://sketchfab.com/doctortex), [source](https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Owner provided the two GLB versions, source files and companion licence. Same commercial, derivative, notice and redistribution conditions as above. 68-joint skin. Resized torso and adjusted shoulders, legs, vest clearance and T-pose sleeve weights for a second build.
+- Both characters are used in modified form, with the game's own face, helmet, boots, hands and animations. See [attribution notice](dist/human/credits.txt). [Builder](tools/npc/bake-uniforms.cjs) verifies original hashes and generates `dist/human/body.bin`, `uniform.jpg`, and `seams.jpg` including colour, tangent map and UV layout changes. No raw original, private account name, password, token or download URL required in the game. Attribution reflects the supplied model metadata and accompanying notices. No endorsement implied.
+
 ## Inherited game assets
 
 - [Three.js r160](https://github.com/mrdoob/three.js/tree/r160), Three.js authors. MIT, commercial use, modification and redistribution allowed with notice. Existing WebGL runtime `dist/three.js`, [full licence](dist/LICENSE.txt).
@@ -25,8 +29,6 @@ Budget USD 0. The game and its commercial rights remain with the respective righ
 
 | Candidate | Reason for not importing |
 | --- | --- |
-| [RedVeil studio, American Soldier Rigged](https://sketchfab.com/3d-models/american-soldier-rigged-5b1967e7f83547be8a1c3ae656ab1ad4) | CC BY 4.0, 9,710 triangles, one animation. Source download needs authorized Sketchfab access. Would require retargeting the existing damage, hands and uniform. |
-| [doctortex, Soldier](https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03) | CC BY 4.0, 28,866 triangles, no listed animation, authenticated download. |
 | [Fab](https://www.fab.com/), [MakeHuman](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md) | No Fab package assumed exportable. MakeHuman bundled data under CC0, software under AGPL. No need to replace the character skeleton or distribute software. |
 | [Rokoko cycles](https://www.rokoko.com/resources/rokoko-mocap-16-free-walk-and-run-cycle-animations), [Mixamo](https://www.mixamo.com/), [ActorCore](https://actorcore.reallusion.com/), [DeepMotion](https://www.deepmotion.com/) | Account, package, redistribution or continuing commercial terms unnecessary with the documented CMU data. |
 | [Human Basic Motions FREE 2.4.2](https://assetstore.unity.com/packages/3d/animations/human-basic-motions-free-154271) | Standard Asset Store EULA, Unity package. Neither WebGL redistribution nor capture provenance inferred from a free price. |
@@ -42,6 +44,7 @@ The following [pinned packages](tools/npc/requirements.txt) are used in `tools/n
 
 | Tool | Author and source | Licence | Use |
 | --- | --- | --- | --- |
+| @napi-rs/canvas 1.2.1 | [Brooooooklyn and contributors](https://github.com/Brooooooklyn/canvas) | MIT | Character texture atlas assembly and offline framebuffer readback |
 | Blender 4.3.2 | [Blender Foundation](https://www.blender.org/about/license/) | GPL-3.0-or-later. No redistribution of Blender or its source. Output under asset terms | Evaluated scene import |
 | NumPy 2.3.5 | [NumPy developers](https://numpy.org/) | BSD-3-Clause | Array and shape transfer |
 | SciPy 1.17.0 | [SciPy developers](https://scipy.org/) | BSD-3-Clause | Rotations, spatial matching and motion filters |

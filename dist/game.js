@@ -5008,6 +5008,7 @@ function enemyRound(a,origin,dist,lag){
 function shoulderRifle(a,breath,load){
  let gun=a.rifle,run=a.runBlend,aim=a.ready,loadMag=fieldReload(a)
  mountRifle(a,gun,breath,load,loadMag)
+ if(a.human)expedition.human.mount(a,gun,loadMag)
  if(expedition&&a.gesture)expedition.sling(a)
  for(let i=0;i<2;i++){
  let hand=a.hands[i],arm=a.arms[i],elbow=a.elbows[i],side=i*2-1
@@ -5349,8 +5350,12 @@ function walk(a,dt){
  }
  let detour=passTeammate(a,vx,vz)
  if(detour)[vx,vz]=detour
+ if(a.human&&!a.jump)expedition.human.velocity(a,dt,vx,vz,hiding)
+ else{
  let response=1-Math.exp(-10*dt)
  a.velocity+=(vx-a.velocity)*response;a.advance+=(vz-a.advance)*response
+ if(a.human)a.human.feet.air=true
+ }
  let prevX=a.position.x,prevZ=a.position.z
  if(stepClear(a,prevX+a.velocity*dt,prevZ))a.position.x+=a.velocity*dt;else a.velocity=0
  if(stepClear(a,a.position.x,prevZ+a.advance*dt))a.position.z+=a.advance*dt;else a.advance=0
@@ -5361,6 +5366,7 @@ function walk(a,dt){
  let speed=clamp((a.velocity*dirZ-a.advance*dirX)/2.6,-1,1)
  let forward=clamp((a.velocity*dirX+a.advance*dirZ)/2.6,-1,1)
  let travel=Math.hypot(a.position.x-prevX,a.position.z-prevZ)
+ if(a.human&&!a.jump){expedition.human.walk(a,dt,travel,dist,hiding);return}
  const step=paceInfantry(a,dt,travel,speed,forward,dist)
  let power=clamp(Math.hypot(a.position.x-prevX,a.position.z-prevZ)/Math.max(.0001,dt*2.6),0,1)
 

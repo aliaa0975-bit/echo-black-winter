@@ -15,7 +15,7 @@ const EchoPeople=(()=>{
  }
  async function load(){
   try{
-   await Promise.all([get('head'),get('motion'),get('gear')])
+   await Promise.all([get('head'),get('motion'),get('gear'),get('body')])
    if(banks.head.length!==banks.head.table.ao+65536||
       banks.motion.table.fields.length!==40||
       Object.values(banks.motion.table.clips).some(x=>2*(x.offset+40*x.count)>banks.motion.length))
@@ -29,14 +29,18 @@ const EchoPeople=(()=>{
  function install(G){
   if(!banks.ok)return
   const appearance=echoAppearance(G,banks.head)
-  const kit=echoFieldKit(G,banks.gear)
+  const kit=echoFieldKit(G,banks.gear,echoUniform(banks.body))
+  const performance=echoPerformance(banks.motion)
+  const contact=echoContacts(G,performance)
+  const gait=echoLocomotion(G,performance,contact)
   const suppress=G.suppressModel
-  G.human={attach(a){
+  G.human={performance,contact,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
    if(a.guardId!=='well-0'||a.human)return
    const seed=EchoGround.hash(Math.round(a.home*107),a.watch+1,774)
    const h=a.human={seed,identity:Math.min(11,Math.floor(seed*12))}
    appearance.dress(a,h)
    kit.dress(a,h)
+   gait.init(a)
   }}
   G.suppressModel=a=>{
    if(suppress(a))return true

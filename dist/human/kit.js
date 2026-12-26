@@ -1,7 +1,7 @@
 // Britdawgmasterfunk's Military Character Kit 1.1 (CC0). See credits.txt.
 // One skinned draw per outfit. Rigid metal has one bone, padded joints two
-// and the inherited Mixamo cloth and rifle grips keep their source weights.
-function echoFieldKit(G,bank){
+// and two body rigs share the original articulated ECHO glove and grip.
+function echoFieldKit(G,bank,uniform){
  const {table,read}=bank
  const kits=new Map(),packs=new Map(),parts=new Map()
  const loaded=G.texture('denim_fabric_03'),hideMap=G.texture('brown_leather')
@@ -52,22 +52,31 @@ function echoFieldKit(G,bank){
   return tex
  }
  const dyeTile=dyeMap()
- const leather=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
+ const fabricMap=loader.load('human/uniform.jpg?v=66')
+ fabricMap.flipY=false
+ fabricMap.colorSpace=T.SRGBColorSpace
+ const normalMap=G.prefs.preset>0?loader.load('human/seams.jpg?v=66'):null
+ if(normalMap)normalMap.flipY=false
+ const leather=new T.MeshStandardMaterial({normalMap,vertexColors:true,roughness:.86,side:T.DoubleSide})
+ leather.normalScale.set(.83,.83)
  leather.customProgramCacheKey=()=>'echo-wear-66'
  leather.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{cotton:{value:loaded},hideSurface:{value:hideMap},dyeTile:{value:dyeTile},patina:{value:surfaceMap},
+  Object.assign(shader.uniforms,{garments:{value:fabricMap},cotton:{value:loaded},hideSurface:{value:hideMap},dyeTile:{value:dyeTile},patina:{value:surfaceMap},
    wetKit:G.sky.wet,coldKit:G.sky.snow,dustKit:G.sky.dust})
   shader.vertexShader=`
    attribute float finish;
+   varying vec2 coatUV;
    varying float typeId;
    varying vec3 clothOrigin;
    `+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     clothOrigin=position;
+    coatUV=uv;
     typeId=finish;
    `)
   shader.fragmentShader=`
-   uniform sampler2D cotton,hideSurface,patina,dyeTile;
+   varying vec2 coatUV;
+   uniform sampler2D garments,cotton,hideSurface,patina,dyeTile;
    uniform float wetKit,coldKit,dustKit;
    varying float typeId;
    varying vec3 clothOrigin;
@@ -92,44 +101,39 @@ function echoFieldKit(G,bank){
     camo=mix(camo,vec3(.6,.71,.51),smoothstep(.51,.56,B+A*.15));
     camo=mix(camo,vec3(1.56,1.36,1.21),smoothstep(.69,.78,A+.54*C));
     vec3 pattern=mix(vec3(1.),camo,cover);
+    float uniformCloth=part(20.)+part(21.);
+    fabric+=uniformCloth;
     float fibre=1.05+1.31*weave.g+.37*grain.g+.19*grain.r;
     float cord=sin(2110.*q.y+sin(q.x*55.)*1.1);
     vec3 skin=texture2D(hideSurface,q*6.1).rgb;
+    if(uniformCloth>.5)diffuseColor.rgb*=texture2D(garments,coatUV).rgb;
     diffuseColor.rgb*=pattern*mix(1.02+.37*grain.g,fibre,fabric);
     diffuseColor.rgb*=1.+.042*cord*(part(3.)+part(5.)+part(19.));
     diffuseColor.rgb*=mix(vec3(1.),vec3( .94)+2.14*skin,hide);
     // Stitch holes and edge highlights follow the garment's bind surface.
     float lip=part(8.)+part(16.);
-    diffuseColor.rgb*=1.+lip*(.13+.35*sin(1360.*q.y+405.*q.x));
+    float rib=940.*q.y+321.*q.x;
+    float detail=1.-smoothstep(1.2,3.2,fwidth(rib));
+    diffuseColor.rgb*=1.+lip*(-.14+.13*detail*sin(rib));
     float crust=clamp((.218-p.y+A*.053)*5.33,0.,1.)*smoothstep(.12,.67,B+.2*grain.g);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.098,.068,.039),.83*crust+.12*dustKit*A);
     diffuseColor.rgb*=1.-.16*wetKit;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.66,.68),coldKit*smoothstep(.7,1.,A+.16*weave.r)*.54);
     totalEmissiveRadiance+=.125*diffuseColor.rgb;
    `).replace('#include <roughnessmap_fragment>',`
-    float roughnessFactor=clamp(.69+.19*fabric-.37*metal-.095*hide+.16*(B-.45)-.15*wetKit,.25,.94);
+    float roughnessFactor=clamp(.74+.14*fabric-.21*metal-.097*hide+.11*(B-.45)-.15*wetKit,.25,.94);
    `).replace('#include <metalnessmap_fragment>',`
-    float metalnessFactor=metal*.71;
+    float metalnessFactor=metal*.53;
    `).replace('#include <normal_fragment_maps>',`
+    vec3 stockNormal=normal;
     #include <normal_fragment_maps>
+    if(uniformCloth<.5)normal=stockNormal;
     normal=normalize(normal+vec3(grain.r-.48,grain.g-.5,.0)*(.101+.132*fabric+.073*hide));
    `)
  }
  function lining(lod){
-  // A continuous underlayer closes the old cut-off shoulder triangles.
-  // Each raised welt is part of the same draw as the shirt and belt.
-  return build('fleece'+lod,({bands,strip})=>{
-   const base=0x414b45
-   const cross=[[-132,191,148,-7],[-119,199,147,-8],[-83,194,141,-8],[-54,193,139,-10],[0,181,139,-10],
-    [58,175,137,-13],[121,177,129,-14],[191,179,134,-16],[278,186,137,-20],
-    [352,199,142,-20],[401,208,139,-22],[437,217,140,-20],[481,213,125,-20],[511,176,113,-22],
-    [528,147,98,-18],[544,105,94,-8],[553,71,70,0],[539,43,52,3]]
-   const rings=cross.map(([y,w,r,z])=>[y,w,r,z,base])
-   bands(rings,lod?18:34,(a,y,x,z,c,j)=>{
-    const wave=3.4*Math.sin(7*a+.007*y)+2.9*Math.sin(13*a-.02*y)+1.3*Math.cos(21*a+.071*y)
-    return [x+Math.sin(a)*wave,y+Math.sin(a*6+.011*y)*2,z+Math.cos(a)*wave,
-     scale(c,.92+.053*wave-.26*(j===0||j===16))]
-   })
+  // Wind collar between the scanned head and the two jacket necklines.
+  return build('fleece'+lod,({bands})=>{
    const edge=0x6c6550
    bands([[474,101,111,-10,0x2e312d],[484,115,124,-10,0x424136],[504,118,116,-8,0x66644c],
     [508,114,119,-11,0x3b392f],[525,119,128,-14,edge],[539,114,122,-12,0x494535],
@@ -140,10 +144,6 @@ function echoFieldKit(G,bank){
      const fold=Math.sin(a*2-.21*i)*8.6-10*Math.cos(a)+Math.sin(a*4)*4.
      return [x+Math.sin(a)*wrinkle,y+fold,z+Math.cos(a)*wrinkle,scale(c,.88+.041*wrinkle)]
     })
-   if(lod<2)for(const sign of [-1,1]){
-    strip([[sign*75,535,-10,8],[sign*112,501,48,8],[sign*132,473,57,6]],0x41453e,5)
-    strip([[0,-116,142,2],[sign*79,-116,125,2],[sign*158,-116,79,2],[sign*199,-116,-7,2],[sign*158,-116,-90,2]],0x776753,4)
-   }
   }).geometry
  }
  const bind=[[0,900,0],[0,960,0],[0,1620,15],[-210,1480,-50],[210,1480,-50],
@@ -154,6 +154,7 @@ function echoFieldKit(G,bank){
   const armoured=style>=4,comms=style===1||style>=3,night=style===2
   const col=new T.Color(dyes[style])
   const mats=palette.map(v=>new T.Color(v))
+  const garmentUV=[]
   const xyz=[],indices=[],skin=[],weights=[],color=[],tags=[]
   const vert=(x,y,z,f,brightness,joint=1,secondary=1,w=0,tone=mats[f])=>{
    xyz.push(x*.001,y*.001,z*.001)
@@ -171,7 +172,7 @@ function echoFieldKit(G,bank){
     if(flip)x=-x
     const m=part.mat[i]
     const joint=bone===6||bone===9
-    const w=joint?.64*smooth(y,-13,78):0
+    const w=joint?.79*smooth(y,-39,59):0
     vert(x+offset[0],y+offset[1],z+offset[2],m,.36+.72*part.ao[i]/255,bone,joint?bone-1:bone,w)
    }
    const ix=part.index
@@ -183,30 +184,19 @@ function echoFieldKit(G,bank){
    if(comms&&lod<2)add('radio',1,(x,y,z)=>[x-139,y-108,z+7])
    if(lod===0)add(style%2?'supply':'medic',1,(x,y,z)=>[x+148,y-191,z+7])
   }else{
-   // Preserve the original hand and sleeve deformation plus the continuous
-   // trouser skin. Remove concealed old armour, soles and shoulder shards.
+   uniform.sew(h,{xyz,color,tags,skin,weights,indices,garmentUV})
+   // Retain ECHO's weighted wrist and finger contact with its own rifle.
    const old=h.under,attr=old.attributes,p=attr.position,tri=old.index.array
    const retained=new Int32Array(p.count).fill(-1)
    function original(v){
     if(retained[v]!==-1)return retained[v]
     let x=p.getX(v),y=p.getY(v),z=p.getZ(v)
     const type=attr.clothPart.getX(v)
-    if(type===0){
-     const tuck=1-smooth(y,.17,.278),j=x<0?-1:1
-     x+=tuck*(.104*j-x)*.43
-     z+=tuck*(-.008-z)*.48
-     y=Math.max(.151,y)
-    }else if(type===1){
-     const bone=attr.skinIndex.getX(v)
-     const taper=bone<5?.86:.925
-     const sx=bind[bone][0]*.001,sy=bind[bone][1]*.001,sz=bind[bone][2]*.001
-     x=sx+(x-sx)*taper;y=sy+(y-sy)*taper;z=sz+(z-sz)*taper
-    }
-    const f=type===3?9:type===2?5:18
+    const f=type===3?9:5
     const c=attr.color
     const out=xyz.length/3
     const strength=type===3?.4+.57*c.getY(v):.83+.23*c.getY(v)
-    const axis=type>1?.02:.081
+    const axis=.02
     vert(x*1000,y*1000,z*1000,f,strength+axis*Math.cos(105*x+83*z+135*y))
     for(let j=0;j<4;j++){
      skin[out*4+j]=attr.skinIndex.array[v*4+j]
@@ -216,10 +206,7 @@ function echoFieldKit(G,bank){
    }
    for(let i=0;i<tri.length;i+=3){
     const u=tri[i],v=tri[i+1],w=tri[i+2]
-    if(attr.clothPart.getX(u)===0){
-     const y=(p.getY(u)+p.getY(v)+p.getY(w))/3
-     if(y<.156||y>.941)continue
-    }
+    if(attr.clothPart.getX(u)<2)continue
     indices.push(original(u),original(v),original(w))
    }
    const inner=lining(lod)
@@ -241,31 +228,23 @@ function echoFieldKit(G,bank){
     return [x*(1.013+.118*jaw),y-jaw*24,z+2*jaw]
    })
    if(night&&lod<2)add('bridge',2,(x,y,z)=>[x,y+5,z-4])
-   add(armoured||style===1||lod===2?'carrier':'light',1)
-   if(lod<2){
-    add('webbing',1)
+   if(armoured||style===2)add(armoured?'carrier':'light',1,(x,y,z)=>[x*1.012,y,1.041*z+3])
+   if(lod<2&&(armoured||style===2)){
+    add('webbing',1,(x,y,z)=>[x*1.014,y,z*1.061])
     for(const j of [-1,0,1]){
      const pack=j===-1||armoured?'double':'pouch'
-     add(pack,1,(x,y,z)=>[x+85*j,y+196,z+(armoured?177:169)-j*j*8])
+     add(pack,1,(x,y,z)=>[x+85*j,y+196,z+(armoured?194:184)-j*j*8])
     }
    }
    for(let i=0;i<2;i++){
     const flip=i===0,j=i*2-1
     add(h.boot,7+i*3,null,flip)
     if(lod<2){
-     add('thigh',5+i*3,(x,y,z)=>[x-77,y,z],flip)
-     if(style!==0)add('pad',6+i*3,(x,y,z)=>[x*.92,y,z-2],flip)
+     add('thigh',5+i*3,(x,y,z)=>[x-84,y-8,z],flip)
+     if(style!==0)add('pad',6+i*3,(x,y,z)=>[x*.923,y-8,z*.94+6],flip)
     }
     if(lod===0){
-     // Align the upper pocket with the axis of each original sleeve.
-     const bound=bind[3+i],stop=bind[11+i]
-     const armAxis=new V().fromArray(stop).sub(new V().fromArray(bound)).normalize()
-     const q=new T.Quaternion().setFromUnitVectors(new V(0,-1,0),armAxis)
-     const tmp=new V()
-     add('arm',3+i,(x,y,z)=>{
-      tmp.set((x*.59+.29*y+86)*j,y-108,z*.91).applyQuaternion(q)
-      return [j*tmp.x,tmp.y,tmp.z]
-     },flip)
+     const stop=bind[11+i],q=new T.Quaternion(),tmp=new V()
      if(i&&style%2){
       const axis=new V().copy(gripBind[1]).add(new V(0,.96,0)).multiplyScalar(1000).sub(new V().fromArray(stop))
       const size=axis.length()
@@ -279,6 +258,8 @@ function echoFieldKit(G,bank){
   g.name=(loose?'Pack':'Uniform')+'-'+style+'-'+lod
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+  while(garmentUV.length<xyz.length*2/3)garmentUV.push(.75,.25)
+  g.setAttribute('uv',new T.Float32BufferAttribute(garmentUV,2))
   g.setAttribute('finish',new T.Uint8BufferAttribute(tags,1))
   if(!loose){
    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4))
@@ -295,6 +276,7 @@ function echoFieldKit(G,bank){
   h.boot=h.style>=3?'fieldboot':'boot'
   h.soles=samples[h.boot]
   h.under=a.skin.geometry
+  uniform.dress(a,h)
   const q=a.period
   q.tunic.visible=q.lid.visible=false
   a.skin.material=leather

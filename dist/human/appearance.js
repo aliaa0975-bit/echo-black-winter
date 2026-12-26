@@ -100,6 +100,11 @@ function echoAppearance(G,head){
      float lining=1.-smoothstep(.0009,.0045,abs((1.-vMapUv.y)-.2879));
      float lash=plane*(1.-smoothstep(10.,15.8,abs(ax-29.)))*lining;
      skinTone*=(1.-.63*temple-.39*crease)*(1.-.81*lash);
+     float scalp=1.-smoothstep(-12.,26.,b.z);
+     float hairline=mix(-62.,-44.,scuff)+.011*ax*ax+max(b.z+33.,0.)*.46;
+     float nape=smoothstep(hairline-3.,hairline+6.,b.y+grain*2.)*scalp;
+     float templeHair=temple*smoothstep(29.,42.,b.y+9.*grain);
+     skinTone=mix(skinTone,vec3(.023,.015,.013)+.014*pores,(.63+.27*grain)*max(nape,templeHair));
      float browAxis=48.+.14*min(ax-20.,18.)-.32*max(0.,ax-37.);
      float brow=plane*smoothstep(6.,16.,ax)*(1.-smoothstep(46.,55.,ax))*(1.-smoothstep(1.,5.4,abs(b.y-browAxis)));
      skinTone*=1.-brow*(.39+.53*pores);
@@ -128,7 +133,7 @@ function echoAppearance(G,head){
   cornea.setAttribute('position',new T.BufferAttribute(Float32Array.from(p,v=>v/32767),3))
   cornea.computeVertexNormals()
   for(const tint of [0x62472d,0x415259,0x514737,0x786448,0x4d3524]){
-   const m=new T.MeshPhysicalMaterial({roughness:.35,clearcoat:.28,clearcoatRoughness:.23})
+   const m=new T.MeshPhysicalMaterial({roughness:.517,clearcoat:.096,clearcoatRoughness:.4,specularIntensity:.41})
    m.customProgramCacheKey=()=>'cornea-66'
    m.onBeforeCompile=s=>{
     s.uniforms.tone={value:new T.Color(tint)}
@@ -143,11 +148,11 @@ function echoAppearance(G,head){
      vec3 iris=tone*(.83+.25*sin(radius*16.)+fibres);
      iris*=1.-.70*smoothstep(.369,.455,radius);
      iris=mix(vec3(.003,.002,.001),iris,smoothstep(.139,.185,radius));
-     vec3 sclera=mix(vec3( .232,.193,.146),vec3(.068,.039,.023),smoothstep(.52,1.,radius));
+     vec3 sclera=mix(vec3(.149,.127,.102),vec3(.068,.039,.023),smoothstep(.52,1.,radius));
      vec3 eye=mix(iris,sclera,smoothstep(.444,.471,radius));
      float sparkle=1.-smoothstep(.021,.081,distance(v,vec2(-.104,.158)));
      diffuseColor.rgb=eye*(1.-.25*smoothstep(.1,.45,v.y));
-     totalEmissiveRadiance+=eye*.047+vec3(.48,.46,.37)*sparkle;
+     totalEmissiveRadiance+=eye*.037+vec3(.261,.252,.239)*sparkle;
     `)
    }
    eyeMat.push(m)
