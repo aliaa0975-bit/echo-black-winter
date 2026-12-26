@@ -1,0 +1,74 @@
+{
+  "well-0": {
+    "frames": 1048,
+    "invalid": 0,
+    "unsupported": 798,
+    "pairs": 1229,
+    "moving": 191,
+    "maxAnkle": 129.079342548364,
+    "maxVertex": 129.079342548364,
+    "minClearance": 1.1999999999993876,
+    "maxClearance": 40.891336073949674,
+    "events": [
+      {
+        "t": 19.8667,
+        "j": 0,
+        "ankle": 61.439240117705246,
+        "delta": 61.43924011770861,
+        "minimum": 16.17766524073249,
+        "speed": 3.2793668159565534,
+        "mode": "cover",
+        "clip": "jog"
+      },
+      {
+        "t": 19.9,
+        "j": 0,
+        "ankle": 129.079342548364,
+        "delta": 129.079342548364,
+        "minimum": 40.891336073949674,
+        "speed": 3.279366815956465,
+        "mode": "cover",
+        "clip": "jog"
+      }
+    ],
+    "poses": {
+      "patrol": 4,
+      "notice": 52,
+      "recognize": 99,
+      "cover": 183,
+      "duck": 111,
+      "peek": 184,
+      "hold": 34,
+      "hunker": 34,
+      "recover": 16,
+      "overwatch": 116,
+      "search": 165,
+      "sweep": 50
+    }
+  },
+  "well-1": {
+    "frames": 1048,
+    "invalid": 0,
+    "unsupported": 982,
+    "pairs": 1040,
+    "moving": 114,
+    "maxAnkle": 2.2781733181718378e-10,
+    "maxVertex": 2.3913336752006575,
+    "minClearance": 1.1999999999995814,
+    "maxClearance": 1.2000000000005149,
+    "events": [],
+    "poses": {
+      "warm": 58,
+      "listen": 31,
+      "search": 10,
+      "recognize": 44,
+      "hold": 95,
+      "cover": 389,
+      "duck": 179,
+      "peek": 136,
+      "lean": 21,
+      "reload": 58,
+      "recover": 27
+    }
+  }
+}

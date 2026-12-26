@@ -89,6 +89,7 @@
    hp=100;simulate(dt);liveFrames++
    for(const b of bots){
     const p=b.position,id=b.guardId,h=b.human
+    if(window.verifySoles)window.verifySoles(b,delta())
     add(states,id,b.activityName)
     add(clips,id,h?.clip)
     add(surfaces,id,W.surface(p))

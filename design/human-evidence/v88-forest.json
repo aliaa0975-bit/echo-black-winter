@@ -1,0 +1,1829 @@
+{
+  "encounter": [
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 1,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": {
+        "id": "well-0",
+        "seed": 0.20193769712932408,
+        "identity": 2,
+        "profile": {
+          "confidence": 0.7109772248612718,
+          "attention": 0.8761370640434325,
+          "practice": 0.31227107933722437,
+          "doubt": 0.25481230431511065,
+          "recall": 12.019191772472114,
+          "hearing": 1.109388801101595
+        },
+        "fail": [],
+        "clearCount": 182,
+        "blockedCount": 1,
+        "blockedSeen": false,
+        "delivery": 0.37641016975236496,
+        "heard": "step",
+        "noiseReply": "sound",
+        "recognitionSeconds": 1.3333333333333295,
+        "early": false,
+        "blindStates": [
+          "hold",
+          "search",
+          "listen",
+          "patrol"
+        ],
+        "hiddenTarget": [
+          -22.558932188134523,
+          1.6204491952823035,
+          673.1010678118655
+        ],
+        "lastKnown": [
+          -29.63,
+          1.62,
+          670.03
+        ],
+        "quiet": 0,
+        "shots": 33,
+        "bad": [],
+        "states": {
+          "well-0": [
+            "patrol",
+            "notice",
+            "recognize",
+            "cover",
+            "duck",
+            "peek",
+            "hold",
+            "hunker",
+            "reload",
+            "recover",
+            "overwatch",
+            "flank",
+            "listen",
+            "search"
+          ],
+          "well-1": [
+            "warm",
+            "listen",
+            "search",
+            "recognize",
+            "hold",
+            "cover",
+            "duck",
+            "peek",
+            "lean",
+            "recover",
+            "reload"
+          ]
+        },
+        "clips": {
+          "well-0": [
+            "launch",
+            "turn",
+            "slow",
+            "shift",
+            "jog",
+            "stride",
+            "hike",
+            "bank",
+            "kneel",
+            "rise",
+            "scan",
+            "under",
+            "stumble",
+            "recover",
+            "favour",
+            "stop"
+          ],
+          "well-1": [
+            "scan",
+            "turn",
+            "launch",
+            "bank",
+            "jog",
+            "stride",
+            "stop",
+            "brake",
+            "kneel",
+            "rise",
+            "heavy",
+            "walk",
+            "shift",
+            "under",
+            "shuffle"
+          ]
+        },
+        "episodes": [
+          {
+            "id": "well-0",
+            "t": 2.0333,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333333997
+          },
+          {
+            "id": "well-1",
+            "t": 2.1,
+            "kind": "sound",
+            "clip": "scan",
+            "lag": 0.13333333333333997
+          },
+          {
+            "id": "well-1",
+            "t": 3.1333,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.16666666666667496
+          },
+          {
+            "id": "well-0",
+            "t": 6.4667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.16666666666667496
+          },
+          {
+            "id": "well-1",
+            "t": 10.0333,
+            "kind": "sight",
+            "clip": "brake",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-0",
+            "t": 10.1667,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-0",
+            "t": 12.5667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-0",
+            "t": 16.3667,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.19999999999998863
+          },
+          {
+            "id": "well-1",
+            "t": 19.4333,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.19999999999998863
+          },
+          {
+            "id": "well-0",
+            "t": 20.1,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.19999999999998863
+          },
+          {
+            "id": "well-0",
+            "t": 22.7333,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 24.8,
+            "kind": "blast",
+            "clip": "under",
+            "lag": 0.16238095238094274
+          },
+          {
+            "id": "well-0",
+            "t": 27,
+            "kind": "hit",
+            "clip": "stumble",
+            "lag": 0.09999999999999432
+          },
+          {
+            "id": "well-1",
+            "t": 27.6,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.23333333333332007
+          },
+          {
+            "id": "well-0",
+            "t": 28.7,
+            "kind": "sound",
+            "clip": "shift",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-1",
+            "t": 30.2667,
+            "kind": "sight",
+            "clip": "under",
+            "lag": 0.23333333333332007
+          },
+          {
+            "id": "well-0",
+            "t": 30.7333,
+            "kind": "sight",
+            "clip": "under",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 35.3667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-1",
+            "t": 38.8333,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-0",
+            "t": 41.5,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-1",
+            "t": 41.8,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 44.4667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          }
+        ],
+        "near": 2.708523583061458,
+        "minPlayer": 7.334951620525451,
+        "speedMax": 2.8521556627631104,
+        "maxHeadSpeed": 4.622765925824908,
+        "liveFrames": 1348,
+        "simulatedSeconds": 44.9333,
+        "obstructed": 0,
+        "surfaces": {
+          "well-0": [
+            "mud"
+          ],
+          "well-1": [
+            "mud"
+          ]
+        },
+        "world": {
+          "camps": [
+            [
+              "axle",
+              -142,
+              768,
+              2
+            ],
+            [
+              "quarry",
+              -348,
+              812,
+              3
+            ],
+            [
+              "chain",
+              -524,
+              700,
+              3
+            ],
+            [
+              "ledger",
+              -603,
+              541,
+              2
+            ],
+            [
+              "lamp",
+              -441,
+              477,
+              2
+            ],
+            [
+              "mine",
+              -577,
+              333,
+              4
+            ],
+            [
+              "operator",
+              -353,
+              263,
+              2
+            ],
+            [
+              "coal",
+              -244,
+              410,
+              3
+            ],
+            [
+              "aerial",
+              -432,
+              156,
+              4
+            ],
+            [
+              "well",
+              -31,
+              666,
+              2
+            ],
+            [
+              "house",
+              138,
+              575,
+              3
+            ],
+            [
+              "bread",
+              -92,
+              479,
+              4
+            ],
+            [
+              "school",
+              -145,
+              318,
+              2
+            ],
+            [
+              "case",
+              84,
+              262,
+              3
+            ],
+            [
+              "clinic",
+              178,
+              448,
+              2
+            ],
+            [
+              "tower",
+              -1,
+              379,
+              3
+            ],
+            [
+              "driver",
+              -171,
+              557,
+              3
+            ],
+            [
+              "triage",
+              142,
+              197,
+              4
+            ],
+            [
+              "villageBell",
+              -83,
+              182,
+              3
+            ],
+            [
+              "timber",
+              187,
+              779,
+              2
+            ],
+            [
+              "dam",
+              406,
+              813,
+              3
+            ],
+            [
+              "motor",
+              567,
+              687,
+              3
+            ],
+            [
+              "yard",
+              419,
+              577,
+              3
+            ],
+            [
+              "switch",
+              636,
+              467,
+              3
+            ],
+            [
+              "saw",
+              452,
+              351,
+              4
+            ],
+            [
+              "scout",
+              313,
+              507,
+              2
+            ],
+            [
+              "ridge",
+              586,
+              220,
+              3
+            ],
+            [
+              "lens",
+              365,
+              167,
+              3
+            ],
+            [
+              "base",
+              105,
+              113,
+              3
+            ],
+            [
+              "road",
+              10,
+              138,
+              4
+            ],
+            [
+              "alarm",
+              -4,
+              97,
+              2
+            ],
+            [
+              "counter",
+              10,
+              75,
+              3
+            ]
+          ],
+          "stairs": [
+            {
+              "type": "stairs",
+              "x": -72,
+              "z": 662,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            },
+            {
+              "type": "stairs",
+              "x": -95,
+              "z": 723,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            },
+            {
+              "type": "stairs",
+              "x": -22,
+              "z": 636,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            }
+          ],
+          "doors": [
+            {
+              "type": "door",
+              "x": -72,
+              "y": 1.218,
+              "z": 667.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": false
+            },
+            {
+              "type": "door",
+              "x": -94,
+              "y": 1.218,
+              "z": 685.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": true
+            },
+            {
+              "type": "door",
+              "x": -15,
+              "y": 1.218,
+              "z": 695.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": true
+            },
+            {
+              "type": "door",
+              "x": -22,
+              "y": 1.218,
+              "z": 641.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 2,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": {
+        "id": "well-1",
+        "seed": 0.9575646554585546,
+        "identity": 7,
+        "profile": {
+          "confidence": 0.7469451907859184,
+          "attention": 1.0522000147216022,
+          "practice": 0.5610649524023756,
+          "doubt": 0.09870484595426825,
+          "recall": 13.268021918712183,
+          "hearing": 0.966655589453876
+        },
+        "fail": [],
+        "clearCount": 179,
+        "blockedCount": 2,
+        "blockedSeen": false,
+        "delivery": 0.34172815765648235,
+        "heard": "step",
+        "noiseReply": "sound",
+        "recognitionSeconds": 0.9499999999999966,
+        "early": false,
+        "blindStates": [
+          "hold",
+          "search",
+          "listen",
+          "warm"
+        ],
+        "hiddenTarget": [
+          -27.687798811618926,
+          1.6208371795014291,
+          677.6765543901355
+        ],
+        "lastKnown": [
+          -32.28,
+          1.62,
+          670.59
+        ],
+        "quiet": 0,
+        "shots": 27,
+        "bad": [],
+        "states": {
+          "well-0": [
+            "patrol",
+            "notice",
+            "recognize",
+            "cover",
+            "duck",
+            "peek",
+            "hold",
+            "hunker",
+            "reload",
+            "withdraw"
+          ],
+          "well-1": [
+            "warm",
+            "listen",
+            "search",
+            "recognize",
+            "hold",
+            "hunker",
+            "cover",
+            "duck",
+            "peek",
+            "lean",
+            "recover"
+          ]
+        },
+        "clips": {
+          "well-0": [
+            "shift",
+            "launch",
+            "turn",
+            "slow",
+            "jog",
+            "stride",
+            "hike",
+            "bank",
+            "kneel",
+            "rise",
+            "scan"
+          ],
+          "well-1": [
+            "scan",
+            "turn",
+            "kneel",
+            "rise",
+            "heavy",
+            "walk",
+            "bank",
+            "jog",
+            "stride",
+            "brake",
+            "shift",
+            "duck",
+            "run",
+            "stumble",
+            "recover",
+            "stop",
+            "favour",
+            "launch"
+          ]
+        },
+        "episodes": [
+          {
+            "id": "well-0",
+            "t": 2.0167,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-1",
+            "t": 2.0167,
+            "kind": "sound",
+            "clip": "scan",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-1",
+            "t": 2.9833,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 6.3667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 10.05,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.11666666666666003
+          },
+          {
+            "id": "well-0",
+            "t": 12.6167,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.11666666666666003
+          },
+          {
+            "id": "well-1",
+            "t": 13.5333,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1833333333333229
+          },
+          {
+            "id": "well-0",
+            "t": 16.4167,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.1833333333333229
+          },
+          {
+            "id": "well-1",
+            "t": 19.4,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.1833333333333229
+          },
+          {
+            "id": "well-0",
+            "t": 20.15,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1833333333333229
+          },
+          {
+            "id": "well-1",
+            "t": 21.4333,
+            "kind": "blast",
+            "clip": "duck",
+            "lag": 0.17904761904760846
+          },
+          {
+            "id": "well-1",
+            "t": 23.6333,
+            "kind": "hit",
+            "clip": "stumble",
+            "lag": 0.09999999999999432
+          },
+          {
+            "id": "well-0",
+            "t": 24.7833,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.14999999999999147
+          },
+          {
+            "id": "well-0",
+            "t": 27.6833,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-1",
+            "t": 30.7167,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-0",
+            "t": 30.95,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.13333333333332575
+          },
+          {
+            "id": "well-0",
+            "t": 34.3667,
+            "kind": "sight",
+            "clip": "scan",
+            "lag": 0.1666666666666572
+          },
+          {
+            "id": "well-1",
+            "t": 36.6,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.1833333333333229
+          },
+          {
+            "id": "well-0",
+            "t": 37.05,
+            "kind": "sight",
+            "clip": "shift",
+            "lag": 0.1666666666666572
+          }
+        ],
+        "near": 2.708523583061458,
+        "minPlayer": 8.198778384523855,
+        "speedMax": 3.015508107175821,
+        "maxHeadSpeed": 7.476549993193591,
+        "liveFrames": 2336,
+        "simulatedSeconds": 38.9333,
+        "obstructed": 0,
+        "surfaces": {
+          "well-0": [
+            "mud"
+          ],
+          "well-1": [
+            "mud"
+          ]
+        },
+        "world": {
+          "camps": [
+            [
+              "axle",
+              -142,
+              768,
+              2
+            ],
+            [
+              "quarry",
+              -348,
+              812,
+              3
+            ],
+            [
+              "chain",
+              -524,
+              700,
+              3
+            ],
+            [
+              "ledger",
+              -603,
+              541,
+              2
+            ],
+            [
+              "lamp",
+              -441,
+              477,
+              2
+            ],
+            [
+              "mine",
+              -577,
+              333,
+              4
+            ],
+            [
+              "operator",
+              -353,
+              263,
+              2
+            ],
+            [
+              "coal",
+              -244,
+              410,
+              3
+            ],
+            [
+              "aerial",
+              -432,
+              156,
+              4
+            ],
+            [
+              "well",
+              -31,
+              666,
+              2
+            ],
+            [
+              "house",
+              138,
+              575,
+              3
+            ],
+            [
+              "bread",
+              -92,
+              479,
+              4
+            ],
+            [
+              "school",
+              -145,
+              318,
+              2
+            ],
+            [
+              "case",
+              84,
+              262,
+              3
+            ],
+            [
+              "clinic",
+              178,
+              448,
+              2
+            ],
+            [
+              "tower",
+              -1,
+              379,
+              3
+            ],
+            [
+              "driver",
+              -171,
+              557,
+              3
+            ],
+            [
+              "triage",
+              142,
+              197,
+              4
+            ],
+            [
+              "villageBell",
+              -83,
+              182,
+              3
+            ],
+            [
+              "timber",
+              187,
+              779,
+              2
+            ],
+            [
+              "dam",
+              406,
+              813,
+              3
+            ],
+            [
+              "motor",
+              567,
+              687,
+              3
+            ],
+            [
+              "yard",
+              419,
+              577,
+              3
+            ],
+            [
+              "switch",
+              636,
+              467,
+              3
+            ],
+            [
+              "saw",
+              452,
+              351,
+              4
+            ],
+            [
+              "scout",
+              313,
+              507,
+              2
+            ],
+            [
+              "ridge",
+              586,
+              220,
+              3
+            ],
+            [
+              "lens",
+              365,
+              167,
+              3
+            ],
+            [
+              "base",
+              105,
+              113,
+              3
+            ],
+            [
+              "road",
+              10,
+              138,
+              4
+            ],
+            [
+              "alarm",
+              -4,
+              97,
+              2
+            ],
+            [
+              "counter",
+              10,
+              75,
+              3
+            ]
+          ],
+          "stairs": [
+            {
+              "type": "stairs",
+              "x": -72,
+              "z": 662,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            },
+            {
+              "type": "stairs",
+              "x": -95,
+              "z": 723,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            },
+            {
+              "type": "stairs",
+              "x": -22,
+              "z": 636,
+              "y": 0,
+              "w": 5,
+              "d": 5,
+              "left": 2.71,
+              "width": 1.97,
+              "top": -2.83,
+              "bottom": 2.94,
+              "count": 18,
+              "rise": 3.44
+            }
+          ],
+          "doors": [
+            {
+              "type": "door",
+              "x": -72,
+              "y": 1.218,
+              "z": 667.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": false
+            },
+            {
+              "type": "door",
+              "x": -94,
+              "y": 1.218,
+              "z": 685.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": true
+            },
+            {
+              "type": "door",
+              "x": -15,
+              "y": 1.218,
+              "z": 695.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": true
+            },
+            {
+              "type": "door",
+              "x": -22,
+              "y": 1.218,
+              "z": 641.006,
+              "w": 2.077,
+              "h": 2.368,
+              "thick": 0.123,
+              "open": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "falls": [
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 1,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": [
+        {
+          "grade": null,
+          "kind": "leg",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.048062764012261,
+            "face": 66.21508743829385,
+            "pack": 361.0342122658264,
+            "clearance": 3.0480627640122604
+          },
+          "low": 1.7394497805401357,
+          "maxJump": 0.09245356142371923
+        },
+        {
+          "grade": null,
+          "kind": "arm",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "wheel",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.048062582333557,
+            "face": 57.66906325140003,
+            "pack": 45.49667325952361,
+            "clearance": 3.048062582333557
+          },
+          "low": 1.6498872836511516,
+          "maxJump": 0.07202716462948532
+        },
+        {
+          "grade": 0.13,
+          "kind": "abdomen",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0480627640099844,
+            "face": 73.81341588913001,
+            "pack": 349.90993309005523,
+            "clearance": 3.048062764012288
+          },
+          "low": 1.6223475401741203,
+          "maxJump": 0.09350744875435175
+        },
+        {
+          "grade": -0.16,
+          "kind": "chest",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "dropKnee",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.048062688442321,
+            "face": 113.6767648248987,
+            "pack": 223.78112785356174,
+            "clearance": 3.0480626884457074
+          },
+          "low": 2.999999925625008,
+          "maxJump": 0.04131192136749645
+        },
+        {
+          "grade": 0.24,
+          "kind": "blast",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "blast",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 58.35588958078935,
+            "face": 80.68349012326273,
+            "pack": 3.048062764012233,
+            "clearance": 3.048062764012233
+          },
+          "low": 6.706159451992954,
+          "maxJump": 0.0759905428495561
+        },
+        {
+          "grade": "stairs",
+          "kind": "shoulder",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "wheel",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 5.047602664121131,
+            "face": 103.66606551988642,
+            "pack": 3.0480627640122604,
+            "clearance": 3.0480627640122604
+          },
+          "low": 1.3241206472469171,
+          "maxJump": 0.16058527638988954
+        },
+        {
+          "grade": 0,
+          "kind": "leg",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0480627640122053,
+            "face": 66.14724388768475,
+            "pack": 361.0185705716415,
+            "clearance": 3.048062764012205
+          },
+          "low": 1.8176580283265842,
+          "maxJump": 0.09177323571832459
+        },
+        {
+          "grade": null,
+          "kind": "arm",
+          "dt": 0.03333333333333333,
+          "landed": true,
+          "style": "dropKnee",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0480627640122604,
+            "face": 102.46286637787195,
+            "pack": 234.91134044808456,
+            "clearance": 3.0480627640122604
+          },
+          "low": 3.7117361264868745,
+          "maxJump": 0.03837780012321959
+        }
+      ]
+    },
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 2,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": [
+        {
+          "grade": null,
+          "kind": "leg",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0234036917150546,
+            "face": 48.80785882479207,
+            "pack": 341.38514055529004,
+            "clearance": 3.023403691715054
+          },
+          "low": 1.4543721615029641,
+          "maxJump": 0.04933017743964444
+        },
+        {
+          "grade": null,
+          "kind": "arm",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "wheel",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0234036917151372,
+            "face": 76.04053420876058,
+            "pack": 41.4546764974818,
+            "clearance": 3.0234036917151377
+          },
+          "low": 1.346800543612574,
+          "maxJump": 0.0364538670356062
+        },
+        {
+          "grade": 0.13,
+          "kind": "abdomen",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.023403691715623,
+            "face": 49.381675822545986,
+            "pack": 309.8352664209629,
+            "clearance": 3.0234036917151927
+          },
+          "low": 1.435675646671601,
+          "maxJump": 0.04886251815029092
+        },
+        {
+          "grade": -0.16,
+          "kind": "chest",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "curl",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.02340369171053,
+            "face": 38.310438152077516,
+            "pack": 221.48853847255296,
+            "clearance": 3.0234036917151097
+          },
+          "low": 3.000000000000014,
+          "maxJump": 0.014595999732202856
+        },
+        {
+          "grade": 0.24,
+          "kind": "blast",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "blast",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 57.33786095111726,
+            "face": 85.04012394790864,
+            "pack": 3.0234036917150817,
+            "clearance": 3.0234036917150817
+          },
+          "low": 11.430328887952166,
+          "maxJump": 0.05395380604806083
+        },
+        {
+          "grade": "stairs",
+          "kind": "shoulder",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "wheel",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0234036917151097,
+            "face": 123.59149467799685,
+            "pack": 89.00563696671801,
+            "clearance": 3.0234036917151097
+          },
+          "low": 1.4267895372310266,
+          "maxJump": 0.12163640508858128
+        },
+        {
+          "grade": 0,
+          "kind": "leg",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "buckle",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.0234036917150546,
+            "face": 48.80964280085448,
+            "pack": 341.38126693005177,
+            "clearance": 3.023403691715054
+          },
+          "low": 1.4512806737583646,
+          "maxJump": 0.049598251572678526
+        },
+        {
+          "grade": null,
+          "kind": "arm",
+          "dt": 0.016666666666666666,
+          "landed": true,
+          "style": "fold",
+          "finite": true,
+          "unstable": 0,
+          "final": {
+            "body": 3.02340369171511,
+            "face": 46.817023662283994,
+            "pack": 336.1996263657121,
+            "clearance": 3.0234036917151097
+          },
+          "low": 3.00000000000004,
+          "maxJump": 0.03871256679043405
+        }
+      ]
+    }
+  ],
+  "indoor": [
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 1,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": {
+        "err": [],
+        "door": 1,
+        "grasp": 1.1728748305113513e-13,
+        "through": {
+          "ok": true,
+          "end": [
+            -71.72439048162401,
+            0,
+            665.62625608054
+          ],
+          "gap": 0.11135555828056207
+        },
+        "openAt": 2.266666666666667,
+        "up": {
+          "ok": true,
+          "end": [
+            -68.305,
+            3.44,
+            659.160515923294
+          ],
+          "gap": 0.11051592329408777
+        },
+        "down": {
+          "ok": true,
+          "end": [
+            -68.305,
+            0,
+            665.3128728893228
+          ],
+          "gap": 0.10712711067731107
+        },
+        "states": [
+          "approachDoor",
+          "openDoor",
+          "patrol",
+          "watch"
+        ],
+        "clips": [
+          "launch",
+          "hike",
+          "slow",
+          "step",
+          "shift",
+          "climb",
+          "shuffle",
+          "descend",
+          "stand"
+        ],
+        "bad": 0,
+        "least": 0.001189836220194307,
+        "peakSpeed": 2.3528259651718453,
+        "event": [
+          [
+            0.03,
+            "approachDoor",
+            -71.56,
+            669.61
+          ],
+          [
+            1.9,
+            "openDoor",
+            -71.43,
+            667.71
+          ],
+          [
+            2.77,
+            "patrol",
+            -71.43,
+            667.71
+          ],
+          [
+            4.9,
+            "watch",
+            -71.72,
+            665.63
+          ],
+          [
+            0.03,
+            "patrol",
+            -68.31,
+            665.41
+          ],
+          [
+            6.8,
+            "watch",
+            -68.31,
+            659.16
+          ],
+          [
+            7,
+            "patrol",
+            -68.31,
+            659.16
+          ],
+          [
+            13.87,
+            "watch",
+            -68.31,
+            665.31
+          ]
+        ],
+        "stairs": 18,
+        "id": "well-0",
+        "dt": 0.03333333333333333
+      }
+    },
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 1,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": {
+        "err": [],
+        "door": 1,
+        "grasp": 1.2813512915735284e-13,
+        "through": {
+          "ok": true,
+          "end": [
+            -71.72528055272322,
+            0,
+            665.6204160736668
+          ],
+          "gap": 0.10544846403872764
+        },
+        "openAt": 2.2833333333333288,
+        "up": {
+          "ok": true,
+          "end": [
+            -68.305,
+            3.44,
+            659.1561959888838
+          ],
+          "gap": 0.10619598888388282
+        },
+        "down": {
+          "ok": true,
+          "end": [
+            -68.305,
+            0,
+            665.311361128326
+          ],
+          "gap": 0.10863887167408848
+        },
+        "states": [
+          "approachDoor",
+          "openDoor",
+          "patrol",
+          "watch"
+        ],
+        "clips": [
+          "scan",
+          "launch",
+          "march",
+          "walk",
+          "heavy",
+          "step",
+          "stand",
+          "climb",
+          "shift",
+          "descend",
+          "shuffle"
+        ],
+        "bad": 0,
+        "least": 0.0011899217281925445,
+        "peakSpeed": 4.378591625542381,
+        "event": [
+          [
+            0.02,
+            "approachDoor",
+            -71.56,
+            669.61
+          ],
+          [
+            1.92,
+            "openDoor",
+            -71.43,
+            667.71
+          ],
+          [
+            2.78,
+            "patrol",
+            -71.43,
+            667.71
+          ],
+          [
+            5,
+            "watch",
+            -71.73,
+            665.62
+          ],
+          [
+            0.02,
+            "patrol",
+            -68.31,
+            665.41
+          ],
+          [
+            6.85,
+            "watch",
+            -68.31,
+            659.16
+          ],
+          [
+            7,
+            "patrol",
+            -68.31,
+            659.16
+          ],
+          [
+            13.92,
+            "watch",
+            -68.31,
+            665.31
+          ]
+        ],
+        "stairs": 18,
+        "id": "well-1",
+        "dt": 0.016666666666666666
+      }
+    }
+  ],
+  "offline": [
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 0,
+      "errors": [],
+      "gl": 0,
+      "touch": true,
+      "data": [
+        {
+          "marker": {
+            "version": "V88",
+            "mode": "mobile",
+            "files": 273,
+            "bytes": 56079353
+          },
+          "count": 274,
+          "full": 68500815,
+          "mobile": 56079353
+        },
+        {
+          "started": {
+            "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+            "width": 721,
+            "height": 339,
+            "quality": 0,
+            "assets": [
+              {
+                "name": "head.bin?v=88",
+                "ms": 458.1000000014901,
+                "bytes": 704436
+              },
+              {
+                "name": "motion.bin?v=88",
+                "ms": 467,
+                "bytes": 180340
+              },
+              {
+                "name": "gear.bin?v=88",
+                "ms": 486.20000000298023,
+                "bytes": 693464
+              },
+              {
+                "name": "body.bin?v=88",
+                "ms": 514,
+                "bytes": 136823
+              },
+              {
+                "name": "skin-specular.jpg?v=88",
+                "ms": 509.5,
+                "bytes": 682006
+              },
+              {
+                "name": "uniform.jpg?v=88",
+                "ms": 507.59999999403954,
+                "bytes": 529349
+              }
+            ],
+            "characters": 514.6999999955297,
+            "jsHeap": 134140262,
+            "gl": 0,
+            "gpuTimer": true,
+            "devices": {
+              "mobile": true,
+              "ram": 16,
+              "thin": false,
+              "pixelBudget": 2280000,
+              "maxEdge": 16384
+            }
+          },
+          "actors": [
+            [
+              "well-0",
+              2,
+              "shift"
+            ],
+            [
+              "well-1",
+              7,
+              "scan"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "quality": 1,
+      "errors": [],
+      "gl": 0,
+      "touch": false,
+      "data": [
+        {
+          "marker": {
+            "version": "V88",
+            "mode": "mobile",
+            "files": 273,
+            "bytes": 56079353
+          },
+          "count": 274,
+          "full": 68500815,
+          "mobile": 56079353
+        },
+        {
+          "marker": {
+            "version": "V88",
+            "mode": "full",
+            "files": 277,
+            "bytes": 68500815
+          },
+          "count": 278,
+          "full": 68500815,
+          "mobile": 56079353
+        },
+        {
+          "started": {
+            "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+            "width": 640,
+            "height": 360,
+            "quality": 1,
+            "assets": [
+              {
+                "name": "head.bin?v=88",
+                "ms": 321.79999999701977,
+                "bytes": 704436
+              },
+              {
+                "name": "motion.bin?v=88",
+                "ms": 321.5,
+                "bytes": 180340
+              },
+              {
+                "name": "gear.bin?v=88",
+                "ms": 335.3999999985099,
+                "bytes": 693464
+              },
+              {
+                "name": "body.bin?v=88",
+                "ms": 335.30000000447035,
+                "bytes": 136823
+              },
+              {
+                "name": "skin-specular.jpg?v=88",
+                "ms": 338.29999999701977,
+                "bytes": 682006
+              },
+              {
+                "name": "uniform.jpg?v=88",
+                "ms": 338.1000000014901,
+                "bytes": 529349
+              },
+              {
+                "name": "seams.jpg?v=88",
+                "ms": 337.80000000447035,
+                "bytes": 679699
+              }
+            ],
+            "characters": 339.6000000014901,
+            "jsHeap": 158627015,
+            "gl": 0,
+            "gpuTimer": true,
+            "devices": {
+              "mobile": false,
+              "ram": 16,
+              "thin": false,
+              "pixelBudget": 8294400,
+              "maxEdge": 16384
+            }
+          },
+          "actors": [
+            [
+              "well-0",
+              2,
+              "shift"
+            ],
+            [
+              "well-1",
+              7,
+              "scan"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

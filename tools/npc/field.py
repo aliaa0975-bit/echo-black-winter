@@ -18,6 +18,8 @@ def options():
     cli.add_argument('--height', type=int, default=448)
     cli.add_argument('--level', type=int, choices=range(5), default=1)
     cli.add_argument('--touch', action='store_true')
+    cli.add_argument('--engine',choices=('chromium','webkit','firefox'),default='chromium')
+    cli.add_argument('--x11',action='store_true',help='Firefox on an isolated virtual X server for software GLES')
     cli.add_argument('--android', action='store_true',help='Android Chrome layout in emulation. Requires --touch.')
     cli.add_argument('--mesa', action='store_true', help='Linux headless software GLES for repeatable measurements')
     cli.add_argument('--seed', type=int, default=590305)
@@ -92,6 +94,7 @@ class Scene:
         assert not self.errors,self.errors[:2]
         return d
     def heap(self):
+        if self.page.context.browser.browser_type.name!='chromium':return None
         client=self.page.context.new_cdp_session(self.page)
         try:
             client.send('HeapProfiler.collectGarbage')
@@ -117,15 +120,22 @@ def game(args,freeze=True,enter=True,extra='',before=None):
             env.update(EGL_PLATFORM='surfaceless',LIBGL_ALWAYS_SOFTWARE='1',LP_NUM_THREADS='3')
         else:
             flags+=['--enable-unsafe-swiftshader']
-        browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags,env=env)
+        if args.engine=='chromium':
+            browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags,env=env)
+        elif args.engine=='webkit':
+            browser=pw.webkit.launch(executable_path=pw.webkit.executable_path,env=env,timeout=120000)
+        else:
+            if args.x11:env.pop('EGL_PLATFORM',None)
+            browser=pw.firefox.launch(executable_path=pw.firefox.executable_path,headless=not args.x11,env=env,timeout=120000,firefox_user_prefs={
+                'webgl.disabled':False,'webgl.force-enabled':True,'gfx.webrender.software':True})
         android='Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/145.0.0.0 Mobile Safari/537.36'
         assert not args.android or args.touch
-        page=browser.new_page(viewport={'width':args.width,'height':args.height},has_touch=args.touch,is_mobile=args.touch,
+        page=browser.new_page(viewport={'width':args.width,'height':args.height},has_touch=args.touch,is_mobile=args.touch and args.engine!='firefox',
             user_agent=android if args.android else ('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18 Mobile/15E148 Safari/604.1' if args.touch else None))
         page.set_default_timeout(360000)
         page.add_init_script((INIT%(args.seed,'true' if freeze else 'false',args.level))+'\n'+extra)
         g=Scene(args,page)
-        info={'browser':browser.version,'touchEmulation':args.touch,'androidUA':args.android,'errors':g.errors,'frames':g.frames}
+        info={'engine':args.engine,'browser':browser.version,'touchEmulation':args.touch,'androidUA':args.android,'errors':g.errors,'frames':g.frames}
         try:
             if before:before(g)
             t=time.perf_counter()

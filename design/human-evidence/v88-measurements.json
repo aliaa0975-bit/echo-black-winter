@@ -303,6 +303,74 @@
           "clip": "bank"
         }
       ]
+    },
+    {
+      "quality": 1,
+      "buffer": [
+        844,
+        390
+      ],
+      "touch": true,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 3.9189,
+      "yawDelta": 0.1479,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": 0.0,
+      "parentSeparationVerified": true,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
+    },
+    {
+      "quality": 2,
+      "buffer": [
+        820,
+        461
+      ],
+      "touch": false,
+      "androidUA": false,
+      "browser": "156.0.8078.79",
+      "assets": 7,
+      "travelM": 4.0506,
+      "yawDelta": -0.783,
+      "rounds": [
+        60,
+        58,
+        60
+      ],
+      "aim": true,
+      "save": true,
+      "restoreErrorM": 0.0,
+      "parentSeparationVerified": true,
+      "actors": [
+        {
+          "id": "well-0",
+          "identity": 2,
+          "clip": "shift"
+        },
+        {
+          "id": "well-1",
+          "identity": 7,
+          "clip": "bank"
+        }
+      ]
     }
   ],
   "profiles": {

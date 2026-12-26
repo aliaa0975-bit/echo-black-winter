@@ -1,0 +1,31 @@
+"""Capture only forest frames from a normal start with fixed-clock stimuli.
+Observation placements never write a guard transform. The original camera is
+restored before each decision. --step 12 is a fast framing check at 24 fps.
+The output is a diagnostic sequence, not a hardware frame rate measurement.
+"""
+from field import game,options,HERE
+cli=options()
+cli.add_argument('--step',type=int,default=1)
+cli.add_argument('--frames',type=int,default=336)
+cli.add_argument('--shot',choices=['event','patrol','rifle','pair'],default='event')
+cli.add_argument('--skip',type=int,default=0)
+args=cli.parse_args()
+assert args.step>0
+with game(args) as g:
+    initial=g.eval((HERE/'reel.js').read_text(),args.shot)
+    report=dict(shot=args.shot,initial=initial,controlHz=72,playbackHz=24,step=args.step,frames=[])
+    print(initial,flush=True)
+    for j in range(args.frames+args.skip):
+        take=j>=args.skip and (j-args.skip)%args.step==0
+        row=g.eval('v=>window.fieldTake(...v)',[j,take])
+        assert row['run'] and row['actors'] and row['valid'],row
+        if not take:continue
+        frame=j-args.skip
+        tag='frame-%04d'%frame
+        p=g.shoot(tag,gun=row['gun'],format='jpeg',quality=.954)
+        row.update(img=tag+'.jpeg',visible=[a['id'] for a in p['actors'] if a['visible']])
+        report['frames'].append(row)
+        if frame%24==0:
+            print(j,row['visible'],[(v['id'],v['state'],v['clip'],v['xyz']) for v in row['actors']],flush=True)
+            g.save('tracking.json',report)
+    g.save('tracking.json',report)
