@@ -16,3 +16,10 @@ The requirement text in [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md) gover
 - The existing engine owns control input, camera, navigation, approved movement and weapon outcomes. The character layer receives observations and resolved displacement. Feet are contacts in world space. Clip motion may influence timing, balance, swing and pose and must never apply a second root translation.
 - Body control order is observation, intent, constrained travel, animation/contact proposal, balance, pose layers, ground and hand solves, then secondary movement and render detail. Airborne control and death bypass locomotion. Interactions and damage have precedence over optional idle and expression layers.
 - Browser renderer, installed engines, licensing, physical hardware and long human playtests are distinct evidence categories. Record gaps in [PROGRESS.md](PROGRESS.md). Each phase must link to code and checks. Keep the whole source specification intact.
+## مراحل التحقق بعد 000dd42
+
+1. مطابقة النسخة وحفظ نسخة محلية وفرع مستقل. المحافظة على محفوظات المتطلبات الأصلية ونسخة المالك العربية.
+2. قياس أسفل الحذاء قبل وبعد تصحيح موضع الكاحل النهائي على الجندي B في Unity والحارس well-0 في الويب. فحص التثبيت والانزلاق بصورة مستقلة عن الاختراق.
+3. ربط التعب والانتباه والذاكرة بالمواجهة والحركة. مراجعة الوجه والعتاد والتقاط الحركة والتصادم في الغابة، مع توثيق دليل لكل تعديل.
+4. اختبار الوقوف والالتفاف والحواجز والدرج والركض والقتال من عدة زوايا ومسافات. مراجعة زمن الإطار والذاكرة على Windows ثم الهاتف. إيقاف التعميم عند ظهور تراجع.
+5. توفير رابط مراجعة معزول. يبقى النشر العام وتعميم الجنود مشروطين بالاختبارات، وتبقى الحلقات خارج النطاق حتى موافقة المالك.
