@@ -1,0 +1,157 @@
+{
+  "chin-cleft-incr": {
+    "file": "mpfb/chin-cleft-incr.target.gz",
+    "sha256": "223f3f1f56ec2b441f3aa637f0d088bdb3570fe13c1778cdfc514868a15b555a",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/chin/chin-cleft-incr.target.gz"
+  },
+  "chin-height-incr": {
+    "file": "mpfb/chin-height-incr.target.gz",
+    "sha256": "4f05b61b39266801b0a333c208d274ff109250fe9e4512c486a455806878e15c",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/chin/chin-height-incr.target.gz"
+  },
+  "chin-jaw-drop-incr": {
+    "file": "mpfb/chin-jaw-drop-incr.target.gz",
+    "sha256": "b750b941a75badd7281db378356438dd8647ef043e3470f9e34bbf873e711e71",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/chin/chin-jaw-drop-incr.target.gz"
+  },
+  "chin-prominent-incr": {
+    "file": "mpfb/chin-prominent-incr.target.gz",
+    "sha256": "e0d5ec5e213b88719def0f43ddaa7107796fc02f7447e2b2f140d9fe513a6ac8",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/chin/chin-prominent-incr.target.gz"
+  },
+  "chin-width-incr": {
+    "file": "mpfb/chin-width-incr.target.gz",
+    "sha256": "68764b6ec7c923597beaaf643f71c41f00c93639d9bb522c169c279db2ad299e",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/chin/chin-width-incr.target.gz"
+  },
+  "eyebrows-angle-down": {
+    "file": "mpfb/eyebrows-angle-down.target.gz",
+    "sha256": "2c45c5f65406f0e987c586b03d5c07953d375fa19b38ffc7775edc160a7596df",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/eyebrows/eyebrows-angle-down.target.gz"
+  },
+  "eyebrows-trans-down": {
+    "file": "mpfb/eyebrows-trans-down.target.gz",
+    "sha256": "9f5bbb848e40d3a320492dd08ef8d1a926b50c7fd1ca279cf8f573e0f0cdd589",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/eyebrows/eyebrows-trans-down.target.gz"
+  },
+  "eyebrows-trans-up": {
+    "file": "mpfb/eyebrows-trans-up.target.gz",
+    "sha256": "fdaf3fb2ee5d1790202ede605d097e7666567237f1ab62a90729f72df0c16c52",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/eyebrows/eyebrows-trans-up.target.gz"
+  },
+  "head-age-incr": {
+    "file": "mpfb/head-age-incr.target.gz",
+    "sha256": "ea5b7b9404daa1f6b8ea14a11a0e8ae6a082e98d0d65f63cc2150057a168e396",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/head/head-age-incr.target.gz"
+  },
+  "head-fat-incr": {
+    "file": "mpfb/head-fat-incr.target.gz",
+    "sha256": "28494dfd84ee8677000ef0a8d8e3b38dff0674d16c54103997b7bbe0de943a1a",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/head/head-fat-incr.target.gz"
+  },
+  "head-invertedtriangular": {
+    "file": "mpfb/head-invertedtriangular.target.gz",
+    "sha256": "70ba80d2c8da216be56c6edaaa8386d5390aa92094859bf83096fb3acb33f12a",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/head/head-invertedtriangular.target.gz"
+  },
+  "head-rectangular": {
+    "file": "mpfb/head-rectangular.target.gz",
+    "sha256": "a4ff15dbcda4164e823c7a6f00c234cc62cb136b1c568198c7980bf9f2d358f2",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/head/head-rectangular.target.gz"
+  },
+  "head-square": {
+    "file": "mpfb/head-square.target.gz",
+    "sha256": "94b484ae145970e5368706d4f42711f50e18fcbf7d9f1ee800572c3fa69f855a",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/head/head-square.target.gz"
+  },
+  "hm08": {
+    "file": "mih",
+    "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj"
+  },
+  "l-cheek-bones-incr": {
+    "file": "mpfb/l-cheek-bones-incr.target.gz",
+    "sha256": "ea5aa60abcc2926e61cdabf5d40701c2b23b3f8027f949cea0b80bcbc55df301",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/cheek/l-cheek-bones-incr.target.gz"
+  },
+  "l-cheek-volume-incr": {
+    "file": "mpfb/l-cheek-volume-incr.target.gz",
+    "sha256": "75bf330b96d0036c46f779ed003782c7380c77dd06c14fd80f1fa20a5093fee1",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/cheek/l-cheek-volume-incr.target.gz"
+  },
+  "l-eye-bag-incr": {
+    "file": "mpfb/l-eye-bag-incr.target.gz",
+    "sha256": "45bd5a9415b7da13e42fb1b8f33e8023d2948cdfa27e40cf393496e827d754b4",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/eyes/l-eye-bag-incr.target.gz"
+  },
+  "mouth-angles-down": {
+    "file": "mpfb/mouth-angles-down.target.gz",
+    "sha256": "5c760f5bd32c6f7a0c3298840dcad2bc4a20eaf5dd167a7a548553d5c0e1f5d5",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/mouth/mouth-angles-down.target.gz"
+  },
+  "mouth-lowerlip-height-incr": {
+    "file": "mpfb/mouth-lowerlip-height-incr.target.gz",
+    "sha256": "13f667854a83f0c3a4481ec266bbe4d5f1dba6a403c884c1b6b44606cb41f513",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/mouth/mouth-lowerlip-height-incr.target.gz"
+  },
+  "mouth-scale-horiz-incr": {
+    "file": "mpfb/mouth-scale-horiz-incr.target.gz",
+    "sha256": "3bd6ff8195f77f0bcb586f3efec0eea1ae615eecba516e4d121025e40ed0ead2",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/mouth/mouth-scale-horiz-incr.target.gz"
+  },
+  "nose-curve-convex": {
+    "file": "mpfb/nose-curve-convex.target.gz",
+    "sha256": "7c9232bd988ab0ed6373e994ac566623d3affac65c645aee78487a1e47a3253e",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-curve-convex.target.gz"
+  },
+  "nose-flaring-incr": {
+    "file": "mpfb/nose-flaring-incr.target.gz",
+    "sha256": "36413e04c15c2672d1b158621381c793c6fc2228ea4626cec70afbbf746528a2",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-flaring-incr.target.gz"
+  },
+  "nose-hump-incr": {
+    "file": "mpfb/nose-hump-incr.target.gz",
+    "sha256": "ca6649d78752cca02fdb37f10804e021713b4fbfe2f85136e12b5787cc654aa6",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-hump-incr.target.gz"
+  },
+  "nose-point-down": {
+    "file": "mpfb/nose-point-down.target.gz",
+    "sha256": "58498fbb0b77572e90bf4fd50ca30f4cb6c402a5720b0161b26a8497f897ded6",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-point-down.target.gz"
+  },
+  "nose-scale-depth-incr": {
+    "file": "mpfb/nose-scale-depth-incr.target.gz",
+    "sha256": "49f63b72f04f637ed38061acce579c0948d29175d949bf21e6bfed354c0a10bf",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-scale-depth-incr.target.gz"
+  },
+  "nose-scale-horiz-incr": {
+    "file": "mpfb/nose-scale-horiz-incr.target.gz",
+    "sha256": "ba550cc15c894a4412bb368acc92bd6ad94bbb63d0135c561fe30230ef6344bd",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/nose/nose-scale-horiz-incr.target.gz"
+  },
+  "r-cheek-bones-incr": {
+    "file": "mpfb/r-cheek-bones-incr.target.gz",
+    "sha256": "c608528b9e5e1c670179cfb502dab3d9478a77bb942f7c8186cd072a7369e9b9",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/cheek/r-cheek-bones-incr.target.gz"
+  },
+  "r-cheek-volume-incr": {
+    "file": "mpfb/r-cheek-volume-incr.target.gz",
+    "sha256": "4df3e61e843c2d3381ef534e90d347b6b8ea763428d69eba8ef2ed5ab0affb8c",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/cheek/r-cheek-volume-incr.target.gz"
+  },
+  "r-eye-bag-incr": {
+    "file": "mpfb/r-eye-bag-incr.target.gz",
+    "sha256": "552483d9b4cd846d5bc864e6866d8bc9db79fdf44233cb30be2d084e5d4373d0",
+    "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/master/src/mpfb/data/targets/eyes/r-eye-bag-incr.target.gz"
+  },
+  "scan": {
+    "file": "lee_glb",
+    "sha256": "402b8a8ac9f03232e6d64b5962929703a069daf99d3c49ac8eb0e48bedc9c576",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/LeePerrySmith/LeePerrySmith.glb"
+  },
+  "spec": {
+    "file": "leeSpec2",
+    "sha256": "cbb96b60e355b804d9b6c7338372d13ec8cc7adf664f50a00a3d32c66afd293a",
+    "url": "https://threejs.org/examples/models/gltf/LeePerrySmith/Map-SPEC.jpg"
+  }
+}

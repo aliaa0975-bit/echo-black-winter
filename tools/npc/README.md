@@ -1,0 +1,27 @@
+# ECHO · Offline character pipeline
+
+Run from the project root with a local Python 3.12 environment. No asset tool is needed to play. The static game reads retargeted binary banks from its own origin. Original stock assets stay outside the repository.
+
+```sh
+python3 -m venv /tmp/echo-conversion
+. /tmp/echo-conversion/bin/activate
+python3 -m pip install -r tools/npc/requirements.txt
+python3 tools/npc/bake-motion.py /tmp/echo-takes --fetch --dest /tmp/echo-movement.bin
+python3 tools/npc/bake-head.py /tmp/echo-portrait --fetch --dest /tmp/echo-art
+cmp dist/human/motion.bin /tmp/echo-movement.bin
+cmp dist/human/head.bin /tmp/echo-art/head.bin
+```
+
+Remove `--fetch` when using a populated cache. Manifests identify every original by SHA-256. On unavailable public mirrors supply the same source under the relative path in the manifest. Unrecognized files stop the build. No dependency is shipped to a player. Consult [licences](../../THIRD_PARTY_LICENSES.md) and preserve the in-game notices.
+
+## Motion
+
+The input consists of the digital performances identified by `cmu-sources.json` in the Hahne MotionBuilder BVH conversion. Each file is named `SUBJECT_TAKE.bvh` under the supplied directory. Forward kinematics follows each joint's own channel order. The conversion removes the extra T pose, rescales captured leg length to 365 + 407.12 mm, and derives joint trajectories relative to the hips and a smoothed heading. The neutral pose is the game's own bind, with local +Y up, +Z forward and +X towards the anatomical left.
+
+For cycles, the three cut indices mark the middle of right support, left support and the next right support. Each half maps to 24 uniformly resampled phase points and a narrow blend matches the seam. For actions, the movement remains on the original clock. Moving actors carry separate displacement samples, original duration, rate and travel distances. The bank stores signed little-endian values in radians, metres and seconds where applicable. Each sample has the 40 fields stored in the header. Clip offsets are indices into the Int16 array, not file bytes. `capture.py DIRECTORY` prints velocities and measured contact intervals for review. Do not ship the source BVHs.
+
+## Portrait
+
+MakeHuman HM08 landmark and eye meshes register the facial movement targets to the licensed head scan. The 28 MPFB target files are real spatial displacements. The build transfers them by distance-weighted neighbourhood, keeps the orbital rims aligned, welds splits at UV seams and computes 112 hemisphere occlusion rays per point. Baked maps include a 256² single-channel AO texture, additional vertex visibility, two reference skin maps already in the game, and an unedited specular map interpreted as roughness by the character shader. In-game expressions are additive. The shared vertex sets are quantized, with higher detail reserved for closer encounters.
+
+Both banks begin with a four-byte little-endian JSON size, UTF-8 schema padded to four bytes, and the payload. Head offsets are in bytes. The three head levels use indexed triangles, Int16 positions in hundredths of a millimetre, normalized UInt16 UVs, byte visibility and signed tenth-millimetre identity and facial deltas. Shape target order is part of the header. The normal, material, shadow and rig setup uses the existing Three.js r160 scene.

@@ -27,3 +27,9 @@
 | 27 | IN_PROGRESS | No change of workstream. Owner's playtest remains required. |
 
 Resume with the original forest patrol on the isolated branch. Cross-check [the complete master](PROJECT_REQUIREMENTS.md) and [gates](IMPLEMENTATION_PLAN.md) at each checkpoint.
+
+## Checkpoint 2 — reproducible capture and character import
+
+Verified source digests on 34 takes from 44 screened CMU performances. Built 37 cuts, 180,340 bytes. Two separate conversions match byte for byte. The motion sampler and connections to live decision states remain pending here. This records import, not gameplay acceptance.
+
+Converted MakeHuman HM08 and all 28 selected MPFB deformations against the licensed 3D head. Repeated bakes of the 15,961, 2,900 and 760 triangle levels with 112-ray ambient visibility matched byte for byte on the conversion host. No original commercial asset dump. Keep source caches outside the project. See [recipes](tools/npc/README.md).
