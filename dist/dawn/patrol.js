@@ -91,6 +91,10 @@ function dawnPatrol(G){
  G.path=(a,x,z)=>{
   let u=a.position,dx=x-u.x,dz=z-u.z,d=Math.hypot(dx,dz)
   if(d<.31)return [x,z]
+  if(a.human){
+   const tread=G.human.surroundings.stairs(a,x,z)
+   if(tread){a.hop=null;return tread}
+  }
   const floor=(x,z)=>G.floor({x,z,y:u.y})
   const pass=(x,z)=>{
    const near=Math.hypot(x-u.x,z-u.z)<2.1
@@ -212,7 +216,8 @@ function dawnPatrol(G){
  }
  function alert(a,wait){
   if(!a.alert){
-   a.alert=true;a.seen=a.announced=false;a.reactAt=clock+wait
+   a.alert=true;a.seen=a.announced=false
+   a.reactAt=a.human?Math.max(a.reactAt||0,clock+wait+G.human.presence.delay(a)):clock+wait
    a.actionAt=clock;a.wait=Math.min(.44,Math.max(.24,a.wait-.32))
    a.salvo=0;a.patrolPoint=null;a.hop=null
    a.searchIndex=0;a.nextSearch=0
@@ -226,17 +231,24 @@ function dawnPatrol(G){
   if(kind==='step'&&(clock<a.listenAt||clock-a.lastSight<2.1||a.inbox&&a.inbox.kind!=='step'))return
   if(a.inbox&&a.inbox.kind==='report'&&kind!=='report')return
   if(kind==='report'&&clock-a.lastSight<1.45)return
-  const blocked=kind!=='report'&&screened(eye.copy(u).setY(u.y+1.38),from)
+  if(a.human&&kind!=='report')radius*=G.human.presence.hearing(a)
+  const blocked=kind!=='report'&&(screened(eye.copy(u).setY(u.y+1.38),from)||
+    a.human&&!Tactics.terrainClear(eye,from,W.terrain.height))
   const report=Tactics.hear(u,{...from,at:clock,kind,radius:kind==='report'?74:radius},blocked,
     Math.floor(clock*1.5)+a.watch*1.7+a.home*.083)
   if(!report)return
   if(kind==='report')report.at+=.32+.09*a.voice
-  if(a.inbox&&a.inbox.at<report.at)report.at=a.inbox.at
+  if(a.human){
+   report.at+=G.human.presence.delay(a)
+   // Keep the oldest audible cue from being postponed or replaced by a
+   // later source at its earlier arrival time.
+   if(a.inbox&&a.inbox.at<=report.at&&a.inbox.kind===kind)return
+  }else if(a.inbox&&a.inbox.at<report.at)report.at=a.inbox.at
   a.inbox=report
   a.listenAt=clock+.7
  }
- function noise(where,kind,reach){
-  for(let a of bots)inform(a,where,kind,reach)
+ function noise(where,kind,reach,actor=null){
+  for(let a of bots)if(actor!==a)inform(a,where,kind,reach)
  }
  G.noise=noise
  G.fired=()=>{G.controls?.buzz('shot');noise(p,'shot',quietShot?(sidearm?7:10):sidearm?41:55)}
@@ -260,6 +272,7 @@ function dawnPatrol(G){
     a.memory.set(a.position.x+4.5*Math.sin(theta),a.position.y+1.48,a.position.z+4.5*Math.cos(theta))
    }
    a.lastReport=clock;a.heardKind=source?'impact':'pass';a.nextSearch=0
+   if(a.human)G.human.presence.observe(a,a.heardKind,a.memory)
   }
   alert(a,.3+.08*a.voice);a.lastThreat=clock
   if(force){a.startle=clock;a.morale=Math.max(.16,a.morale-.11);a.stanceAt=Math.min(a.stanceAt,clock+.14)}
@@ -274,11 +287,29 @@ function dawnPatrol(G){
    callout(a,'heard');a.restAt=clock+.54+.12*a.voice
   }
   a.memory.set(q.x,q.y,q.z);a.heardKind=q.kind;a.lastReport=clock
-  a.investigate=clock+(q.kind==='step'?7:11);a.nextSearch=0;a.searchIndex=0
+  if(a.human)G.human.presence.observe(a,q.kind,a.memory)
+  a.investigate=a.human?a.human.mind.until:clock+(q.kind==='step'?7:11)
+  a.nextSearch=0;a.searchIndex=0
   if(q.kind!=='step'){alert(a,.42);a.lastThreat=clock}
  }
+ function reaches(a,to){
+  const v=a.position
+  const observer=eye.copy(v).setY(v.y+1.53-.56*a.duck)
+  if(a.human&&a.human.feet.step>0){
+   // Eye height follows the acting rig on steps and when kneeling.
+   a.head.getWorldPosition(observer)
+  }
+  return !W.occluded(observer,to)&&Tactics.terrainClear(observer,to,W.terrain.height)
+ }
  function look(a,d){
-  if(clock<a.scanAt)return
+  if(clock<a.scanAt){
+   if(a.human&&a.visibleTarget){
+    const yaw=a.rotation.y+.58*a.torsoLead+.62*a.lookLead
+    const facing=((p.x-a.position.x)*Math.sin(yaw)+(p.z-a.position.z)*Math.cos(yaw))/Math.max(.01,d)
+    if(facing<-.08||!reaches(a,p)){a.visibleTarget=false;a.canEngage=false;a.salvo=0}
+   }
+   return
+  }
   const elapsed=Math.min(.21,clock-a.lastScan)
   const budget=a.alert||a.inbox||a.investigate>clock||a.scanning?0:d>52?.21:d>32?.067:0
   a.lastScan=clock;a.scanAt=clock+.105+.014*a.voice+budget
@@ -290,7 +321,7 @@ function dawnPatrol(G){
    if(Tactics.forestVisual(model).sees){
     obscured=W.concealment(v,p)
     const observer=eye.copy(v).setY(v.y+1.55-.65*a.duck)
-    const blocked=W.occluded(observer,sightPoint.copy(p))||!Tactics.terrainClear(observer,p,W.terrain.height)
+    const blocked=a.human?!reaches(a,p):W.occluded(observer,sightPoint.copy(p))||!Tactics.terrainClear(observer,p,W.terrain.height)
     const result=Tactics.forestVisual({...model,concealment:obscured,blocked})
     sight=result.sees;seconds=result.seconds*(G.seasonMode?({easy:1.3,normal:1,hard:.83}[G.data.difficulty]||1):1)
    }
@@ -299,6 +330,10 @@ function dawnPatrol(G){
    obscured=d<range?W.concealment(v,p):0
    sight=(d<range*(1-obscured*(a.alert?.31:.58))||d<1.9)&&observes(a)
    seconds=Tactics.notice(d,facing,crouched,pace,a.alert,a.elite)
+  }
+  if(a.human){
+   if(sight&&!G.enhanced)sight=facing>(a.alert?-.08:.25)&&reaches(a,p)
+   seconds/=G.human.presence.attention(a)
   }
   if(sight){
    a.certainty=Math.min(1,a.certainty+elapsed*(1-.62*obscured)/seconds)
@@ -323,6 +358,7 @@ function dawnPatrol(G){
    a.reactAt=Math.max(a.reactAt||0,clock+a.manner.attention+a.manner.hesitate)
   }
   a.visibleTarget=true;a.memory.copy(p);a.lastSight=a.lastThreat=lastFoe=clock
+  if(a.human)G.human.presence.observe(a,'sight',a.memory)
   a.inbox=null;a.heardKind='sight';a.lost=false;a.investigate=0;a.nextSearch=0
   alert(a,.18+.061*a.voice+a.manner.hesitate)
   if(clock<a.reactAt)return
@@ -341,6 +377,7 @@ function dawnPatrol(G){
  }
  G.clearShot=(a,origin)=>{
   if(!a.canEngage||!a.visibleTarget||a.takeKnee||clock<a.evadeUntil||a.under>clock+.43)return false
+  if(a.human&&(W.occluded(origin,p)||!Tactics.terrainClear(origin,p,W.terrain.height)))return false
   if(!Tactics.openLane(origin,p,bots.filter(b=>b!==a))||!Tactics.openLane(origin,p,allies)){
    if(!a.blockedAt)a.blockedAt=clock
    return false
@@ -483,6 +520,7 @@ function dawnPatrol(G){
    gestureAllowed:!a.alert&&!a.canEngage&&!a.jump&&a.magTime<=clock&&a.warm<.08&&a.signal<.08,
    ready:a.ready,low:a.takeKnee,talking:clock<a.speaking||a.activityName==='chat',voicing:clock>=(a.speechStarted??0)&&clock<a.speaking,reactionKind:reaction===a.struckAt?'hurt':'notice',reaction:clock>=reaction&&clock-reaction<.45?reaction:null
   },a.motionDt||.016)
+  if(a.human){G.human.presence.posture(a,v,d);G.human.surroundings.pose(a);return}
   // Keep cosmetic pelvis displacement inside the actual traversable
   // capsule. Preserve the base grounded gait and final foot/hand IK.
   const x=v[0]+d[0],z=v[2]+d[2]
@@ -600,7 +638,8 @@ function dawnPatrol(G){
  function investigate(a){
   const age=clock-Math.max(a.lastSight,a.lastReport)
   const route=a.reinf?a.station.q:a.station
-  if(a.alert&&age>(a.reinf?20:14)){
+  if(a.alert&&(a.human?clock>=a.human.mind.until:age>(a.reinf?20:14))){
+   if(a.human)G.human.presence.forget(a)
    release(a);a.alert=a.announced=a.seen=false;a.certainty=0;a.investigate=0
    a.patrol=true;a.nextSearch=0;a.chatAt=0
    if(a.reinf&&!a.rallied){
@@ -621,7 +660,8 @@ function dawnPatrol(G){
   if(clock>=a.nextSearch||!a.search){
    const index=a.searchIndex++,r=index===0?1.5+a.watch*.7:3.4+rand()*4.7
    const angle=a.watch*1.9+index*2.39
-   a.search=groundPoint(a,a.memory.x+r*Math.cos(angle),a.memory.z+r*Math.sin(angle))
+   const check=a.human&&G.human.presence.search(a,index)
+   a.search=check?groundPoint(a,check.x,check.z):groundPoint(a,a.memory.x+r*Math.cos(angle),a.memory.z+r*Math.sin(angle))
    a.nextSearch=clock+(index===0?8.8:4.25)+rand()*2.7
    a.hop=null
   }
@@ -671,8 +711,9 @@ function dawnPatrol(G){
   const onMove=friends.some(b=>b.moveGoal&&b.moveGoal[2]>1.98)
   const supporting=friends.some(b=>b.visibleTarget&&!b.moveGoal&&b.magTime<=clock)
   const crossing=a.blockedAt&&clock-a.blockedAt>.63
-  a.intent=Tactics.intent({range:d,wound:a.wounded,morale:a.morale,trait:a.trait,flanker,
-   pinned:suppressed,blocked:!!crossing,covering:onMove&&d<31,backed:supporting})
+  const resolve=a.human?.mind.resolve??a.morale
+  a.intent=Tactics.intent({range:d,wound:a.wounded,morale:resolve,trait:a.trait,flanker,
+   pinned:suppressed||!!a.human?.mind.braced,blocked:!!crossing,covering:onMove&&d<31,backed:supporting})
   const retreat=a.intent==='retreat'
   const needMove=retreat||suppressed||crossing
   const flank=a.intent==='shift'
@@ -775,8 +816,10 @@ function dawnPatrol(G){
   a.wounded=Math.max(0,a.wounded-dt*.074)
   a.morale=Math.min(.93,a.morale+(a.under<clock?.029:0)*dt)
   a.patrol=!a.alert
+  if(a.human)G.human.presence.think(a,dt)
   if(a.social&&(a.alert||a.scanning||a.investigate>clock)){a.social.peer=null;a.social.reply=0}
   choose(a)
+  if(a.human)G.human.surroundings.decide(a,dt)
   if(a.actVoice){
    const msg=a.actVoice
    const tooLate=clock>msg.until||dist(a.position,p)>25

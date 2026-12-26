@@ -5225,6 +5225,7 @@ function shoulderRifle(a,breath,load){
  hand.rotateZ(-1.157*open);hand.rotateX(.821*open)
  }
  if(expedition&&(a.gesture||expedition.dawn&&(a.performance?.gestureWeight>.005||a.characterRig?.shield>.005)))expedition.hand(a,hand,i,breath)
+ if(a.human&&a.human.environment.reach>.001)expedition.human.surroundings.hand(a,i,hand)
  if(i&&a.tug>0)hand.rotateZ(-1.02*a.tug)
  spanAxis.subVectors(hand.position,arm.position)
  let d=Math.max(.001,spanAxis.length()),u=elbow.upperLength,l=elbow.lowerLength
@@ -5549,7 +5550,10 @@ function walk(a,dt){
  let detour=passTeammate(a,vx,vz)
  if(detour)[vx,vz]=detour
  let response=1-Math.exp(-10*dt)
- if(a.human&&!a.jump)expedition.human.velocity(a,dt,vx,vz,hiding)
+ if(a.human&&!a.jump){
+  const intent=expedition.human.surroundings.crowded(a,dt,vx,vz)
+  expedition.human.velocity(a,dt,intent[0],intent[1],hiding)
+ }
  else if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){
   // The desired velocity comes from the existing game brain. Acceleration
   // and stopping now feed the same body controller as the measured feet.
@@ -5573,6 +5577,7 @@ function walk(a,dt){
  if(a.human){
   a.motionDt=dt
   if(!a.jump&&!a.high){expedition.human.walk(a,dt,travel,dist,hiding);return}
+  if(!a.human.feet.air)startGait(a)
   a.human.feet.air=true
  }
  const step=paceInfantry(a,dt,travel,speed,forward,dist)
@@ -8656,6 +8661,7 @@ const floorSkin=(()=>{
  const subset=Array.from(probes),m=new T.Matrix4(),rows=new Float64Array(4*17),lows=new Float64Array(8)
  const rowsXZ=new Float64Array(8*17),lowIndex=new Int32Array(8),floorProbe={x:0,y:0,z:0}
  function find(a,all=false){
+ if(a.human)return expedition.human.landing.probe(a,all)
  lows.fill(Infinity);lowIndex.fill(-1)
  const terrain=!!(expedition?.dawn&&a.characterRig)
  a.root.updateWorldMatrix(true,true)
@@ -9195,7 +9201,7 @@ function startFall(a,choice=reactionFor(a)){
  let toe=new T.Quaternion().setFromAxisAngle(tilt,axis===1?2.55:axis===0?1.5:1.417)
  let end=yawQ.clone().multiply(toe).multiply(turnBase.setFromAxisAngle(upAxis,j*(axis===1?.69:axis===0?.017:.814)))
  let soleBottom=Infinity
- for(let p of solePoints[i])soleBottom=Math.min(soleBottom,fallTemp.copy(p).applyQuaternion(end).y)
+ for(let p of (a.human?expedition.human.landing.boots(a):solePoints)[i])soleBottom=Math.min(soleBottom,fallTemp.copy(p).applyQuaternion(end).y)
  let offset=new V(j*.105,0,0).applyQuaternion(turnBase.setFromAxisAngle(tilt,1.54)).applyQuaternion(yawQ)
  let world=a.quaternion.clone().invert().multiply(boot.getWorldQuaternion(new T.Quaternion()))
  let point=inActor(a,boot),H=inActor(a,hip)
@@ -9301,6 +9307,7 @@ function fallPose(a,f,t,u,contact,landing){
 // the actual shell against the floor when settling the neck.
 const helmetProfiles=[]
 function helmetGap(a){
+ if(a.human)return (a.human.gaps??expedition.human.landing.probe(a))[1]
  const profile=a.period?.profile?`${a.period.profile}:${a.period.faceIndex}`:a.voice
  let shell=helmetProfiles[profile]
  if(!shell){

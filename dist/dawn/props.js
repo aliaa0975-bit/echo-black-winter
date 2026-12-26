@@ -180,7 +180,7 @@ function dawnProps(G){
   const verb=best.target?'أغلق ':'افتح '
   return {prop:best,text:type==='crate'?'ادفع الصندوق':verb+(type==='glass'?'النافذة':'الباب')}
  }
- function toggle(q){
+ function toggle(q,actor=null){
   if(!nearby.has(q.id))return
   if(q.d.type==='crate'){
    q.falling=true;q.velocity=1.5
@@ -190,7 +190,18 @@ function dawnProps(G){
   }
   q.target=1-q.target;storage()[q.id]=q.target
   G.soundscape.foley(q.d.type==='glass'?'shutter':'door',q.box.position)
-  G.noise?.(q.box.position,'door',9);G.motionRig.reach?.()
+  G.noise?.(q.box.position,'door',9,actor)
+  if(!actor)G.motionRig.reach?.()
+ }
+ // Guard interactions share the existing animated hinge, persistence,
+ // sound and obstruction checks. Never operate crates, shutters or locks.
+ function npcOpen(actor,q){
+  if(!actor?.human||actor.hp<=0||nearby.get(q.id)!==q||q.d.type!=='door'||
+    q.target||q.u>.055||q.box.dead||q.d.locked||actor.human.environment.door!==q)return false
+  const p=actor.position
+  if(Math.hypot(p.x-(q.d.x+.383*q.d.w),p.z-q.d.z)>.93||Math.abs(p.y+1.16-q.d.y)>.49)return false
+  toggle(q,actor)
+  return q.target===1
  }
  function chip(q){
   const duration=Math.max(1,debris.instanceMatrix.count)
@@ -266,5 +277,5 @@ function dawnProps(G){
   shouldReload=true
  }
  const isBrokenGlass=u=>shattered.some(a=>Math.abs(u.x-a.x)<1.12&&Math.abs(u.z-a.z)<1.28)
- G.props={floor,load,reset,update,near,blocked,toggle,isBrokenGlass,nearby,stairwells,get reload(){return shouldReload}}
+ G.props={floor,load,reset,update,near,blocked,toggle,npcOpen,isBrokenGlass,nearby,stairwells,get reload(){return shouldReload}}
 }

@@ -125,7 +125,7 @@ function echoContacts(G,performance){
   let x=j*f.width*a.scale.x,z=-j*.045*(1-f.move)
   const kneeling=max(f.knee,a.takeKnee?.88:0)
   z+=kneeling*(j>0?.199:-.258)
-  z+=f.seat*.235
+  z+=f.seat*(a.human.seatPosition!=null?.064:.235)
   if(f.crawl>.03)z-=.42*f.crawl
   const excess=max(0,(left-.22)*.63)
   const push=q.at===0&&f.tick<1.14?max(excess,.092):excess
@@ -183,7 +183,7 @@ function echoContacts(G,performance){
    const q=a.legs[i].step,j=q.j
    let x=cos(yaw)*(q.x-p.x)-sin(yaw)*(q.z-p.z)
    let z=sin(yaw)*(q.x-p.x)+cos(yaw)*(q.z-p.z)
-   const desired=-j*.045+(j>0?.199:-.258)*f.knee+.235*f.seat
+   const desired=-j*.045+(j>0?.199:-.258)*f.knee+(a.human.seatPosition!=null?.064:.235)*f.seat
    const cx=j*f.width*a.scale.x,cs=cos(yaw),sn=sin(yaw)
    const stair=tread(p,p.x+cx*cs+desired*sn,p.z-cx*sn+desired*cs,yaw+j*.08)
    const diff=hypot(x-cx,z-desired-stair)

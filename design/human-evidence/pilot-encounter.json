@@ -1,0 +1,451 @@
+{
+  "id": "well-0",
+  "seed": 0.20193769712932408,
+  "identity": 2,
+  "profile": {
+    "confidence": 0.7109772248612718,
+    "attention": 0.8761370640434325,
+    "practice": 0.31227107933722437,
+    "doubt": 0.25481230431511065,
+    "recall": 12.019191772472114,
+    "hearing": 1.109388801101595
+  },
+  "fail": [],
+  "clearCount": 182,
+  "blockedCount": 1,
+  "blockedSeen": false,
+  "delivery": 0.37641016975236496,
+  "heard": "step",
+  "noiseReply": "sound",
+  "recognitionSeconds": 1.3333333333333295,
+  "early": false,
+  "blindStates": [
+    "hold",
+    "search",
+    "listen",
+    "patrol"
+  ],
+  "hiddenTarget": [
+    -22.558932188134523,
+    1.6204491952823035,
+    673.1010678118655
+  ],
+  "lastKnown": [
+    -29.63,
+    1.62,
+    670.03
+  ],
+  "quiet": 0,
+  "shots": 24,
+  "bad": [],
+  "states": {
+    "well-0": [
+      "patrol",
+      "notice",
+      "recognize",
+      "cover",
+      "duck",
+      "peek",
+      "hold",
+      "hunker",
+      "recover",
+      "overwatch",
+      "search",
+      "sweep",
+      "return",
+      "listen"
+    ],
+    "well-1": [
+      "warm",
+      "listen",
+      "search",
+      "recognize",
+      "hold",
+      "hunker",
+      "cover",
+      "duck",
+      "peek",
+      "lean",
+      "reload",
+      "recover"
+    ]
+  },
+  "clips": {
+    "well-0": [
+      "launch",
+      "turn",
+      "slow",
+      "shift",
+      "scan",
+      "shuffle",
+      "jog",
+      "stride",
+      "hike",
+      "bank",
+      "kneel",
+      "rise",
+      "catch",
+      "run",
+      "brake",
+      "stumble",
+      "recover",
+      "favour",
+      "stop"
+    ]
+  },
+  "episodes": [
+    {
+      "id": "well-0",
+      "t": 2.0333,
+      "kind": "sight",
+      "clip": "scan",
+      "lag": 0.13333333333333997
+    },
+    {
+      "id": "well-0",
+      "t": 6.8667,
+      "kind": "sight",
+      "clip": "scan",
+      "lag": 0.16666666666667496
+    },
+    {
+      "id": "well-0",
+      "t": 10.5667,
+      "kind": "sight",
+      "clip": "scan",
+      "lag": 0.13333333333332575
+    },
+    {
+      "id": "well-0",
+      "t": 12.9667,
+      "kind": "sight",
+      "clip": "scan",
+      "lag": 0.13333333333332575
+    },
+    {
+      "id": "well-0",
+      "t": 16.9,
+      "kind": "sight",
+      "clip": "scan",
+      "lag": 0.19999999999998863
+    },
+    {
+      "id": "well-0",
+      "t": 19.8,
+      "kind": "blast",
+      "clip": "catch",
+      "lag": 0.19571428571427418
+    },
+    {
+      "id": "well-0",
+      "t": 22,
+      "kind": "hit",
+      "clip": "stumble",
+      "lag": 0.13333333333332575
+    },
+    {
+      "id": "well-0",
+      "t": 35.1,
+      "kind": "sound",
+      "clip": "scan",
+      "lag": 0.13333333333332575
+    }
+  ],
+  "near": 2.7083613061912857,
+  "minPlayer": 7.634395689072269,
+  "speedMax": 3.2793668159565534,
+  "maxHeadSpeed": 5.346600382279053,
+  "liveFrames": 1078,
+  "simulatedSeconds": 35.9333,
+  "obstructed": 0,
+  "surfaces": {
+    "well-0": [
+      "mud"
+    ],
+    "well-1": [
+      "mud"
+    ]
+  },
+  "world": {
+    "camps": [
+      [
+        "axle",
+        -142,
+        768,
+        2
+      ],
+      [
+        "quarry",
+        -348,
+        812,
+        3
+      ],
+      [
+        "chain",
+        -524,
+        700,
+        3
+      ],
+      [
+        "ledger",
+        -603,
+        541,
+        2
+      ],
+      [
+        "lamp",
+        -441,
+        477,
+        2
+      ],
+      [
+        "mine",
+        -577,
+        333,
+        4
+      ],
+      [
+        "operator",
+        -353,
+        263,
+        2
+      ],
+      [
+        "coal",
+        -244,
+        410,
+        3
+      ],
+      [
+        "aerial",
+        -432,
+        156,
+        4
+      ],
+      [
+        "well",
+        -31,
+        666,
+        2
+      ],
+      [
+        "house",
+        138,
+        575,
+        3
+      ],
+      [
+        "bread",
+        -92,
+        479,
+        4
+      ],
+      [
+        "school",
+        -145,
+        318,
+        2
+      ],
+      [
+        "case",
+        84,
+        262,
+        3
+      ],
+      [
+        "clinic",
+        178,
+        448,
+        2
+      ],
+      [
+        "tower",
+        -1,
+        379,
+        3
+      ],
+      [
+        "driver",
+        -171,
+        557,
+        3
+      ],
+      [
+        "triage",
+        142,
+        197,
+        4
+      ],
+      [
+        "villageBell",
+        -83,
+        182,
+        3
+      ],
+      [
+        "timber",
+        187,
+        779,
+        2
+      ],
+      [
+        "dam",
+        406,
+        813,
+        3
+      ],
+      [
+        "motor",
+        567,
+        687,
+        3
+      ],
+      [
+        "yard",
+        419,
+        577,
+        3
+      ],
+      [
+        "switch",
+        636,
+        467,
+        3
+      ],
+      [
+        "saw",
+        452,
+        351,
+        4
+      ],
+      [
+        "scout",
+        313,
+        507,
+        2
+      ],
+      [
+        "ridge",
+        586,
+        220,
+        3
+      ],
+      [
+        "lens",
+        365,
+        167,
+        3
+      ],
+      [
+        "base",
+        105,
+        113,
+        3
+      ],
+      [
+        "road",
+        10,
+        138,
+        4
+      ],
+      [
+        "alarm",
+        -4,
+        97,
+        2
+      ],
+      [
+        "counter",
+        10,
+        75,
+        3
+      ]
+    ],
+    "stairs": [
+      {
+        "type": "stairs",
+        "x": -72,
+        "z": 662,
+        "y": 0,
+        "w": 5,
+        "d": 5,
+        "left": 2.71,
+        "width": 1.97,
+        "top": -2.83,
+        "bottom": 2.94,
+        "count": 18,
+        "rise": 3.44
+      },
+      {
+        "type": "stairs",
+        "x": -95,
+        "z": 723,
+        "y": 0,
+        "w": 5,
+        "d": 5,
+        "left": 2.71,
+        "width": 1.97,
+        "top": -2.83,
+        "bottom": 2.94,
+        "count": 18,
+        "rise": 3.44
+      },
+      {
+        "type": "stairs",
+        "x": -22,
+        "z": 636,
+        "y": 0,
+        "w": 5,
+        "d": 5,
+        "left": 2.71,
+        "width": 1.97,
+        "top": -2.83,
+        "bottom": 2.94,
+        "count": 18,
+        "rise": 3.44
+      }
+    ],
+    "doors": [
+      {
+        "type": "door",
+        "x": -72,
+        "y": 1.218,
+        "z": 667.006,
+        "w": 2.077,
+        "h": 2.368,
+        "thick": 0.123,
+        "open": false
+      },
+      {
+        "type": "door",
+        "x": -94,
+        "y": 1.218,
+        "z": 685.006,
+        "w": 2.077,
+        "h": 2.368,
+        "thick": 0.123,
+        "open": true
+      },
+      {
+        "type": "door",
+        "x": -15,
+        "y": 1.218,
+        "z": 695.006,
+        "w": 2.077,
+        "h": 2.368,
+        "thick": 0.123,
+        "open": true
+      },
+      {
+        "type": "door",
+        "x": -22,
+        "y": 1.218,
+        "z": 641.006,
+        "w": 2.077,
+        "h": 2.368,
+        "thick": 0.123,
+        "open": false
+      }
+    ]
+  }
+}

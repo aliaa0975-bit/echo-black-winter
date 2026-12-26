@@ -91,13 +91,14 @@ function echoLocomotion(G,performance,contact){
   const h=a.human,f=h.feet
   const p=a.position,root=a.root,chest=a.chest,head=a.head,gun=a.rifle
   posture(a,h,f,hiding,dt)
+  G.human.surroundings.assess(a,dt)
   const m=contact.tick(a,dt,travel,dist),mocap=m.body
   const x=m.overlay,k=m.strength
   const dash=f.dash,s=f.move,move=fade(f.speed,.05,1.81)
   a.gait=respond(a.gait,min(1,f.speed/2.6),dt,11)
   h.fatigue=clamp(h.fatigue+dt*(dash*(.048+.011*h.load)+move*.017-(1-move)*.042),0,.96)
   const crouch=f.knee,seat=f.seat,crawl=f.crawl
-  const liftGun=a.canEngage&&!a.patrol&&clock>a.reactAt&&a.visibleTarget&&clock>=a.magTime&&
+  const liftGun=a.canEngage&&f.seat<.12&&f.crawl<.12&&!a.patrol&&clock>a.reactAt&&a.visibleTarget&&clock>=a.magTime&&
    !(abs(a.advance)>1.95&&dist>7)&&!hiding&&dist<51&&a.wait<.72&&a.flinch<.3
   a.ready=respond(a.ready,liftGun?1:0,dt,liftGun?10:6)
   const aim=a.ready,weight=1-.81*aim
@@ -109,17 +110,19 @@ function echoLocomotion(G,performance,contact){
   const accel=clamp(.011*forward,-.1,.119)
   const lean=clamp(.012*side+.012*f.turn*(.64+move),-.16,.16)
   const breathe=sin(clock*(2.01+.24*h.seed)+4.71*h.seed+2.43*h.fatigue)
-  const breath=breathe*(1-.68*aim)*(1+.66*h.fatigue)
+  const breath=breathe*(1-.68*aim)*(1+.66*h.fatigue+.37*h.mind.breath)
   const load=f.load*(.92+.15*h.load)
   firePosture(a)
   const idle=1-s
   const tilt=f.bearing
   const hip=clamp(mocap[1],-.061,.061)
   const shift=hip*.77+.013*travelSide+.011*k*clamp(x[1]*15,-1,1)+.014*idle*sin(clock*1.15+4.7*h.seed)
-  const fore=clamp(-.011*forward,-.042,.046)-.034*seat-.053*crouch-.078*crawl
+  const seated=h.environment.seat
+  if(seated){h.seatPosition=seated.z;h.seatHeight=seated.y}
+  const fore=clamp(-.011*forward,-.042,.046)+(h.seatPosition??-.034)*seat-.053*crouch-.078*crawl
   const base=.862-.023*dash-.011*move-.009*h.load
   const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)
-  let y=base+rise-.014*load-.385*crouch-.363*seat-.484*crawl
+  let y=base+rise-.014*load-.385*crouch+((h.seatHeight??.499)-base)*seat-.484*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))
   const roll=clamp(mocap[4]+x[4]*k,-.124,.124)
@@ -136,7 +139,7 @@ function echoLocomotion(G,performance,contact){
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
    .109-.17*tilt-spine*rider*.61+a.lookLead+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
-  const firePoint=a.visibleTarget?c.position:a.memory
+  const firePoint=a.memory
   if(a.visibleTarget&&firePoint)head.rotation.x-=.46*Math.atan2(firePoint.y-p.y-1.56,dist)
   // The hands follow the rifle. Retarget forearm and wrist travel to a
   // lower-amplitude carry motion so neither hand leaves the prop.

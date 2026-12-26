@@ -1,0 +1,138 @@
+[
+  {
+    "grade": null,
+    "kind": "leg",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "buckle",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.9039595471360147,
+      "face": 63.08892248437163,
+      "pack": 343.96816970442796,
+      "clearance": 2.9039595471360147
+    },
+    "low": 1.7834896759633738,
+    "maxJump": 0.08827996950570166
+  },
+  {
+    "grade": null,
+    "kind": "arm",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "wheel",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.9039593740464853,
+      "face": 54.94264382628651,
+      "pack": 43.34572773068679,
+      "clearance": 2.903959374046485
+    },
+    "low": 1.6952066614872274,
+    "maxJump": 0.07002938858608292
+  },
+  {
+    "grade": 0.13,
+    "kind": "abdomen",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "buckle",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.903959547139623,
+      "face": 70.64618806877301,
+      "pack": 333.2482917808489,
+      "clearance": 2.903959547135959
+    },
+    "low": 1.6559111307593761,
+    "maxJump": 0.08922986526412677
+  },
+  {
+    "grade": -0.16,
+    "kind": "chest",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "dropKnee",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.9039595882094646,
+      "face": 115.36004359469054,
+      "pack": 211.0228348066161,
+      "clearance": 2.903959588209437
+    },
+    "low": 3.000000040382066,
+    "maxJump": 0.0364014578454532
+  },
+  {
+    "grade": 0.24,
+    "kind": "blast",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "blast",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 66.67246872344742,
+      "face": 86.30835095693618,
+      "pack": 2.903959547135959,
+      "clearance": 2.903959547135959
+    },
+    "low": 5.503026172999272,
+    "maxJump": 0.0970350234942641
+  },
+  {
+    "grade": "stairs",
+    "kind": "shoulder",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "wheel",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 4.839932578560052,
+      "face": 105.33654740221404,
+      "pack": 2.903959547135959,
+      "clearance": 2.903959547135959
+    },
+    "low": 1.4162636064318757,
+    "maxJump": 0.1502914530348746
+  },
+  {
+    "grade": 0,
+    "kind": "leg",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "buckle",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.9039595471359596,
+      "face": 63.02000164574097,
+      "pack": 343.9507011085574,
+      "clearance": 2.903959547135959
+    },
+    "low": 1.86157087440637,
+    "maxJump": 0.08754186400703431
+  },
+  {
+    "grade": null,
+    "kind": "arm",
+    "dt": 0.03333333333333333,
+    "landed": true,
+    "style": "curl",
+    "finite": true,
+    "unstable": 0,
+    "final": {
+      "body": 2.9039595471360142,
+      "face": 98.41289741454011,
+      "pack": 271.7813248011228,
+      "clearance": 2.9039595471360147
+    },
+    "low": 4.1558857532335605,
+    "maxJump": 0.04017520513284505
+  }
+]

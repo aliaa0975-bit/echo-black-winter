@@ -33,14 +33,18 @@ const EchoPeople=(()=>{
   const performance=echoPerformance(banks.motion)
   const contact=echoContacts(G,performance)
   const gait=echoLocomotion(G,performance,contact)
+  const presence=echoPresence(G,performance)
+  const surroundings=echoSurroundings(G,performance)
   const suppress=G.suppressModel
-  G.human={performance,contact,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
+  G.human={performance,presence,surroundings,landing:echoLanding(G),contact,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
    if(a.guardId!=='well-0'||a.human)return
    const seed=EchoGround.hash(Math.round(a.home*107),a.watch+1,774)
    const h=a.human={seed,identity:Math.min(11,Math.floor(seed*12))}
    appearance.dress(a,h)
    kit.dress(a,h)
    gait.init(a)
+   presence.init(a)
+   surroundings.init(a)
   }}
   G.suppressModel=a=>{
    if(suppress(a))return true
