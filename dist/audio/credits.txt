@@ -90,3 +90,25 @@ https://creativecommons.org/licenses/by/2.0/
 Audio excerpt 02.600–16.620 seconds. Changes include downmixing to mono,
 filtering, level matching, fades, MP3 encoding and stereo movement in game.
 The aircraft model, visual effects and timing are original to ECHO.
+
+V68 • Recorded metal Foley (game sound effects)
+The new metal68.wav reel uses edited recordings, not synthetic resonant
+tones. Source pages and licenses:
+• nettimato, "screwing and unscrewing brass" (CC0)
+  https://freesound.org/people/nettimato/sounds/353245/
+• SpliceSound, "SmallJarLidScrewUnscrew.wav" (CC0)
+  https://freesound.org/people/SpliceSound/sounds/160444/
+• smokinghotdog, "Metal Object Falling" (CC0)
+  https://freesound.org/people/smokinghotdog/sounds/584243/
+• cartoonrob, "Gravel Pouring.wav" (CC0)
+  https://freesound.org/people/cartoonrob/sounds/588467/
+Edited from public audio previews: trimming, gentle filtering, fades,
+level balancing, mono PCM export, and a quiet grit overlay for soft terrain.
+All sources are Creative Commons Zero 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+V80 • control-en37.mp3: restored the byte-identical original ECHO voice reel.
+radio-squelch80.wav: two short receiver-noise intervals from the owner-provided
+BLACK gameplay recording. Original PCM, without the recorded full utterance.
+No speech from that reference is scheduled in this release. Third-party
+recording rights remain with their holders.

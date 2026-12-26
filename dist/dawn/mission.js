@@ -1,16 +1,31 @@
 function dawnMission(G){
  const R=G.route,p=c.position,W=G.world
  const dist=q=>Math.hypot(p.x-q.x,p.z-q.z)
- const storeKey=G.trial?'echo.forest.1.':EchoCampaign.chapterKey(G.index),clampTime=()=>performance.now()/1000
- let lastSave=-60,action=null,helper=null,previous=0,watch=0,memory=null,saveError=false
+ const storeKey=G.trial?'echo.forest.1.':EchoCampaign.chapterKey(G.index,G.seasonMode,G.previewMode),clampTime=()=>performance.now()/1000
+ let lastSave=-60,action=null,helper=null,previous=0,watch=0,inputAt=-100,memory=null,saveError=false
  let near=null,lead=null,lookTime=0,exitTimer=0,threat=null
  const boxes=['a','b']
- const archive=G.trial?EchoArchive.make({
+ const archive=(G.trial||G.seasonMode)?EchoArchive.make({
   getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)
- },storeKey,R.valid):null
+ },storeKey,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode)):null
  let replacing=false
  if(archive){
   G.archive=archive
+  G.exportForest=()=>{
+   const data=latest()
+   if(!data)return false
+   try{
+    const blob=new Blob([EchoArchive.encodeTransfer(data,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode))],{type:'application/json'})
+    const url=URL.createObjectURL(blob),a=document.createElement('a')
+    a.href=url;a.download=G.seasonMode?'echo-chapter-'+G.index+'.save.json':'echo-forest.save.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),800)
+    return true
+   }catch{return false}
+  }
+  G.inspectForestImport=text=>EchoArchive.decodeTransfer(text,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode))
+  G.importForest=data=>{
+   if(run||!EchoArchive.wellFormed(data,d=>R.valid(d)&&(!G.trial||d.chapter==null)&&(!G.seasonMode||d.preview===G.previewMode)))return false
+   try{const copy=JSON.parse(JSON.stringify(data));archive.put(copy,false);memory=copy;replacing=false;G.noStorage=false;return true}catch{return false}
+  }
   const suspend=()=>{
    if(!G.started||!run||G.film?.active||G.inCombat()||hp<=0||action)return
    if(clock-lastSave>.1)G.save()
@@ -38,7 +53,7 @@ function dawnMission(G){
   rememberKit()
   const d=G.data
   Object.assign(d,{x:p.x,z:p.z,yaw,hp,feet:G.feet,loadout:savedKit,seq:(d.seq||0)+1})
-  if(G.trial)d.pitch=pitch
+  if(G.trial||G.seasonMode)d.pitch=pitch
   if(helper&&d.follower)d.friend=[helper.position.x,helper.position.z]
   memory=JSON.parse(JSON.stringify(d));lastSave=clock
   try{
@@ -75,10 +90,11 @@ function dawnMission(G){
   Object.assign(helper,{gesture:true,trail:[],fear:0,alarm:new V(),dangerAt:-40,tryCover:0,refuge:null})
  }
  G.restore=d=>{
+  if(G.seasonMode&&R.migrate)d=R.migrate(d)
   G.data=d;savedKit=d.loadout;setup(0,true)
   woods=city=true;wave=2
   action=near=null;G.battleHint='';lookTime=0;G.resetPatrol();G.traces.reset();G.props.reset()
-  G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=G.trial?(d.pitch??-.02):-.02
+  G.refreshClimate(d.activeTime);G.travel(d.x,d.z,d.feet||0);hp=d.hp;yaw=d.yaw;pitch=(G.trial||G.seasonMode)?(d.pitch??-.02):-.02
   // Old saves may land in a newly furnished room or inside an old door
   // swing. Recover locally on the same storey before trying a safe start.
   if(!W.clear(p.x,p.z,G.feet)){
@@ -100,7 +116,8 @@ function dawnMission(G){
   const exert=pace>.71&&!crouched&&!zoom&&!walk
   const slope=clamp((G.floor({x:p.x-Math.sin(yaw)*f,z:p.z-Math.cos(yaw)*f,y:G.feet})-G.feet),-.27,.42)
   body.stamina=clamp(body.stamina+dt*(exert?-.021*(1+.46*slope):.105),0,1)
-  const goal=(walk?.57:1)*(1-.126*Math.pow(1-body.stamina,3))*(1-.49*slope)*(1-.096*G.weather.settled)
+  const wading=(G.trial||G.seasonMode&&G.map.biome==='forest')&&EchoCreek.contains(p.x,p.z)&&G.weather.settled<.68
+  const goal=(walk?.57:1)*(wading?.84:1)*(1-.126*Math.pow(1-body.stamina,3))*(1-.49*slope)*(1-.096*G.weather.settled)
   G.stride=(G.stride??goal)+(goal-(G.stride??goal))*(1-Math.exp(-dt*10))
   return G.stride
  }
@@ -124,7 +141,7 @@ function dawnMission(G){
  }
  G.target=()=>{
   const goals=G.targets()
-  return goals.find(q=>q.key===G.data.selected)||goals.sort((a,b)=>dist(a)-dist(b))[0]
+  return G.seasonMode?(goals.find(q=>q.id===G.data.selected)||goals[0]):goals.find(q=>q.key===G.data.selected)||goals.sort((a,b)=>dist(a)-dist(b))[0]
  }
  function medical(){
   const d=G.data
@@ -139,21 +156,25 @@ function dawnMission(G){
    d.meds=Math.min(6,d.meds+2);hp=100
   }
   if(q.kind==='clear'||q.kind==='hold'||q.kind==='escort'){
-   kit.pistol+=Math.min(24,600-totalAmmo())
-   if(kit.rifle)kit.ak+=Math.min(60,600-totalAmmo())
+   const amount=G.seasonMode?({easy:1.5,normal:1,hard:.7}[d.difficulty]||1):1
+   kit.pistol+=Math.min(Math.round(24*amount),600-totalAmmo())
+   if(kit.rifle)kit.ak+=Math.min(Math.round(60*amount),600-totalAmmo())
    kit.grenades=Math.min(12,kit.grenades+1)
    if(q.kind==='hold')d.meds=Math.min(6,d.meds+1)
   }
  }
  G.complete=q=>{
   const d=G.data
-  if(!q||d.done[q.id]||!R.active(d).includes(q))return
+  if(!q||d.done[q.id]||d.extras?.[q.id]||!R.active(d).includes(q))return
   if(q.kind==='hold')d.battle=null
   if(q.key==='support'){
    d.support++
    // A later round is a new group of arrivals, with its own guards.
    const next=R.calls[d.support%R.calls.length]
    for(let i=0;i<next.unit;i++)delete d.defeated[next.id+'-'+i]
+  }else if(q.optional){d.extras??={};d.extras[q.id]=true}else if(q.repeat){
+   d.eventActive=null;d.stageEvents[q.stage]++;const future=R.active(d)[0];if(future?.repeat)for(let j=0;j<future.unit;j++)delete d.defeated[future.id+'-'+j]
+   for(const k of Object.keys(d.defeated))if(k.startsWith('wave-'+q.id+'-'))delete d.defeated[k]
   }else d.done[q.id]=true
   action=null
   if(q.kind==='rescue'){
@@ -163,14 +184,23 @@ function dawnMission(G){
   if(q.kind==='cross'&&!d.route)d.route=G.feet<0?'ممر الصيانة':'سطح الجسر'
   G.award(q,d)
   supplies(q)
-  d.selected=q.key
+  d.selected=G.seasonMode?R.active(d)[0]?.id||q.id:q.key
   G.message(q.story,7);clip('receiver',.33)
-  if(q.id==='alarm'||q.id==='road')radio('bridge',6,3)
-  if(q.id==='platform')radio('evac',4,4)
+  // Each report follows a completed in-game event. Never use a
+  // location-specific legacy line at a different chapter's location.
+  if(G.seasonMode){
+   const report=q.id==='s1-0'&&G.map.biome==='harbor'?'port':
+    ['rescue','escort','supply','puzzle','read'].includes(q.kind)?'radioYes':
+    ['clear','hold'].includes(q.kind)?'steady':null
+   if(report&&clock>=(G.nextMissionRadio??-1)){radio(report,3,8);G.nextMissionRadio=clock+14}
+  }else{
+   if(q.id==='alarm'||q.id==='road')radio('bridge',6,3)
+   if(q.id==='platform')radio('evac',4,4)
+  }
   if(q.id==='gateB'){G.openGate();if(d.activeTime<R.minimum)G.message('فتحت الطريق. القافلة بعدَها بالطريق. ساعد العائلات خلال تقدّمها.',7)}
   if(q.id==='road')G.alarm()
   G.save()
-  if(q===R.all.at(-1)){G.season.finish(d);G.conclude();return}
+  if(q===R.all.at(-1)){if(G.season.finish(d))G.conclude();return}
  }
  function shortcut(q){
   const d=G.data
@@ -219,7 +249,7 @@ function dawnMission(G){
   if(q.kind==='look'){focusGun(true);return true}
   if(q.kind==='escort'&&helper&&dist(helper.position)>7){G.message('انتظر المرافق عند نقطة الأمان',2.4);return true}
   if(q.kind==='hold'){G.defend(q);return true}
-  if(['repair','signal','cut'].includes(q.kind)){G.puzzle(q);return true}
+  if(['repair','signal','cut','puzzle'].includes(q.kind)){G.puzzle(q);return true}
   action={q,time:0,duration:q.kind==='heal'?3.2:q.kind==='read'?1.4:.85}
   clip('fabric',.61)
   return true
@@ -315,19 +345,22 @@ function dawnMission(G){
   if(G.trial)G.compass({kind:'trial'},p,false,0,0)
   else if(lead)G.compass(target,lead,!!threat,helper?dist(helper.position):0,lookTime)
  }
- G.timerStart=()=>{watch=previous=clampTime()}
- G.input=()=>{watch=clampTime();G.motionRig.cancel()}
+ G.timerStart=()=>{watch=previous=clampTime();inputAt=watch}
+ G.input=()=>{watch=clampTime();inputAt=watch;G.motionRig.cancel()}
  function timing(){
   const now=clampTime(),elapsed=now-previous;previous=now
   if(pace>.05||clock-firedAt<.5||G.inCombat()||action||lookTime>0)watch=now
   if(now-watch>3||elapsed>2||elapsed<0||document.hidden)return
+  if(G.seasonMode&&pace<=.05&&clock-firedAt>=.45&&now-inputAt>=2.2&&!action)return
   const early=G.data.activeTime<R.minimum
   G.data.activeTime+=elapsed
   if(early&&G.data.activeTime>=R.minimum&&G.data.done.gateB){
    G.message('وصلت القافلة إلى أطراف البلدة. أمّن طريق خروجها.',6)
    G.save()
   }
-  if(G.inCombat())G.data.combat+=elapsed
+  if(G.seasonMode){
+   R.creditCombat(G.data,elapsed,{engaged:G.inCombat(),active:pace>.05||clock-firedAt<.45||now-inputAt<2.2,hidden:document.hidden,busy:G.busy()})
+  }else if(G.inCombat())G.data.combat+=elapsed
  }
  G.step=dt=>{
   G.touchInput.step();timing();G.props.update(dt)

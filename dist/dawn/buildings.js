@@ -120,7 +120,7 @@ function dawnBuildings(G){
      block(x,2.945,Z,2.32,.99,.4,skin)
      for(let j of [-1,1])put(x+1.114*j,1.24,Z,.146,2.48,.51,trim)
      put(x,2.499,Z,2.48,.182,.583,trim)
-     props.push({type:'door',x,y:1.218,z:Z+.006,w:2.077,h:2.368,thick:.123,open:!loft||broken})
+     props.push({type:'door',x,y:1.218,z:Z+.006,w:2.077,h:2.368,thick:.123,open:!loft||broken||design.open===true})
      if(!loft){
       if(clinic){
        put(x,2.984,Z+.248,1.3,.78,.08,chalk)
@@ -249,14 +249,32 @@ function dawnBuildings(G){
  return {home,linen,leather,sheet,tiles,trim:putty}
 }
 
+// Soft scenic volumes from visible lamps, based on weather and time of day.
+// A small fixed pool avoids a post-processing pass or thousands of meshes.
 function dawnLamps(G,root){
- const lamps=[],amount=[1,1,2,3,4][G.prefs.lighting]
+ const lamps=[],amount=[1,1,2,3,4][G.prefs.lighting],beams=[]
  for(let i=0;i<amount;i++){
   const m=new T.PointLight(0xffc481,0,8.1,1.92)
   lamps.push(m);root.add(m)
  }
- let entries=[],last=-1
- function load(a){entries=a.filter(b=>Math.hypot(c.position.x-b.x,c.position.z-b.z)<23);last=-1}
+ const geo=new T.CylinderGeometry(.045,1,1,16,1,true)
+ const vertex=`varying vec3 localPoint; varying vec3 N; varying vec3 viewPoint;
+  void main(){localPoint=position;N=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);viewPoint=mv.xyz;gl_Position=projectionMatrix*mv;}`
+ const fragment=`uniform vec3 tint;uniform float strength; varying vec3 localPoint; varying vec3 N; varying vec3 viewPoint;
+  void main(){float along=clamp(.5-localPoint.y,0.,1.);
+   float soft=smoothstep(.012,.14,along)*(1.-smoothstep(.61,1.,along));
+   float inside=pow(abs(dot(normalize(N),normalize(-viewPoint))),.7);
+   float reach=1.-smoothstep(16.,46.,length(viewPoint));
+   gl_FragColor=vec4(tint,strength*soft*inside*reach);}`
+ const maxBeams=G.device?.mobile?2:4
+ for(let i=0;i<maxBeams;i++){
+  const material=new T.ShaderMaterial({uniforms:{tint:{value:new T.Color()},strength:{value:0}},vertexShader:vertex,fragmentShader:fragment,
+   transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,blending:T.AdditiveBlending})
+  const m=new T.Mesh(geo,material);m.visible=false;m.frustumCulled=false;m.renderOrder=2;root.add(m);beams.push(m)
+ }
+ let entries=[],last=-1,fixtures=[]
+ const origin=new V(),end=new V(),axis=new V(),up=new V(0,1,0)
+ function load(a){entries=a.filter(b=>Math.abs(c.position.x-b.x)<34&&Math.abs(c.position.z-b.z)<34);fixtures=entries.filter(b=>b.beam);last=-1}
  function draw(p,t){
   if(t>=last&&t<last+.27)return
   last=t
@@ -268,6 +286,20 @@ function dawnLamps(G,root){
    m.position.set(q.x,q.y,q.z);m.color.setHex(q.color||0xffc481)
    m.intensity=(q.power||11.6)*(1-ease(range(q),9,19))*(.96+.04*Math.sin(t*1.3+q.x))
   }
+  const day=G.weather.day??1,fog=G.weather.fog??0,night=1-ease(day,.19,.79),budget=Math.min(maxBeams,1+G.prefs.lighting)
+  fixtures.sort((a,b)=>range(a)-range(b))
+  for(let i=0;i<beams.length;i++){
+   const q=fixtures[i],m=beams[i],u=m.material.uniforms
+   const strength=q&&i<budget?night*(.055+.12*fog)*(1-ease(range(q),18,33)):0
+   m.visible=strength>.004
+   if(!m.visible){u.strength.value=0;continue}
+   origin.set(q.x,q.y,q.z);end.set(q.beam.x,q.beam.y,q.beam.z);axis.subVectors(origin,end)
+   const length=axis.length()
+   if(!Number.isFinite(length)||length<.4){m.visible=false;u.strength.value=0;continue}
+   m.position.copy(origin).add(end).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,axis.normalize())
+   m.scale.set(q.beam.radius,length,q.beam.radius)
+   u.tint.value.setHex(q.color||0xffc481);u.strength.value=strength
+  }
  }
- return {load,draw}
+ return {load,draw,inspect:()=>({fixtures:fixtures.length,active:beams.filter(m=>m.visible).length,maximum:maxBeams,strength:beams.map(m=>m.material.uniforms.strength.value)})}
 }

@@ -60,7 +60,7 @@ function dawnAtmosphere(G,root){
      trans*=1.-op;
     }
     col=mix(col,col*trans+scatter,smoothstep(.02,.26,d.y)*.69);`:''}
-    ${G.trial?`
+    ${G.enhanced?`
     // Forward scatter and the aureole share a solar direction with the
     // directional shadow camera, including at the edges of the day.
     float phase=.083/max(.027,pow(1.73-1.66*glow,1.45));
@@ -152,17 +152,17 @@ function dawnAtmosphere(G,root){
   sky.position.copy(p)
   const height=G.atLookout()?ease(p.y,3,9):0
   ridge.value=height
-  const density=(G.trial?.0097+.011*weather.fog+.004*weather.rain:.0142+.016*weather.fog)+.013*weather.dust+.011*weather.snow
+  const density=(G.enhanced?.0097+.011*weather.fog+.004*weather.rain:.0142+.016*weather.fog)+.013*weather.dust+.011*weather.snow
   material.uniforms.flash.value=weather.flash
   layerY.value=G.floor(p)
-  opacity.value=(G.trial?.22:.36)+weather.fog*(G.trial?.87:1.17)
+  opacity.value=(G.enhanced?.22:.36)+weather.fog*(G.enhanced?.87:1.17)
   outdoor.value=indoor?.08:1
   sky.visible=vapour.visible=!G.map.sealed
   s.fog.density=hazeFall.value=T.MathUtils.lerp(density,.0111,height)
   const morning=weather.edge
   s.fog.color.setRGB(.082+.235*day+.049*morning,.13+.251*day+.014*morning,.176+.229*day)
   s.fog.color.multiplyScalar(1-.31*weather.storm+.66*weather.flash)
-  if(G.trial){
+  if(G.enhanced){
    const tint=(1-weather.storm)*morning
    s.fog.color.setRGB(.041+.221*day+.084*tint,.079+.236*day+.028*tint,.133+.217*day-.016*tint)
    s.fog.color.multiplyScalar(1-.34*weather.storm+.78*weather.flash)
@@ -178,7 +178,7 @@ function dawnAtmosphere(G,root){
    sun.target.position.set(sx,y+1,sz)
    const side=weather.sun>0?1:-1
    sun.position.set(sx+side*27*w.sun.value.x,y+14+20*Math.abs(w.sun.value.y),sz+side*27*w.sun.value.z)
-   if(G.trial){
+   if(G.enhanced){
     const a=w.sun.value
     const height=Math.max(.18,Math.abs(a.y))
     sun.target.position.set(sx,y+3.,sz)
@@ -199,7 +199,7 @@ function dawnAtmosphere(G,root){
   skylight.color.setRGB(.59,.75,.97);skylight.groundColor.setHex(0x776f64)
   skylight.intensity=(1.19+.72*day)*(1-.19*brightness)
   skylight.intensity+=weather.flash*2.1
-  if(G.trial){
+  if(G.enhanced){
    // Diffuse skylight remains blue under the trees. Only the direct
    // component is blocked by the alpha-tested canopy above the player.
    const lowSun=1-EchoGround.fade(.12,.82,Math.abs(weather.sun))

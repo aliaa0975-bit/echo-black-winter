@@ -4,8 +4,8 @@
 // reduced resolution and reconstruct with scene depth as the edge guide.
 function dawnScatter(G,uniforms,quad,type){
  const q=G.prefs.lighting,mobile=G.device.mobile
- if(!G.trial||!G.prefs.shadows||!q)return null
- const widthRule=mobile?[0,.21,.28,.326,.36]:[0,.28,.43,.52,.67]
+ if(!G.enhanced||!G.prefs.shadows||!q)return null
+ const widthRule=mobile?[0,.30,.36,.41,.45]:[0,.28,.43,.52,.67]
  const steps=(mobile?[0,5,7,9,11]:[0,7,12,17,25])[q]
  const rt=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  Object.assign(uniforms,{
@@ -34,7 +34,7 @@ function dawnScatter(G,uniforms,quad,type){
    float span=min(length(line),35.);
    float ds=span/${steps}.;
    vec3 stride=dir*ds;
-   float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+   float jitter=.5;
    vec3 at=eyePoint+stride*jitter;
    vec3 shadow=(mistMatrix*vec4(at,1.)).xyz;
    vec3 advance=(mistMatrix*vec4(stride,0.)).xyz;
@@ -76,7 +76,7 @@ function dawnScatter(G,uniforms,quad,type){
     weight=weight*linear.x*linear.y;
     result+=vec4(sampleBeam.rgb*weight,weight);
    }
-   return result.rgb/max(.24,result.w);
+   return result.rgb/max(.035,result.w)*smoothstep(.0,.07,result.w);
   }`
  const stats=G.lens.scattering={steps,w:0,h:0,shadows:false}
  function render(width,height){

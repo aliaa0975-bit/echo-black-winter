@@ -76,3 +76,37 @@
 .forestWeather p{font-size:16px}
 .forestWeather bdi{color:#f7cd81}
 .forestWeather h2{margin-block:8px}
+
+#forestTransfer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(92vw,540px);margin:6px auto}
+#forestTransfer button{padding:8px 13px;min-height:40px;font-size:14px}
+#forestTransferStatus{flex-basis:100%;font-size:12px;color:#f8d695;text-align:center}
+.forestBenchmark{border-block:1px solid #a5a39980;margin:14px 0;padding:7px 0}
+.forestBenchmark button:disabled{opacity:.45;cursor:not-allowed}
+
+#forestTransfer a{color:#e6d8b2;padding:8px 10px;font-size:14px}
+
+html[data-native-forest] #forestTransfer a{display:none}
+
+#chapterDiff{display:flex;gap:8px;align-items:center;margin:8px auto;color:#f0dab1;font-size:14px}#chapterDiff select{background:#152126;color:#fff;border:1px solid #b0b497;padding:6px;border-radius:6px}
+
+/* Forest activity and benchmark sections live inside the scrollable weather
+   sheet, not the full-screen main menu's global section layout. */
+[data-forest] #dawnSheet .forestWeather :is(.forestBenchmark,.forestActivities){
+ position:static;inset:auto;z-index:auto;display:block;align-items:initial;
+ justify-content:initial;background:none;border-block:1px solid #a5a39960;
+ margin:14px 0;padding:10px 0;height:auto;min-height:0;width:100%;
+}
+.forestWeather .forestActivities h3,.forestWeather .forestBenchmark h3{
+ margin:5px 0 8px;color:#f8d28b;font-size:18px;line-height:1.45;
+}
+.forestWeather .forestActivities details{
+ background:#07151b7a;border:1px solid #a5a39942;padding:5px 10px;
+}
+.forestWeather .forestActivities details p{
+ border-top:1px solid #a5a39930;padding:8px 0;margin:0;line-height:1.5;
+}
+.forestWeather .forestActivities summary{touch-action:manipulation}
+@media(max-height:480px){
+ [data-forest] #dawnSheet .forestWeather{padding:0}
+ [data-forest] #dawnSheet .forestActivities p{font-size:14px}
+}

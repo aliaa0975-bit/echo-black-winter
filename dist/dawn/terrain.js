@@ -25,7 +25,7 @@ const EchoGround=(()=>{
   const ridge=slopes(x,z)*fade(5,42,a)*far
   return ridge*(1-coast)-coast*1.67
  }
- function make(fn,plots){
+ function make(fn,plots,adjust=(x,z,h)=>h){
   const heights=new Float32Array(stride*stride)
   heights.fill(NaN)
   // Index only the foundations close enough to affect a given sample.
@@ -48,7 +48,7 @@ const EchoGround=(()=>{
     const w=1-fade(b.r,b.size,Math.hypot(b.x-x,b.z-z))
     if(w>strength){strength=w;level=b.level}
    }
-   const val=Math.fround(n+(level-n)*strength)
+   const val=Math.fround(adjust(x,z,n+(level-n)*strength))
    if(i>=0&&i<heights.length)heights[i]=val
    return val
   }
@@ -92,7 +92,7 @@ function dawnMaterials(G){
 }
 
 function dawnGround(G,root,soil,road,pathMap,detail,config){
- const h=EchoGround.make(config.height,config.plots)
+ const h=EchoGround.make(config.height,config.plots,config.adjust)
  const p=c.position,w=G.sky,hi=G.prefs.textures>=2
  function commonMaterial(){
  const mud=G.texture(config.path),nor=G.texture(config.normal,false)
@@ -162,7 +162,7 @@ function dawnGround(G,root,soil,road,pathMap,detail,config){
  earth.customProgramCacheKey=()=>JSON.stringify([G.index,hi,'ground'])
  return earth
  }
- const earth=G.trial?dawnDuff(G,pathMap):commonMaterial()
+ const earth=(G.trial||G.seasonMode&&G.map.biome==='forest')?dawnDuff(G,pathMap):commonMaterial()
  const sections=new Map(),index=[],step=2,count=32
  for(let i=0;i<count;i++)for(let j=0;j<count;j++){
   const a=i*33+j

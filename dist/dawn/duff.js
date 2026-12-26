@@ -43,7 +43,7 @@ function dawnDuff(G,paths){
   mossColor:{value:color('brown_mud_leaves_01')},trackColor:{value:color('muddy_tracks')},
   mossNormal:{value:detailed?data('brown_mud_leaves_01-normal'):null},trackNormal:{value:data('muddy_tracks-normal')},
   mossDetail:{value:detailed?data('brown_mud_leaves_01-rgb'):null},trackDetail:{value:data('muddy_tracks-rgb')},
-  rainFlow:w.rain,film:w.wet,timeTick:w.time,deposit:w.snow,daylight:w.light,incident:w.sun,airTint:hazeTint
+  rainFlow:w.rain,film:w.wet,timeTick:w.time,deposit:w.snow,dustCoat:w.dust,daylight:w.light,incident:w.sun,airTint:hazeTint
  }
  const waterShader=G.prefs.weather>0?`
   // Two unrelated cells overlap to make expanding capillary ripples.
@@ -65,7 +65,7 @@ function dawnDuff(G,paths){
    groundSite=(modelMatrix*vec4(position,1.)).xyz;`)
   shader.fragmentShader=`varying vec3 groundSite;
    uniform sampler2D densityAtlas,tracksChart,pineDetail,mossColor,mossNormal,mossDetail,trackColor,trackNormal,trackDetail;
-   uniform float rainFlow,film,timeTick,deposit,daylight;
+   uniform float rainFlow,film,timeTick,deposit,dustCoat,daylight;
    uniform vec3 airTint,incident;
    ${waterShader}
    ${relief?`
@@ -122,6 +122,7 @@ function dawnDuff(G,paths){
     float soak=clamp(film*(.55+.52*meso.g+.15*roadMix)+rainFlow*.074,0.,1.);
     float snow=clamp(deposit*(.47+.52*patchField.r+.64*macro.g),0.,1.);
     substrate*=1.-.29*soak-.32*water;
+    substrate=mix(substrate,vec3(.51,.36,.20)*(.73+.38*macro.b),clamp(dustCoat*.48,0.,.55));
     diffuseColor.rgb*=mix(substrate,vec3(.73,.78,.87),snow);`)
    .replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>

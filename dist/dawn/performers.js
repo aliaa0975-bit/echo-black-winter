@@ -72,6 +72,7 @@ function dawnPerformers(G){
      float pores=.87+.23*pear.r+.19*speck+.052*macro;
      pigment*=mix(vec3(1.),clamp(tissue*vec3(1.3,1.66,1.91),.40,1.41),detail);
      pigment*=.76+grain.r*.37;
+     ${G.enhanced?'pigment=mix(pigment,vec3(1.),.28);':''}
      diffuseColor.rgb*=structure*pores*pigment*(1.-.19*beard*speck);
      diffuseColor.rgb*=1.-.071*raincoat;
      diffuseColor.r+=.014*side*(1.-nose)*max(.0,1.-abs(.02-b.y)*19.);
@@ -150,18 +151,22 @@ function dawnPerformers(G){
   const q=a.period
   faceChannels(q.portrait)
   q.portrait.material=face;q.tunic.material=fabric;q.lid.material=brim
+  if(q.openFace){q.lid.visible=false;q.portrait.visible=true}
+  if(q.fieldHat)q.fieldHat.material=fabric
   if(q.soft)q.soft.material=fabric
-  q.hair=new T.Mesh(hair,fibers);q.hair.position.y=-.029;a.head.add(q.hair)
+  q.hair=new T.Mesh(hair,fibers);q.hair.position.y=-.029
+  if(!q.profile)a.head.add(q.hair);else q.hair.visible=false
   q.manner=EchoGround.hash(Math.round(a.home*51),a.voice,751)
   const height=.966+.078*q.manner,width=.948+.116*EchoGround.hash(a.voice,a.home,581)
   if(!a.castRole&&role!=='raven')a.scale.set(width,height,width)
   q.tunic.scale.x=.97+.08*q.manner
-  for(const m of [a.skin,q.lid,q.portrait,q.tunic]){
+  for(const m of [a.skin,q.lid,q.portrait,q.tunic,q.fieldHat,q.fieldHair].filter(Boolean)){
    m.castShadow=G.prefs.shadows>=2;m.receiveShadow=G.prefs.shadows>0
   }
   if(!chest.has(a.skin.material)){
    const m=a.skin.material,old=m.onBeforeCompile
-   m.customProgramCacheKey=()=>'weathered-body'
+   const key=m.customProgramCacheKey()
+   m.customProgramCacheKey=()=>key+'-weathered-body'
    m.onBeforeCompile=shader=>{
     old(shader);Object.assign(shader.uniforms,uniforms)
     shader.fragmentShader='uniform float drivenDust,iceCloth; uniform sampler2D fabricWeave;\n'+shader.fragmentShader.replace('diffuseColor.rgb=wool;',`
@@ -179,18 +184,27 @@ function dawnPerformers(G){
   const q=a.period
   if(!q)return false
   const distance=a.position.distanceToSquared(c.position)
-  q.hair.visible=distance<(high?99:19)
+  q.hair.visible=!q.profile&&distance<(high?99:19)
   const f=q.portrait.morphTargetInfluences
   const t=clock+q.manner*6
   const conscious=a.hp>0&&distance<289?1:0
+  if(!conscious){f[2]=f[3]=f[4]=0;return false}
+  // The far-body rig still updates contacts every tick; detailed eyes
+  // and brow only update on the character controller's visual LOD beat.
+  if(a.characterRig&&!a.characterRig.detailFresh&&distance>144)return false
   // Fixate briefly before moving the eyes. Delays vary between individuals.
   const k=Math.floor(t/(.78+.61*q.manner))
   const aim=a.visibleTarget&&a.alert
   const s=EchoGround.hash(k,a.voice,11)*1.85-.87
+  const expression=a.performance?.expression
+  if(expression&&conscious){
+   f[0]=Math.max(f[0],expression.blink)
+   f[1]=distance<256?expression.jaw:0
+  }
   const stress=a.under>clock||a.fear>.36||a.activityName==='notice'
-  f[2]=conscious*(aim?.13*Math.sin(t*3):s)
-  f[3]=conscious*(a.castRole&&clock<11?-.92:.71*Math.cos(k*.87))
-  f[4]=conscious*(stress?.96:aim?.68:.11+.196*Math.sin(t*1.53))
+  f[2]=conscious*(expression?expression.gazeX:aim?.13*Math.sin(t*3):s)
+  f[3]=conscious*(a.castRole&&clock<11?-.92:expression?expression.gazeY:.71*Math.cos(k*.87))
+  f[4]=conscious*Math.min(1,(expression?expression.brow:stress?.86:aim?.58:.11+.196*Math.sin(t*1.53))+.22*(q.performanceStress||0))
   return false
  }
 }

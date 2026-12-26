@@ -37,7 +37,7 @@ function dawnUI(G){
  $('menu').insertAdjacentHTML('beforeend','<a id="dawnBack" href="./">العودة إلى خطّ الصمت</a>')
  const old=G.read()
  $('titleText').textContent='صدى'
- $('goal').textContent=old?'قبل الفجر   ·   آخر حفظ  '+count(old)+' / '+R.all.length+'   '+time(old.activeTime):'الحلقة الأولى   /   قبل الفجر'
+ $('goal').textContent=old?G.map.title+' · آخر حفظ '+count(old)+' / '+R.all.length+' · '+time(old.activeTime):G.map.title+' · '+G.map.location
  $('start').hidden=!old||!!old.done[R.all.at(-1).id]
  $('start').textContent='تابع من نقطة الحفظ'
  $('menu').classList.toggle('hasDawnSave',!$('start').hidden)
@@ -70,7 +70,19 @@ function dawnUI(G){
   $('dawnCheck').hidden=!(G.savedUntil>clock)||G.noStorage
   $('dawnAlert').hidden=clock>=until
   let alert=bots.some(a=>a.alert&&a.visibleTarget)?'اشتباك':bots.some(a=>!a.alert&&a.investigate>clock)?'الدورية تفتّش':bots.some(a=>a.alert&&a.activityName==='search')?'فقدوا أثرك':''
-  if(G.trial){$('progress').textContent=alert||'الغابة';return}
+  if(G.trial){
+   const bench=G.bench?.session,route=bench?.route
+   $('progress').textContent=alert||(bench?.active?'قياس '+Math.floor(bench.counters.activeSeconds)+' ث':'الغابة')
+   if(route&&!route.complete&&bench.active){
+    const target=route.current
+    $('dawnObj').textContent='محطة '+(route.index+1)+' / '+route.size+' · '+target.name
+    const bar=$('dawnDir');if(!bar.firstChild)bar.innerHTML='<b aria-hidden="true">↑</b> <span></span>'
+    bar.firstChild.style.transform='rotate('+angle(target)+'rad)';bar.lastChild.textContent=distance(target)+' م · اثبت ٤ ثوانٍ'
+    bar.classList.remove('red')
+   }else{$('dawnObj').textContent='';$('dawnDir').textContent=''}
+   return
+  }
+  if(G.seasonMode){const stage=R.stageOf(d);$('progress').textContent='مرحلة '+(stage+1)+'/8 · '+Math.floor(d.stageCombat[stage]/60)+' / 15 د قتال'}
   const name=G.atLookout()&&q.kind!=='look'?'انزل من منحدر المرصد':lookout?'قرّب على الجسر لثانيتين':q.title
   $('dawnObj').textContent=name
   const text=(lookout&&zoom?Math.round(look*50)+'٪':distance(lead)+' م')+
@@ -98,8 +110,7 @@ function dawnUI(G){
   a.fillStyle='#152c2c';a.fillRect(0,0,w,h)
   a.strokeStyle='#91b5a52e';a.lineWidth=1
   for(let x=0;x<w;x+=40)for(let y=0;y<h;y+=40)a.strokeRect(x,y,40,40)
-  a.fillStyle='#396677';a.fillRect(0,Y(-40),w,Y(40)-Y(-40))
-  a.fillStyle='#dab875';a.fillRect(X(0)-5,Y(-43),10,Y(43)-Y(-43))
+  if(!G.seasonMode){a.fillStyle='#396677';a.fillRect(0,Y(-40),w,Y(40)-Y(-40));a.fillStyle='#dab875';a.fillRect(X(0)-5,Y(-43),10,Y(43)-Y(-43))}
   a.strokeStyle='#a0987370';a.lineWidth=3
   for(let {points} of Object.values(R.chains)){
    a.beginPath();for(let q of points)a.lineTo(X(q.x),Y(q.z));a.stroke()
@@ -110,8 +121,9 @@ function dawnUI(G){
    a.strokeStyle=G.data.opened[q.id]?'#54e4dc':'#999589';a.lineWidth=3;a.strokeRect(X(q.x)-6,Y(q.z)-6,12,12)
   }
   a.font='bold 21px Arial';a.textAlign='center'
-  for(let [label,x,z] of [['شمال ↑',0,-881],['محطة النقل',220,-286],['السوق',0,-520],['الجسر',-162,0],['القرية',-30,590],['المغارة',-540,280],['المنشرة',477,605],['الكهف',0,881]]){
-   a.fillStyle='#ede4c6';a.fillText(label,X(x),Y(z))
+  for(let [label,x,z] of (G.seasonMode?G.map.stages.map(s=>['قطاع '+(s.index+1),s.x,s.z]):[['شمال ↑',0,-881],['محطة النقل',220,-286],['السوق',0,-520],['الجسر',-162,0],['القرية',-30,590],['المغارة',-540,280],['المنشرة',477,605],['الكهف',0,881]])){
+   if(G.seasonMode){const stage=G.map.stages.find(q=>q.x===x&&q.z===z);const current=R.stageOf(G.data);a.fillStyle=stage.index<current?'#82c487':stage.index===current?'#f7bc5c':'#9b817e';a.fillRect(X(x)-10,Y(z)-10,20,20)}
+   a.fillStyle='#ede4c6';a.fillText(label,X(x),Y(z)-14)
   }
   for(let q of G.targets())dot(q,q===G.target()?'#ffc551':'#f4e6b9',10)
   a.translate(X(p.x),Y(p.z));a.rotate(-yaw);a.beginPath();a.moveTo(0,-17);a.lineTo(11,11);a.lineTo(0,6);a.lineTo(-11,11);a.closePath()
@@ -124,12 +136,13 @@ function dawnUI(G){
   const d=G.data,goals=G.targets(),target=G.target()
   panel(`<div class="journal"><div><canvas id="dawnAtlas" width="600" height="760" aria-label="خريطة المنطقة"></canvas>
    <p>▲ أنت  ·  ● هدف  ·  □ ممر مختصر</p></div><div>
-   <small>BLACK WINTER   /   01</small><h2>دفتر الميدان</h2>
-   ${goals.map(q=>`<button data-path="${q.key}" class="${q===target?'chosen':''}">${R.chains[q.key].name} · ${distance(q)} م<br>${q.title}</button>`).join('')}
+   <small>BLACK WINTER   /   ${String(G.index).padStart(2,'0')}</small><h2>${G.map.title} · دفتر الميدان</h2>
+   ${goals.map(q=>`<button data-path="${G.seasonMode?q.id:q.key}" class="${q===target?'chosen':''}">${G.seasonMode?(q.optional?'اختياري':'الهدف الرئيسي'):R.chains[q.key].name} · ${distance(q)} م<br>${q.title}</button>`).join('')}
    <p>${d.battle?'ابقَ ضمن ٥٥ م من نقطة الدفاع.':d.follower?'رافق الناجي حتى يصل إلى الموقع التالي.':goals.length>1?'اختر درباً لتوجيه السهم. افتح الممرات من الشمال وخذ المؤن من الصناديق قرب براميل النار.':'السهم يشير إلى وجهتك. عند الدفاع اتبع السهم الأحمر نحو الحرس.'}</p>
-   <p>اللعب <bdi>${time(d.activeTime)}</bdi> · القتال <bdi>${time(d.combat)}</bdi><br>وصول القافلة بعد <bdi>${time(Math.max(0,R.minimum-d.activeTime))}</bdi><br>المسافة ${(d.walked/1000).toFixed(2)} كم · إنذارات الغابة ${Object.keys(d.alarms).length}</p>
+   <p>${G.seasonMode?'المرحلة '+(R.stageOf(d)+1)+' / 8 · القتال المعتمد '+time(d.stageCombat[R.stageOf(d)])+' / 15:00 · '+(G.previewMode?'معاينة اختبار (لا تفتح الموسم)':'وضع القصة'):''}</p><p>اللعب <bdi>${time(d.activeTime)}</bdi> · القتال <bdi>${time(d.combat)}</bdi><br>${G.seasonMode?'الملفات الاختيارية: '+Object.keys(d.extras||{}).length+' / '+R.optional.length:'وصول القافلة بعد '+time(Math.max(0,R.minimum-d.activeTime))}<br>المسافة ${(d.walked/1000).toFixed(2)} كم · إنذارات الغابة ${Object.keys(d.alarms).length}</p>
    <details><summary>التحكّم والإمداد</summary><p>خذ الكلاشنكوف من جندي سقط. تلقى ضمادات وذخيرة بصناديق الخشب المعلّمة قرب براميل النار. الانحناء يخفّض صوت خطواتك. الشجيرات تخفّف ظهورك للدورية. اضغط عدّاد الطلقات أو ⁦I⁩ لفحص السلاح.</p><p>للكمبيوتر استعمل WASD للحركة، E للتفاعل، R للتلقيم، C للانحناء، F للكاتم، G للقنبلة، H للضماد وQ لتبديل السلاح. اضغط زر الماوس الأيمن أو Z لتقريب المنظار.</p></details>
    <button id="dawnSave">حفظ على هذا الجهاز</button>
+   ${G.seasonMode?'<button id="chapterBench">بدء/إيقاف قياس الأداء</button><button id="downloadBench">تنزيل تقرير الأداء</button><button id="chapterExport">تصدير حفظ الحلقة</button><small id="chapterExportState"></small>':''}
    <button id="dawnCamera"></button>
    <details open><summary>الأدلة والنداءات</summary>
    ${Object.keys(d.done).reverse().map(id=>'<p>'+R.byId[id].story+'</p>').join('')||'<p>استكشف أثر القافلة عند مفترق الطرق.</p>'}</details>
@@ -146,11 +159,30 @@ function dawnUI(G){
    show()
   }
   $('dawnSave').onclick=()=>{$('dawnSave').textContent=G.save()?'✓ تمّ الحفظ':'الحفظ المحلي غير متاح'}
+  if(G.seasonMode){
+   $('chapterBench').onclick=()=>{if(G.bench.session.active)G.bench.session.stop();else G.bench.start();G.closePanel()}
+   $('downloadBench').onclick=()=>G.bench.download()
+   $('chapterExport').onclick=()=>$('chapterExportState').textContent=G.exportForest()?'تم تنزيل الملف':'احفظ أولاً'
+  }
   for(let button of document.querySelectorAll('[data-path]'))button.onclick=()=>{
    d.selected=button.dataset.path;G.closePanel()
   }
  }
  G.puzzle=q=>{
+  if(q.quiz){
+   const {prompt,choices,answer}=q.quiz;let mistakes=0
+   panel('<div class="puzzle"><h2>'+q.title+'</h2><p>'+prompt+'</p><div class="keys">'+choices.map((v,i)=>'<button data-choice="'+i+'">'+v+'</button>').join('')+'</div><p id="result" role="status"></p><button id="puzzleHelp">طلب المساعدة (تخفيض المكافأة)</button></div>')
+   $('puzzleHelp').onclick=()=>{
+    if(confirm('تجاوز اللغز بالمساعدة؟ لا تُمنح مكافأة الحل المستقل.')){
+     G.data.assisted[q.id]=true;G.closePanel();G.complete(q)
+    }
+   }
+   for(const b of document.querySelectorAll('[data-choice]'))b.onclick=()=>{
+    if(choices[Number(b.dataset.choice)]===answer){G.closePanel();G.complete(q)}
+    else{mistakes++;$('result').textContent='راجع الدليل وحاول مجدداً.'+(G.data.difficulty==='easy'||G.data.difficulty==='normal'&&mistakes>=2?' التلميح: '+answer:'')}
+   }
+   return
+  }
   const code=R.codes[q.id],repair=q.kind==='repair'
   const target=code|| (repair?'3124':'2413')
   ring=''
@@ -175,8 +207,8 @@ function dawnUI(G){
   $('menu').classList.toggle('hasDawnSave',!won&&!pause)
   $('start').hidden=won;$('retry').hidden=true;$('campaign').hidden=pause;$('district').hidden=true
   $('start').textContent=pause?'تابع اللعب':'ارجع إلى آخر حفظ'
-  $('titleText').textContent=won?'عبرت القافلة':pause?'توقّف':'سقطت'
-  $('goal').textContent=won?R.byId.letter.story:pause?'قبل الفجر  ·  '+count(d)+' / '+R.all.length:'ارجع للساتر واستعمل الضماد'
+  $('titleText').textContent=won?(G.seasonMode?'اكتملت الحلقة':'عبرت القافلة'):pause?'توقّف':'سقطت'
+  $('goal').textContent=won?R.all.at(-1).story:pause?G.map.title+'  ·  '+count(d)+' / '+R.all.length:'ارجع للساتر واستعمل الضماد'
   G.menuState?.(state)
   if(won){
    for(let el of $('menu').querySelectorAll('p'))el.textContent='لعب '+time(d.activeTime)+'  ·  قتال '+time(d.combat)+'  ·  '+d.route

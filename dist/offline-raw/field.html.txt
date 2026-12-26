@@ -1,0 +1,8 @@
+<!doctype html><html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>صدى | ECHO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="0;url=./">
+<style>body{background:#08121a;color:#fff;font:18px Arial}a{color:#e1b670}</style>
+<script>location.replace('./')</script>
+<a href="./">افتح صدى</a></html>

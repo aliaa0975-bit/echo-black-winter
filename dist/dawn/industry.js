@@ -10,7 +10,7 @@ function dawnIndustry(G,arch){
  const vent=new T.CylinderGeometry(.314,.5,1,16)
  const cable=new T.CylinderGeometry(.5,.5,1,5)
  const patch=new T.PlaneGeometry()
- const fieldMat=G.index===1?G.finish('farm_furrows',0xad997b,.81,.02,3):null
+ const fieldMat=(G.index===1||G.seasonMode)?G.finish('farm_furrows',0xad997b,.81,.02,3):null
  const shed=new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-.5,0),new T.Vector2(.5,0),new T.Vector2(.5,.18),new T.Vector2(-.5,1)]),{depth:1,bevelEnabled:false})
  shed.translate(0,0,-.5)
  function fraction(x,z,k){return EchoGround.hash(Math.round(x*41),Math.round(z*73),k)}

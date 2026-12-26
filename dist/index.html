@@ -1,11 +1,19 @@
 <!doctype html><html lang="ar-IQ"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover,user-scalable=no"><title>صدى | ECHO • خطّ الصمت</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23101a21'/%3E%3Cpath stroke='%23ffc46b' stroke-width='2' d='M 4 13v6m4-10v14m4-19v24m4-17v10m4-15v20m4-16v12m4-9v6'/%3E%3C/svg%3E">
 <script>
+const entryParams=new URLSearchParams(location.search)
+if(entryParams.get('forest')==='1'||entryParams.get('episode')==='1'){
+ const forestEntry=entryParams.get('forest')==='1'
+ if(forestEntry)document.documentElement.setAttribute('data-forest-entry','')
+ const manifest=document.createElement('link');manifest.rel='manifest';manifest.href=(forestEntry?'forest.webmanifest':'campaign.webmanifest')+'?v=87';document.head.append(manifest)
+ const icon=document.createElement('link');icon.rel='apple-touch-icon';icon.href='forest-icon-192.png';document.head.append(icon)
+ const standalone=document.createElement('meta');standalone.name='apple-mobile-web-app-capable';standalone.content='yes';document.head.append(standalone)
+}
 if(new URLSearchParams(location.search).get('episode')==='1'||new URLSearchParams(location.search).get('forest')==='1'){
  document.documentElement.setAttribute('data-field','')
  document.documentElement.setAttribute('data-dawn','')
  document.documentElement.setAttribute('data-dawn-loading','')
- document.title='صدى | الحلقة الأولى · قبل الفجر'
+ document.title=new URLSearchParams(location.search).get('forest')==='1'?'صدى | غابة الصنوبر V87':'صدى | الحلقة الأولى · V87'
  window.addEventListener('error',()=>{
   if(document.documentElement.hasAttribute('data-dawn-loading'))
    document.documentElement.setAttribute('data-dawn-loading','failed')
@@ -279,19 +287,19 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 </style>
 <link rel="stylesheet" href="field/field.css?v=39.1">
 <link rel="stylesheet" href="field/touch.css?v=39.1">
-<link rel="stylesheet" href="dawn/dawn.css?v=65">
-<link rel="stylesheet" href="dawn/library.css?v=65">
-<link rel="stylesheet" href="dawn/controls.css?v=65">
+<link rel="stylesheet" href="dawn/dawn.css?v=87">
+<link rel="stylesheet" href="dawn/library.css?v=87">
+<link rel="stylesheet" href="dawn/controls.css?v=87">
 <section id="menu">
-<button id="full" hidden>ملء الشاشة</button>
+<button id="full" type="button" hidden>ملء الشاشة</button><button id="unfull" type="button" hidden>إلغاء تثبيت الشاشة</button><output id="screenPinStatus" hidden role="status" dir="rtl"></output>
 <small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V39.1</span>
 <button type="button" id="rangeOptions" lang="ar" dir="rtl" hidden>خيارات اللعب</button>
 <button type="button" id="rangeContinue" lang="ar" dir="rtl" hidden>متابعة</button></small>
-<h1 id="titleText">صدى</h1>
+<h1 id="titleText">صدى</h1><a id="forestFallback" href="forest-offline.html" hidden>حزمة الغابة دون إنترنت</a>
 <div id="goal" dir="rtl" role="status" aria-live="polite">خطّ الصمت &nbsp;·&nbsp; غابة الصنوبر</div>
 <p class="touch" dir="rtl">تحرّك بالعصا واسحب للتصويب<br>اضغط على اسم الكلاشنكوف لالتقاطه</p>
 <p class="pc" dir="rtl"><kbd>WASD</kbd> حركة &nbsp; زرّ الماوس الأيمن للتقريب<br><kbd>E</kbd> التقط السلاح &nbsp; <kbd>Q</kbd> تبديل &nbsp; <kbd>R</kbd> تلقيم &nbsp; <kbd>C</kbd> انحناء &nbsp; <kbd>G</kbd> قنبلة &nbsp; <kbd>F</kbd> كاتم</p>
-<a id="dawnLink" href="?episode=1" dir="rtl">الحلقة الأولى · قبل الفجر <span>←</span></a>
+<a id="dawnLink" href="?episode=1" dir="rtl">حلقات الشتاء الأسود <span>←</span></a>
 <button id="campaign">ابدأ من الغابة <svg width="29" height="24" viewBox="0 0 29 24" fill="currentColor" aria-hidden="true"><path d="M11 1 5 10h3l-5 6h4l-5 5h17l-5-5h4l-5-6h3Z"/><path opacity=".65" d="m21 5-4 6 3 5h-3l4 5h7l-4-5h3l-4-5h2Z"/></svg></button>
 <div id="options">
 <button id="district">الحي القديم</button>
@@ -316,6 +324,7 @@ kbd{font:700 13px monospace;color:#f8ebcf}
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 </div>
 <aside id="hud" aria-label="معلومات اللعب والتحكّم"><button id="crouch">انحنِ</button><b id="info" dir="rtl"></b><span id="progress" dir="rtl"></span><button id="pause" aria-label="إيقاف مؤقّت">Ⅱ</button><b id="ammo" dir="ltr" title="في المخزن / الاحتياطي"></b><span id="weapon">P19</span><span id="aim">+</span><span id="note"></span>
+<div id="screenPinHud" dir="rtl"><button type="button" id="pinScreen" hidden aria-pressed="false">تثبيت الشاشة</button><button type="button" id="unpinScreen" hidden aria-pressed="true">إلغاء التثبيت</button></div>
 <div id="comms" hidden lang="en" dir="ltr" role="status" aria-live="polite"><em id="callSign"></em><span id="message"></span><i aria-hidden="true"></i></div>
 <button id="use" type="button" aria-keyshortcuts="E" hidden dir="rtl"><kbd>E</kbd><span id="actionText"></span></button>
 <div id="warning" dir="rtl" hidden></div><div id="bearing" dir="rtl" hidden></div>
@@ -350,7 +359,7 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="episode/briefing.js?v=39.1"></script>
 <script src="episode/director.js?v=39.1"></script>
 
-<script src="game.js?v=65"></script>
+<script src="game.js?v=87"></script>
 <script src="episode/radio.js?v=39.1"></script>
 <script src="episode/squad.js?v=39.1"></script>
 <script src="episode/settings.js?v=39.1"></script>
@@ -366,44 +375,52 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="field/range-save.js?v=39.1"></script>
 <script src="field/range-world.js?v=39.1"></script>
 <script src="field/range-look.js?v=39.1"></script>
-<script src="field/range-touch.js?v=39.1"></script>
+<script src="field/range-touch.js?v=87"></script>
 <script src="field/range.js?v=39.1"></script>
-<script src="episode/features.js?v=1"></script>
-<script src="episode/period.js?v=1"></script>
-<script src="dawn/route.js?v=65"></script>
-<script src="dawn/display.js?v=65"></script>
-<script src="dawn/campaign.js?v=65"></script>
-<script src="dawn/climate.js?v=65"></script>
-<script src="dawn/library.js?v=65"></script>
-<script src="dawn/soundscape.js?v=65"></script>
-<script src="dawn/traces.js?v=65"></script>
-<script src="dawn/props.js?v=65"></script>
-<script src="dawn/buildings.js?v=65"></script>
-<script src="dawn/industry.js?v=65"></script>
-<script src="dawn/wilds.js?v=65"></script>
-<script src="dawn/atmosphere.js?v=65"></script>
-<script src="dawn/river.js?v=65"></script>
-<script src="dawn/terrain.js?v=65"></script>
-<script src="dawn/duff.js?v=65"></script>
-<script src="dawn/grove.js?v=65"></script>
-<script src="dawn/canopy.js?v=65"></script>
-<script src="dawn/forest.js?v=65"></script>
-<script src="dawn/stream.js?v=65"></script>
-<script src="dawn/world.js?v=65"></script>
-<script src="dawn/tactics.js?v=65"></script>
-<script src="dawn/patrol.js?v=65"></script>
-<script src="dawn/refuge.js?v=65"></script>
-<script src="dawn/intro.js?v=65"></script>
-<script src="dawn/archive.js?v=65"></script>
-<script src="dawn/mission.js?v=65"></script>
-<script src="dawn/ui.js?v=65"></script>
-<script src="dawn/column.js?v=65"></script>
-<script src="dawn/handling.js?v=65"></script>
-<script src="dawn/performers.js?v=65"></script>
-<script src="dawn/kit.js?v=65"></script>
-<script src="dawn/scatter.js?v=65"></script>
-<script src="dawn/lens.js?v=65"></script>
-<script src="dawn/controls.js?v=65"></script>
-<script src="dawn/touch-layout.js?v=65"></script>
-<script src="dawn/main.js?v=65"></script>
+<script src="episode/features.js?v=87"></script>
+<script src="episode/period.js?v=87"></script>
+<script src="dawn/route.js?v=87"></script>
+<script src="dawn/season-data.js?v=87"></script>
+<script src="dawn/season.js?v=87"></script>
+<script src="dawn/display.js?v=87"></script>
+<script src="dawn/campaign.js?v=87"></script>
+<script src="dawn/climate.js?v=87"></script>
+<script src="dawn/library.js?v=87"></script>
+<script src="dawn/soundscape.js?v=87"></script>
+<script src="dawn/traces.js?v=87"></script>
+<script src="dawn/props.js?v=87"></script>
+<script src="dawn/buildings.js?v=87"></script>
+<script src="dawn/industry.js?v=87"></script>
+<script src="dawn/wilds.js?v=87"></script>
+<script src="dawn/atmosphere.js?v=87"></script>
+<script src="dawn/river.js?v=87"></script>
+<script src="dawn/terrain.js?v=87"></script>
+<script src="dawn/duff.js?v=87"></script>
+<script src="dawn/grove.js?v=87"></script>
+<script src="dawn/canopy.js?v=87"></script>
+<script src="dawn/forest.js?v=87"></script>
+<script src="dawn/stream.js?v=87"></script>
+<script src="dawn/forest-creek.js?v=87"></script>
+<script src="dawn/world.js?v=87"></script>
+<script src="dawn/tactics.js?v=87"></script>
+<script src="dawn/actor-dynamics.js?v=87"></script>
+<script src="dawn/actor-motion.js?v=87"></script>
+<script src="dawn/patrol.js?v=87"></script>
+<script src="dawn/refuge.js?v=87"></script>
+<script src="dawn/intro.js?v=87"></script>
+<script src="dawn/archive.js?v=87"></script>
+<script src="dawn/mission.js?v=87"></script>
+<script src="dawn/ui.js?v=87"></script>
+<script src="dawn/column.js?v=87"></script>
+<script src="dawn/handling.js?v=87"></script>
+<script src="dawn/performers.js?v=87"></script>
+<script src="dawn/kit.js?v=87"></script>
+<script src="dawn/scatter.js?v=87"></script>
+<script src="dawn/lens.js?v=87"></script>
+<script src="dawn/controls.js?v=87"></script>
+<script src="dawn/touch-layout.js?v=87"></script>
+<script src="dawn/forest-bench.js?v=87"></script>
+<script src="dawn/scene-events.js?v=87"></script>
+<script src="dawn/screen-pin.js?v=87"></script>
+<script src="dawn/main.js?v=87"></script>
 </html>

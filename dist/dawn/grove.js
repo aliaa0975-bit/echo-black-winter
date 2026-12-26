@@ -48,7 +48,7 @@ function dawnGrove(G){
    roughness:.92,metalness:.012,side:flex?T.DoubleSide:T.FrontSide,alphaTest:flex?.38:0})
   m.customProgramCacheKey=()=>'woods'+flex
   m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{moment:G.sky.time,gust:G.sky.wind,waterFilm:G.sky.wet,
+   Object.assign(shader.uniforms,{moment:G.sky.time,gust:G.sky.wind,waterFilm:G.sky.wet,snowSet:G.sky.snow,dustSet:G.sky.dust,
     sunFacing:G.sky.sun,glow:G.sky.light})
    shader.vertexShader='uniform float moment,gust;varying float treeLight;\n'+shader.vertexShader.replace(
     '#include <begin_vertex>',`
@@ -63,11 +63,13 @@ function dawnGrove(G){
     vec2 offset=base.xz-cameraPosition.xz;
     transformed.xz+=normalize(offset+vec2(.002))*.22*treeLight*(1.-smoothstep(.04,.86,length(offset)));`:''}
     `)
-   shader.fragmentShader='uniform float waterFilm,glow;uniform vec3 sunFacing;varying float treeLight;\n'+shader.fragmentShader
+   shader.fragmentShader='uniform float waterFilm,glow,snowSet,dustSet;uniform vec3 sunFacing;varying float treeLight;\n'+shader.fragmentShader
     .replace('#include <roughnessmap_fragment>',`
      #include <roughnessmap_fragment>
      roughnessFactor-=waterFilm*(.26+.09*diffuseColor.g);
      diffuseColor.rgb*=1.-.27*waterFilm;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.75,.81),snowSet*treeLight*.46);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.33,.21),dustSet*treeLight*.32);
      ${flex?'diffuseColor.rgb*=treeLight;':''}`)
     .replace('#include <opaque_fragment>',`
      vec3 direct=normalize(mat3(viewMatrix)*sunFacing);

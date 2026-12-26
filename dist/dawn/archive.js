@@ -5,12 +5,15 @@ const EchoArchive=(()=>{
  const version=2
  function wellFormed(data,valid){
   if(!valid(data))return false
-  if(Math.abs(data.x)>630||data.z<154||data.z>882||Math.abs(data.yaw)>1000000)return false
+  if(Math.abs(data.yaw)>1000000)return false
+  if(data.chapter==null){if(Math.abs(data.x)>630||data.z<154||data.z>882)return false}
+  else if(!Number.isInteger(data.chapter)||data.chapter<1||data.chapter>15||Math.abs(data.x)>684||data.z<-867||data.z>927)return false
   if(data.pitch!=null&&(!Number.isFinite(data.pitch)||Math.abs(data.pitch)>1.05))return false
   const layer=data.atmosphere
   if(layer!=null){
    if(![layer.hour,layer.at,layer.weather].every(Number.isFinite)||layer.at<0||layer.hour<0||layer.hour>=24||layer.weather<0)return false
    if(layer.preset!=null&&!['natural','snow','sand','still','fog','drizzle'].includes(layer.preset))return false
+   if(layer.detail!=null&&({heavy:'natural',blizzard:'snow',sleet:'snow'})[layer.detail]!==layer.preset)return false
   }
   if(data.worldTime!==undefined&&(!Number.isFinite(data.worldTime)||data.worldTime<0||data.worldTime>1e9))return false
   if(data.loadout&&(!Array.isArray(data.loadout.lockers)||data.loadout.lockers.some(v=>!Number.isSafeInteger(v)||v<0)||typeof data.loadout.sidearm!=='boolean'))return false
@@ -22,6 +25,20 @@ const EchoArchive=(()=>{
   let x=0,y=0
   for(let i=0;i<s.length;i++){x=(x+s.charCodeAt(i))%65521;y=(y+x)%65521}
   return y*65536+x
+ }
+ const transferType='echo-forest-checkpoint',transferLimit=1024*1024
+ function encodeTransfer(data,valid){
+  if(!wellFormed(data,valid))throw Error('Invalid checkpoint')
+  const payload=JSON.stringify(data)
+  return JSON.stringify({type:transferType,version:1,payload,sum:checksum(payload)})
+ }
+ function decodeTransfer(text,valid){
+  if(typeof text!=='string'||text.length>transferLimit)throw Error('Invalid forest file')
+  let q;try{q=JSON.parse(text)}catch{throw Error('Invalid forest file')}
+  if(q?.type!==transferType||q.version!==1||typeof q.payload!=='string'||checksum(q.payload)!==q.sum)throw Error('Invalid forest file')
+  let data;try{data=JSON.parse(q.payload)}catch{throw Error('Invalid forest file')}
+  if(!wellFormed(data,valid))throw Error('Invalid checkpoint')
+  return data
  }
  function make(storage,namespace,valid){
   const keys=['a','b'].map(k=>namespace+k)
@@ -65,6 +82,6 @@ const EchoArchive=(()=>{
   }
   return {read,put}
  }
- return {make,wellFormed,version,checksum}
+ return {make,wellFormed,version,checksum,encodeTransfer,decodeTransfer,transferLimit}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=EchoArchive

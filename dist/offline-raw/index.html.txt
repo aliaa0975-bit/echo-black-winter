@@ -1,0 +1,426 @@
+<!doctype html><html lang="ar-IQ"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover,user-scalable=no"><title>صدى | ECHO • خطّ الصمت</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23101a21'/%3E%3Cpath stroke='%23ffc46b' stroke-width='2' d='M 4 13v6m4-10v14m4-19v24m4-17v10m4-15v20m4-16v12m4-9v6'/%3E%3C/svg%3E">
+<script>
+const entryParams=new URLSearchParams(location.search)
+if(entryParams.get('forest')==='1'||entryParams.get('episode')==='1'){
+ const forestEntry=entryParams.get('forest')==='1'
+ if(forestEntry)document.documentElement.setAttribute('data-forest-entry','')
+ const manifest=document.createElement('link');manifest.rel='manifest';manifest.href=(forestEntry?'forest.webmanifest':'campaign.webmanifest')+'?v=87';document.head.append(manifest)
+ const icon=document.createElement('link');icon.rel='apple-touch-icon';icon.href='forest-icon-192.png';document.head.append(icon)
+ const standalone=document.createElement('meta');standalone.name='apple-mobile-web-app-capable';standalone.content='yes';document.head.append(standalone)
+}
+if(new URLSearchParams(location.search).get('episode')==='1'||new URLSearchParams(location.search).get('forest')==='1'){
+ document.documentElement.setAttribute('data-field','')
+ document.documentElement.setAttribute('data-dawn','')
+ document.documentElement.setAttribute('data-dawn-loading','')
+ document.title=new URLSearchParams(location.search).get('forest')==='1'?'صدى | غابة الصنوبر V87':'صدى | الحلقة الأولى · V87'
+ window.addEventListener('error',()=>{
+  if(document.documentElement.hasAttribute('data-dawn-loading'))
+   document.documentElement.setAttribute('data-dawn-loading','failed')
+ })
+
+}
+</script>
+<meta name="theme-color" content="#101a21">
+<link rel="preload" href="audio/control-en37.mp3?v=37" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="audio/horizon37.mp3?v=37" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="audio/ak37.wav?v=37" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="audio/action37.mp3?v=37" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="textures/trail.webp" as="image" type="image/webp">
+<link rel="preload" href="textures/fir.webp" as="image" type="image/webp">
+<link rel="preload" href="models/ak-surface.png" as="image">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{overscroll-behavior:none}body{position:fixed;inset:0;margin:0;background:#151d22;color:#fff;font:bold 17px Arial;overflow:hidden}canvas{display:block}section,aside,#shade{position:fixed;inset:0}#shade{pointer-events:none;box-shadow:inset 0 0 18vw #12161988}
+section{background:linear-gradient(90deg,#101c24fa,#11212bea 26%,#15242b00 75%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:max(7vw,env(safe-area-inset-left));z-index:3}
+h1{font-size:clamp(54px,14vh,135px);line-height:1.1;margin:1vh 0 3vh}small{letter-spacing:4px;color:#ffc05e;font: bold 13px monospace;letter-spacing:4px;border-left:4px solid;padding-left:12px}p{line-height:1.7;font-size:clamp(14px,2.2vh,20px);margin:1vh 0 3vh;color:#e2e5de}button{border:none;color:#fff;background:#111d24a8;font:bold 16px Arial;cursor:pointer;pointer-events:auto}button:active{background:#d79535}#start{background:#ffb441;color:#142229;font-size:20px;padding:12px 42px;clip-path:polygon(0 0,100% 0,100% 78%,92% 100%,0 100%)}
+aside{pointer-events:none;display:none;text-shadow:0 1px 4px #000}b,#pause{position:absolute;top:4%;padding:9px 14px;background:#0d1b20bb;border-left:3px solid orange;font-size:15px}#pause{right:5%}#info{left:5%}#ammo{top:auto;left:50%;transform:translateX(-50%);bottom:4%}#aim,#note{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:26px Arial}#note{top:24%;width:88%;font:bold 16px Arial;text-align:center;color:#ffcd72}#pad,#fire,#reload,#zoom{position:absolute;border:1px solid #fff8;border-radius:50%;background:#14212b55;width:54px;height:54px;bottom:7%;right:6%}#pad{pointer-events:auto;left:6%;width:105px;height:105px}i{position:absolute;inset:31%;background:#fffd;border-radius:50%}#fire{width:78px;height:78px;background:#ff951540;border:2px solid #ffbe54}#reload{right:calc(6% + 90px)}#zoom{bottom:calc(7% + 90px)}
+.touch{display:none}@media(any-pointer:coarse){.touch{display:block}.pc{display:none}}@media(max-aspect-ratio:1/1){section{background:linear-gradient(0deg,#101c24f5,#101c2470);justify-content:flex-end;padding:0 6vw 13vh}#ammo{bottom:24%}#info{font-size:13px}}
+body{height:100vh;height:100svh;bottom:auto;overflow:hidden}body>section,body>aside,body>#shade{position:absolute}
+:fullscreen body{height:100vh;height:100dvh}
+#full{position:absolute;top:max(10px,env(safe-area-inset-top));right:5%;padding:10px 14px;border:1px solid #ffffff55}
+@media(max-height:440px){section{padding-top:6px}h1{font-size:46px}p{font-size:13px;margin:6px 0}}
+/* Keep a stable thumb zone above the bottom of embedded portrait views. */
+@media(any-pointer:coarse) and (orientation:portrait){
+ #hud{--lift:max(16%,calc(env(safe-area-inset-bottom,0px) + 64px))}
+ #pad,#fire,#reload{bottom:var(--lift)}
+ #zoom{bottom:calc(var(--lift) + 90px)}
+ #ammo{bottom:calc(var(--lift) + 113px)}
+ #menu{padding-bottom:max(18svh,110px)}
+ :fullscreen #hud{--lift:max(7%,calc(env(safe-area-inset-bottom,0px) + 12px))}
+}
+@media(any-pointer:coarse) and (orientation:portrait) and (max-width:330px){
+ #pad{width:90px;height:90px}
+ #reload{right:calc(6% + 82px);width:48px;height:48px}
+}
+#progress{position:absolute;left:5%;top:calc(4% + 39px);background:#101b21de;border-left:3px solid #eda93b;color:#ffda91;padding:5px 12px;font:bold 13px Arial}
+#info{font:bold 15px/19px Arial;white-space:pre}
+#note{direction:rtl;top:max(24%,150px)}
+@media(max-height:480px){#note{top:17%;left:55%;width:38%;font-size:14px}}
+#options{display:flex;align-items:center;gap:12px}
+#listen{min-width:115px;padding:11px 13px;color:#ffe5ad;border:1px solid #ffa94099;font-size:15px}
+#credits{position:absolute;bottom:8px;left:6%;font:12px Arial;color:#dae1df}
+@media(max-width:380px){#start{padding:12px 20px}}
+#campaign{padding:12px 34px;color:#141a1e;background:#ffb442;font-size:20px;margin-bottom:10px;clip-path:polygon(0 0,100% 0,100% 77%,94% 100%,0 100%)}
+#campaign:not([hidden])+#options #start{padding:10px 14px;font-size:15px;color:white;background:#161e25cf;border:1px solid #ffffff63;clip-path:none}
+#crouch{position:absolute;right:5%;top:calc(4% + 54px);border-radius:50%;width:56px;height:56px;border:1px solid #ffffff77}
+@media(max-height:450px){#menu{padding-top:0}#menu p{margin:4px 0}#campaign{padding:8px 23px;margin-bottom:6px}#credits{left:auto;right:4%}#titleText{font-size:39px}}
+@media(max-height:320px){#crouch{right:calc(6% + 74px);top:5%}}
+#weapon{position:absolute;bottom:calc(4% + 37px);left:50%;transform:translateX(-50%);color:#ffe1a0;background:#11191ec7;font:bold 13px monospace;padding:3px 8px;white-space:nowrap}
+@media(any-pointer:coarse) and (orientation:portrait){#ammo,#weapon{left:6%;transform:none;white-space:nowrap}#ammo{bottom:calc(var(--lift) + 115px);min-width:84px;text-align:center;padding:6px 9px;font-size:14px}#weapon{bottom:calc(var(--lift) + 143px);padding:4px 9px;border-left:3px solid orange}}
+@media(max-width:440px){small{letter-spacing:2px}}
+#files{position:absolute;bottom:max(9px,env(safe-area-inset-bottom));right:5%;font:bold 14px Arial;color:#ffe0a4;background:#111b21dc;padding:10px;border-radius:5px}@media(max-height:450px){#credits{right:5%;bottom:54px}}
+#menu.preview{background:none}
+#menu.preview>:not(#options),#menu.preview #start{display:none}
+#menu.preview #options{position:absolute;left:max(5%,env(safe-area-inset-left));top:max(5%,env(safe-area-inset-top))}
+#menu.preview #listen{background:#141e25db}
+#swap{position:absolute;bottom:calc(7% + 78px);right:calc(6% + 86px);border-radius:50%;width:58px;height:58px;font:bold 14px Arial;color:#ffe1a9;border:1px solid #efc389ac;background:#131c2491}
+@media(any-pointer:coarse) and (orientation:portrait){#swap{bottom:calc(var(--lift) + 68px)}}
+@media(max-height:370px){#swap{bottom:calc(7% + 64px);width:50px;height:50px}}
+/* Keep the view clear down the centre of the trail. */
+:root{--ink:#101a21;--gold:#ffc46b;--panel:rgba(11,18,23,.78);--rim:rgba(221,230,230,.28);--left:max(5%,env(safe-area-inset-left));--right:max(5%,env(safe-area-inset-right))}
+body{font-family:Arial,Tahoma,sans-serif}
+button,a{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #fcda98;outline-offset:3px}
+#menu{--measure:min(368px,42vw);--measureY:min(5.8vh,50px);padding-left:max(6.1vw,calc(env(safe-area-inset-left) + 14px));background:linear-gradient(90deg,#080f16f5 0%,#101b24da 21%,#13212a83 38%,#0b172400 64%),linear-gradient(0deg,#050b12b8,transparent 25%)}
+#menu small{display:flex;align-items:center;gap:12px;line-height:1;color:var(--gold);font:700 13px monospace;letter-spacing:4px;padding:0;border:0}
+#menu small span{letter-spacing:1px;color:#a5b3bb;font-size:12px}
+#menu h1{font:bold clamp(57px,13.3vh,124px)/1.09 Arial,Tahoma,sans-serif;margin:1.3vh 0 3.4vh;color:#fbf4e5}
+#goal{display:inline-block;font-size:clamp(17px,2.5vh,22px);color:#eee6d6}
+#menu p{color:#c5cdd2;font-size:clamp(14px,2.04vh,16px);line-height:1.86;margin:1.17vh 0 3.2vh;text-align:left}
+kbd{font:700 13px monospace;color:#f8ebcf}
+#menu #campaign,#menu #start,#menu #district,#menu #listen,#menu #listenP{box-sizing:border-box;display:block;border:1px solid var(--rim);color:#f5ebdc;background:#111b24a3;font-size:16px;min-width:0;margin:0;padding:4px 9px;clip-path:none;min-height:max(41px,var(--measureY))}
+#menu #campaign{display:flex;align-items:center;justify-content:space-between;direction:rtl;min-height:max(48px,7vh);padding-inline:24px;width:var(--measure);margin-bottom:9px;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px))}
+#menu #campaign,#menu #campaign[hidden]+#options #start{background:linear-gradient(105deg,#ffb34e,#ffcf85);color:#111c21;font-size:20px;border:none}
+#campaign svg{flex:none}
+#menu #options{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:var(--measure);direction:rtl}
+#menu #listen,#menu #listenP{background:none;text-align:center;border:none;color:#e6cba2;font-size:14px;padding:2px 0;min-height:32px}
+#menu #listen:before,#menu #listenP:before{content:"▷";display:inline-block;font-size:14px;margin-left:7px;color:#ffbd60}
+#menu #campaign[hidden]+#options #start{grid-column:1/-1}
+#menu [hidden]{display:none!important}
+#menu button:hover:not(:active){filter:brightness(1.15);border-color:#caa475!important}
+#menu button:active{filter:brightness(.72)}
+#menu.preview{background:none}
+#menu.preview #options{display:flex;width:auto;gap:0;left:var(--left);top:max(5%,env(safe-area-inset-top))}
+#menu.preview #options :is(#start,#district),#menu.preview>:not(#options){display:none}
+#menu.preview #options :is(#listen,#listenP){border:1px solid var(--rim);background:#141e25e0;min-height:40px;padding:6px 15px}
+#menu.preview #options :is(#listen,#listenP):before{content:none}
+#menu.preview #options button:disabled{display:none}
+#files,#credits{font-weight:normal;line-height:1.35;color:#d0d5d6;padding:8px;background:none;border:none;font-size:13px;text-decoration:none;bottom:max(8px,env(safe-area-inset-bottom))}
+#files{color:#ffdfaf;right:var(--right)}
+#credits{left:var(--left);right:auto}
+#full{background:var(--panel);color:#c7d1d6;top:max(4%,env(safe-area-inset-top));right:var(--right)}
+#info,#progress,#weapon,#ammo,#pause{background:linear-gradient(95deg,#090e13e8,#111820a8);border-left:2px solid #e0a751;text-shadow:0 1px 3px #05070a}
+#info,#progress{left:var(--left)}
+#info{border-color:#89b991}
+#ammo,#weapon{font-variant-numeric:tabular-nums}
+#note{line-height:1.48;top:18%;text-shadow:0 1px 4px #000,0 0 9px #100e0b}
+#pause,#crouch{right:var(--right)}
+@media(orientation:portrait){
+ #menu{--measure:min(88vw,356px);padding:0 var(--left) max(9svh,74px);align-items:flex-start;justify-content:flex-end;background:linear-gradient(0deg,#070e16fa,#101b24e3 39%,#101b2459 74%,#101b2414)}
+ #menu h1{font-size:clamp(56px,10.4vh,87px)}
+ #menu p{text-align:left;line-height:1.65}
+ #menu #listen,#menu #listenP{font-size:13px}
+ #goal,#menu p{max-width:90vw}
+ #note{top:22%}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #menu{--measure:min(327px,42vw);--measureY:38px}
+ #menu #titleText{font-size:clamp(35px,12vh,55px);margin:2px 0 11px}
+ #menu small{font-size:12px}
+ #menu small svg{height:15px}
+ #menu p{font-size:13px;margin:5px 0 11px;line-height:1.48}
+ #goal{font-size:16px}
+ #menu #campaign{min-height:41px;margin-bottom:6px;font-size:17px}
+ #menu #options{gap:4px 7px}
+ #menu #district,#menu #start{font-size:14px}
+ #menu #listen,#menu #listenP{font-size:13px}
+ #credits{left:auto;right:var(--right);bottom:max(45px,calc(env(safe-area-inset-bottom) + 31px))}
+ #note{top:15%;width:39%;left:54%;font-size:14px}
+}
+@media(max-height:350px){
+ #menu #titleText{margin-bottom:6px}
+ #menu #goal{font-size:14px}
+ #menu p{margin:4px 0 6px}
+ #menu #campaign,#menu #start,#menu #district{min-height:34px}
+ #menu #listen,#menu #listenP{font-size:12px}
+}
+@media(max-width:580px) and (orientation:landscape){
+ #menu{--measure:47vw}
+ #menu p{font-size:12px;max-width:49vw}
+ #menu #listen,#menu #listenP{font-size:12px}
+}
+@media(max-height:510px) and (orientation:portrait){
+ #menu{padding-bottom:51px}
+ #menu #titleText{font-size:38px;margin:1vh 0 2vh}
+ #menu p{margin-bottom:9px;font-size:13px}
+}
+/* A short strip above the left thumb leaves the entire centre free for look. */
+#hud{--base:max(6%,calc(env(safe-area-inset-bottom,0px) + 8px));--areaL:max(5.5%,calc(env(safe-area-inset-left,0px) + 7px));--areaR:max(5.5%,calc(env(safe-area-inset-right,0px) + 7px))}
+#pickup{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);direction:rtl;text-align:center;color:#ffda8f;font:bold clamp(14px,1.94vh,19px)/1.56 Arial,Tahoma,sans-serif;text-shadow:0 2px 4px #000,0 0 7px #000;background:linear-gradient(90deg,transparent,#080f15af 21%,#080f15af 79%,transparent);padding:4px 30px;max-width:82%;width:max-content}
+#pickup:empty{display:none}
+#ammo,#weapon{bottom:var(--base);min-width:103px;text-align:center;white-space:nowrap;line-height:1.17;font:700 18px/1.16 monospace;padding:7px 12px}
+#ammo[data-low=true]{color:#ff916d;border-color:#f65b36}
+#weapon{bottom:calc(var(--base) + 35px);font:700 14px/1.15 Arial,sans-serif;padding:4px 8px;direction:ltr}
+#tools{position:absolute;right:var(--areaR);bottom:var(--base);display:flex;align-items:center;gap:10px}
+#tools button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:6px 10px;font:700 15px/1.1 Arial,sans-serif;color:#ffedc7;background:linear-gradient(150deg,#141f26ba,#070e1599);border:1px solid #e5d9c384;border-radius:6px}
+#tools kbd{display:inline-block;border:1px solid #e5d9c353;padding:2px 4px;line-height:15px;color:#fff}
+#tools svg{display:block;pointer-events:none;width:25px;height:25px}
+#tools #mute[aria-pressed=true]{color:#ffe9ad;border-color:#ffbf56;background:#734411ad;box-shadow:inset 0 0 12px #faac3f54}
+#grenade[aria-disabled=true],#swap[aria-disabled=true]{opacity:.55;background:#1018208c;border-style:dashed}
+#fragCount{font:bold 18px monospace}
+#tools button:active{background:#ffb348;color:#091015}
+#retry{min-height:42px;border:1px solid #d1d8dd55;color:#e1dfd9;background:#0f1921b8;grid-column:1/-1}
+#menu.preview #retry{display:none}
+#pause,#info{top:max(4%,env(safe-area-inset-top))}
+#progress{top:calc(max(4%,env(safe-area-inset-top)) + 39px)}
+#crouch{top:calc(max(4%,env(safe-area-inset-top)) + 46px)}
+#pause,#crouch{right:var(--areaR)}
+#info,#progress,#pad{left:var(--areaL)}
+@media(any-pointer:coarse){
+ #pad,#fire,#reload{bottom:var(--base)}
+ #fire,#zoom{right:var(--areaR)}
+ #reload,#swap{right:calc(var(--areaR) + 87px)}
+ #zoom{bottom:calc(var(--base) + 89px)}
+ #swap{bottom:calc(var(--base) + 69px)}
+ #tools{left:var(--areaL);right:auto;bottom:calc(var(--base) + 119px);gap:9px}
+ #tools kbd{display:none}
+ #tools button{height:55px;width:55px;flex-direction:column;gap:0;font-size:14px;border-radius:50%;padding:3px}
+ #tools #grenade{flex-direction:row;gap:1px}
+ #tools #grenade svg{width:26px;height:30px}
+ #tools #mute svg{width:27px;height:22px}
+}
+@media(any-pointer:coarse) and (orientation:portrait){
+ #hud{--base:max(14%,calc(env(safe-area-inset-bottom,0px) + 43px))}
+ :fullscreen #hud{--base:max(6%,calc(env(safe-area-inset-bottom,0px) + 14px))}
+ #weapon,#ammo{left:50%;transform:translateX(-50%);min-width:94px}
+ #ammo{bottom:calc(var(--base) + 136px);padding:4px 6px;font-size:16px}
+ #weapon{bottom:calc(var(--base) + 163px);padding:3px 6px}
+ #zoom{bottom:calc(var(--base) + 90px)}
+ #tools{bottom:calc(var(--base) + 117px);gap:6px}
+ #tools button{width:49px;height:49px}
+ #pickup{bottom:auto;top:29%;max-width:88%;padding:4px 19px}
+ #note{width:86%;left:50%}
+}
+@media(any-pointer:coarse) and (orientation:portrait) and (max-width:363px){
+ #tools{gap:4px}
+ #tools button{width:46px;height:46px}
+ #weapon,#ammo{min-width:82px;font-size:14px}
+ #fire{height:71px;width:71px}
+ #reload,#swap{right:calc(var(--areaR) + 78px)}
+ #swap{width:51px;height:51px;bottom:calc(var(--base) + 58px)}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+ #pickup{max-width:48%;padding:2px 10px;bottom:25%}
+ #note{left:51%}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-height:360px){
+ #pad{width:91px;height:91px}
+ #tools{bottom:calc(var(--base) + 99px)}
+ #tools button{width:49px;height:49px}
+ #crouch{top:max(4%,env(safe-area-inset-top));right:calc(var(--areaR) + 56px);width:49px;height:49px}
+ #fire{width:67px;height:67px}
+ #zoom{bottom:calc(var(--base) + 75px)}
+ #swap,#reload{right:calc(var(--areaR) + 77px)}
+ #swap{bottom:calc(var(--base) + 62px);width:50px;height:50px}
+ #pickup{bottom:28%;font-size:13px;line-height:1.3}
+ #ammo,#weapon{padding:5px 7px;min-width:89px}
+ #weapon{bottom:calc(var(--base) + 31px)}
+ #info{padding:6px 8px}
+ #progress{top:calc(max(4%,env(safe-area-inset-top)) + 32px);padding:4px 7px}
+}
+@media(orientation:landscape) and (max-width:660px){#note{top:14%;left:53%;font-size:13px;width:36%}#info{font-size:13px}}
+@media(max-width:500px) and (orientation:portrait){#menu p.pc{font-size:13px}}
+@media(any-pointer:coarse) and (orientation:portrait) and (max-height:610px){
+ #hud{--base:max(5%,calc(env(safe-area-inset-bottom,0px) + 10px))}
+ #weapon,#ammo{font-size:14px;min-width:78px}
+ #weapon{bottom:calc(var(--base) + 163px);padding:2px 5px}
+ #ammo{padding:2px 4px}
+ #note{top:23%;font-size:14px}
+ #pickup{top:31%;font-size:13px}
+}
+/* Spoken reports sit between the two HUD groups in landscape. */
+#comms[hidden]{display:none}
+#comms{--signal:#9fe5dd;position:absolute;top:max(4%,env(safe-area-inset-top));left:52%;transform:translateX(-50%);display:flex;align-items:center;max-width:min(46vw,550px);box-sizing:border-box;gap:9px;background:linear-gradient(95deg,#0714188c,#111e22ed);padding:6px 12px 6px 9px;border-inline-start:2px solid var(--signal);font:600 clamp(14px,1.95vh,19px)/1.41 Arial,Tahoma,sans-serif;text-align:left;color:#fff8de;pointer-events:none}
+#comms[data-kind=e]{--signal:#eaae70}
+#comms[data-kind=alert]{--signal:#ff8561;background:linear-gradient(95deg,#2518158c,#321712ef)}
+#callSign{font:700 .81em/1.1 Arial;color:var(--signal);white-space:nowrap}
+#comms i{background:var(--signal);height:11px;width:2px;flex:none;box-shadow:-4px 2px 0 var(--signal),4px -2px 0 var(--signal);margin:0 5px;animation:voiceBars .38s steps(3) infinite alternate}
+@keyframes voiceBars{50%{transform:scaleY(.31)}100%{transform:scaleY(.87)}}
+@media(prefers-reduced-motion:reduce){#comms i{animation:none}}
+@media(orientation:portrait){
+ #comms{left:50%;top:max(12.5%,calc(env(safe-area-inset-top,0px) + 77px));width:max-content;max-width:88%;font-size:14px}
+ #note{top:max(21%,calc(env(safe-area-inset-top,0px) + 133px))}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #comms{left:54%;max-width:42%;font-size:13px;gap:6px;top:max(2%,env(safe-area-inset-top));padding:4px 7px}
+ #note{top:19%;width:42%}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #comms{max-width:40%;left:55%;font-size:12px;line-height:1.28}
+ #comms i{display:none}
+}
+@media(max-width:442px){#credits{max-width:36%;font-size:11px}}
+
+#hud #use[hidden],#tools #mute[hidden]{display:none}
+#use{position:absolute;z-index:10;left:50%;top:59%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;min-width:164px;max-width:43%;min-height:46px;pointer-events:auto;touch-action:manipulation;color:#ffdb92;background:linear-gradient(110deg,#111821ed,#2b2820ef);border:1px solid #d9b473bb;border-right:4px solid #f6bc53;border-radius:5px;font:700 clamp(14px,2vh,18px)/1.3 Arial,sans-serif;padding:8px 17px;box-shadow:0 4px 16px #0007;cursor:pointer}
+#use kbd{border:1px solid currentColor;border-radius:3px;font-size:.9em;padding:1px 5px}
+#use:active{background:#fff5d5;color:#252217}
+#use[aria-disabled=true]{opacity:.79}
+#swap{overflow-wrap:anywhere;font-size:12px;padding:3px}
+@media(any-pointer:coarse){#use kbd{display:none}#use{padding:5px 10px;min-width:min(154px,39vw)}}
+@media(max-height:520px){#use{top:56%;min-height:43px}#hud:has(#use:not([hidden])) #pickup{bottom:16%;font-size:12px}}
+@media(max-width:525px) and (orientation:portrait){#use{top:54%;max-width:73%}}
+#menu a#credits{color:#b5ecd8;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+#menu a#credits:hover{color:#fff0b0}
+@media(max-width:377px){#menu a#credits,#menu a#files{font-size:12px;padding:8px 2px}}
+#menu[aria-busy=true] #goal{color:#ffdc98}
+#menu[aria-busy=true] button{cursor:progress}
+#comms{width:max-content}
+#callSign{font-family:ui-monospace,monospace;font-size:.77em;letter-spacing:.05em}
+#message{min-width:0;text-wrap:balance}
+#comms[data-kind=t]{--signal:#ffcc80}
+#use{line-height:1.28}
+#hud:has(#use:not([hidden])) #pickup{max-width:57%}
+@media(max-height:495px){#callSign{letter-spacing:0}#comms{max-width:41%;left:54%;line-height:1.16}}
+@media(max-width:659px) and (orientation:landscape){#comms{flex-direction:column;gap:1px;padding:3px 5px;font-size:12px;max-width:35%;left:55%;align-items:flex-start}#comms i{display:none}}
+</style>
+<link rel="stylesheet" href="field/field.css?v=39.1">
+<link rel="stylesheet" href="field/touch.css?v=39.1">
+<link rel="stylesheet" href="dawn/dawn.css?v=87">
+<link rel="stylesheet" href="dawn/library.css?v=87">
+<link rel="stylesheet" href="dawn/controls.css?v=87">
+<section id="menu">
+<button id="full" type="button" hidden>ملء الشاشة</button><button id="unfull" type="button" hidden>إلغاء تثبيت الشاشة</button><output id="screenPinStatus" hidden role="status" dir="rtl"></output>
+<small lang="en" dir="ltr"><svg width="37" height="20" viewBox="0 0 37 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 8v4m5-8v12M11 0v20m5-16v12m5-9v6m5-10v14m5-11v8m5-6v4"/></svg> ECHO <span> / &nbsp; V39.1</span>
+<button type="button" id="rangeOptions" lang="ar" dir="rtl" hidden>خيارات اللعب</button>
+<button type="button" id="rangeContinue" lang="ar" dir="rtl" hidden>متابعة</button></small>
+<h1 id="titleText">صدى</h1><a id="forestFallback" href="forest-offline.html" hidden>حزمة الغابة دون إنترنت</a>
+<div id="goal" dir="rtl" role="status" aria-live="polite">خطّ الصمت &nbsp;·&nbsp; غابة الصنوبر</div>
+<p class="touch" dir="rtl">تحرّك بالعصا واسحب للتصويب<br>اضغط على اسم الكلاشنكوف لالتقاطه</p>
+<p class="pc" dir="rtl"><kbd>WASD</kbd> حركة &nbsp; زرّ الماوس الأيمن للتقريب<br><kbd>E</kbd> التقط السلاح &nbsp; <kbd>Q</kbd> تبديل &nbsp; <kbd>R</kbd> تلقيم &nbsp; <kbd>C</kbd> انحناء &nbsp; <kbd>G</kbd> قنبلة &nbsp; <kbd>F</kbd> كاتم</p>
+<a id="dawnLink" href="?episode=1" dir="rtl">حلقات الشتاء الأسود <span>←</span></a>
+<button id="campaign">ابدأ من الغابة <svg width="29" height="24" viewBox="0 0 29 24" fill="currentColor" aria-hidden="true"><path d="M11 1 5 10h3l-5 6h4l-5 5h17l-5-5h4l-5-6h3Z"/><path opacity=".65" d="m21 5-4 6 3 5h-3l4 5h7l-4-5h3l-4-5h2Z"/></svg></button>
+<div id="options">
+<button id="district">الحي القديم</button>
+<button id="start">المرفأ مباشرة</button>
+<button id="retry" hidden>إعادة من نقطة الحفظ</button>
+<button id="listen">اسمع الكلاشنكوف</button>
+<button id="listenP">اسمع المسدس</button>
+</div>
+<a id="files" href="files.html?v=39.1">تحميل ملفات اللعبة</a><a id="credits" dir="rtl" href="armory.html?v=37" target="_blank" rel="noopener">♫ &nbsp; جرّب السلاحين والنداءات</a>
+</section>
+<div id="rangePanels" dir="rtl" lang="ar-IQ">
+<main id="shell" hidden>
+  <div id="mast"><div class="wordmark" dir="ltr">ECHO</div>
+    <div class="utility"><button type="button" id="language" lang="en">EN</button></div>
+  </div>
+  <div id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="خيارات اللعب">
+    <div id="content"></div>
+  </div>
+  <div id="busy" role="status" hidden></div>
+</main>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+<aside id="hud" aria-label="معلومات اللعب والتحكّم"><button id="crouch">انحنِ</button><b id="info" dir="rtl"></b><span id="progress" dir="rtl"></span><button id="pause" aria-label="إيقاف مؤقّت">Ⅱ</button><b id="ammo" dir="ltr" title="في المخزن / الاحتياطي"></b><span id="weapon">P19</span><span id="aim">+</span><span id="note"></span>
+<div id="screenPinHud" dir="rtl"><button type="button" id="pinScreen" hidden aria-pressed="false">تثبيت الشاشة</button><button type="button" id="unpinScreen" hidden aria-pressed="true">إلغاء التثبيت</button></div>
+<div id="comms" hidden lang="en" dir="ltr" role="status" aria-live="polite"><em id="callSign"></em><span id="message"></span><i aria-hidden="true"></i></div>
+<button id="use" type="button" aria-keyshortcuts="E" hidden dir="rtl"><kbd>E</kbd><span id="actionText"></span></button>
+<div id="warning" dir="rtl" hidden></div><div id="bearing" dir="rtl" hidden></div>
+<span id="pickup" dir="rtl" role="status"></span>
+<div id="tools">
+<button id="grenade" aria-label="ارمِ قنبلة" aria-keyshortcuts="G" title="رمي قنبلة"><kbd>G</kbd>
+<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+<g transform="rotate(22 16 16)"><rect x="7" y="9" width="17" height="21" rx="7"/><path d="M12 9V4h9v5M6 4h16l5 5v11M7 16h17M7 22h17M13 10l-1 10 1 9M18 10l1 10-1 9"/><circle cx="7" cy="7" r="3.7"/></g>
+</svg><span id="fragCount">3</span></button>
+<button id="mute" aria-label="تركيب أو فكّ كاتم الصوت" aria-keyshortcuts="F" title="كاتم الصوت" aria-pressed="false"><kbd>F</kbd>
+<svg viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<g transform="rotate(-24 18 13)"><rect x="8" y="8" width="25" height="10" rx="2"/><path d="M2 11h6v4H2zm10-2v8m4-8v8m13-8v8"/></g></svg><span id="muteLabel">كاتم</span></button>
+</div>
+<div class="touch"><div id="pad" aria-label="عصا الحركة"><i id="stick"></i></div><button id="fire">إطلاق</button><button id="reload">تلقيم</button><button id="swap" title="تبديل السلاح">AK-47</button><button id="zoom">قرّب</button></div></aside><div id="shade"></div>
+<script src="three.js"></script>
+<script>
+if(document.documentElement.hasAttribute('data-dawn')){
+ const update=(url,count,total)=>{
+  const el=document.documentElement
+  el.style.setProperty('--load-text','"تجهيز الخامات  '+count+' / '+total+'"')
+  el.style.setProperty('--load-line',(100*count/Math.max(total,1)).toFixed(1)+'%')
+ }
+ THREE.DefaultLoadingManager.onStart=update
+ THREE.DefaultLoadingManager.onProgress=update
+}
+</script>
+<script src="rig.js?v=30"></script>
+<script src="episode/atlas.js?v=39.1"></script>
+<script src="episode/sound.js?v=39.1"></script>
+<script src="episode/captions.js?v=39.1"></script>
+<script src="episode/rules.js?v=39.1"></script>
+<script src="episode/briefing.js?v=39.1"></script>
+<script src="episode/director.js?v=39.1"></script>
+
+<script src="game.js?v=87"></script>
+<script src="episode/radio.js?v=39.1"></script>
+<script src="episode/squad.js?v=39.1"></script>
+<script src="episode/settings.js?v=39.1"></script>
+<script src="episode/receiver.js?v=39.1"></script>
+<script src="episode/effects.js?v=39.1"></script>
+<script src="episode/convoy.js?v=39.1"></script>
+<script src="field/simulation.js?v=39.1"></script>
+<script src="field/operations.js?v=39.1"></script>
+<script src="field/capture.js?v=39.1"></script>
+<script src="field/training.js?v=39.1"></script>
+<script src="field/panels.js?v=39.1"></script>
+<script src="field/ui.js?v=39.1"></script>
+<script src="field/range-save.js?v=39.1"></script>
+<script src="field/range-world.js?v=39.1"></script>
+<script src="field/range-look.js?v=39.1"></script>
+<script src="field/range-touch.js?v=87"></script>
+<script src="field/range.js?v=39.1"></script>
+<script src="episode/features.js?v=87"></script>
+<script src="episode/period.js?v=87"></script>
+<script src="dawn/route.js?v=87"></script>
+<script src="dawn/season-data.js?v=87"></script>
+<script src="dawn/season.js?v=87"></script>
+<script src="dawn/display.js?v=87"></script>
+<script src="dawn/campaign.js?v=87"></script>
+<script src="dawn/climate.js?v=87"></script>
+<script src="dawn/library.js?v=87"></script>
+<script src="dawn/soundscape.js?v=87"></script>
+<script src="dawn/traces.js?v=87"></script>
+<script src="dawn/props.js?v=87"></script>
+<script src="dawn/buildings.js?v=87"></script>
+<script src="dawn/industry.js?v=87"></script>
+<script src="dawn/wilds.js?v=87"></script>
+<script src="dawn/atmosphere.js?v=87"></script>
+<script src="dawn/river.js?v=87"></script>
+<script src="dawn/terrain.js?v=87"></script>
+<script src="dawn/duff.js?v=87"></script>
+<script src="dawn/grove.js?v=87"></script>
+<script src="dawn/canopy.js?v=87"></script>
+<script src="dawn/forest.js?v=87"></script>
+<script src="dawn/stream.js?v=87"></script>
+<script src="dawn/forest-creek.js?v=87"></script>
+<script src="dawn/world.js?v=87"></script>
+<script src="dawn/tactics.js?v=87"></script>
+<script src="dawn/actor-dynamics.js?v=87"></script>
+<script src="dawn/actor-motion.js?v=87"></script>
+<script src="dawn/patrol.js?v=87"></script>
+<script src="dawn/refuge.js?v=87"></script>
+<script src="dawn/intro.js?v=87"></script>
+<script src="dawn/archive.js?v=87"></script>
+<script src="dawn/mission.js?v=87"></script>
+<script src="dawn/ui.js?v=87"></script>
+<script src="dawn/column.js?v=87"></script>
+<script src="dawn/handling.js?v=87"></script>
+<script src="dawn/performers.js?v=87"></script>
+<script src="dawn/kit.js?v=87"></script>
+<script src="dawn/scatter.js?v=87"></script>
+<script src="dawn/lens.js?v=87"></script>
+<script src="dawn/controls.js?v=87"></script>
+<script src="dawn/touch-layout.js?v=87"></script>
+<script src="dawn/forest-bench.js?v=87"></script>
+<script src="dawn/scene-events.js?v=87"></script>
+<script src="dawn/screen-pin.js?v=87"></script>
+<script src="dawn/main.js?v=87"></script>
+</html>

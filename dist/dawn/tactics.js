@@ -14,6 +14,28 @@ const DawnTactics=(()=>{
   const delay=.13+.68*limit(d/42,0,1)+.32*(1-Math.max(0,facing))
   return delay*(low?1.57:1)*(1-.32*pace)*(alert?.44:1)*(elite?.81:1)
  }
+ // A forest NPC needs a sustained, visible stimulus before it can identify
+ // the player. Weather and low light are continuous inputs from the game.
+ function forestVisual({distance:d,facing,alert,low,pace=0,weather={},concealment=0,blocked=false}){
+  const day=limit(weather.day??1,0,1),fog=limit(weather.fog??0,0,1)
+  const visibility=limit(weather.visibility??1,0,1)
+  const range=(alert?31:25)*(.42+.58*day)*(.63+.37*visibility)*(1-.52*fog)
+   *limit((facing-.12)*1.38,.17,1)*(low?.62:1)*(1+.07*limit(pace,0,1))
+   *(1-.68*limit(concealment,0,1))
+  const inView=facing>(alert?-.08:.25)
+  const sees=!blocked&&inView&&d<range
+  const seconds=(.72+1.55*limit(d/25,0,1)+.78*(1-limit(facing,0,1)))
+   *(low?1.34:1)*(1+.53*(1-day))*(alert?.61:1)*(1-.19*limit(pace,0,1))
+  return {sees,range,seconds}
+ }
+ function terrainClear(a,b,height){
+  const d=distance(a,b),steps=Math.ceil(d/.85)
+  for(let i=1;i<steps;i++){
+   const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=a.y+(b.y-a.y)*t
+   if(height(x,z)>y-.08)return false
+  }
+  return true
+ }
  function hear(listener,noise,blocked,seed){
   const d=distance(listener,noise)
   const radius=noise.radius*(blocked?(noise.kind==='step'?.32:.65):1)
@@ -102,6 +124,84 @@ const DawnTactics=(()=>{
   for(const key in scores)if(scores[key]>scores[pick])pick=key
   return pick
  }
- return {visibleRange,notice,hear,segmentShielded,selectCover,openLane,intent}
+ // NPC acting profiles affect animation and response pacing, never awareness.
+ // Deterministic per character; no synchronized animation timer for a squad.
+ function manner(seed,watch=0){
+  const v=limit(seed,0,1)
+  return {attention:.18+.19*v,hesitate:.14+.26*(1-v),idle:1.7+.91*v,
+   tempo:.85+.32*v,weight:watch%2?-.7-.25*v:.7+.25*v,
+   walk:.88+.23*v,reset:2.4+1.65*v,glance:.65+.31*v}
+ }
+ // When moving along a path, orient the body toward the next waypoint;
+ // only a stationary NPC faces its last observed focus. A short sideways
+ // animation can retain part of the gaze without skating backwards.
+ function moveFacing(origin,waypoint,focus,mode){
+  if(!waypoint)return focus
+  const dx=waypoint.x-origin.x,dz=waypoint.z-origin.z
+  const length=Math.hypot(dx,dz)
+  if(length<.07)return focus
+  const angle=Math.atan2(dx,dz)
+  if(mode==='lean'&&focus){
+   const heading=Math.atan2(focus.x-origin.x,focus.z-origin.z)
+   const delta=Math.atan2(Math.sin(heading-angle),Math.cos(heading-angle))
+   const mix=angle+limit(delta,-.7,.7)
+   return {x:origin.x+Math.sin(mix)*6,y:origin.y+1.35,z:origin.z+Math.cos(mix)*6}
+  }
+  return {x:origin.x+Math.sin(angle)*6,y:origin.y+1.35,z:origin.z+Math.cos(angle)*6}
+ }
+ // A virtual character's existing impact animation must get an initial
+ // reaction beat before returning to ordinary navigation. This does
+ // not alter injury/damage calculation or the awareness model.
+ function reactionBeat({hitAge,shockAge,zone,flinch=0,shock=0}){
+  if(shockAge>=0&&shockAge<(.13+.22*limit(shock,0,1))&&shock>.19)return 'startle'
+  const span=zone==='leg'?.31:zone==='abdomen'?.25:.17
+  if(hitAge>=0&&hitAge<span&&flinch>.16)return 'impact'
+  return null
+ }
+ // Generic waypoint arrival hysteresis: an actor that reaches a
+ // destination stays arrived until genuinely displaced, not just one
+ // floating point / animation integration step outside the radius.
+ function arrival(previous,position,goal,threshold){
+  if(!goal)return {sample:null,arrived:true}
+  const d=distance(position,goal)
+  const same=previous&&distance(previous,goal)<.18
+  const arrived=d<=threshold||!!(same&&previous.arrived&&d<=threshold+.25)
+  return {sample:{x:goal.x,z:goal.z,arrived},arrived}
+ }
+ // Local waypoint motion must slow before an intermediate grid point as
+ // well as the final destination. Otherwise the controller can overshoot
+ // a cached turn and keep reversing its walk.
+ function waypointSpeed(rate,remaining,local){
+  return Math.max(0,Math.min(rate,remaining*3.45,local*4.1))
+ }
+ // A visual movement loop is detected from alternating game waypoints
+ // only. No actor awareness, aims, damage or scene objectives are inputs.
+ // Keep short histories across brief stationary animation beats, and
+ // release a stuck route rather than repeating its motion indefinitely.
+ function motionCycle(old,goal,t,enabled=true){
+  let history=(old?.history||[]).filter(v=>t-v.at<8.75)
+  if(!enabled||!goal)return {history,loop:false}
+  const point={x:goal[0],z:goal[1],at:t}
+  const last=history.at(-1)
+  if(last&&distance(last,point)<.28)return {history,loop:false}
+  history=[...history.slice(-5),point]
+  const n=history.length
+  if(n<4)return {history,loop:false}
+  const [a,b,c,d]=history.slice(-4),span=distance(a,b)
+  const loop=span>.58&&span<4.1&&distance(a,c)<.34&&distance(b,d)<.34
+  return {history:loop?[]:history,loop}
+ }
+ // Check progress towards a route endpoint, not just movement. A character
+ // shuffling back and forth or rubbing against a corner is still stalled.
+ function progress(old,position,goal,t){
+  if(!goal)return {sample:null,stalled:false}
+  const remaining=Math.hypot(position.x-goal[0],position.z-goal[1])
+  if(!old||Math.hypot(goal[0]-old.tx,goal[1]-old.tz)>.35)return {sample:{x:position.x,z:position.z,tx:goal[0],tz:goal[1],at:t,best:remaining},stalled:false}
+  const best=old.best??Math.hypot(old.x-old.tx,old.z-old.tz)
+  if(best-remaining>.27)return {sample:{x:position.x,z:position.z,tx:goal[0],tz:goal[1],at:t,best:remaining},stalled:false}
+  return {sample:old,stalled:t-old.at>(Math.hypot(position.x-old.x,position.z-old.z)<.12?1.25:2.4)&&remaining>.77}
+ }
+
+ return {visibleRange,notice,forestVisual,terrainClear,hear,segmentShielded,selectCover,openLane,intent,manner,moveFacing,reactionBeat,arrival,waypointSpeed,motionCycle,progress}
 })()
 if(typeof module!=='undefined')module.exports=DawnTactics

@@ -4,8 +4,8 @@ function rangeTouch(G){
  const hud=$('hud'),canvas=r.domElement,contacts=new Map(),shots=new Set()
  const binds=new Set(['crouch','zoom','grenade','reload','swap','mute','use','pause'])
  const gear=new Set(['grenade','reload','swap','mute'])
- const pressed=new Map(),recent=new Map()
- let walking=null,aiming=null,pending=null
+ const pressed=new Map(),recent=new Map(),protectPause=!!G.dawn
+ let walking=null,aiming=null,pending=null,lastTouch=-Infinity
  const active=()=>run&&!G.busy()&&!graphicsLost
  const atButton=node=>node?.closest?.('button,#pad')||null
  function highlight(node,d){
@@ -35,10 +35,16 @@ function rangeTouch(G){
   if(gear.has(id))clearPending()
   button.onclick?.()
  }
+ function disarmPause(){
+  for(const f of contacts.values())if(f.action==='pause')f.pauseArmed=false
+ }
  function start(id,node,x,y){
   if(contacts.has(id))return
+  lastTouch=performance.now()
   const action=node===canvas?'look':node.id
-  const f={action,node,x,y}
+  // Pause must be an intentional single-finger tap, not a second control.
+  if(contacts.size)disarmPause()
+  const f={action,node,x,y,startX:x,startY:y,pauseArmed:protectPause&&action==='pause'&&!contacts.size}
   contacts.set(id,f)
   highlight(node,1)
   if(action==='pad'){
@@ -55,14 +61,17 @@ function rangeTouch(G){
    if(kitFree())queued=true
   }else if(binds.has(action)){
    recent.set(node,performance.now())
-   tap(node)
+   if(action!=='pause'||!protectPause)tap(node)
   }
  }
  function move(id,x,y){
   const f=contacts.get(id)
   if(!f)return
+  lastTouch=performance.now()
+  if(f.pauseArmed&&Math.hypot(x-f.startX,y-f.startY)>12)f.pauseArmed=false
   if(id===walking){
-   const b=f.box,radius=Math.max(1,b.width*.326)
+   // Toolbar/viewport changes while moving must not invalidate this finger.
+   const b=f.node.getBoundingClientRect(),radius=Math.max(1,b.width*.326)
    const dx=x-b.left-b.width*.5,dy=y-b.top-b.height*.5
    const length=Math.max(radius,Math.hypot(dx,dy))
    jx=dx/length;jy=-dy/length
@@ -73,9 +82,15 @@ function rangeTouch(G){
   }
   f.x=x;f.y=y
  }
- function end(id,cancel=false){
+ function end(id,cancel=false,x=null,y=null){
   const f=contacts.get(id)
   if(!f)return
+  lastTouch=performance.now()
+  let deliberatePause=false
+  if(f.pauseArmed&&!cancel&&contacts.size===1&&active()){
+   const b=f.node.getBoundingClientRect(),px=x??f.x,py=y??f.y
+   deliberatePause=Math.hypot(px-f.startX,py-f.startY)<=12&&px>=b.left&&px<=b.left+b.width&&py>=b.top&&py<=b.top+b.height
+  }
   contacts.delete(id);highlight(f.node,-1)
   if(binds.has(f.action))recent.set(f.node,performance.now())
   if(id===walking){walking=null;jx=jy=0;$('stick').style.transform=''}
@@ -85,6 +100,7 @@ function rangeTouch(G){
    if(cancel||!kitFree())queued=false
   }
   if(cancel&&pending===f.node)clearPending()
+  if(deliberatePause)tap(f.node)
  }
  function reset(){
   for(const id of contacts.keys())end(id,true)
@@ -112,9 +128,28 @@ function rangeTouch(G){
   return node&&hud.contains(node)&&(node.id==='fire'||node.id==='pad'||binds.has(node.id))?node:null
  }
  const opts={capture:true,passive:false}
+ function suppressGesture(e){
+  if(!active())return
+  const fingers=Array.from(e.touches||e.changedTouches||[])
+  const multi=fingers.length>1||e.type.startsWith('gesture')
+  const pinned=G.screenPin?.active?.()
+  if(!contacts.size&&!fingers.some(t=>hit(t.target))&&!hit(e.target)&&!(pinned&&multi))return
+  if(multi)disarmPause()
+  if(e.cancelable)e.preventDefault()
+  // This only suppresses page events. Host-app screen-sheet gestures
+  // are native and outside the page's authority.
+  if(pinned&&multi)e.stopPropagation()
+ }
+ for(const name of ['gesturestart','gesturechange','gestureend'])
+  document.addEventListener(name,suppressGesture,opts)
  if(window.PointerEvent){
+  // iOS WebKit may still recognise native gestures after a PointerEvent.
+  // Cancel them at the TouchEvent layer without dispatching controls twice.
+  for(const name of ['touchstart','touchmove','touchend'])
+   document.addEventListener(name,suppressGesture,opts)
   document.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'||!active())return
+   if(contacts.size)disarmPause()
    const node=hit(e.target)
    if(!node)return
    block(e)
@@ -130,13 +165,14 @@ function rangeTouch(G){
    document.addEventListener(name,e=>{
     const f=contacts.get(e.pointerId)
     if(!f||name==='lostpointercapture'&&f.node!==e.target)return
-    block(e);end(e.pointerId,name!=='pointerup')
+    block(e);end(e.pointerId,name!=='pointerup',e.clientX,e.clientY)
    },opts)
   }
  }else{
   for(const name of ['touchstart','touchmove','touchend','touchcancel']){
    document.addEventListener(name,e=>{
     let used=false
+    if(e.touches?.length>1)disarmPause()
     for(const t of Array.from(e.changedTouches)){
      const id=t.identifier
      if(name==='touchstart'){
@@ -145,7 +181,7 @@ function rangeTouch(G){
       start(id,node,t.clientX,t.clientY)
      }else if(!contacts.has(id))continue
      else if(name==='touchmove')move(id,t.clientX,t.clientY)
-     else end(id,name==='touchcancel')
+     else end(id,name==='touchcancel',t.clientX,t.clientY)
      used=true
     }
     if(used)block(e)
@@ -156,14 +192,14 @@ function rangeTouch(G){
  // actions, including accessibility clicks with detail zero.
  hud.addEventListener('click',e=>{
   const node=atButton(e.target)
-  if(!node)return
+  if(!node||node.id==='pinScreen'||node.id==='unpinScreen')return
   if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents||
      e.detail>0&&!e.pointerType&&performance.now()-(recent.get(node)??-Infinity)<850)block(e)
  },true)
- window.addEventListener('blur',reset)
+ window.addEventListener('blur',()=>{if(document.hidden||!active()||!touch||!G.dawn)reset()})
  window.addEventListener('pagehide',reset)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()})
- return {step,reset}
+ return {step,reset,interacting:()=>contacts.size>0,recentInteraction:()=>contacts.size>0||performance.now()-lastTouch<650}
 }
 
 // An embedded browser can reserve additional space for its own toolbar.
@@ -176,11 +212,14 @@ function rangeViewport(G){
   request=0
   const w=Math.floor(Math.min(innerWidth,v?.width||innerWidth))
   const h=Math.floor(Math.min(innerHeight,v?.height||innerHeight))
-  if(w<1||h<1)return
+  if(w<1||h<1||v?.scale>1.02&&G.touchInput?.interacting())return
   const next=w+'x'+h
   if(next===previous)return
+  const [pw,ph]=previous.split('x').map(Number)
+  const rotated=previous&&((pw>ph)!==(w>h))
+  G.screenPin?.viewport?.(w,h,pw,ph,performance.now(),G.touchInput?.interacting())
   previous=next
-  G.touchInput?.reset()
+  if(rotated||!G.touchInput?.interacting())G.touchInput?.reset()
   style.setProperty('--play-height',h+'px')
   style.setProperty('--play-width',w+'px')
   document.body.classList.toggle('widePhone',w>h)

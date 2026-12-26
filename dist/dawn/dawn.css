@@ -161,3 +161,18 @@
  [data-dawn] #dawnCheck{display:none}
  [data-dawn] #dawnAlert{top:24%}
 }
+
+[data-forest-entry][data-dawn-loading=failed] #menu #forestFallback{display:block!important;color:#f2d495;border:1px solid #e9d19a;padding:9px 16px;border-radius:8px;margin:8px;position:relative;z-index:2}
+
+/* The screen pin controls are inside the game, never over the native host
+   toolbar. Keep them out of the main joystick and look regions. */
+#screenPinHud{display:none}
+[data-dawn] #screenPinHud{display:block;position:absolute;right:var(--areaR,5%);top:calc(max(4%,env(safe-area-inset-top)) + 106px);z-index:12;pointer-events:none}
+[data-dawn] #screenPinHud button{display:block;min-height:38px;max-width:124px;pointer-events:auto;padding:5px 9px;border:1px solid #e8eed254;border-radius:4px;background:#091519d9;color:#f0ecdd;font:600 12px/1.4 var(--arabic);touch-action:manipulation}
+[data-dawn] #screenPinHud button[hidden],#unfull[hidden],#screenPinStatus[hidden]{display:none!important}
+[data-dawn][data-screen-pinned] #screenPinHud button{border-color:#ffc777;color:#ffdc91}
+[data-dawn] #unfull{position:absolute;top:max(10px,env(safe-area-inset-top));right:var(--right,5%);padding:9px 15px;border:1px solid #ffc777;background:#122026;color:#ffdc91;font:600 12px/1.65 var(--arabic)}
+[data-dawn] #menu #screenPinStatus{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 46px);right:var(--right,5%);width:min(260px,42vw);padding:6px 8px;direction:rtl;text-align:right;letter-spacing:0;font:600 12px/1.45 var(--arabic);color:#f6d69d;background:#102027d6;border:0}
+@media(max-height:490px){[data-dawn] #screenPinHud{top:calc(max(4%,env(safe-area-inset-top)) + 54px)}}
+@media(max-height:300px){[data-dawn] #screenPinHud button{min-height:30px;max-width:94px;font-size:11px;padding:4px 6px}}
+[data-screen-pinned] body,[data-screen-pinned] canvas,[data-screen-pinned] #hud{overscroll-behavior:none;touch-action:none;-webkit-user-drag:none}

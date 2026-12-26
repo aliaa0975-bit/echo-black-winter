@@ -128,7 +128,7 @@ function dawnIntro(G){
 // the camera does not advance the active-play or combat timers.
 function dawnFinale(G){
  const R=G.route,end=R.all.at(-1),p=c.position
- const saved=p.clone(),view=c.quaternion.clone(),first=G.index===1
+ const saved=p.clone(),view=c.quaternion.clone(),first=!G.seasonMode&&G.index===1
  const o=G.map,film=G.film,group=new T.Group()
  const exit=first?{x:0,z:-773}:end
  let t=0,active=true,call=0
@@ -186,4 +186,29 @@ function dawnFinale(G){
  }
  G.film={get active(){return active},direct,skip,camp:film.camp,ending:true}
  direct(0)
+}
+function dawnSeasonIntro(G){
+ const start=G.map.startPoint,mark=G.map.entryFacing||G.map.stages[0],p=c.position
+ let active=true,t=0,played=false
+ const lines=[G.map.location+' · '+G.map.title,G.map.setting,G.map.dialogue,G.map.stages[0].title]
+ function direct(dt){
+  t+=dt
+  const f=Math.min(1,t/11),x=start.x+Math.sin(f*2.1)*.72,z=start.z-8.5*f
+  const floor=G.floor({x,z,y:0})
+  p.set(x,floor+1.8+Math.cos(f*1.7)*.5,z)
+  c.lookAt(mark.x,G.floor({x:mark.x,z:mark.z,y:0})+1.6,mark.z)
+  G.world.load()
+  $('dawnLine').textContent=lines[Math.min(lines.length-1,Math.floor(t/3.5))]
+  if(!played&&t>7){played=true;clip('receiver',.43)}
+  if(t>14.1)skip()
+ }
+ function skip(fresh=true){
+  if(!active)return
+  active=false;$('dawnFilm').hidden=true
+  G.travel(start.x,start.z)
+  yaw=Math.atan2(start.x-mark.x,start.z-mark.z);pitch=-.025;c.rotation.set(pitch,yaw,0,'YXZ')
+  if(fresh){Object.assign(kit,{rifle:true,ak:120,pistol:48,grenades:3});sidearm=swapTo=false;stored=P19.capacity;rounds=AK.capacity}
+  G.beginWalk(fresh)
+ }
+ return {get active(){return active},direct,skip,camp(){}}
 }

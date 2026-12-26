@@ -4,7 +4,7 @@ function dawnLens(G){
  const Q=G.prefs.lighting,gl=r.getContext()
  const depthOK=r.capabilities.isWebGL2||!!gl.getExtension('WEBGL_depth_texture')
  const hdr=!!(Q>=2&&r.capabilities.isWebGL2&&gl.getExtension('EXT_color_buffer_float'))
- const temporal=!!(Q>=2&&depthOK)
+ const temporal=!!(Q>=2&&depthOK&&!(G.enhanced&&G.device.mobile))
  const stats=G.lens={hdr,temporal,ao:!!(depthOK&&Q),frames:0,rejections:0,resolution:[0,0]}
  if(!Q||!depthOK){
   G.gradeCanvas=()=>{r.domElement.style.filter=G.prefs.grade?'contrast(1.055) saturate(.93)':'none'}
@@ -12,7 +12,7 @@ function dawnLens(G){
   return
  }
  const type=hdr?T.HalfFloatType:T.UnsignedByteType
- const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,type})
+ const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,type,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
  target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
  const history=temporal?[0,1].map(()=>new T.WebGLRenderTarget(1,1,{type,depthBuffer:false})):[]
  const previous=new T.Matrix4(),matrix=new T.Matrix4(),inverse=new T.Matrix4()
@@ -85,7 +85,7 @@ function dawnLens(G){
     vec3 muted=mix(vec3(l),x,.93);
     vec3 shadow=mix(vec3(.91,.983,1.06),vec3(1.04,.997,.946),smoothstep(.019,.28,l));
     x=muted*shadow;
-    ${G.trial?`
+    ${G.enhanced?`
     // Hue-preserving filmic shoulder in linear light. Reserve headroom
     // for sun glints and fire without flattening the bark in shade.
     float gamma=mix(1.061,1.185,lum);
@@ -99,7 +99,7 @@ function dawnLens(G){
    void main(){
     float depth=distanceAt(st);
     vec2 uv=st;
-    float mist=heat*smoothstep(9.,41.,depth)*(1.-smoothstep(.52,.89,st.y));
+    float mist=heat*${G.enhanced?'.28':'1.'}*smoothstep(9.,41.,depth)*(1.-smoothstep(.52,.89,st.y));
     uv+=mist*.0019*vec2(sin(time*5.+st.y*131.),cos(st.y*180.+st.x*47.+time*6.1));
     vec3 col=getColor(uv);
     vec3 avg=vec3(0.);
@@ -118,7 +118,7 @@ function dawnLens(G){
     col*=1.-.36*ao*(1.-smoothstep(22.,56.,depth));
     col=mix(col,avg,blur*.63);
     col+=min(bloom,vec3(1.7))*.062;
-    ${Q>=3?`// Screen-space reflection ray. Only upward-facing wet surfaces
+    ${Q>=3&&!(G.enhanced&&G.device.mobile)?`// Screen-space reflection ray. Only upward-facing wet surfaces
     // participate. A miss retains the material's sky reflection.
     if(wet>.22&&depth<36.&&st.y<.64){
      vec3 viewPos=vec3((uv*2.-1.)*aperture,-1.)*depth;
@@ -190,7 +190,7 @@ function dawnLens(G){
   if(temporal){
    const delta=Math.abs(rotation.dot(c.quaternion))
    const accept=warm&&delta>.997&&pos.distanceToSquared(c.position)<.89&&clock-lastFrame<.24&&clock>=lastFrame
-   uniforms.feedback.value=accept?(.72-.17*pace):0
+   uniforms.feedback.value=accept?(G.enhanced?(.38-.20*pace):(.72-.17*pace)):0
    if(!accept)stats.rejections++
    uniforms.history.value=history[1-index].texture
    r.setRenderTarget(history[index]);r.render(stabilize,c)
@@ -204,7 +204,7 @@ function dawnLens(G){
   uniforms.beam.value=sun2.z>0&&sun2.z<1&&!G.shelter(c.position)?G.weather.day*(1-G.weather.storm)*.69:0
   uniforms.grade.value=+G.prefs.grade
   const age=reloadAge()
-  uniforms.blur.value=Math.max(G.motionRig.blur,G.hideHands||oSoft()?0:(ease(age,.15,.47)-ease(age,1.37,1.78))*.62)
+  uniforms.blur.value=G.enhanced?0:Math.max(G.motionRig.blur,G.hideHands||oSoft()?0:(ease(age,.15,.47)-ease(age,1.37,1.78))*.62)
   r.setRenderTarget(null);r.render(output,c)
   if(!G.hideHands){
    r.autoClear=false;r.clearDepth();r.render(weaponScene,weaponLens);r.autoClear=true

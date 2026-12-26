@@ -36,6 +36,7 @@ function dawnPatrol(G){
   if(!f)return
   spawn(...f,false,i===3)
   const a=bots.at(-1)
+  if(G.seasonMode)a.hp=Math.round(a.hp*({easy:.8,normal:1,hard:1.2}[G.data.difficulty]||1))
   Object.assign(a,{guardId:id,station:post,watch:i,cover:null,patrol:true,morale:.84,reinf,
    homePoint:a.position.clone(),investigate:0,seek:0,rotationAt:0,stanceAt:0,lastSight:-50})
   a.rotation.y=Math.atan2(post.x-a.position.x,post.z-a.position.z)
@@ -43,9 +44,10 @@ function dawnPatrol(G){
   G.period.soldier(a)
   initGuard(a)
  }
+ const countFor=q=>G.seasonMode?Math.max(1,Math.min(5,Math.round(q.unit*({easy:.75,normal:1,hard:1.25}[G.data.difficulty]||1)))):q.unit
  G.guardsLeft=q=>{
   let count=0
-  for(let i=0;i<q.unit;i++)if(!G.data.defeated[q.id+'-'+i])count++
+  for(let i=0;i<countFor(q);i++)if(!G.data.defeated[q.id+'-'+i])count++
   return count
  }
  G.killed=a=>{
@@ -73,10 +75,12 @@ function dawnPatrol(G){
   for(let a of bots.slice())if(dist(a.position,p)>78&&!a.reinf)remove(a,bots)
   for(let a of fallen.slice())if(dist(a.position,p)>58||fallen.length>12&&clock-a.struckAt>9)remove(a,fallen)
   let posts=stations.filter(o=>dist(o,p)<60).sort((a,b)=>dist(a,p)-dist(b,p))
+  if(G.seasonMode)posts=posts.filter(o=>G.targets().some(q=>q.id===o.q.id))
   for(const o of posts){
    if(o.q.key==='bridge'&&!G.data.done.view&&o.id!=='customs'||o.id==='counter'||o.id==='customs'&&!G.data.done.counter)continue
    if(o.q.key==='support'&&G.target()!==o.q)continue
    if(o.q.key==='town'&&!G.data.done.cross)continue
+   if(G.seasonMode)o.n=countFor(o.q)
    for(let i=0;i<o.n&&bots.length<12;i++)deployGuard(o,i,o.id+'-'+i)
   }
  }
@@ -86,11 +90,19 @@ function dawnPatrol(G){
  G.path=(a,x,z)=>{
   let u=a.position,dx=x-u.x,dz=z-u.z,d=Math.hypot(dx,dz)
   if(d<.31)return [x,z]
-  if(a.hop&&clock<a.seek&&dist(a.hop,u)>.27&&Math.hypot(x-a.hop.tx,z-a.hop.tz)<1.7)return [a.hop.x,a.hop.z]
+  const floor=(x,z)=>G.floor({x,z,y:u.y})
+  const pass=(x,z)=>{
+   const near=Math.hypot(x-u.x,z-u.z)<2.1
+   const y=floor(x,z)
+   if(!W.clear(x,z,y,.34))return false
+   if(near&&(Math.abs(y-u.y)>.59||!keepingSpace(x,z,p,u.x,u.z)||bots.some(b=>b!==a&&dist(b.position,{x,z})<.72&&dist(b.position,{x,z})<=dist(b.position,u)+.004)))return false
+   return true
+  }
+  if(a.hop&&clock<a.seek&&dist(a.hop,u)>.24&&Math.hypot(x-a.hop.tx,z-a.hop.tz)<.27&&pass(a.hop.x,a.hop.z))return [a.hop.x,a.hop.z]
   a.hop=null
-  const pass=(x,z)=>W.clear(x,z,u.y,.34)
   let direct=true
-  for(let i=.3;i<Math.min(6,d+.3);i+=.38)if(!pass(u.x+i*dx/d,u.z+i*dz/d)){direct=false;break}
+  for(let i=.3;i<Math.min(6,d);i+=.38)if(!pass(u.x+i*dx/d,u.z+i*dz/d)){direct=false;break}
+  if(d<=6&&!pass(x,z))direct=false
   if(direct)return [x,z]
   let best=C,score=d,head=0,tail=1
   from.fill(-1);Q[0]=C;from[C]=C
@@ -102,7 +114,7 @@ function dawnPatrol(G){
    for(let n of [k+1,k-1,k+N,k-N]){
     if(from[n]!==-1)continue
     from[n]=-2
-    if(!pass(X(n),Z(n))||!pass((X(n)+X(k))/2,(Z(n)+Z(k))/2))continue
+    if(!pass(X(n),Z(n))||!pass((X(n)+X(k))/2,(Z(n)+Z(k))/2)||Math.abs(floor(X(n),Z(n))-floor(X(k),Z(k)))>.49)continue
     Q[tail++]=n;from[n]=k
    }
   }
@@ -112,24 +124,67 @@ function dawnPatrol(G){
    if(tail>1)best=Q[1+(a.watch||0)%Math.min(4,tail-1)]
    else{a.bound=a.coverPoint=a.cover=null;a.nextRoutine=a.nextSearch=a.stanceAt=0;return [u.x,u.z]}
   }
-  while(from[best]!==C)best=from[best]
-  a.hop={x:X(best),z:Z(best),tx:x,tz:z};a.seek=clock+.69
+  const path=[]
+  while(best!==C){path.unshift(best);best=from[best]}
+  // Follow a short smoothed portion of the traversable path instead of
+  // stopping and spinning at every 70 cm grid node.
+  best=path[0]
+  for(const node of path.slice(1,5)){
+   const px=X(node),pz=Z(node),length=Math.hypot(px-u.x,pz-u.z)
+   let ok=true
+   for(let m=.25;m<length+.15;m+=.26){const f=Math.min(1,m/length);if(!pass(u.x+(px-u.x)*f,u.z+(pz-u.z)*f)){ok=false;break}}
+   if(!ok)break
+   best=node
+  }
+  a.hop={x:X(best),z:Z(best),tx:x,tz:z};a.seek=clock+.92
   return [a.hop.x,a.hop.z]
  }
  G.stepClear=(a,x,z)=>{
   if(!W.clear(x,z,a.position.y,.33))return false
   if(!keepingSpace(x,z,p,a.position.x,a.position.z))return false
-  return !bots.some(b=>b!==a&&Math.hypot(b.position.x-x,b.position.z-z)<.68)
+  return !bots.some(b=>b!==a&&Math.hypot(b.position.x-x,b.position.z-z)<.68&&Math.hypot(b.position.x-x,b.position.z-z)<=dist(b.position,a.position)+.0001)
  }
- G.afterGuard=a=>{a.position.y=G.floor(a.position)}
- const Tactics=DawnTactics,waiting=new V(),eye=new V()
+ G.afterGuard=a=>{
+  if(!a.motionFrame||a.motionFrame.groundX!==a.position.x||a.motionFrame.groundZ!==a.position.z)a.position.y=G.floor(a.position)
+  if(!a.station)return
+  const watch=Tactics.progress(a.progress,a.position,a.moveGoal,clock)
+  a.progress=watch.sample
+  const loop=Tactics.motionCycle(a.motionCycle,a.moveGoal,clock,['cover','lean','withdraw','recover'].includes(a.activityName))
+  a.motionCycle=loop
+  if(watch.stalled||loop.loop){
+   // Break a repeated route/animation instead of immediately choosing the
+   // identical two destinations. This only changes a virtual NPC's path.
+   if(a.cover)a.staleRoute={object:a.cover,until:clock+5.5+2*(a.trait||0)}
+   a.motionRecovery=(a.motionRecovery||0)+1
+   a.progress=null;a.motionCycle=null;a.arrival=null;a.hop=null;a.seek=0;a.patrolPoint=null;a.nextRoutine=a.nextSearch=a.stanceAt=0
+   a.cover=a.coverPoint=a.bound=null;a.salvo=0;a.holdUntil=a.peekUntil=0
+   a.restAt=clock+.32+.16*(a.trait||0)
+   a.recoverAt=clock+.66+.34*(a.trait||0)
+  }
+ }
+ const Tactics=DawnTactics,waiting=new V(),eye=new V(),sightPoint=new V()
  const assigned=a=>a.reinf?'wave:'+a.station.id:a.station.id
  function release(a){
   a.cover=a.coverPoint=a.hop=a.bound=null
+  a.arrival=null
   a.stanceAt=a.holdUntil=a.peekUntil=0
  }
  function state(a,name){
-  if(name!==a.activityName){a.activityName=name;a.entered=clock}
+  if(name===a.activityName)return
+  const prev=a.activityName
+  a.activityName=name;a.entered=clock
+  // Short acts can prompt contextual voices. Do not constantly repeat a
+  // state change, and never announce player contact without recognition.
+  if(!a.manner||clock<(a.nextActVoice||0))return
+  let event=null
+  if(name==='search'&&['listen','notice','sweep'].includes(prev))event='search'
+  else if(name==='recover'&&a.alert)event='check'
+  else if(name==='cover'&&a.visibleTarget&&a.trait>.48)event='cover'
+  else if(name==='watch'&&prev==='patrol'&&a.trait<.38)event='idleReady'
+  if(event){
+   const d=dist(a.position,p)
+   if(d<24&&d>2){a.actVoice={event,at:clock+.18+a.manner.hesitate,until:clock+2.6};a.nextActVoice=clock+6+a.manner.reset}
+  }
  }
  function initGuard(a){
   Object.assign(a,{role:['watch','left','right','rear'][a.watch%4],laneSide:a.watch%2?-1:1,
@@ -140,6 +195,11 @@ function dawnPatrol(G){
    warm:0,signal:0,turnTo:new V(),blockedAt:0,canEngage:false,threat:0,
    wounded:0,evadeUntil:0,lastGrenade:0,scatterUntil:0,planAt:0,flank:a.watch%2?-1:1,
    listenAt:0,patrolPoint:null,listenYaw:0,nextRoutine:0,restAt:0,pointAt:0,heardKind:''})
+  a.manner=Tactics.manner(a.trait,a.watch)
+  a.performance=DawnActorMotion.create(a.trait,a.voice)
+  a.characterRig=DawnCharacterRig.create(a.trait,a.voice)
+  a.social={peer:null,until:0,next:clock+2.5+a.trait*7,reply:0};a.idleLookAt=0;a.idleYaw=0
+  a.progress=null;a.recoverAt=0;a.contactPoseAt=-100;a.lastFocus=null;a.nextGesture=clock+2+a.trait*4
   release(a)
   if(a.reinf){
    // An alarm gives the formation a destination, not the player's location.
@@ -182,7 +242,8 @@ function dawnPatrol(G){
  G.hearStep=effort=>{
   if(effort<.1)return
   const echo=G.shelter(p)||G.bridge(p)?1.16:1-.16*G.weather.storm
-  noise(waiting.copy(p).setY(G.feet+.22),'step',(crouched?2.05:4.9+effort*7.6)*echo)
+  const reach=G.enhanced?(crouched?1.55:2.9+Math.min(1,effort)*4.8)*(1-.35*G.weather.rain-.16*G.weather.wind/2.5):(crouched?2.05:4.9+effort*7.6)
+  noise(waiting.copy(p).setY(G.feet+.22),'step',reach*echo)
  }
  G.impactNoise=where=>noise(where,'impact',9)
  G.inContact=(a,force,source)=>{
@@ -192,8 +253,10 @@ function dawnPatrol(G){
    // explosion itself, a casualty to the spot where the squad saw them fall.
    if(source)a.memory.copy(source)
    else{
-    const theta=Math.atan2(p.x-a.position.x,p.z-a.position.z)+.44*Math.sin(clock*2.1+a.home)
-    a.memory.set(a.position.x+15*Math.sin(theta),a.position.y+1.48,a.position.z+15*Math.cos(theta))
+    // A generic disturbance has no player-coordinate payload. Use
+    // the character's current view direction and an uncertain local cue.
+    const theta=a.rotation.y+.85*Math.sin(clock*2.1+a.home)
+    a.memory.set(a.position.x+4.5*Math.sin(theta),a.position.y+1.48,a.position.z+4.5*Math.cos(theta))
    }
    a.lastReport=clock;a.heardKind=source?'impact':'pass';a.nextSearch=0
   }
@@ -220,21 +283,47 @@ function dawnPatrol(G){
   a.lastScan=clock;a.scanAt=clock+.105+.014*a.voice+budget
   const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead
   const facing=((p.x-v.x)*Math.sin(heading)+(p.z-v.z)*Math.cos(heading))/Math.max(.01,d)
-  const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
-  const obscured=d<range?W.concealment(v,p):0
-  const sight=(d<range*(1-obscured*(a.alert?.31:.58))||d<1.9)&&observes(a)
+  let obscured=0,sight=false,seconds=1
+  if(G.enhanced){
+   const model={distance:d,facing,alert:a.alert,low:crouched,pace,weather:G.weather}
+   if(Tactics.forestVisual(model).sees){
+    obscured=W.concealment(v,p)
+    const observer=eye.copy(v).setY(v.y+1.55-.65*a.duck)
+    const blocked=W.occluded(observer,sightPoint.copy(p))||!Tactics.terrainClear(observer,p,W.terrain.height)
+    const result=Tactics.forestVisual({...model,concealment:obscured,blocked})
+    sight=result.sees;seconds=result.seconds*(G.seasonMode?({easy:1.3,normal:1,hard:.83}[G.data.difficulty]||1):1)
+   }
+  }else{
+   const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
+   obscured=d<range?W.concealment(v,p):0
+   sight=(d<range*(1-obscured*(a.alert?.31:.58))||d<1.9)&&observes(a)
+   seconds=Tactics.notice(d,facing,crouched,pace,a.alert,a.elite)
+  }
   if(sight){
-   a.certainty=Math.min(1,a.certainty+elapsed*(1-.62*obscured)/Tactics.notice(d,facing,crouched,pace,a.alert,a.elite))
-   a.turnTo.copy(p);a.lastVisual=clock
-  }else a.certainty=Math.max(0,a.certainty-elapsed*.94)
+   a.certainty=Math.min(1,a.certainty+elapsed*(1-.62*obscured)/seconds)
+   // An indistinct glimpse only turns the NPC toward a broad area until
+   // actual identification; do not aim at exact player coordinates.
+   if(!G.enhanced||a.certainty>=1)a.turnTo.copy(p)
+   else if(!a.scanning){
+    const bearing=Math.atan2(p.x-v.x,p.z-v.z)+.17*Math.sin(a.home+clock)
+    a.turnTo.set(v.x+Math.sin(bearing)*6,v.y+1.4,v.z+Math.cos(bearing)*6)
+   }
+   a.lastVisual=clock
+  }else a.certainty=Math.max(0,a.certainty-elapsed*(G.enhanced?1.8:.94))
   a.scanning=sight&&a.certainty<1
   if(!sight||a.certainty<1){
    a.visibleTarget=false
    return
   }
+  // Character recognition is a distinct brief acted beat. Acquiring
+  // visual contact does not instantly snap the entire body into its aim pose.
+  if(!a.visibleTarget&&clock-a.lastSight>1.15){
+   a.contactPoseAt=clock
+   a.reactAt=Math.max(a.reactAt||0,clock+a.manner.attention+a.manner.hesitate)
+  }
   a.visibleTarget=true;a.memory.copy(p);a.lastSight=a.lastThreat=lastFoe=clock
   a.inbox=null;a.heardKind='sight';a.lost=false;a.investigate=0;a.nextSearch=0
-  alert(a,.18+.061*a.voice)
+  alert(a,.18+.061*a.voice+a.manner.hesitate)
   if(clock<a.reactAt)return
   if(!a.announced){
    a.announced=true;a.seen=true;callout(a,'eyes')
@@ -246,7 +335,7 @@ function dawnPatrol(G){
   }
   if(clock-a.reportedAt>2.9){
    a.reportedAt=clock
-   for(const b of bots)if(b!==a)inform(b,a.memory,'report',27,a)
+   for(const b of bots)if(b!==a)inform(b,a.memory,'report',G.enhanced?18:27,a)
   }
  }
  G.clearShot=(a,origin)=>{
@@ -267,9 +356,39 @@ function dawnPatrol(G){
   a.rifle.position.y-=.064*f
   a.head.rotation.x+=f*(.21+.091*Math.sin(clock*1.7+a.home))
   a.chest.rotation.x+=.094*f
+  const casual=(a.idleGesture||0)*(1-a.ready)
+  if(casual>.005){
+   a.rifle.rotation.x+=.21*casual;a.rifle.rotation.z-=.10*casual
+   a.rifle.position.y-=.026*casual
+  }
   if(a.team)a.rifle.rotation.x=.87
  }
- const palm=new V()
+ const palm=new V(),propStart=new V(),propEnd=new V()
+ G.heldClearance=(a,prop)=>{
+  const m=a.characterRig;if(!m||a.unarmed)return
+  // Test the displayed elongated prop against the scene collision map.
+  // A nearby obstacle causes a bounded cosmetic carry-pose adjustment
+  // before the existing arm IK; this doesn't steer the character or
+  // modify the hit rules, weapon power or decision-making.
+  const prior=m.propProbe
+  // Scene probes are cached by actual displacement, facing and age. A
+  // smooth visual correction still runs at simulation rate, without
+  // repeating broadphase tests for a stationary character on every frame.
+  if(!prior||clock-prior.at>.13||Math.hypot(a.position.x-prior.x,a.position.z-prior.z)>.13||Math.abs(nearAngle(prior.yaw,a.rotation.y)-prior.yaw)>.23){
+   let blocked=false
+   if(m.lod<2&&!W.clear(a.position.x,a.position.z,a.position.y,.77)){
+    a.chest.getWorldPosition(propStart)
+    prop.localToWorld(propEnd.set(0,.018,.64))
+    blocked=W.occluded(propStart,propEnd)
+   }
+   m.propProbe={x:a.position.x,z:a.position.z,yaw:a.rotation.y,at:clock,blocked}
+  }
+  const w=DawnCharacterRig.propClearance(m,m.propProbe.blocked,a.motionDt||.016)
+  if(w>.002){
+   prop.position.z-=.096*w
+   prop.rotateX(.32*w)
+  }
+ }
  G.hand=(a,hand,i,b)=>{
   if(a.activity){a.activity(hand,i,b);return}
   if(a.civil){
@@ -290,6 +409,28 @@ function dawnPatrol(G){
     .41-.11*rub+.028*Math.sin(phase*8)*side),a.warm)
    hand.rotateY(-side*.97*a.warm);hand.rotateX(.41*a.warm)
   }
+  if(i&&(a.idleGesture||0)>.005&&a.signal<.1&&a.warm<.1){
+   const q=a.idleGesture
+   hand.position.lerp(palm.set(.19,.29,.18),.73*q)
+   hand.rotateX(-.21*q);hand.rotateZ(-.31*q)
+  }
+  // This acting-only channel is independent of AI decisions. It can only
+  // touch the existing support-hand IK during a quiet, stationary pose.
+  const acting=a.performance
+  if(i&&acting?.gestureWeight>.005&&!a.alert&&!a.canEngage&&!a.jump&&a.magTime<=clock&&a.warm<.08&&a.signal<.08){
+   const w=acting.gestureWeight,phase=acting.gesturePhase,gesture=acting.gestureId
+   if(gesture===0)hand.position.lerp(palm.set(.19,.35,.23+.025*Math.sin(phase*Math.PI)),.66*w)
+   else if(gesture===1)hand.position.lerp(palm.set(.24,.52,.12),.62*w)
+   else hand.position.lerp(palm.set(.28,.25,.29),.63*w)
+   hand.rotateX(-.43*w);hand.rotateZ(-.25*w)
+  }
+  // During an already-active startled pose, the free hand can visibly
+  // recoil toward the face. It never interrupts a live game action.
+  const shield=a.characterRig?.shield||0
+  if(i&&shield>.005&&!a.canEngage&&a.ready<.18&&!a.jump&&a.magTime<=clock){
+   hand.position.lerp(palm.set(.205,.56,.13),shield*.65)
+   hand.rotateX(-.52*shield);hand.rotateZ(-.42*shield)
+  }
   if(i&&a.signal>.005){
    hand.position.lerp(palm.set(.37,.62,.19),a.signal)
    hand.rotateX(-1.2*a.signal);hand.rotateZ(-.45*a.signal)
@@ -302,22 +443,60 @@ function dawnPatrol(G){
    a.head.rotation.y+=Math.sin(clock*2.15)*.19*(1-a.fear)
    return
   }
-  if(!a.station)return
-  // Lead with the head, then load the forward foot and expose a shoulder.
-  const t=clock-a.entered
-  const lean=(a.activityName==='peek'||a.activityName==='lean')?ease(t,0,.29):0
-  a.head.rotation.y+=a.flank*lean*.127
-  a.chest.rotation.z-=a.flank*lean*.111
-  a.chest.rotation.x+=a.wounded*.092+a.takeKnee*.074
-  if(a.activityName==='listen'||a.activityName==='notice'){
-   a.head.rotation.y+=a.laneSide*.205*ease(t,0,.14)
-   a.chest.rotation.x+=.082
+  if(a.team)return
+  // A separate acting track cross-fades complete authored poses rather than
+  // accumulating independent sine waves on the same bones. The base movement
+  // is still physically grounded by the existing leg IK.
+  if(a.hp<=0)return
+  if(!a.performance){
+   const seed=EchoGround.hash(Math.floor(a.position.x),Math.floor(a.position.z),a.voice+1)
+   a.performance=DawnActorMotion.create(seed,a.voice)
   }
-  if(a.activityName==='evade')a.chest.rotation.x+=.24*a.gait
-  if(a.activityName==='search'||a.activityName==='sweep'){
-   a.head.rotation.y+=Math.sin(clock*3.41+a.home)*.24
-   a.rifle.rotation.x-=.167
+  a.characterRig??=DawnCharacterRig.create(a.trait??.5,a.voice)
+  const now=clock,dt=a.motionDt||.016
+  // Select the newest actual event without inventing a new sensor.
+  let event=null
+  const pick=(kind,stamp,side,force,zone)=>{
+   if(Number.isFinite(stamp)&&stamp<=now&&now-stamp<1.06&&(!event||stamp>event.stamp))event={kind,stamp,side,force,zone}
   }
+  pick('hurt',a.struckAt,a.struckSide,.82,a.zone)
+  pick('shock',a.shockAt,a.dodge,a.blastForce)
+  pick('near',a.lastNear,a.dodge,.48)
+  pick('notice',a.contactPoseAt,a.flank,.55)
+  pick('notice',a.glanceAt,a.flank,.35)
+  const speeds=a.motionFrame||{},m=a.characterRig
+  const stateName=a.activityName||(a.duck>.45?'duck':a.patrol?'patrol':'hold')
+  const d=DawnCharacterRig.step(m,{
+   state:stateName,speed:Math.hypot(a.velocity,a.advance),yaw:a.rotation.y,
+   side:speeds.side??0,forward:speeds.forward??0,turn:a.turnRate,
+   stride:a.stride,load:a.paceState?.load??0,ready:a.ready,low:a.takeKnee,lowWeight:a.duck,
+   leftSupport:Number(!a.legs[0].step?.swing),rightSupport:Number(!a.legs[1].step?.swing),
+   reload:a.magTime>now,engaging:a.canEngage,dead:a.hp<=0,distance:Math.hypot(a.position.x-p.x,a.position.z-p.z),
+   eventKind:event?.kind,eventStamp:event?.stamp,eventAge:event?now-event.stamp:Infinity,eventSide:event?.side,eventForce:event?.force,zone:event?.zone
+  },dt)
+  // Action curves and inertial pose are distinct layers on the same skeleton.
+  const reaction=Math.max(a.contactPoseAt??-100,a.glanceAt??-100,a.shockAt??-100,a.struckAt??-100)
+  const v=DawnActorMotion.step(a.performance,{
+   state:stateName, speed:Math.hypot(a.velocity,a.advance), stride:a.stride,
+   turn:a.turnRate,listening:!!a.social?.peer&&clock>=((a.social.peer.speechStarted)??0)&&clock<a.social.peer.speaking,
+   gestureAllowed:!a.alert&&!a.canEngage&&!a.jump&&a.magTime<=clock&&a.warm<.08&&a.signal<.08,
+   ready:a.ready,low:a.takeKnee,talking:clock<a.speaking||a.activityName==='chat',voicing:clock>=(a.speechStarted??0)&&clock<a.speaking,reactionKind:reaction===a.struckAt?'hurt':'notice',reaction:clock>=reaction&&clock-reaction<.45?reaction:null
+  },a.motionDt||.016)
+  // Keep cosmetic pelvis displacement inside the actual traversable
+  // capsule. Preserve the base grounded gait and final foot/hand IK.
+  const x=v[0]+d[0],z=v[2]+d[2]
+  const prior=m.bodyProbe
+  // The broad clearance radius includes the complete small additive
+  // pelvis excursion. Cache until the native capsule moves materially.
+  if(!prior||clock-prior.at>.18||Math.hypot(a.position.x-prior.x,a.position.z-prior.z)>.10)
+   m.bodyProbe={x:a.position.x,z:a.position.z,at:clock,clear:W.clear(a.position.x,a.position.z,a.position.y,.43)}
+  if(m.bodyProbe.clear){a.root.position.x+=x;a.root.position.z+=z}
+  a.root.position.y+=v[1]+d[1]
+  a.root.rotation.y+=v[3]+d[3];a.root.rotation.z+=v[4]+d[4]
+  a.chest.rotation.x+=v[5]+d[5];a.chest.rotation.y+=v[6]+d[6];a.chest.rotation.z+=v[7]+d[7]
+  a.head.rotation.x+=v[8]+d[8];a.head.rotation.y+=v[9]+d[9];a.head.rotation.z+=v[10]+d[10]
+  if(a.period)a.period.performanceStress=Math.min(1,Math.abs(v[5]+d[5])*2+Math.abs(v[8]+d[8])+m.impact*.25)
+
  }
  // The routine shifts between walking the perimeter and warming up. Leave
  // one sentry outside even when the other guards meet at a barrel.
@@ -330,21 +509,55 @@ function dawnPatrol(G){
   return null
  }
  function go(a,q,rate,threshold=.45){
-  if(!q||dist(a.position,q)<threshold)return false
-  a.moveGoal=[q.x,q.z,rate*(1-.32*a.wounded)]
+  const arrival=Tactics.arrival(a.arrival,a.position,q,threshold)
+  a.arrival=arrival.sample
+  if(arrival.arrived)return false
+  const pace=a.manner?.walk??1
+  a.moveGoal=[q.x,q.z,rate*(1-.32*a.wounded)*pace]
   return true
  }
  function face(a,heading){
   a.face=a.turnTo.set(a.position.x+Math.sin(heading)*6,a.position.y+1.4,a.position.z+Math.cos(heading)*6)
  }
+ // A small shared conversation beat for two resting game characters.
+ // It is interrupted immediately by any existing gameplay alert and it
+ // never transmits or derives player information. Different idle schedules
+ // keep the ensemble from moving and gesturing in unison.
+ function social(a){
+  const f=a.social,u=a.position
+  if(!f)return false
+  let mate=f.peer
+  if(mate&&(!bots.includes(mate)||mate.hp<=0||mate.alert||mate.scanning||mate.investigate>clock||clock>=f.until||dist(u,mate.position)>5.5||mate.social?.peer!==a)){
+   if(mate.social?.peer===a){mate.social.peer=null;mate.social.reply=0;mate.social.next=Math.max(mate.social.next,clock+3)}
+   f.peer=null;f.reply=0;f.next=Math.max(f.next,clock+3);mate=null
+  }
+  if(!mate&&clock>=f.next){
+   f.next=clock+10+a.trait*9
+   mate=bots.find(b=>b!==a&&b.social&&!b.social.peer&&!b.alert&&!b.scanning&&b.investigate<=clock&&assigned(b)===assigned(a)&&['watch','warm','chat'].includes(b.activityName)&&dist(u,b.position)>1.25&&dist(u,b.position)<5.5&&!screened(eye.copy(u).setY(u.y+1.4),waiting.copy(b.position).setY(b.position.y+1.4)))
+   if(mate){const until=clock+2.7+a.trait*1.7;Object.assign(f,{peer:mate,until,reply:clock+.35});Object.assign(mate.social,{peer:a,until,next:until+10,reply:clock+1.35+a.trait*.45})}
+  }
+  if(!mate)return false
+  state(a,'chat');a.face=a.turnTo.copy(mate.position).setY(mate.position.y+1.44)
+  if(f.reply&&clock>=f.reply){
+   // Wait for the other actor's utterance to finish, rather than having
+   // both characters mime or overlap identical replies. Retry only within
+   // this brief social beat; existing local voice concurrency cap still wins.
+   if(clock<mate.speaking&&clock>=mate.speechStarted)f.reply=Math.min(f.until,mate.speaking+.17)
+   else if(dist(u,p)<19&&clock<f.until-.32&&!callout(a,a.watch<1?'ready':'answer'))f.reply=clock+.36
+   else f.reply=0
+  }
+  return true
+ }
  function routine(a){
   const o=a.station,u=a.position
+  if(a.social?.peer&&social(a))return
   const period=G.weather.day>.72?21:G.weather.cold>.6?13:16
   const shift=Math.floor((clock+Math.abs(o.x)*.7)/period)%o.n
   const warming=!a.reinf&&shift!==a.watch&&a.watch<2&&o.id!=='deck'
   if(warming){
    a.patrolPoint=null
    if(go(a,a.homePoint,1.32,.62)){state(a,'return');return}
+   if(social(a))return
    state(a,'warm')
    a.face=a.turnTo.set(o.x,u.y+1,o.z)
    if(dist(u,p)<20&&clock>nextTalk&&callout(a,'ready')){
@@ -372,8 +585,16 @@ function dawnPatrol(G){
    if(!a.patrolPoint)a.patrolPoint=a.homePoint
   }
   if(go(a,a.patrolPoint,.97+.13*a.voice+.26*a.trait+.18*G.weather.storm,.71)){state(a,'patrol');return}
+  if(social(a))return
   state(a,'watch')
-  face(a,a.listenYaw+Math.sin(clock*.83+a.home)*.91)
+  // A person looks somewhere, holds their gaze, then changes it. Previously
+  // the whole torso oscillated continuously around a sine-wave heading.
+  if(clock>=a.idleLookAt){
+   a.idleCount=(a.idleCount||0)+1
+   a.idleYaw=a.listenYaw+(EchoGround.hash(a.watch,a.idleCount,a.trait*531)-.5)*1.38
+   a.idleLookAt=clock+1.25+a.trait*2.6+EchoGround.hash(a.idleCount,a.watch,93)*.75
+  }
+  face(a,a.idleYaw)
  }
  function investigate(a){
   const age=clock-Math.max(a.lastSight,a.lastReport)
@@ -389,7 +610,7 @@ function dawnPatrol(G){
    routine(a);return
   }
   if(clock<a.restAt){a.face=a.memory;state(a,'listen');return}
-  if(age>3&&a.heardKind==='sight'&&!a.lost){a.lost=true;callout(a,'lost')}
+  if(age>3&&a.heardKind==='sight'&&!a.lost){a.lost=true;a.restAt=clock+.44+.2*a.manner.tempo;callout(a,'lost');state(a,'listen');a.face=a.memory;return}
   const guard=a.watch===0&&bots.some(b=>b!==a&&assigned(a)===assigned(b)&&(b.investigate>clock||b.alert))
   if(guard&&age<3.3&&dist(a.position,a.memory)<24){
    a.face=a.memory;state(a,'overwatch')
@@ -459,7 +680,7 @@ function dawnPatrol(G){
   // Keep a rifle in position while a teammate crosses open ground.
   if(!needMove&&a.intent==='screen'){a.stanceAt=clock+.87+.48*a.trait;return}
   let dest=Tactics.selectCover({from:u,contact:a.memory,side:a.laneSide,retreat,flank,old},
-   W.covers,(x,z)=>W.clear(x,z,u.y,.36),m=>bots.some(b=>b!==a&&b.cover===m))
+   W.covers,(x,z)=>W.clear(x,z,u.y,.36),m=>a.staleRoute?.until>clock&&a.staleRoute.object===m||bots.some(b=>b!==a&&b.cover===m))
   if(dest&&!crossing&&(!retreat||dist(dest,a.memory)>d-.5)){
    a.cover=dest.m;a.coverPoint=dest;a.flank=dest.dir
    a.stanceAt=clock+Math.min(10,dist(u,dest)/2.7+4.5+rand()*2.2)
@@ -477,12 +698,18 @@ function dawnPatrol(G){
   const d=dist(a.position,a.memory),suppressed=a.under>clock
   const close=clock-a.lastSight<2.35
   a.face=a.memory
+  if(clock<a.reactAt&&a.visibleTarget){
+   state(a,'recognize');a.salvo=0;return
+  }
   if(a.magTime>clock){
    a.takeKnee=true;state(a,'reload');return
   }
   if(a.cover&&!W.covers.includes(a.cover))release(a)
   if(a.blockedAt&&clock-a.blockedAt>.67)a.stanceAt=0
-  if(clock>=a.stanceAt&&!a.salvo&&(a.visibleTarget||suppressed))plan(a,d,suppressed)
+  if(a.visibleTarget&&a.lastFocus&&dist(a.lastFocus,a.memory)>3.2&&clock-a.planAt>1.15)a.stanceAt=0
+  if(clock>=a.stanceAt&&!a.salvo&&(a.visibleTarget||suppressed)){
+   a.planAt=clock;a.lastFocus=a.memory.clone();plan(a,d,suppressed)
+  }
   const v=a.coverPoint
   if(v){
    const duck=clock<a.hideUntil||clock<a.holdUntil||suppressed
@@ -490,12 +717,12 @@ function dawnPatrol(G){
     if(go(a,v,suppressed?3.45:2.78,.39)){
      state(a,'cover');a.salvo=0;return
     }
-    if(!a.peekUntil&&!a.holdUntil)a.holdUntil=clock+.39+rand()*.49
+    if(!a.peekUntil&&!a.holdUntil)a.holdUntil=clock+.37+rand()*.42+a.manner.hesitate*.64
     if(clock<a.holdUntil||clock<a.hideUntil||suppressed){
      a.takeKnee=true;a.peekUntil=0;state(a,'duck')
      a.wait=Math.min(a.wait,.46);return
     }
-    a.peekUntil=clock+2.04+rand()*1.38
+    a.peekUntil=clock+1.64+rand()*1.18+a.manner.reset*.21
    }
    if(clock>a.peekUntil&&!a.salvo){
     a.holdUntil=clock+.61+rand()*.69;a.peekUntil=0;state(a,'withdraw')
@@ -510,11 +737,26 @@ function dawnPatrol(G){
    a.salvo=0;return
   }else if(suppressed||clock<a.hideUntil&&d>9){
    a.takeKnee=true;state(a,'hunker');a.wait=Math.min(a.wait,.54);return
-  }else state(a,'hold')
+  }else{
+   state(a,'hold')
+   // Do not leave a free-standing character posing indefinitely when a
+   // plan has no reachable cover; periodically change its visible stance.
+   if(!a.holdBeat||clock>a.holdBeat){a.holdBeat=clock+a.manner.reset;a.restPose=clock}
+   if(clock-a.restPose<.32&&a.wait>.8&&!a.salvo){state(a,'check');return}
+  }
   a.canEngage=a.visibleTarget&&close&&clock>=a.reactAt
  }
  function choose(a){
   if(avoidGrenade(a))return
+  // A short acted recovery explicitly belongs to the virtual NPC's
+  // decision state, rather than restarting a walking action during a
+  // hit/startle animation. Existing visibility/memory remains intact.
+  const beat=Tactics.reactionBeat({hitAge:clock-a.struckAt,shockAge:clock-a.shockAt,zone:a.zone,flinch:a.flinch,shock:a.blastForce})
+  if(beat||clock<a.recoverAt){
+   state(a,'recover');a.face=a.visibleTarget?a.memory:null
+   if(beat==='startle'&&a.blastForce>.45)a.takeKnee=true
+   return
+  }
   if(a.scanning&&!a.alert){a.face=a.turnTo;state(a,'notice');return}
   if(!a.alert&&clock>=a.investigate){routine(a);return}
   const recent=clock-a.lastSight<2.35||a.coverPoint&&clock-a.lastSight<4.8
@@ -532,13 +774,26 @@ function dawnPatrol(G){
   a.wounded=Math.max(0,a.wounded-dt*.074)
   a.morale=Math.min(.93,a.morale+(a.under<clock?.029:0)*dt)
   a.patrol=!a.alert
+  if(a.social&&(a.alert||a.scanning||a.investigate>clock)){a.social.peer=null;a.social.reply=0}
   choose(a)
+  if(a.actVoice){
+   const msg=a.actVoice
+   const tooLate=clock>msg.until||dist(a.position,p)>25
+   const wrong=msg.event==='idleReady'&&a.alert||msg.event==='cover'&&!a.visibleTarget||msg.event==='search'&&a.visibleTarget
+   if(tooLate||wrong||clock>=msg.at&&callout(a,msg.event))a.actVoice=null
+  }
   if(!a.face&&!a.moveGoal)face(a,a.rotation.y)
   if(!a.canEngage)a.salvo=0
   const warm=a.activityName==='warm',signal=clock-a.lastSignal
+  // The connected rig now owns state blending; the old unused set of
+  // parallel animation weights has been removed from every NPC tick.
+  const m=a.manner
+  if(clock>a.nextGesture&&!a.alert&&!a.moveGoal){a.gestureAt=clock;a.nextGesture=clock+3.5+3*m.tempo}
+  const idleAge=clock-(a.gestureAt??-100)
+  a.idleGesture=!a.alert&&!a.moveGoal&&a.magTime<=clock?ease(idleAge,0,.24)*(1-ease(idleAge,.55,1.06))*(1-a.ready):0
   a.warm+=((warm?1:0)-a.warm)*(1-Math.exp(-dt*(warm?4:12)))
   a.signal=(!a.canEngage&&!a.takeKnee&&a.magTime<=clock)?ease(signal,0,.13)*(1-ease(signal,.32,.63)):0
-  a.gesture=a.warm>.005||a.signal>.005
+  a.gesture=a.warm>.005||a.signal>.005||a.idleGesture>.005
   if(a.gesture&&a.warm>.13)a.canEngage=false
  }
  function reinforcements(q,b){
@@ -579,13 +834,15 @@ function dawnPatrol(G){
  }
  G.defend=q=>{
   const spec=q.id==='counter'?R.opposition(G.data):{waves:q.id==='evac'?5:q.id==='platform'?4:3,count:q.unit,delay:4}
+  if(G.seasonMode)spec.count=Math.max(1,Math.min(4,Math.round(spec.count*({easy:.75,normal:1,hard:1.25}[G.data.difficulty]||1))))
   G.data.battle={...spec,wave:0,id:q.id,deployed:false}
   G.save()
  }
  G.inCombat=()=>clock-lastFoe<4||clock-G.lastEnemyShot<5||clock-firedAt<2&&bots.some(a=>dist(a.position,p)<51)
  G.patrolTick=dt=>{
+  if(G.seasonMode){const q=G.targets()[0];if(q?.repeat)G.data.eventActive=q.id}
   stream();battle(dt)
   if(!G.inCombat()&&hp<52&&clock-lastNoise>9)hp=Math.min(52,hp+dt*3.25)
  }
- G.hit=n=>{lastNoise=clock;if(n>0)G.controls?.buzz('damage');return n}
+ G.hit=n=>{lastNoise=clock;if(n>0)G.controls?.buzz('damage');return G.seasonMode?n*({easy:.6,normal:1,hard:1.4}[G.data.difficulty]||1):n}
 }

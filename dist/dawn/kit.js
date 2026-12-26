@@ -96,7 +96,7 @@ function dawnKit(G){
   snow.value+=((indoors?0:w.settled)-snow.value)*f
   dust.value+=(w.dust+w.ash-dust.value)*f
   glow.value=G.state.body.heat
-  if(G.trial){
+  if(G.enhanced){
    const d=w.day,shade=(indoors?.72:1.)*(1-.19*w.storm)
    exposureLight.value.set(.386+.516*d+.086*w.edge,.475+.422*d,.58+.307*d-.063*w.edge)
     .multiplyScalar(shade+w.flash*.66)

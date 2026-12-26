@@ -72,10 +72,13 @@ function havenSculpt(){
     [0xda9972,0x5c3929,0x527076,.44,1.02,1.03,2],
     [0xba8061,0x31201a,0x5a4127,.16,.947,.97,-2],
     [0xebae83,0x694e36,0x45615f,.28,.98,1,0],
-    [0xaa6c4c,0x2d2017,0x543722,.69,1.01,1.11,1],
-    [0xe0a47f,0x47352c,0x575e48,.76,.96,1.04,3],
-    [0xb67a5b,0x392823,0x604c28,.25,1.04,.93,-1]
-   ][profile%6]
+    [0xaa6c4c,0x2d2017,0x543722,.46,1.01,1.11,1],
+    [0xe0a47f,0x47352c,0x575e48,.56,.96,1.04,3],
+    [0xb67a5b,0x392823,0x604c28,.25,1.04,.93,-1],
+    [0x925738,0x241c17,0x443021,.47,.98,1.08,1],
+    [0xd7a078,0x534338,0x5d6850,.13,1.04,.92,-3],
+    [0xb7846a,0x27201d,0x51362c,.45,1.025,1.14,2]
+   ][profile%9]
    const skin=C(base),brow=scale(hair,.56),shade=scale(skin,.68)
    const rings=[[-84,4,7,51],[-82,22,21,49],[-77,36,31,47],[-71,46,41,43],[-64,55,48,39],[-52,62,61,25],[-43,66,70,14],[-36,68,78,9],[-22,71,87,0],[-14,73,91,-5],[-8,74,90,-7],[8,78,90,-6],[24,79,92,-7],[43,79,92,-7],[61,79,94,-7],[82,79,95,-9],[102,74,93,-10],[123,65,84,-10],[138,51,68,-9],[150,34,47,-8],[154,1,1,-9]]
    const contour=y=>{
@@ -104,9 +107,9 @@ function havenSculpt(){
     const sideburn=step(v,64,73)*step(y,11,23)
     const beard=step(-y-5+v*.5,29,47)
     let h=-5.1*eye+3.5*brow+3.97*cheek+(15.5*tip+9*noseFold+18*bridge)*nose-1.5*dent-3.5*hollow+6.8*muzzle-1.21*line+1.29*lips-2.62*mouth+2.6*chin-1.7*split
-    let tone=1-.54*eye-.152*dent-.132*hollow-.18*line-.081*split+.059*chin
+    let tone=1-(profile>=3?.36:.48)*eye-.12*dent-.119*hollow-.15*line-.081*split+.059*chin
     const noise=.041*sin(x*14.32+y*15.11+sin(y*56))+.028*cos(x*.84-y*.37)+.017*sin(x*1.14+y*.82)
-    tone=(tone+noise)*(.763+.237*front)*(1-.36*step(y,29,76))
+    tone=(tone+noise)*(.79+.21*front)*(1-(profile>=3?.12:.29)*step(y,29,76))
     let color=blend(skin,0xaf5844,.41*cheek+.34*tip+.29*noseFold)
     color.lerp(C(0x723527),lips*.617)
     color.lerp(C(0x200c07),Math.min(1,mouth))
@@ -169,7 +172,7 @@ function havenSculpt(){
     let lip=k===-1?-7:k===0?(v-1)*7:0
     return [x*width,y+delta,z,col,0,lip*crest,lip*crest*.072]
    },k<0)
-   if(profile===0||profile===3)for(let j of [-1,1]){
+   if(profile===0||profile===3||profile===8)for(let j of [-1,1]){
     surface(21,6,(u,v,i)=>{
      let x=j*(1+25*u),y=-21.4-7.2*u*u-(6.8+2.2*u)*v-1.14*sin(i*7+.26*v)
      let p=sample(x,y)

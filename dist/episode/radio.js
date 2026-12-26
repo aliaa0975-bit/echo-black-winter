@@ -40,17 +40,23 @@ function valleyRadio(G){
   }else if(kind==='n'&&!radio)pan=speaker==='B'?.28:speaker==='A'?-.32:0
   if(radio)pan=-.073
   recent.set(key,clock)
-  let dub=G.voice?.arabic(key,arabic,speaker,rate,delay,level,pan,cutoff,radio)
-  let source=dub?.source||clip('ep_'+key,level,pan,rate,delay,cutoff)
-  const duration=(dub?.duration||time/rate)+delay
+  const packet=radio?radioPlan('ep_'+key,kind,time/rate,priority,level):null
+  const pre=packet?.pre||0,tail=packet?.tail||0
+  if(packet)cutoff=Math.min(cutoff,4400)
+  let dub=G.voice?.arabic(key,arabic,speaker,rate,delay+pre,level,pan,cutoff,radio)
+  let source=dub?.source||clip('ep_'+key,level,pan,rate,delay+pre,cutoff,0,null,!!packet)
+  if(packet&&dub?.duration)packet.voice=dub.duration
+  const carrier=packet&&source?radioNoise(packet,delay):[]
+  const sources=[source,...carrier].filter(Boolean)
+  const duration=(dub?.duration||time/rate)+delay+pre+tail
   if(a){
-   a.phrase=source?[source]:[]
+   a.phrase=sources
    a.speaking=clock+duration;a.restVoice=clock+duration+1.16
   }
   voiceUntil=clock+duration+.186
   storyUntil=voiceUntil
   if(radio||!a){
-   net.active={id:key,end:clock+duration,priority:Math.max(5,priority),sources:source?[source]:[],target:null}
+   net.active={id:key,end:clock+duration,priority:Math.max(5,priority),sources,target:null}
    net.ready=Math.max(voiceUntil+.612,net.ready)
   }
   customLine={a,key,until:storyUntil,priority}

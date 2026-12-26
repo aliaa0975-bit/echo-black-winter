@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const ease=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
-let ctx,samples,akBank,lineBank,fieldBank,session=0,raf=0,button=null,sources=[]
+let ctx,samples,akBank,lineBank,fieldBank,metalBank,referenceRadioBank,session=0,raf=0,button=null,sources=[]
 const lineNames={e:'HOSTILE',g:'HOSTILE',u:'OVERWATCH',r:'CONTROL',p:'ECHO',t:'ECHO'}
 const lineOrder=['danger1','wildFrag1','back1','wildBack','wildHurt2','panic2','wildBlind','wood1','contactB','radioYes1']
 const choices=[...new Set([...lineOrder,...Object.keys(vox)])]
@@ -30,12 +30,11 @@ const mixes={
  shock:[[0,'near3',.736,[.05,.019,.95,.18,.47]],[.28,'pant0',.323],[.43,'wildPin1',.697],[1.642,'pant2',.291],
   ...Array.from({length:7},(_,i)=>[i*.454,'heartbeat',.407])],
  rain:[[0,'rainL',.34,-1,1,10130,0,5],[0,'rainR',.34,1,1,10130,0,5],[0,'tapsL',.436,-1,1,9840,0,5],[0,'tapsR',.436,1,1,9840,0,5]],
- night:[[0,'nightL',.378,-1,1,9710,0,5.31],[0,'nightR',.378,1,1,9710,0,5.31],[.678,'insect1',.308,.407],
-   [1.652,'bark3',.275,-.794,.897,3610],[2.124,'bark1',.231,-.794,.953,3300],[3.764,'bark2',.163,.776,.851,1616]],
+ night:[[0,'nightL',.026,-1,1,3400,0,5.31],[0,'nightR',.026,1,1,3400,0,5.31]],
  walk:['leaf1','leaf4','stride1','stride5','floor2','floor5'].map((k,i)=>[i*.422,k,.463,(i%2?.27:-.27)]),
  glass:[[0,'shatter',.687]],door:[[0,'woodHit',.498],[.402,'woodBreak',.849]],wall:[[0,'stoneHit',.478],[.336,'stoneBreak',.825]]
 }
-function which(id){return reels[lineTimes[id]?1:fieldTimes[id]?2:akTimes[id]||id.startsWith('softAK')?3:0]}
+function which(id){return reels[radioRefTimes[id]?5:metalTimes[id]?4:lineTimes[id]?1:fieldTimes[id]?2:akTimes[id]||id.startsWith('softAK')?3:0]}
 async function fetchBank(reel){
  if(reel.get())return reel.get()
  if(reel.loading)return reel.loading
@@ -77,7 +76,7 @@ function compose(items){
    continue
   }
   for(const key of pan==='stereo'&&ctx.createStereoPanner?[id,id+'R']:[id]){
-   const [off,len]=clips[key]
+   const [off,len]=radioRefTimes[key]||clips[key]
    events.push({at,buf:which(key).get(),offset:off+skip,duration:Math.min(cap,len-skip),
     level,rate,cut,pan:pan==='stereo'?(ctx.createStereoPanner?(key===id?-1:1):0):pan})
   }
@@ -131,7 +130,7 @@ async function play(key,control,label){
  const same=button===control
  quiet()
  if(same)return
- const serial=session,items=mixes[key]||[[0,key,.736]]
+ const serial=session,radio=!!vox[key]&&('ru'.includes(vox[key][0][0])||/^radioYes[12]$/.test(key)),items=mixes[key]||(radio?[[0,'refOpening',.736],[radioRefTimes.refOpening[1],key,.736],[radioRefTimes.refOpening[1]+lineTimes[key][1],'refClosing',.736]]:[[0,key,.736]])
  button=control;button.classList.add('isPlaying');button.setAttribute('aria-pressed','true')
  $('stop').disabled=false
  $('now').textContent='تجهيز الصوت…'

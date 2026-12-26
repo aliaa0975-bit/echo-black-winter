@@ -1,9 +1,28 @@
+// Wildlife policy: one quiet recording only after nightfall.
+// Non-animal environmental and combat audio remain unchanged.
+const EchoForestAudio=(()=>{
+ const unit=n=>Math.max(0,Math.min(1,n))
+ const smooth=(a,b,x)=>{const t=unit((x-a)/(b-a));return t*t*(3-2*t)}
+ const hourOf=w=>((Number(w.hour)||0)%24+24)%24
+ function profile(w){
+  const h=hourOf(w)
+  const night=h>=20?smooth(20,20.5,h):h<5?1-smooth(4.5,5,h):0
+  return {nightBed:night}
+ }
+ function level(w,natural=1,sheltered=false,fx=1,recovery=1,sealed=false){
+  if(sealed)return 0
+  return .026*profile(w).nightBed*(.35+.65*unit(natural))*(sheltered?.21:1)*unit(fx)*unit(recovery)
+ }
+ return {profile,level}
+})()
+if(typeof module!=='undefined'&&module.exports)module.exports=EchoForestAudio
+
 // Stereo contact recordings remain intact. Point emitters use listener-relative
 // 3D coordinates, world geometry muffles them, and reflections follow the room.
 function dawnSoundscape(G){
  const player=c.position,o=G.prefs
  let noise=null,place=0,phrase=0,noteAt=-1,reverb=null,atmos=null,sceneAt=-1,breathAt=-1
- const events={notes:0,steps:{},spatial:0,thunder:0,foley:0}
+ const events={notes:0,steps:{},spatial:0,thunder:0,foley:0,wildlife:{}}
  const draw=new V(),inv=new T.Quaternion()
  G.voice.mix=k=>lineTimes[k]?o.speech:o.fx
  const air=()=>G.shelter(player)
@@ -153,13 +172,9 @@ function dawnSoundscape(G){
   }else if(type==='motor'||type==='factory'){
    sound('triangle',78,79,.13,3.1,0,pos,false,.56);sound('sine',178,174,.082,2.61,.21,pos,false,.36)
    if(type==='factory')located('steel',pos,.37,.61+rand()*.39,.61)
-  }else if(type==='birds'){
-   const n=1200+rand()*781
-   for(let i=0;i<3;i++)sound('sine',n+i*280,n*(1.51-i*.22),.068,.21,i*.18,pos)
   }else if(type==='drip'){
    sound('sine',723,1204,.059,.169,.062,pos);sound('noise',606,313,.12,.32,0,pos)
   }else if(type==='steam')sound('noise',3107,1430,.24,1.79,0,pos,false,.28)
-  else if(type==='insects')located('insect1',pos,.34,1.29)
   else if(type==='horn')sound('triangle',119,116,.21,2.91,.12,pos,false,.28)
   else if(type==='ice')sound('sine',351,61,.122,1.61,.05,pos,false,.28)
   else if(type==='alarm')sound('triangle',478,479,.059,.72,.04,pos)
@@ -181,8 +196,6 @@ function dawnSoundscape(G){
    for(const source of G.world.emitters?.()||[]){
     emit(source.type,new V(source.x,source.y,source.z))
    }
-   if(G.natural()>.31&&!indoor&&G.weather.day>.44&&G.weather.rain<.6&&rand()<.36)
-    emit('birds',player.clone().add(new V(8*Math.cos(clock),5,-6)))
    if(!indoor&&G.weather.wind>.85)sound('noise',262+G.weather.wind*161,276,.051*G.weather.wind,2.69,0,null,false,.72)
    sceneAt=clock+1.52+rand()*.87
   }
