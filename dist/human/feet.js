@@ -84,13 +84,31 @@ function echoContacts(G,performance){
   // touchdown will already be a run. Predict its support time.
   const nextSpeed=clamp(f.requestSpeed,f.speed-2.1,f.speed+2.42)
   const flight=fade(nextSpeed,1.49,2.86)
-  q.span=finish?.87:mix(.78,.917,travel)+.504*mix(f.dash,flight,.91)
+  q.span=finish?.73:mix(.78,.917,travel)+.504*mix(f.dash,flight,.91)
   if(at===0&&!finish)q.span=.93+.086*flight
-  q.g0=floor(q.x,q.z,a.position.y)
+  q.trackY=q.g0=q.supportY??floor(q.x,q.z,a.position.y)
   q.drive=finish?.24:max(.16,min(1,f.speed/1.8+.09))
   q.run=f.dash;q.cached=false
   f.lastStep=clock;f.step++
   a.legs[i].planted=null
+ }
+ // Find a full tread before putting weight on it. Shift only the
+ // prospective landing, never a planted boot. Works on either descent or
+ // ascent, including contacts made when facing diagonally across a stair.
+ function tread(home,x,z,heading){
+  const sn=sin(heading),cs=cos(heading),ground=floor(x,z,home.y)
+  const front=floor(x+.221*sn,z+.221*cs,home.y)
+  const back=floor(x-.107*sn,z-.107*cs,home.y)
+  if(abs(front-ground)<.108&&abs(back-ground)<.108)return 0
+  let best=Infinity,offset=0
+  for(let i=-9;i<=9;i++){
+   const d=i*.021,t=floor(x+d*sn,z+d*cs,home.y)
+   const high=floor(x+(d+.221)*sn,z+(d+.221)*cs,home.y)
+   const low=floor(x+(d-.109)*sn,z+(d-.109)*cs,home.y)
+   const score=abs(d)+.53*abs(ground-t)+2.44*(abs(high-t)+abs(low-t))
+   if(score<best){best=score;offset=d}
+  }
+  return offset
  }
  function predict(a,f,q,dt,u){
   const p=a.position,j=q.j
@@ -102,7 +120,7 @@ function echoContacts(G,performance){
   // Look ahead at the pelvis only during transfer. Hold the end of the
   // curve fixed from heel strike to toe release, even on a moving turn.
   const turn=clamp(f.turn*(seconds+.068),-.52,.52)
-  const facing=a.rotation.y+f.bearing+turn
+  const facing=a.rotation.y+(q.finish?0:f.bearing*(f.stop?1-fade(1-f.speed,0,1):1))+turn
   const c=cos(facing),s=sin(facing)
   let x=j*f.width*a.scale.x,z=-j*.045*(1-f.move)
   const kneeling=max(f.knee,a.takeKnee?.88:0)
@@ -127,6 +145,8 @@ function echoContacts(G,performance){
    px+=f.vx*brake/max(.1,f.speed);pz+=f.vz*brake/max(.1,f.speed)
   }
   const yaw=facing+j*(.061+.032*(1-f.move))+.053*side
+  const stair=tread(p,px,pz,yaw)
+  px+=sin(yaw)*stair;pz+=cos(yaw)*stair
   if(q.placing){
    q.toX=px;q.toZ=pz;q.toYaw=nearAngle(q.start,yaw);q.placing=false
   }else{
@@ -141,7 +161,7 @@ function echoContacts(G,performance){
   if(!q.finish&&u>.6){
    const cx=p.x+x*c+z*s,cz=p.z-x*s+z*c
    const dx=q.toX-cx,dz=q.toZ-cz
-   const limit=.301-.153*abs(f.slope)+seconds*f.speed
+   const limit=.301-.153*abs(f.slope)+seconds*f.speed+.05*min(1,abs(stair)*14)
    const d=hypot(dx,dz)
    if(d>limit){
     const k=fade(u,.60,.958)*(1-limit/d)
@@ -149,21 +169,24 @@ function echoContacts(G,performance){
    }
   }
   const y=floor(q.toX,q.toZ,p.y)
-  q.landing=clamp(y-q.g0,-.36,.36)
+  q.landing=clamp(y-q.g0,-.42,.42)
+  q.trackY=q.g0+q.landing*fade(u,.06,.92)
   if(u<.74){
    const curb=floor((q.fx+q.toX)*.5,(q.fz+q.toZ)*.5,p.y)
    q.highest=max(q.highest,clamp(curb-max(y,q.g0),0,.254))
   }
  }
  function settle(a,f){
-  const p=a.position,yaw=a.rotation.y+f.bearing
+  const p=a.position,yaw=a.rotation.y
   let score=.132,take=-1
   for(let i=0;i<2;i++){
    const q=a.legs[i].step,j=q.j
    let x=cos(yaw)*(q.x-p.x)-sin(yaw)*(q.z-p.z)
    let z=sin(yaw)*(q.x-p.x)+cos(yaw)*(q.z-p.z)
    const desired=-j*.045+(j>0?.199:-.258)*f.knee+.235*f.seat
-   const diff=hypot(x-j*f.width*a.scale.x,z-desired)
+   const cx=j*f.width*a.scale.x,cs=cos(yaw),sn=sin(yaw)
+   const stair=tread(p,p.x+cx*cs+desired*sn,p.z-cx*sn+desired*cs,yaw+j*.08)
+   const diff=hypot(x-cx,z-desired-stair)
    const penalty=.235*abs(angle(q.yaw-yaw-.08*j))
    if(max(penalty,diff)>score){score=max(diff,penalty);take=i}
   }
@@ -189,7 +212,9 @@ function echoContacts(G,performance){
   const raw=(f.back?-1:1)*atan2(side,abs(forward))
   const steering=clamp(raw*.921,-1.17,1.17)*fade(s,.13,1.45)
   f.bearing+=clamp(angle(steering-f.bearing)*curve,-3.24*dt,3.24*dt)
-  const t=f.turning||moving||f.prep>0
+  // Acceleration can take one extra small frame to cross the motion
+  // threshold after weight transfer. Keep the current supporting side.
+  const t=f.turning||moving||f.prep>0||(f.intent&&f.moving&&f.tick<.48)
   f.move=mix(f.move,t?min(1,max(s/.74,abs(f.turn)/2.55)):0,curve)
   f.dash=mix(f.dash,fade(s,1.69,2.71)*(1-.29*max(0,-f.forward)),curve)
   f.width=mix(f.width,.129-.044*f.move-.021*f.dash+.087*abs(f.side)*f.move+.031*f.knee,curve)
@@ -219,7 +244,12 @@ function echoContacts(G,performance){
    }
   }
   if(!f.settled){
-   if(!t&&f.moving){
+   if(t){
+    // A new request can arrive midway through a stop or settling step.
+    // Finish the in-flight boot, then pick its partner at the next beat.
+    if(f.adjusting){f.adjusting=false;f.next=1}
+    f.moving=true
+   }else if(f.moving){
     f.moving=false;f.stop=true
    }
    // Once blocked, complete the moving foot. No stationary treadmill loop.
@@ -287,7 +317,51 @@ function echoContacts(G,performance){
   }
  }
  const angles=new T.Euler(),basis=new T.Matrix4(),point=new V()
- const groundAxis=new V(),up=new V(),across=new V()
+ const across=new V()
+ // Eight perimeter witnesses certify a locally planar footprint. Body
+ // centres on the flat parade grounds and sloping triangles then need
+ // no extra terrain lookups for each hull vertex. At a ridge or step
+ // we fall back to the actual sole, including tread channels.
+ const witnesses=[-1,0,1,0,0,-1,0,1,-1,-1,1,1,-1,1,1,-1]
+ function isFlatPatch(x,z,y,level,gx,gz){
+  for(let k=0;k<witnesses.length;k+=2){
+   const u=.272*witnesses[k],v=.272*witnesses[k+1]
+   if(abs(floor(x+u,z+v,y)-level-gx*u-gz*v)>.00027)return false
+  }
+  return true
+ }
+ function support(a,q,i,x,z,r,sx,sy,sn,cs,rise,bank,len,far){
+  const home=a.position,base=floor(x,z,home.y)
+  const gx=(sn*rise+cs*bank)/(2*len),gz=(cs*rise-sn*bank)/(2*len)
+  const A=r[1]*sy,B=r[5]*sy,C=r[9]*sy
+  const j=q.j
+  let low=-Infinity,level=base
+  if(isFlatPatch(x,z,home.y,base,gx,gz)){
+   const points=a.human.soles[i]
+   const X=(gx*r[0]+gz*r[2])*sx-A
+   const Y=(gx*r[4]+gz*r[6])*sx-B
+   const Z=(gx*r[8]+gz*r[10])*sx-C
+   for(let k=0;k<points.length;k++){
+    const t=points[k]
+    low=max(low,X*t[0]+Y*t[1]+Z*t[2])
+   }
+   low+=base-X*.105*j-Y*.128-Z*.01
+  }else{
+   const points=a.human.outsole
+   const narrow=far&&q.swing&&q.rise>.12
+   const stride=narrow?12:3
+   for(let k=0;k<points.length;k+=stride){
+    const u=points[k]*j,v=points[k+1],w=points[k+2]
+    const X=x+(r[0]*u+r[4]*v+r[8]*w)*sx
+    const Z=z+(r[2]*u+r[6]*v+r[10]*w)*sx
+    let ground=floor(X,Z,home.y)
+    if(ground-base>.302)ground=base
+    const bottom=ground-(A*u+B*v+C*w)
+    if(bottom>low){low=bottom;level=ground}
+   }
+  }
+  q.supportY=level;q.floorY=base;q.bottom=low+.0012
+ }
  const thigh=.365,calf=hypot(.407,.01),span=thigh+calf,offset=atan2(.01,.407)
  // Pitch and bank around the *world* imprint. On stairs do not rotate a
  // boot to the impossible normal of two adjacent treads.
@@ -297,9 +371,9 @@ function echoContacts(G,performance){
   const facing=q.yaw,cs=cos(facing),sn=sin(facing)
   const correction=adjustedX!==undefined
   let x=correction?adjustedX:q.x,z=correction?adjustedZ:q.z
-  const cache=locked&&q.cached&&q.sampleX===x&&q.sampleZ===z&&q.footYaw===facing
+  const cache=locked&&q.cached&&q.sampleX===x&&q.sampleZ===z&&q.footYaw===facing&&
+   abs(q.floorY-floor(x,z,home.y))<.00001
   if(!cache){
-   const y=floor(x,z,home.y)
    const len=.086
    let rise=floor(x+sn*len,z+cs*len,home.y)-floor(x-sn*len,z-cs*len,home.y)
    let bank=floor(x+cs*len,z-sn*len,home.y)-floor(x-cs*len,z+sn*len,home.y)
@@ -310,6 +384,14 @@ function echoContacts(G,performance){
    q.pitch=pitch;q.bank=roll
    // A rolling foot pivots on the heel or metatarsals instead of rotating
    // through the floor about the ankle. The anchor itself never moves.
+   // At a riser a free heel roll can lever the shoe up an entire
+   // stair by bringing the tip through its vertical face. Keep that
+   // support flat until the foot departs and lifts over the edge.
+   if(q.grip&&abs(q.tilt)>.00001){
+    const centre=floor(x,z,home.y)
+    if(floor(x+.236*sn,z+.236*cs,home.y)-centre>.093||
+       floor(x-.14*sn,z-.14*cs,home.y)-centre>.093)q.tilt=0
+   }
    const edge=q.tilt>0?.164:-.09
    const pivot=(.128*sin(q.tilt)+edge*(1-cos(q.tilt)))*q.rollBy*sx*fade(abs(q.tilt),.062,.184)
    if(!correction){x+=sn*pivot;z+=cs*pivot}
@@ -319,23 +401,9 @@ function echoContacts(G,performance){
    const slope=pitch*(1-.42*swing)
    const Y=slope+turn
    const r=basis.makeRotationFromEuler(angles.set(Y,facing,vert,'YXZ')).elements
-   let points=a.human.soles[i]
-   let low=-Infinity
-   // Exact rigid support hull under the near boot. Reuse the answer
-   // throughout flat support. Further away only probe the extreme profile.
    const far=home.distanceToSquared(c.position)>900
-   const spacing=far&&q.swing&&q.rise>.16?4:1
-   for(let k=0;k<points.length;k+=spacing){
-    const d=points[k],x0=d[0]-.105*j,y0=d[1]-.128,z0=d[2]-.01
-    const height=(r[1]*x0+r[5]*y0+r[9]*z0)*sy
-    const X=x+(r[0]*x0+r[4]*y0+r[8]*z0)*sx
-    const Z=z+(r[2]*x0+r[6]*y0+r[10]*z0)*sx
-    const ground=floor(X,Z,home.y)
-    // Edges more than one safe step above the support are obstructions.
-    low=max(low,(ground-y>.302?y:ground)-height)
-   }
-   q.angleX=Y;q.angleZ=vert
-   q.floorY=y;q.bottom=low+.0012;q.cached=locked&&!far
+   support(a,q,i,x,z,r,sx,sy,sn,cs,rise,bank,len,far)
+   q.angleX=Y;q.angleZ=vert;q.cached=locked
    q.sampleX=x;q.sampleZ=z;q.footYaw=facing
   }else{x=q.sampleX;z=q.sampleZ}
   q.ground=q.floorY-home.y
@@ -345,7 +413,10 @@ function echoContacts(G,performance){
   q.angle=angle(q.yaw-a.rotation.y)
   q.Q.setFromEuler(angles.set(q.angleX,q.angle,q.angleZ,'YXZ'))
   q.incline=-q.pitch
-  q.high=(q.bottom-home.y+q.rise)/sy
+  // Interpolate the foot's travel over a riser. Adding an already
+  // elevated swing path on top of a newly sampled stair produces a pop.
+  const clearance=q.swing?max(0,q.rise+clamp(q.trackY-q.supportY,-.26,.26)):0
+  q.high=(q.bottom-home.y+clearance)/sy
   q.ankle.set(q.localX,q.high,q.localZ)
  }
  function tick(a,dt,travel,dist){

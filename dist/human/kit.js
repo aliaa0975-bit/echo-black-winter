@@ -22,9 +22,17 @@ function echoFieldKit(G,bank,uniform){
   parts.set(key,shape)
   return shape
  }
- const samples={}
+ const samples={},outsoles={}
  for(const id of ['boot','fieldboot']){
   samples[id]=[-1,1].map(j=>table[id].map(([x,y,z])=>[j*(.105+x*.00001),.128+y*.00001,.01+z*.00001,0]))
+  // A convex hull alone misses tread blocks on concave ground or a
+  // stair edge. Include actual high-LOD sole vertices for those cases.
+  const sole=unpack(id,0),vert=[]
+  for(let i=0;i<sole.p.length;i+=3){
+   if(sole.p[i+1]>-3000)continue
+   vert.push(sole.p[i]*.00002,sole.p[i+1]*.00002,sole.p[i+2]*.00002)
+  }
+  outsoles[id]=new Float32Array(vert)
  }
  // Baked once per scene. Periodic dye islands use a different scale
  // from the weave so that kit panels keep a recognisable cloth grain.
@@ -103,10 +111,18 @@ function echoFieldKit(G,bank,uniform){
     vec3 pattern=mix(vec3(1.),camo,cover);
     float uniformCloth=part(20.)+part(21.);
     fabric+=uniformCloth;
-    float fibre=1.05+1.31*weave.g+.37*grain.g+.19*grain.r;
+    float fibre=.86+1.02*weave.g+.23*grain.g+.11*grain.r;
     float cord=sin(2110.*q.y+sin(q.x*55.)*1.1);
     vec3 skin=texture2D(hideSurface,q*6.1).rgb;
-    if(uniformCloth>.5)diffuseColor.rgb*=texture2D(garments,coatUV).rgb;
+    if(uniformCloth>.5){
+     vec3 cloth=texture2D(garments,coatUV).rgb;
+     float fleck=smoothstep(.3,.65,dyed.g+.11*grain.r);
+     float shelter=1.-smoothstep(.168,.22,abs(p.x));
+     float fold=smoothstep(1.041,1.21,p.y)*(1.-smoothstep(1.32,1.48,p.y));
+     cloth=mix(cloth,cloth*vec3(.78,.77,.61),fleck*.5);
+     diffuseColor.rgb*=cloth*(.916-.13*shelter*fold);
+     diffuseColor.rgb+=.018*vec3(.9,.91,.84)*grain.r;
+    }
     diffuseColor.rgb*=pattern*mix(1.02+.37*grain.g,fibre,fabric);
     diffuseColor.rgb*=1.+.042*cord*(part(3.)+part(5.)+part(19.));
     diffuseColor.rgb*=mix(vec3(1.),vec3( .94)+2.14*skin,hide);
@@ -119,7 +135,7 @@ function echoFieldKit(G,bank,uniform){
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.098,.068,.039),.83*crust+.12*dustKit*A);
     diffuseColor.rgb*=1.-.16*wetKit;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.66,.68),coldKit*smoothstep(.7,1.,A+.16*weave.r)*.54);
-    totalEmissiveRadiance+=.125*diffuseColor.rgb;
+    totalEmissiveRadiance+=.061*diffuseColor.rgb;
    `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=clamp(.74+.14*fabric-.21*metal-.097*hide+.11*(B-.45)-.15*wetKit,.25,.94);
    `).replace('#include <metalnessmap_fragment>',`
@@ -138,7 +154,8 @@ function echoFieldKit(G,bank,uniform){
    bands([[474,101,111,-10,0x2e312d],[484,115,124,-10,0x424136],[504,118,116,-8,0x66644c],
     [508,114,119,-11,0x3b392f],[525,119,128,-14,edge],[539,114,122,-12,0x494535],
     [545,117,123,-9,0x706a53],[554,117,121,-10,edge],[561,111,118,-12,0x55513f],
-    [567,95,98,-10,0x332d27],[541,53,68,-6,0x322c24]],lod?18:39,
+    [568,99,105,-9,0x332d27],[576,104,111,-10,0x504935],
+    [582,93,104,-10,0x383926],[584,79,89,-4,0x23251c],[540,52,59,-4,0x241f18]],lod?18:39,
     (a,y,x,z,c,i)=>{
      const wrinkle=Math.cos(a*3-.037*y)*4.3+Math.sin(a*7+.04*y)*3.1
      const fold=Math.sin(a*2-.21*i)*8.6-10*Math.cos(a)+Math.sin(a*4)*4.
@@ -227,7 +244,7 @@ function echoFieldKit(G,bank,uniform){
     const jaw=smooth(-y,22,75)*smooth(z,-7,32)
     return [x*(1.013+.118*jaw),y-jaw*24,z+2*jaw]
    })
-   if(night&&lod<2)add('bridge',2,(x,y,z)=>[x,y+5,z-4])
+   if(night&&lod<2)add('bridge',2,(x,y,z)=>[.89*x,y*.86+24,z-8])
    if(armoured||style===2)add(armoured?'carrier':'light',1,(x,y,z)=>[x*1.012,y,1.041*z+3])
    if(lod<2&&(armoured||style===2)){
     add('webbing',1,(x,y,z)=>[x*1.014,y,z*1.061])
@@ -267,6 +284,24 @@ function echoFieldKit(G,bank,uniform){
   }
   g.setIndex(indices)
   g.computeVertexNormals()
+  if(!loose){
+   // Smooth UV splits, preserving hard normals at equipment edges.
+   const seams=new Map(),v=g.attributes.normal,normal=new V()
+   for(let i=0;i<tags.length&&tags[i]>=20;i++){
+    const p=i*3,key=xyz[p]+','+xyz[p+1]+','+xyz[p+2]
+    const ids=seams.get(key)
+    if(ids)ids.push(i)
+    else seams.set(key,[i])
+   }
+   for(const ids of seams.values()){
+    if(ids.length<2)continue
+    normal.set(0,0,0)
+    for(const i of ids){normal.x+=v.getX(i);normal.y+=v.getY(i);normal.z+=v.getZ(i)}
+    if(normal.length()<.65*ids.length)continue
+    normal.normalize()
+    for(const i of ids)v.setXYZ(i,normal.x,normal.y,normal.z)
+   }
+  }
   g.computeBoundingSphere()
   cache.set(key,g)
   return g
@@ -275,6 +310,7 @@ function echoFieldKit(G,bank,uniform){
   h.style=a.elite?4+h.identity%2:h.identity%4
   h.boot=h.style>=3?'fieldboot':'boot'
   h.soles=samples[h.boot]
+  h.outsole=outsoles[h.boot]
   h.under=bodyGeo
   uniform.dress(a,h)
   const q=a.period

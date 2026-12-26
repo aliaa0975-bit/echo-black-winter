@@ -62,7 +62,7 @@ function echoAppearance(G,head){
   // Colour photos in the legacy skin uniforms are read as data. Convert
   // here only so that the earlier episode's shader remains unchanged.
   const m=new T.MeshStandardMaterial({map:pigment,normalMap:relief,normalScale:new T.Vector2(.42,.42),
-   color:new T.Color(1.045-.43*dark,.975-.52*dark,.93-.51*dark-.11*warmth),
+   color:new T.Color(.898-.356*dark,.927-.446*dark,.906-.412*dark-.074*warmth),
    vertexColors:true,roughness:.76,roughnessMap:spec,aoMap:ao,aoMapIntensity:.77})
   m.customProgramCacheKey=()=>'echo-person-88'
   m.onBeforeCompile=s=>{
@@ -111,7 +111,7 @@ function echoAppearance(G,head){
      float dirt=texture2D(roughnessMap,vMapUv*.61+vec2(.13,.02)*scuff).g;
      skinTone=mix(skinTone,vec3(.095,.065,.044),(.03+.22*scuff)*smoothstep(.26,.66,dirt+.12*pores));
      // Soft brow shadow cast by the steel rim, with a cool sky fill.
-     float shaded=1.-.24*smoothstep(30.,62.,b.y);
+     float shaded=1.-.29*smoothstep(25.,61.,b.y);
      diffuseColor.rgb*=skinTone*shaded*(.952+.085*grain)*(1.-.049*wetSkin);
      float thin=smoothstep(65.,83.,ax)+.29*smoothstep(86.,106.,b.z);
      float backlight=max(0.,-dot(normalize(mat3(viewMatrix)*sunward),normalize(vNormal)));
@@ -165,7 +165,8 @@ function echoAppearance(G,head){
    if(part){part.visible=false;part.removeFromParent()}
   }
   const group=new T.Group()
-  group.position.y=-.029
+  group.position.y=-.027
+  group.scale.set(1.036,1.028,1.032)
   a.head.add(group)
   q.lid.scale.set(.86,.947,.949)
   const face=new T.Mesh(mesh(id,2),complexion(id))
@@ -208,7 +209,7 @@ function echoAppearance(G,head){
   const shut=t<0?0:t<.068?T.MathUtils.smoothstep(t,0,.068):1-T.MathUtils.smoothstep(t,.082,.222)
   const flinch=clock-a.struckAt
   const blink=alive?clamp(shut+Math.max(0,1-flinch*7.2),0,1):.94
-  w[0]=.351+.649*blink
+  w[0]=.315+.685*blink
   w[1]=approach(w[1],alive?.022+.055*tired+clamp(a.talking||0,0,1)*(.51+.27*Math.cos(clock*27)+.14*Math.sin(clock*41)):.13,1-Math.exp(-24*dt))
   w[2]=approach(w[2],stress,1-Math.exp(-9*dt))
   w[3]=approach(w[3],start,1-Math.exp(-22*dt))

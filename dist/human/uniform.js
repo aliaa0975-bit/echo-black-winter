@@ -4,7 +4,7 @@
 // while the wrist, glove, watch and rifle stay in the original grip space.
 function echoUniform(bank){
  const {table,read}=bank
- const byModel=table.bodies.map(({offset,count,indices,sleeve})=>{
+ const byModel=table.bodies.map(({offset,count,indices,sleeve,ao})=>{
   function take(Type,n){
    const result=read(Type,offset,n)
    offset+=Type.BYTES_PER_ELEMENT*n
@@ -26,7 +26,7 @@ function echoUniform(bank){
    bind[i]=inverse(q,base)
    bind[i+2]=inverse(d.multiply(q),mid)
   }
-  return {count,index,point,uv,joints,weights,bind}
+  return {count,index,point,uv,joints,weights,bind,occlusion:read(Uint8Array,ao,count)}
  })
  function dress(a,h){
   h.model=h.style>=4?1:0
@@ -37,14 +37,17 @@ function echoUniform(bank){
   sk.dispose()
  }
  function sew(h,g){
-  const {index,count,point,uv,weights,joints}=byModel[h.model]
+  const {index,count,point,uv,weights,joints,occlusion}=byModel[h.model]
   const {xyz,color,tags,skin,weights:weight,indices,garmentUV}=g
-  const dye=[[1.02,1.03,.98],[.99,1.075,1.15],[.762,.858,.943],[1.16,1.04,.937],[.408,.513,.427],[.589,.565,.515]][h.style]
+  // Re-dye the photographic winter fabric for wet woodland, preserving
+  // the pattern. Occlusion uses the fitted garment in bind space.
+  const dye=[[.228,.281,.195],[.249,.247,.189],[.148,.206,.167],[.196,.211,.204],[.308,.392,.305],[.434,.381,.284]][h.style]
   const offset=xyz.length/3
   for(let i=0;i<count;i++){
    const j=i*3
    xyz.push(point[j]/16000,point[j+1]/16000,point[j+2]/16000)
-   color.push(...dye)
+   const bounce=.39+.61*occlusion[i]/255
+   color.push(bounce*dye[0],bounce*dye[1],bounce*dye[2])
    tags.push(20+h.model)
    garmentUV.push(uv[2*i]/65535,uv[2*i+1]/65535)
    for(let k=i*4;k<i*4+4;k++){

@@ -32,17 +32,23 @@ with game(args) as g:
     snap("pair",4.45,1.33,1.4,.94)
     snap("close",1.1,.32,1.57,1.53)
     snap("face",.60,.05,1.52,1.55)
-    snap("front",2.38,.04)
+    snap("front",2.38,-.53)
     snap("side",2.55,1.45)
     snap("back",2.61,3.61)
     if args.full:
         snap("boots",1.15,.71,.21,.21)
         snap("medium",8.5,.52,1.6,.94)
         snap("far",29,.72,1.68,.94)
-        g.eval("""()=>{const a=actor
-          Object.assign(a,{canEngage:true,visibleTarget:true,alert:true,patrol:false,wait:.12,under:-4,fireAt:-8,activityName:'hold'})
+        accuracy=g.eval("""()=>{const a=actor
+          viewGuard(a,12,0,1.46,1.46)
+          Object.assign(a,{takeKnee:false,warm:0,gesture:false,signal:0,reactAt:-10,canEngage:true,visibleTarget:true,alert:true,patrol:false,wait:.12,under:-4,fireAt:-8,activityName:'hold'})
           a.memory.copy(c.position);advanceGuard(a,1.1)
+          const hands=a.hands.map(hand=>hand.position.distanceTo(hand.anchor.clone().applyQuaternion(a.rifle.quaternion).add(a.rifle.position)))
+          const eye=a.rifle.worldToLocal(a.human.face.eyes[0].getWorldPosition(new V()))
+          return {hands,eye:eye.toArray(),ready:a.ready}
         }""")
+        print('grip',accuracy)
+        assert accuracy['ready']>.98 and max(accuracy['hands'])<.001
         snap("aim",1.9,1.16,1.36,1.29)
         snap("aimLeft",1.46,-1.35,1.38,1.28)
         g.eval("()=>{refillGuard(actor);actor.canEngage=false;actor.takeKnee=true;advanceGuard(actor,.71)}")

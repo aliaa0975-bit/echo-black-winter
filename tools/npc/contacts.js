@@ -14,6 +14,9 @@
   rock:(u,v)=>.186*Math.exp(-(((v-2.11)*2.95)**2)-((u+.08)*2.8)**2)+.024*Math.sin(v*3.56)
  }
  const cases={
+  restart:t=>[.29,t<.42||t>1&&t<2.11||t>2.23?1.7:0,0],
+  pause:t=>[0,t<.22||t>.29&&t<.87||t>1.19&&t<2.4||t>2.71?1.67:0,0],
+  spinStart:t=>[t>1.49?1.42:0,t>1.49?-1.61:0,Math.min(t*2.14,2.44)],
   rest:t=>[0,0,0],stroll:t=>[0,.73,0],walk:t=>[0,1.38,0],run:t=>[0,3.2,0],
   dash:t=>[0,4.12,0],back:t=>[0,-1.3,0],side:t=>[1.65,0,0],
   sideRun:t=>[-2.85,0,0],diagonal:t=>[1.33,1.07,0],
@@ -71,7 +74,7 @@
   a.visible=true;G.suppressModel(a)
   const samples=full?bootPoints():a.human?.soles||soleSamples
   if(!samples[0].length||!samples[1].length)throw Error('No weighted boots')
-  const steps=[{},{}],drift=[],normals=[],air=[],stance=[],shifts=[],out=[],clips=new Set()
+  const steps=[{},{}],drift=[],normals=[],treads=[],air=[],stance=[],shifts=[],out=[],clips=new Set()
   let highest=0,maxTurn=0,lost=0,travel=0,oldHead=0,oldYaw=0,dtMax=0
   const floor=(x,z)=>G.floor({x,z,y:p.y})
   const tilts=[[],[]]
@@ -112,6 +115,9 @@
      v.x/=a.scale.x*a.scale.x;v.z/=a.scale.z*a.scale.z;v.y/=a.scale.y*a.scale.y
      v.applyAxisAngle(up,a.rotation.y).normalize()
      normals.push(n.angleTo(v)*180/Math.PI)
+     // A symmetric difference crossing a riser measures the edge, not
+     // the tread supporting the foot. Retain the raw statistic as well.
+     if(key==='stairs'||key==='downstairs')treads.push(up.angleTo(v)*180/Math.PI)
     }
     const boot=b.multiplyMatrices(leg.boot.matrixWorld,bone[shin+1]).elements
     const legM=k.multiplyMatrices(leg.knee.matrixWorld,bone[shin]).elements
@@ -140,9 +146,9 @@
   }
   const m=a.human?.feet||a.paceState
   result.push({id,key,hz,style:a.human?.style,boot:a.human?.boot,samples:samples[0].length,clips:[...clips],
-    planted:drift.length,shift95:equal(q(drift,.95)),maxSlip:equal(max(drift)),
+    headMin:details?equal(Math.min(...out.map(r=>r.head-r.root[1]))):null,planted:drift.length,shift95:equal(q(drift,.95)),maxSlip:equal(max(drift)),
     stanceMin:equal(q(stance,0)),stanceMax:equal(q(stance,1)),swingMin:equal(q(air,0)),
-    slope95:equal(q(normals,.95)),head95:equal(q(shifts,.95)),headMax:equal(highest),
+    slope95:equal(q(normals,.95)),tread95:treads.length?equal(q(treads,.95)):null,head95:equal(q(shifts,.95)),headMax:equal(highest),
     travel:equal(travel),angleMax:equal(maxTurn),stepMax:equal(dtMax),
     settled:m.settled,contacts:m.footfalls??m.step,late:a.legs.some(l=>!!l.step.swing),lost,out})
  }

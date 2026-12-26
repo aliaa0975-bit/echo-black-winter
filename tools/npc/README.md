@@ -50,3 +50,9 @@ NODE_PATH="$WORK/node_modules" node tools/npc/bake-uniforms.cjs "$PACK/Doctortex
 ```
 
 Both sources use 68-joint armatures. The FBX input is read in Blender using rest-space transforms and split UV corners. Joint names map to the original ECHO rig. Extra inverse binds for both sleeves follow the existing arm and forearm joints without a second pose writer. The binary stores unsigned short indices, xyz in 1/16000 m, normalized unsigned short UV pairs, byte joint indices and four weights summing to 255. Colour and tangent atlas slots have gutters for mipmapping.
+
+### Cloth visibility and on-device integration checks
+
+After the uniform build, run `python3 tools/npc/bake-folds.py "$WORK/output/body.bin" "$WORK/body.bin"`. Use this final body bank and both JPEG atlases from output in `dist/human/`. The bake takes 96 rays per welded garment vertex in its fitted bind space. The game multiplies each colour by this visibility, without adding a map sampler.
+
+`node tests/human-feet.cjs` uses the existing engine, a minimal DOM/renderer stub, synthetic surfaces and an actual dressed guard. For detailed logs use `node tools/npc/quick.cjs 30,120 walk,switch,stairs /tmp/boots.json`. For the forest and GL run `python3 tools/npc/contacts.py --mesa --out /tmp/contacts --full`. The `trail` case retains the forest terrain. Other paths substitute specified height functions and bypass obstacle steering to isolate contact behaviour. The raw stair finite-difference statistic crosses risers and is reported alongside the upright normal of the actual horizontal treads. Only the latter measures boot alignment on the stair itself. The camera tests in `look.py --full` use the same guard in the game with scripted positions. A separate free patrol run is necessary to exercise tactical decisions.
