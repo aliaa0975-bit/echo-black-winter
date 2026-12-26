@@ -6,7 +6,7 @@ function echoLocomotion(G,performance,contact){
  const respond=(x,y,dt,s)=>mix(x,y,1-Math.exp(-dt*s))
  function init(a){
   const h=a.human
-  h.variant=h.identity%4;h.load=(a.elite?.79:.34)+.18*h.seed
+  h.variant=h.identity%4;h.load=(h.style>=4?.79:.34)+.18*h.seed
   h.mass=68+15*h.seed+15*h.load
   h.fatigue=0;h.limp=0;h.caution=.29+.55*h.seed
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0

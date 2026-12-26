@@ -1,7 +1,7 @@
 /* Offline forest pack; explicit preparation only. Each original file must
    pass size and SHA-256 checks before a version is marked available. */
 'use strict'
-const VERSION='V87',PREFIX='echo-forest-offline-',CACHE=PREFIX+VERSION
+const VERSION='V88',PREFIX='echo-forest-offline-',CACHE=PREFIX+VERSION
 const MARK='__forest_ready__',MANIFEST='forest-offline-manifest.json'
 const scope=new URL(self.registration.scope)
 const address=p=>new URL(p,scope).href
@@ -71,7 +71,9 @@ async function networkFirst(req,url,relative){
   if(!allowed(p))throw error
   // Reject a mismatched current forest release query; the application still
   // uses its older unchanged shared rig/geometry version numbers.
-  if(url.searchParams.get('v')&&p.startsWith('dawn/')&&p.endsWith('.js')&&url.searchParams.get('v')!=='67')throw error
+  const v=url.searchParams.get('v')
+  if(v&&(p.startsWith('dawn/')||p.startsWith('human/'))&&p.endsWith('.js')&&
+     v!=='87'&&v!==VERSION.slice(1))throw error
   const cached=await cache.match(address(p));if(!cached)throw error
   return cached
  }

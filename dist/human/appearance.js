@@ -1,9 +1,9 @@
 // HM08 landmarks + MPFB shapes and a licensed UV scan, fitted to ECHO.
 // Identity is baked per geometry on first use. Expressions remain GPU morphs.
-function echoAppearance(G,head){
+function echoAppearance(G,head,spec){
  const {read,table}=head,variants=new Map(),skinStyles=new Map()
  const {pigment,relief}=G.skinMaps
- const spec=loader.load('human/skin-specular.jpg?v=88')
+ spec??=new T.Texture()
  const ao=new T.DataTexture(read(Uint8Array,table.ao,65536),256,256,T.RedFormat)
  ao.needsUpdate=true;ao.magFilter=ao.minFilter=T.LinearFilter
  const field=G.sky

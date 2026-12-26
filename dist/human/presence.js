@@ -99,7 +99,15 @@ function echoPresence(G,motion){
   if(stagger||k==='hit'&&a.lowStrike){key=bias<.68?'stumble':'catch';rate=1.63}
   else if(k==='blast'||k==='pass'){key=a.duck>.42?'under':bias>.55?'duck':'catch';rate=key==='duck'?3.07:1.81}
   else if(k==='hit'){key=a.zone==='abdomen'?'under':'catch';rate=1.87}
-  else if(k==='sight'){key=f.speed>.69?'brake':'scan';rate=2.49}
+  else if(k==='sight'){
+   // A guard checking a corner twice does not repeat the first startle.
+   const bracing=a.duck>.38||m.stress>.64
+   const options=f.speed>.69?['brake','bank']:bracing?['under','shift']:['scan','shift']
+   key=options[bias>.53?1:0]
+   if(key===m.lastLook)key=options[1-options.indexOf(key)]
+   m.lastLook=key
+   rate=2.18+.54*p.practice+.32*bias
+  }
   else if(k==='loss'){key='recover';rate=2.08}
   else{key=bias>.54?'scan':'shift';rate=2.37}
   const strength=min(.94,load*(1.04-.19*p.practice)+.07)

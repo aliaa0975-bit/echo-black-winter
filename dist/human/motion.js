@@ -66,11 +66,15 @@ function echoPerformance(bank){
   if(prev&&prev.priority>priority&&prev.u<.74)return false
   if(prev&&prev.key===key&&prev.u<.58)return false
   const duration=clips[key].duration/rate
-  m.action={key,priority,t:0,duration,strength,u:0}
+  // An impact or curb can interrupt an action at full amplitude. Preserve
+  // the last evaluated upper body, even through consecutive interruptions.
+  const residual=prev?m.strength:0
+  if(residual>.00001)m.interrupt.set(m.overlay)
+  m.action={key,priority,t:0,duration,strength,u:0,residual}
   return true
  }
  function init(h){
-  h.motion={idle:N(),cycle:N(),blend:N(),overlay:N(),body:N(),old:N(),
+  h.motion={idle:N(),cycle:N(),blend:N(),overlay:N(),interrupt:N(),body:N(),old:N(),
    a:'walk',b:null,mix:0,age:0,clock:h.seed*2.9,shift:0,
    last:'',prior:'',priorB:null,priorMix:0,cross:1,idleAt:0,idleNo:0,
    idleName:['stand','rest','shift','scan'][h.variant],action:null}
@@ -116,6 +120,14 @@ function echoPerformance(bank){
    const u=x.u=Math.min(1,x.t/x.duration)
    sample(x.key,u,m.overlay)
    m.strength=x.strength*fade(u,0,.124)*(1-fade(u,.69,1))
+   if(x.residual>.00001){
+    const hold=1-fade(x.t,0,Math.min(x.duration*.61,x.priority>=5?.079:.149))
+    if(hold>0){
+     const from=x.residual*hold,to=m.strength*(1-hold)
+     m.strength=from+to
+     mix(m.overlay,m.interrupt,from/Math.max(m.strength,1e-9))
+    }
+   }
    if(m.strength>.11)h.clip=x.key
    if(u>=1)m.action=null
   }

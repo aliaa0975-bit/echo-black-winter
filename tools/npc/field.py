@@ -68,7 +68,7 @@ class Scene:
         self.out=args.out
         self.out.mkdir(parents=True,exist_ok=True)
         page.on('pageerror',lambda e:self.errors.append(str(e.stack or e)[:1300]))
-        page.on('console',lambda m:self.errors.append(m.text[:1450]) if m.type=='error' or 'character data unavailable' in m.text else None)
+        page.on('console',lambda m:self.errors.append([m.text[:1450],m.location]) if m.type=='error' or 'character data unavailable' in m.text else None)
         page.on('response',lambda r:self.errors.append([r.status,r.url]) if r.status>=400 else None)
         page.on('crash',lambda _:self.errors.append('renderer crashed'))
     def ready(self, button='campaign'):

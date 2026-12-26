@@ -1,7 +1,7 @@
 // Britdawgmasterfunk's Military Character Kit 1.1 (CC0). See credits.txt.
 // One skinned draw per outfit. Rigid metal has one bone, padded joints two
 // and two body rigs share the original articulated ECHO glove and grip.
-function echoFieldKit(G,bank,uniform){
+function echoFieldKit(G,bank,uniform,fabricMap,normalMap){
  const {table,read}=bank
  const kits=new Map(),packs=new Map(),parts=new Map()
  const loaded=G.texture('denim_fabric_03'),hideMap=G.texture('brown_leather')
@@ -60,10 +60,10 @@ function echoFieldKit(G,bank,uniform){
   return tex
  }
  const dyeTile=dyeMap()
- const fabricMap=loader.load('human/uniform.jpg?v=88')
+ fabricMap??=new T.Texture()
  fabricMap.flipY=false
  fabricMap.colorSpace=T.SRGBColorSpace
- const normalMap=G.prefs.preset>0?loader.load('human/seams.jpg?v=88'):null
+ if(!normalMap||G.prefs.preset===0)normalMap=null
  if(normalMap)normalMap.flipY=false
  const leather=new T.MeshStandardMaterial({normalMap,vertexColors:true,roughness:.86,side:T.DoubleSide})
  leather.normalScale.set(.83,.83)
@@ -307,7 +307,7 @@ function echoFieldKit(G,bank,uniform){
   return g
  }
  function dress(a,h){
-  h.style=a.elite?4+h.identity%2:h.identity%4
+  h.style=a.elite||h.identity===7?4+h.identity%2:h.identity%4
   h.boot=h.style>=3?'fieldboot':'boot'
   h.soles=samples[h.boot]
   h.outsole=outsoles[h.boot]

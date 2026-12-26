@@ -13,7 +13,7 @@ if(new URLSearchParams(location.search).get('episode')==='1'||new URLSearchParam
  document.documentElement.setAttribute('data-field','')
  document.documentElement.setAttribute('data-dawn','')
  document.documentElement.setAttribute('data-dawn-loading','')
- document.title=new URLSearchParams(location.search).get('forest')==='1'?'صدى | غابة الصنوبر V87':'صدى | الحلقة الأولى · V87'
+ document.title=new URLSearchParams(location.search).get('forest')==='1'?'صدى | غابة الصنوبر V88':'صدى | الحلقة الأولى · V87'
  window.addEventListener('error',()=>{
   if(document.documentElement.hasAttribute('data-dawn-loading'))
    document.documentElement.setAttribute('data-dawn-loading','failed')
@@ -359,7 +359,7 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="episode/briefing.js?v=39.1"></script>
 <script src="episode/director.js?v=39.1"></script>
 
-<script src="game.js?v=87"></script>
+<script src="game.js?v=88"></script>
 <script src="episode/radio.js?v=39.1"></script>
 <script src="episode/squad.js?v=39.1"></script>
 <script src="episode/settings.js?v=39.1"></script>
@@ -388,7 +388,7 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="dawn/library.js?v=87"></script>
 <script src="dawn/soundscape.js?v=87"></script>
 <script src="dawn/traces.js?v=87"></script>
-<script src="dawn/props.js?v=87"></script>
+<script src="dawn/props.js?v=88"></script>
 <script src="dawn/buildings.js?v=87"></script>
 <script src="dawn/industry.js?v=87"></script>
 <script src="dawn/wilds.js?v=87"></script>
@@ -396,16 +396,16 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="dawn/river.js?v=87"></script>
 <script src="dawn/terrain.js?v=87"></script>
 <script src="dawn/duff.js?v=87"></script>
-<script src="dawn/grove.js?v=87"></script>
+<script src="dawn/grove.js?v=88"></script>
 <script src="dawn/canopy.js?v=87"></script>
-<script src="dawn/forest.js?v=87"></script>
+<script src="dawn/forest.js?v=88"></script>
 <script src="dawn/stream.js?v=87"></script>
 <script src="dawn/forest-creek.js?v=87"></script>
 <script src="dawn/world.js?v=87"></script>
 <script src="dawn/tactics.js?v=87"></script>
 <script src="dawn/actor-dynamics.js?v=87"></script>
 <script src="dawn/actor-motion.js?v=87"></script>
-<script src="dawn/patrol.js?v=87"></script>
+<script src="dawn/patrol.js?v=88"></script>
 <script src="dawn/refuge.js?v=87"></script>
 <script src="dawn/intro.js?v=87"></script>
 <script src="dawn/archive.js?v=87"></script>
@@ -413,7 +413,7 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="dawn/ui.js?v=87"></script>
 <script src="dawn/column.js?v=87"></script>
 <script src="dawn/handling.js?v=87"></script>
-<script src="dawn/performers.js?v=87"></script>
+<script src="dawn/performers.js?v=88"></script>
 <script src="dawn/kit.js?v=87"></script>
 <script src="dawn/scatter.js?v=87"></script>
 <script src="dawn/lens.js?v=87"></script>
@@ -422,5 +422,15 @@ if(document.documentElement.hasAttribute('data-dawn')){
 <script src="dawn/forest-bench.js?v=87"></script>
 <script src="dawn/scene-events.js?v=87"></script>
 <script src="dawn/screen-pin.js?v=87"></script>
-<script src="dawn/main.js?v=87"></script>
+<script src="human/appearance.js?v=88"></script>
+<script src="human/uniform.js?v=88"></script>
+<script src="human/kit.js?v=88"></script>
+<script src="human/motion.js?v=88"></script>
+<script src="human/feet.js?v=88"></script>
+<script src="human/locomotion.js?v=88"></script>
+<script src="human/presence.js?v=88"></script>
+<script src="human/landing.js?v=88"></script>
+<script src="human/surroundings.js?v=88"></script>
+<script src="human/people.js?v=88"></script>
+<script src="dawn/main.js?v=88"></script>
 </html>
