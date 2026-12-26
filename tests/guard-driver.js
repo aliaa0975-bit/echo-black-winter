@@ -20,7 +20,7 @@ woods=true
 clock=18
 const G=expedition={
  dawn:true,trial:true,prefs:{preset:1,shadows:0},skinMaps:{pigment:null,relief:null},sky:{},texture:()=>null,
- soundscape:{step(){}},world:{camps:[{x:-31,z:666,q:{id:'well',unit:1}}],clear:()=>true,
+ soundscape:{step(){}},world:{camps:[{x:-31,z:666,q:{id:'well',unit:args.id==='well-1'||args.pair?2:1}}],clear:()=>true,
   occluded:()=>false,surface:()=>null,covers:[]},floor:()=>0,bridge:()=>false,
  period:{soldier(a){
   const head=new T.Group()

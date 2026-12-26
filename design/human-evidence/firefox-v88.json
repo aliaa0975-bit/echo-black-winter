@@ -1,0 +1,228 @@
+{
+  "browser.json": {
+    "engine": "firefox",
+    "browser": "153.0",
+    "touchEmulation": false,
+    "androidUA": false,
+    "errors": [],
+    "frames": [
+      {
+        "id": "forest",
+        "actors": [
+          {
+            "id": "well-0",
+            "visible": true,
+            "d": 12.878324381804344,
+            "state": "peek",
+            "clip": "rise",
+            "look": 2,
+            "outfit": 2,
+            "model": 0,
+            "x": -28.898294735603898,
+            "z": 662.3980289690626,
+            "y": 0,
+            "rotation": -0.22200585528438033,
+            "hp": 10
+          },
+          {
+            "id": "well-1",
+            "visible": true,
+            "d": 8.740888424114651,
+            "state": "cover",
+            "clip": "jog",
+            "look": 7,
+            "outfit": 1,
+            "model": 1,
+            "x": -37.954371364246754,
+            "z": 669.958626241691,
+            "y": 0,
+            "rotation": 4.9340016627831185,
+            "hp": 10
+          }
+        ],
+        "render": {
+          "frame": 4,
+          "calls": 248,
+          "triangles": 664771,
+          "points": 14,
+          "lines": 0
+        },
+        "gpu": {
+          "geometries": 89,
+          "textures": 69
+        },
+        "glError": 0,
+        "submitted": 27773,
+        "readback": 27976,
+        "t": 5.982666666666656
+      }
+    ],
+    "startMs": 9745.849789993372,
+    "renderer": "llvmpipe, or similar",
+    "width": 640,
+    "height": 360,
+    "quality": 1,
+    "assets": [
+      {
+        "name": "motion.bin?v=88",
+        "ms": 259,
+        "bytes": 180340
+      },
+      {
+        "name": "head.bin?v=88",
+        "ms": 265,
+        "bytes": 704436
+      },
+      {
+        "name": "gear.bin?v=88",
+        "ms": 268,
+        "bytes": 693464
+      },
+      {
+        "name": "body.bin?v=88",
+        "ms": 263,
+        "bytes": 136823
+      },
+      {
+        "name": "skin-specular.jpg?v=88",
+        "ms": 262,
+        "bytes": 682006
+      },
+      {
+        "name": "uniform.jpg?v=88",
+        "ms": 266,
+        "bytes": 529349
+      },
+      {
+        "name": "seams.jpg?v=88",
+        "ms": 287,
+        "bytes": 679699
+      }
+    ],
+    "characters": 289,
+    "jsHeap": null,
+    "gl": 0,
+    "gpuTimer": false,
+    "devices": {
+      "mobile": false,
+      "ram": 0,
+      "thin": false,
+      "pixelBudget": 8294400,
+      "maxEdge": 16384
+    },
+    "after": null
+  },
+  "cross.json": {
+    "original": {
+      "run": true,
+      "busy": false,
+      "clock": 0.016,
+      "rounds": 60,
+      "save": 2,
+      "x": -64,
+      "z": 686,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "actors": [
+        {
+          "name": "well-0",
+          "id": 2,
+          "active": "shift"
+        },
+        {
+          "name": "well-1",
+          "id": 7,
+          "active": "scan"
+        }
+      ]
+    },
+    "after": {
+      "run": true,
+      "busy": false,
+      "clock": 0.3826666666666666,
+      "rounds": 59,
+      "save": 2,
+      "x": -64,
+      "z": 686,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "actors": [
+        {
+          "name": "well-0",
+          "id": 2,
+          "active": "shift"
+        },
+        {
+          "name": "well-1",
+          "id": 7,
+          "active": "stop"
+        }
+      ]
+    },
+    "profile": {
+      "clips": [
+        "shift",
+        "scan",
+        "turn",
+        "stride",
+        "slow",
+        "hike",
+        "stop",
+        "jog",
+        "walk",
+        "brake",
+        "bank",
+        "kneel",
+        "shuffle",
+        "rise"
+      ],
+      "modes": [
+        "listen",
+        "search",
+        "recognize",
+        "cover",
+        "duck",
+        "peek"
+      ],
+      "ids": [
+        2,
+        7
+      ],
+      "invalid": 0,
+      "gl": 0,
+      "version": "WebGL 2.0"
+    },
+    "saved": true,
+    "before": {
+      "run": true,
+      "busy": false,
+      "clock": 5.982666666666656,
+      "rounds": 59,
+      "save": 3,
+      "x": -31,
+      "z": 675,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "actors": [
+        {
+          "name": "well-0",
+          "id": 2,
+          "active": "rise"
+        },
+        {
+          "name": "well-1",
+          "id": 7,
+          "active": "jog"
+        }
+      ]
+    },
+    "restored": {
+      "run": true,
+      "busy": false,
+      "clock": 0,
+      "rounds": 59,
+      "save": 3,
+      "x": -31,
+      "z": 675,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+      "actors": []
+    }
+  }
+}

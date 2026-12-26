@@ -44,8 +44,12 @@ function echoContacts(G,performance){
   // Weight transfer starts before travel. A short phase is retained when
   // reversing to prevent a sequence of tiny stops between adjacent goals.
   if(request&&!f.intent){
-   if(f.speed<.19&&f.settled){
-    f.prep=.075+.042*h.load
+   if(f.speed<.19&&(f.settled||f.adjusting)){
+    // When a radio call interrupts a settling step, take the
+    // transfer of weight on the other boot before accelerating.
+    const free=f.adjusting?a.legs[f.first].step:null
+    const loading=free?.swing?(1-free.phase)*free.span/max(2.4,f.rate):0
+    f.prep=.075+.042*h.load+.72*loading
     if(f.crawl<.2)performance.event(h,'launch',1,2.06,.73)
    }else f.prep=0
   }
@@ -123,11 +127,13 @@ function echoContacts(G,performance){
   const facing=a.rotation.y+(q.finish?0:f.bearing*(f.stop?1-fade(1-f.speed,0,1):1))+turn
   const c=cos(facing),s=sin(facing)
   let x=j*f.width*a.scale.x,z=-j*.045*(1-f.move)
-  const kneeling=max(f.knee,a.takeKnee&&a.human.posture!=='crawl'?.88:0)
+  const exiting=f.intent&&!f.down&&!f.sitting&&a.human.posture!=='crawl'
+  const low=exiting?clamp(1-2.6*left,0,1):1
+  const kneeling=max(f.knee*low,a.takeKnee&&a.human.posture!=='crawl'?.88:0)
   z+=kneeling*(j>0?.199:-.421)
-  z+=f.seat*(a.human.seatPosition!=null?.064:.235)
+  z+=f.seat*low*(a.human.seatPosition!=null?.064:.235)
   // Bring both boots behind the hips before moving on the forearms.
-  const trail=max(f.crawl,a.human.posture==='crawl'?fade(f.crawl,0,.41):0)
+  const trail=max(f.crawl*(exiting?max(.16,1-1.87*left):1),a.human.posture==='crawl'?fade(f.crawl,0,.41):0)
   z-=.637*trail
   x+=j*.096*trail
   const excess=max(0,(left-.22)*.63)
@@ -250,7 +256,19 @@ function echoContacts(G,performance){
    if(t){
     // A new request can arrive midway through a stop or settling step.
     // Finish the in-flight boot, then pick its partner at the next beat.
-    if(f.adjusting){f.adjusting=false;f.next=1}
+    if(f.adjusting){
+     const q=a.legs[f.first].step
+     f.adjusting=false;f.next=1
+     if(q.swing&&q.finish){
+      // Retain the boot's phase, position and roll. This foot now
+      // carries the first stride and must lead a moving pelvis.
+      q.finish=false
+      q.span=mix(.94,1.16,fade(f.requestSpeed,1.34,3.21))
+      q.at=f.tick-q.phase*q.span
+     }
+     a.legs[1-f.first].step.at=-1
+     a.legs[1-f.first].step.finish=false
+    }
     f.moving=true
    }else if(f.moving){
     f.moving=false;f.stop=true
