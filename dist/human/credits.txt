@@ -18,3 +18,8 @@ https://github.com/makehumancommunity/makehuman
 https://github.com/makehumancommunity/mpfb2
 Adapted to ECHO's head and animation rig.
 Other game credits remain in the respective asset directories.
+
+Military Character Kit 1.1 by Britdawgmasterfunk
+https://www.blendswap.com/blend/27959
+CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Selected equipment, fitted and retopologized for the animated ECHO characters.

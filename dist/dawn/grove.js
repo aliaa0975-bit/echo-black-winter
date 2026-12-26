@@ -7,7 +7,7 @@ const EchoGrove=(()=>{
  const library={}
  async function prepare(){
   const file=path+(mobile?'forest-mobile.bin':'forest.bin')+'?v=64'
-  let response=await fetch(file)
+  const [response]=await Promise.all([fetch(file),EchoPeople.load()])
   if(!response.ok)throw Error('Forest geometry '+response.status)
   const bytes=await response.arrayBuffer(),size=new DataView(bytes).getUint32(0,true)
   const table=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,size)))

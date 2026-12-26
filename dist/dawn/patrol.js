@@ -42,6 +42,7 @@ function dawnPatrol(G){
   a.position.y=G.floor(a.position);a.wait=1.2+.2*i
   G.period.soldier(a)
   initGuard(a)
+  G.human?.attach(a)
  }
  G.guardsLeft=q=>{
   let count=0

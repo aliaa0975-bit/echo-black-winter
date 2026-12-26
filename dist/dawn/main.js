@@ -15,6 +15,7 @@ function dawnEpisode(){
  if(G.trial){c.position.set(-64,1.62,686);G.map.start=7.06}
  else c.position.set(0,1.62,920)
  havenPeriod(G);rangeLook(G);dawnClimate(G);dawnMaterials(G);dawnKit(G);dawnPerformers(G);dawnWorld(G);dawnProps(G);dawnPatrol(G);dawnMission(G);dawnSoundscape(G);dawnTraces(G);dawnHandling(G);dawnUI(G)
+ if(G.trial)EchoPeople.install(G)
  G.world.init()
  G.film=G.trial?dawnForest(G):dawnIntro(G);G.film.direct(0);dawnLibrary(G);dawnLens(G)
  if(G.trial)G.forestMenu()

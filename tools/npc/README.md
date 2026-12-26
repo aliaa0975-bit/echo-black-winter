@@ -25,3 +25,16 @@ For cycles, the three cut indices mark the middle of right support, left support
 MakeHuman HM08 landmark and eye meshes register the facial movement targets to the licensed head scan. The 28 MPFB target files are real spatial displacements. The build transfers them by distance-weighted neighbourhood, keeps the orbital rims aligned, welds splits at UV seams and computes 112 hemisphere occlusion rays per point. Baked maps include a 256² single-channel AO texture, additional vertex visibility, two reference skin maps already in the game, and an unedited specular map interpreted as roughness by the character shader. In-game expressions are additive. The shared vertex sets are quantized, with higher detail reserved for closer encounters.
 
 Both banks begin with a four-byte little-endian JSON size, UTF-8 schema padded to four bytes, and the payload. Head offsets are in bytes. The three head levels use indexed triangles, Int16 positions in hundredths of a millimetre, normalized UInt16 UVs, byte visibility and signed tenth-millimetre identity and facial deltas. Shape target order is part of the header. The normal, material, shadow and rig setup uses the existing Three.js r160 scene.
+
+## Equipment
+
+The Bake uses the artist's CC0 [Military Character Kit 1.1](https://www.blendswap.com/blend/27959) Blender file. Sign in to BlendSwap for the original only if rebaking. The game includes the fitted, much smaller runtime output. Keep the .blend and intermediate .npz outside the repository. Never enable embedded scripts for import. Tested with Blender 4.3.2.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python tools/npc/kit-import.py -- /tmp/military_character_kit_1.1.blend /tmp/echo-kit.npz
+python3 tools/npc/bake-kit.py /tmp/echo-kit.npz --dest /tmp/echo-art/gear.bin
+cmp dist/human/gear.bin /tmp/echo-art/gear.bin
+```
+
+Each finish is separated before simplification to retain the narrow straps and seam colours. The output contains 3 LODs, 32-ray visibility per vertex, positions in 0.02 mm increments, surface tags and the convex hull support points of both boot designs in hundredths of a millimetre. `kit-fit.json` gives the source object names, source reference coordinates converted to the game coordinate system in millimetres (+Y up, +Z forward), artist-to-actor scale and attachment offsets. The renderer fuses rigid parts and weighted garments on the soldier's existing bone palette. The hanging back load has its own pivot.

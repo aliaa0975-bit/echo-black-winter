@@ -4,6 +4,7 @@
 function dawnPerformers(G){
  const high=G.prefs.textures>1
  const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')
+ if(G.trial)G.skinMaps={pigment,relief}
  const uniforms={keyDirection:G.sky.sun,skinDetail:{value:pigment},skinNormal:{value:relief},fabricWeave:{value:G.texture('denim_fabric_03')},surfaceNoise:{value:surfaceMap},
   raincoat:G.sky.wet,drivenDust:G.sky.dust,iceCloth:G.sky.snow,moment:G.sky.time,breeze:G.sky.wind}
  const face=new T.MeshStandardMaterial({vertexColors:true,roughness:.63,metalness:0,side:T.DoubleSide})

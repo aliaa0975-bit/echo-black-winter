@@ -4798,7 +4798,7 @@ function floorUnderBoot(a,leg,i){
  const shin=soleShin.multiplyMatrices(leg.knee.matrixWorld,bones[index]).elements
  const boot=soleBoot.multiplyMatrices(leg.boot.matrixWorld,bones[index+1]).elements
  let y=Infinity
- for(const sample of soleSamples[i]){
+ for(const sample of a.human?.soles[i]||soleSamples[i]){
   const x=sample[0],h=sample[1],z=sample[2],w=sample[3]
   const u=boot[1]*x+boot[5]*h+boot[9]*z+boot[13]
   const v=shin[1]*x+shin[5]*h+shin[9]*z+shin[13]

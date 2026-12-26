@@ -138,15 +138,15 @@ def eyelids(closed, uv):
     x, y, z = closed.T
     u, v = uv.T*np.array([[1024.], [-1024.]]) + [[0.], [1024.]]
     dx = abs(x)-28.7
-    rim = (1.-smooth(9., 16.8, abs(dx)))*smooth(59., 70., z)
+    rim = (1.-smooth(5.7, 15.7, abs(dx)))*smooth(59., 70., z)
     domain = smooth(18., 23., y)*(1.-smooth(36., 44., y))*smooth(27., 46., abs(u-512.))
     upper = (1.-smooth(300., 304., v))*smooth(265., 293., v)
     lower = smooth(303., 308., v)*(1.-smooth(315., 334., v))
     aperture = rim * domain
     # Gently curved line at rest, softening into the top orbital crease.
     h = np.clip(dx/15, -1, 1)
-    lift = (11.-1.85*h*h-1.85*h)*upper
-    drop = 1.84*lower
+    lift = (12.43-1.17*h*h+1.96*h)*upper
+    drop = 2.31*lower
     movement = np.zeros_like(closed)
     movement[:, 1] = aperture*(lift-drop)
     movement[:, 2] = aperture*(1.28*upper+.24*lower)
@@ -185,6 +185,10 @@ def sculpt(base, tex, mh):
     # soldiers is a one-to-one reproduction of a source subject.
     neutral = base+.24*identities['jawline']-.22*identities['length']+.26*identities['cheeks']
     neutral += .2*identities['nose']-.16*identities['bridge']+.11*identities['years']
+    # The original was captured with the lids closed, one eye squeezed
+    # tighter. Relax its crease and follow the canthi, without mirroring.
+    crease = 1.-smooth(6., 28., abs(v-304.))
+    neutral[:, 1] += orbital*crease*(.183*(abs(x)-29.)+np.where(x>0, 1.75, .16))
     aperture = eyelids(base, tex)
     opened = neutral+aperture
     mandible = (1.-smooth(-31., -16., y))*front
