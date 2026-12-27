@@ -49,7 +49,7 @@
   for(const key in fields)if(typeof fields[key]==='number')fields[key]=round(fields[key])
   return fields
  }
- function strip(a,speed,hz=60,duration=5){
+ function strip(a,speed,hz=60,duration=5,observe){
   const h=a.human,dt=1/hz
   const save={floor:G.floor,step:G.stepClear,clock,position:a.position.clone(),eye:c.position.clone()}
   G.floor=()=>0;G.stepClear=()=>true
@@ -69,6 +69,7 @@
     c.position.set(a.position.x+3.85,1.54,a.position.z+.25)
     clock+=dt
     walk(a,dt);G.afterGuard(a,dt)
+    if(observe)observe(a,t)
     out.push(read(a,t))
    }
    return out

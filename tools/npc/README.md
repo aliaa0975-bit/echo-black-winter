@@ -126,3 +126,17 @@ node tools/npc/pose-cost.cjs "$work/reference88" "$work/pose-cost.json" 24 "$PWD
 Each reported timing is for both actors together. `process.threadCpuUsage()` covers the JavaScript thread as accounted by the operating system. It excludes time spent waiting for the WebGL renderer. VM scheduling, compiler warmup and memory collection can still affect individual measurements. Inspect the full distribution and compare against independent in-engine checks. `population.py` separately measures groups from 1 to 12 distinct actors, including a ten-second decision exercise. Its visible count refers to actors enabled for rendering. Trees, walls and transient effects still occlude them.
 
 The published V89 measurements are in [the field profiles](../../design/human-evidence/v89-perf.json), [the paired CPU runs](../../design/human-evidence/v89-pose-cost.json), [the population exercise](../../design/human-evidence/v89-population.json) and [the anonymous integrity check](../../design/human-evidence/v89-public.json).
+
+### Measuring boot roll and the run
+
+Use a separate output folder for each revision. Read the same animation bank from each executable. The Node profile uses the real guards on a level strip, in metres per second. Hull gaps are in millimetres. The contact test can check the dense outsole on stairs and ridges. The watch records the hull and original flat-foot checks separately.
+
+```sh
+node tools/npc/running.cjs "$work/run" "$PWD" 100
+python3 -B tools/npc/run_metrics.py "$work/run"
+node tools/npc/roll.cjs "$work/roll.json" "$PWD" 20,30,60,120 .89,.96,1.03,1.15,1.27,1.46,1.64
+python3 -B tools/npc/watch.py "${field[@]}" --out "$work/watch" --seconds 130 --hz 30 --roll
+python3 -B tools/npc/contacts.py "${field[@]}" --out "$work/boots" --ids well-0 well-1 --full --roll --cases "${paths[@]}"
+```
+
+The first runner records both stance flags and independent world coordinates of the lowest of the two boots. The second compares the same material point of the same boot across successive support samples. It follows the point with the smallest combined ground clearance. The measurement includes rolling, which is deliberately absent from the former flat-ankle test. The clocks describe simulated movement, never device FPS.

@@ -1,7 +1,7 @@
 // Evaluated only by the local browser test. Uses ECHO's game-built guard,
 // bones and original controller. Isolate path obstacles for measured gait;
 // the patrol test separately exercises live collision, sound and occlusion.
-({id,rates,routes,details=false,distance=2.6,full=false})=>{
+({id,rates,routes,details=false,distance=2.6,full=false,rolling=false})=>{
  const a=bots.find(b=>b.guardId===id)
  if(!a)throw Error('Missing '+id+' in '+bots.map(b=>b.guardId))
  const old={floor:G.floor,step:G.stepClear,clock,pos:a.position.clone(),eye:c.position.clone()}
@@ -55,6 +55,7 @@
  G.stepClear=()=>true
  try{
  for(const hz of rates)for(const key of routes){
+  const patch=rolling?globalThis.echoRollProbe(full):null
   const fn=cases[key]||cases.walk,dt=1/hz
   const ox=key==='trail'?-67:x,oz=key==='trail'?721:z
   const surf=key==='runSlope'?planes.ramp:planes[key]||zero
@@ -91,6 +92,7 @@
    walk(a,dt);G.afterGuard(a,dt)
    a.updateMatrixWorld(true)
    if(a.human)clips.add(a.human.clip)
+   if(i>=0&&patch)patch.sample(a,t)
    travel+=Math.hypot(prevX-p.x,prevZ-p.z)
    const head=a.head.matrixWorld.elements[13]
    if(i>=0){
@@ -145,7 +147,7 @@
    }
   }
   const m=a.human?.feet||a.paceState
-  result.push({id,key,hz,style:a.human?.style,boot:a.human?.boot,samples:samples[0].length,clips:[...clips],
+  result.push({id,key,hz,...(patch?{patch:patch.summary(id)}:{}),style:a.human?.style,boot:a.human?.boot,samples:samples[0].length,clips:[...clips],
     headMin:details?equal(Math.min(...out.map(r=>r.head-r.root[1]))):null,planted:drift.length,shift95:equal(q(drift,.95)),maxSlip:equal(max(drift)),
     stanceMin:equal(q(stance,0)),stanceMax:equal(q(stance,1)),swingMin:equal(q(air,0)),
     slope95:equal(q(normals,.95)),tread95:treads.length?equal(q(treads,.95)):null,head95:equal(q(shifts,.95)),headMax:equal(highest),

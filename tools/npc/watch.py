@@ -9,6 +9,7 @@ cli=options()
 cli.add_argument('--seconds',type=float,default=27)
 cli.add_argument('--hz',type=float,default=60)
 cli.add_argument('--observer',type=float,nargs=2)
+cli.add_argument('--roll',action='store_true',help='Track heel-to-toe contact on the actual boot hull in addition to flat supports.')
 trace=cli.add_mutually_exclusive_group()
 trace.add_argument('--stalls',action='store_true',help='Exercise mixed frame rates, a long pause and 100 deliberate zero intervals.')
 trace.add_argument('--pts',type=Path,help='Replay intervals from the first CSV column of video presentation timestamps (seconds). No pixels are read.')
@@ -32,6 +33,7 @@ assert args.hz>=20 and args.seconds>0
 with game(args) as g:
     g.eval((HERE/'livefeet.js').read_text())
     g.eval('window.angles=('+ (HERE/'gait.js').read_text()+')()')
+    if args.roll:g.eval('window.contactPatch=('+ (HERE/'roll.js').read_text()+')();true')
     data=g.eval("""({observer,hz,n,intervals,lead})=>{
       if(observer){G.travel(...observer);clock+=.6;G.patrolTick(1/hz)}
       const result={observer:c.position.toArray(),clock,rows:{},changes:[]}
@@ -52,6 +54,7 @@ with game(args) as g:
           if(!Number.isFinite(r.speed+r.head+r.hip+r.RKnee+r.LKnee+r.RAnkle+r.LAnkle))throw Error(id+' bad pose at '+t)
           ;(result.rows[id]??=[]).push(r)
           window.verifySoles(a,t)
+          window.contactPatch?.sample(a,t)
           if(last[id]!==r.mode){
             result.changes.push({t:r.t,id,new:r.mode,x:r.px,z:r.pz,dir:r.heading})
             last[id]=r.mode
@@ -84,6 +87,7 @@ with game(args) as g:
         print('Presentation intervals only, not a device benchmark',data['timing'])
         if args.stalls:assert data['timing']['repeated']==100
         assert all(len(rows)==data['timing']['steps'] for rows in data['rows'].values())
+    if args.roll:g.save('rolling.json',g.eval('window.contactPatch.measures'))
     g.save('watch.json',data)
     for r in data['changes'][:35]:
         print(round(r['t'],2),r['id'],r['new'],round(r['x'],2),round(r['z'],2),round(r['dir'],2))
