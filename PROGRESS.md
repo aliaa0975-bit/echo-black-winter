@@ -71,3 +71,11 @@ Existing hearing and sight checks feed delayed attention, with fatigue affecting
 Review the actual guard at near/mid/far range from front, side and rear in live play. Test cover, occlusion, hearing, fatigue, reaction variety, damage, multi-actor collision, stopping on steps and running turns. Verify hand alignment and outfit clipping. Validate visual continuity of the five systems before expansion. Full facial and clothing variation, additional captured clips, physics/ragdoll integration and environmental interaction remain open. Profile CPU/GPU time, memory, loading and frame percentiles against baseline. Windows player build, Android and iOS devices unverified. On each device check load, saves, movement, aim, simultaneous touch, fire, reload, resume and thermal stability. Confirm the deployed Site source matches this branch before any public deployment. Preserve the original URL and wait for owner playtest before episodes.
 
 Final automated web suite passed 69 tests and cue catalogue verification. See unity-checkpoint/web-tests.txt.
+
+## متابعة دورية الغابة V96
+
+تتضمن النسخة الخاصة تحسينات الدوريات والتلامس والركض وردود الفعل والوجه للحراس الستة. نجحت 87 حالة وفحص فهرس المؤثرات. [التجربة الخاصة](https://echo-combat-test-v88.cappedyew32.chatgpt.site/?forest=1) · [تقرير التنفيذ والاختبارات](FOREST_PATROL_V96.md)
+
+أُنجز التحقق المنفرد من الجندي B ثم فحص الجنود الثلاثة في Unity. نجح السمع والحجب وفقدان الذاكرة والسقوط وإعادة ضبط الجولة. أعيد بناء Windows لمعالجة استبعاد التظليل. لا تعتمد البناء الأول. Passed 70 tests and cue catalog verification تحتفظ النسخة المستقرة بمرجع 000dd42 ونسخة التراجع backup/advanced-human-000dd42. الفرع الجديد feature/forest-patrol-v96 متفرع من 96b6c0f. لا دمج في الفرع الأساسي. دورات الركض الآتية من جهاز مشي تخص نسخة اختبار الويب. في Unity استُخدمت تسجيلات Rokoko الموجودة في المشروع.
+
+الخطوة التالية هي معاينة اللعب والتحقق من الهاتفين وتسجيل زمن الإطار والاستئناف، وفحص التلامس الحركي عند الالتفاف والاصطدام. الحلقات خارج نطاق التنفيذ. تبقى المتطلبات الأصلية محفوظة كاملة في PROJECT_REQUIREMENTS.md.

@@ -1,5 +1,5 @@
 // Human assets stay inside ECHO. No external fetches, new renderer, worker
-// or second animation loop. Trial only. See THIRD_PARTY_LICENSES.md.
+// or second animation loop. Forest guards only. See THIRD_PARTY_LICENSES.md.
 const EchoPeople=(()=>{
  const banks={}
  async function get(key){
@@ -35,9 +35,15 @@ const EchoPeople=(()=>{
   const gait=echoLocomotion(G,performance,contact)
   const suppress=G.suppressModel
   G.human={performance,contact,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
-   if(a.guardId!=='well-0'||a.human)return
-   const seed=EchoGround.hash(Math.round(a.home*107),a.watch+1,774)
-   const h=a.human={seed,identity:Math.min(11,Math.floor(seed*12))}
+   if(!a.guardId||!a.station||a.team||a.civil||a.castRole||a.human)return
+   // Streaming can respawn the same guard at a slightly different point.
+   // A post and watch number keep his face, gait and equipment consistent.
+   let post=17
+   for(const ch of String(a.station.id))post=(Math.imul(31,post)+ch.charCodeAt(0))>>>0
+   const index=a.watch>>>0
+   const seed=EchoGround.hash(post&65535,index+1,(post>>>16)+774)
+   const identity=(post+5*index)%12
+   const h=a.human={seed,identity}
    appearance.dress(a,h)
    kit.dress(a,h)
    gait.init(a)

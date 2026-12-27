@@ -1,0 +1,1772 @@
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPlayable.cs b/Assets/ECHO-Forest-Pilot/ForestPlayable.cs
+index fdfe433..6ee1938 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPlayable.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPlayable.cs
+@@ -59,14 +59,14 @@ public sealed class ForestPlayable : MonoBehaviour{
+    if(actor==null||actor.Down||view==null)return false;
+    Vector3 point=actor.transform.position+Vector3.up*.95f;
+    if(Vector3.Distance(view.transform.position,point)>21f)return false;
+-   return !Physics.Linecast(view.transform.position,point,1<<0,QueryTriggerInteraction.Ignore);
++   return !Physics.Linecast(view.transform.position,point,(1<<0)|(1<<8),QueryTriggerInteraction.Ignore);
+  }
+  void PlayEffect(string label,float volume){
+    if(effects==null||originalFX==null)return;
+    foreach(var clip in originalFX)if(clip.name==label){effects.PlayOneShot(clip,volume);return;}
+  }
+  public void NPCAction(ForestPlayableNPC actor){
+-   if(!CombatActive||!CanSeeActor(actor))return;
++   if(!CombatActive||!CanSeeActor(actor)||actor.Mind==null||!actor.Mind.Visible)return;
+    damageUntil=Time.time+.22f;health=Mathf.Max(0,health-4);if(soundscape)soundscape.At(actor,"echo_action",.24f);
+    Debug.Log($"FOREST ENCOUNTER action actor {actor.index} player {health}");
+  }
+@@ -74,10 +74,11 @@ public sealed class ForestPlayable : MonoBehaviour{
+  void GameShot(){
+    if(ammo<=0){ReloadGame();return;}
+    if(presentation)presentation.Feedback(); ammo--;shots++;nextShot=Time.time+.19f;flashUntil=Time.time+.05f;PlayEffect("echo_action",.65f);
+-   Ray ray=view.ViewportPointToRay(new Vector3(.5f,.5f)); 
++   Ray ray=view.ViewportPointToRay(new Vector3(.5f,.5f));
++   foreach(var listener in actors)if(listener&&!listener.Down)listener.Mind?.Hear(ray.origin,1); 
+    if(Physics.Raycast(ray,out var hit,60,(1<<0)|(1<<8)|(1<<9),QueryTriggerInteraction.Ignore)){
+      var actor=hit.collider.GetComponentInParent<ForestPlayableNPC>();
+-     if(actor&&actor.ReceiveGameHit(25)){hits++;hitMarkUntil=Time.time+.24f;if(soundscape){soundscape.At(actor,actor.Down?"fallSoil":"pain"+(hits%2),.38f);if(actor.Down)soundscape.Callout("wildDown");}}
++     if(actor&&actor.ReceiveGameHit(25,hit.point,ray.direction)){hits++;hitMarkUntil=Time.time+.24f;if(soundscape){soundscape.At(actor,actor.Down?"fallSoil":"pain"+(hits%2),.38f);if(actor.Down)soundscape.Callout("wildDown");}}
+    }
+  }
+  void ResetRound(){ResetPlayer();health=100;medkits=2;ammo=30;reserve=120;shots=hits=0;loadingUntil=0;nextShot=Time.time+.5f;foreach(var actor in actors)actor.ResetEncounter();SetMenu(false);Debug.Log("FOREST ENCOUNTER reset");}
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs b/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
+index 9ed56e5..3c497ac 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
+@@ -3,7 +3,11 @@ using UnityEngine;
+ [RequireComponent(typeof(Animator),typeof(ForestPilotRootMotion))]
+ public sealed class ForestPlayableNPC : MonoBehaviour {
+  public Transform observer; public GameObject nativeCandidate; public EchoNativeForestCharacter NativeCharacter {get;private set;}
++ public EchoGuardMind Mind {get;private set;}
++ public EchoPatrolBody Body {get;private set;}
++ public bool Suspended=>arena&&arena.Paused;
+  public int index;
++ float reconsider;
+  public Vector3 home;
+  public string Motion {get;private set;} = "Idle";
+  public bool Inspected {get;private set;} public float Health{get;private set;}=100; public bool Down=>Health<=0; public bool Alerted{get;private set;} public string EncounterState{get;private set;}="Patrol"; public float ReactAmount=>Mathf.Clamp01((hitUntil-Time.time)/.32f); float hitUntil,nextPressure,poseHold,reloadUntil; int gameActions; bool wasPaused; ForestPlayable arena; Transform spine,head,shoulderL,shoulderR,hipL,hipR;
+@@ -13,11 +17,17 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  public int Visits {get;private set;}
+  Animator anim; Vector3 goal,last; float idleUntil,startPhase,checkTime; bool run,requested,hasGoal;
+  string clip=""; public string CurrentClip=>clip; EchoRecordedPoseDriver gaitDriver; System.Random rng; Quaternion turnTarget; float motionOffset=-92.3f; float measuredTime; public bool RecordedGait{get;private set;} public float MotionAngle=>motionOffset; public Quaternion TurnTarget=>turnTarget; public Vector3 Goal=>goal; public Vector3 BodyForward {get{if(hipL&&hipR){Vector3 across=Vector3.ProjectOnPlane(hipR.position-hipL.position,Vector3.up);if(across.sqrMagnitude>.001f)return Vector3.Cross(across.normalized,Vector3.up).normalized;}return transform.rotation*Quaternion.Euler(0,motionOffset,0)*Vector3.forward;}}
++ // The navigation heading belongs to the collision root. The source
++ // skeleton's hip line includes animated twist and a model-specific yaw.
++ public Vector3 TravelForward=>transform.rotation*Quaternion.Euler(0,motionOffset,0)*Vector3.forward;
+  public void Init(Transform player,int number,Vector3 pos){
+    observer=player;index=number;home=pos; transform.position=pos;
+  }
+- void Start(){anim=GetComponent<Animator>();anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+-   {gaitDriver=gameObject.AddComponent<EchoRecordedPoseDriver>();RecordedGait=gaitDriver.Initialize(this);} if(nativeCandidate){var native=gameObject.AddComponent<EchoNativeForestCharacter>();if(native.Initialize(this,nativeCandidate))NativeCharacter=native;} arena=observer?observer.GetComponent<ForestPlayable>():null; foreach(var t in GetComponentsInChildren<Transform>(true)){if(!spine&&t.name=="Bip01 Spine1")spine=t;else if(!head&&t.name=="Bip01 Head")head=t;else if(!shoulderL&&t.name=="Bip01 L UpperArm")shoulderL=t;else if(!shoulderR&&t.name=="Bip01 R UpperArm")shoulderR=t;else if(!hipL&&t.name=="Bip01 L Thigh")hipL=t;else if(!hipR&&t.name=="Bip01 R Thigh")hipR=t;} rng=new System.Random(219+index*73);anim.speed=.95f+index*.05f;last=transform.position;idleUntil=Time.time+.7f+index*.65f;Play("m_idle_neutral_01","Idle",0);}
++ void Start(){Mind=new EchoGuardMind(this);anim=GetComponent<Animator>();anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;
++   {gaitDriver=gameObject.AddComponent<EchoRecordedPoseDriver>();RecordedGait=gaitDriver.Initialize(this);} if(nativeCandidate){var native=gameObject.AddComponent<EchoNativeForestCharacter>();if(native.Initialize(this,nativeCandidate)){
++     NativeCharacter=native;
++     Body=gameObject.AddComponent<EchoPatrolBody>();Body.Bind(this,native.AvatarAnimator);
++   }} arena=observer?observer.GetComponent<ForestPlayable>():null; foreach(var t in GetComponentsInChildren<Transform>(true)){if(!spine&&t.name=="Bip01 Spine1")spine=t;else if(!head&&t.name=="Bip01 Head")head=t;else if(!shoulderL&&t.name=="Bip01 L UpperArm")shoulderL=t;else if(!shoulderR&&t.name=="Bip01 R UpperArm")shoulderR=t;else if(!hipL&&t.name=="Bip01 L Thigh")hipL=t;else if(!hipR&&t.name=="Bip01 R Thigh")hipR=t;} rng=new System.Random(219+index*73);anim.speed=.95f+index*.05f;last=transform.position;idleUntil=Time.time+.7f+index*.65f;Play("m_idle_neutral_01","Idle",0);}
+  void Play(string next,string label,float fade=.16f){
+    if(clip==next)return;
+    clip=next;Motion=label;Changes++;startPhase=Time.time;
+@@ -30,11 +40,13 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  bool Clear(Vector3 a,Vector3 b){
+    Vector3 d=Flat(b-a);float l=d.magnitude;if(l<.1f)return false;
+    // Sample terrain and the imported obstacle colliders for a clear animation test lane.
+-   for(float t=.65f;t<=l+.1f;t+=.65f){
++   const float stride=.32f;
++   for(float t=stride;t<l+stride;t+=stride){
+       Vector3 p=a+d.normalized*Mathf.Min(t,l);
+       if(!Ground(p,out var h)||h.normal.y<.72f)return false;
+       var c=h.point;
+-      if(Physics.CheckCapsule(c+Vector3.up*.34f,c+Vector3.up*1.35f,.25f,1<<0,QueryTriggerInteraction.Ignore))return false;
++      const float radius=.395f;
++      if(Physics.CheckCapsule(c+Vector3.up*(radius+.065f),c+Vector3.up*1.35f,radius,1<<0,QueryTriggerInteraction.Ignore))return false;
+    }
+    return true;
+  }
+@@ -49,14 +61,17 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  }
+  void Halt(){if(Motion=="Run"||Motion=="Run start")Play("m_run_stop","Stop");else if(Motion=="Walk"||Motion=="Walk start"||Motion=="Ease to walk")Play("m_walk_stop","Stop");else if(Motion=="Ease to run")Play("m_run_stop","Stop");}
+  public void ResetEncounter(){
+-   Health=100;Alerted=false;gameActions=0;reloadUntil=0;EncounterState="Patrol";requested=false;Inspected=false;hitUntil=0;poseHold=0;nextPressure=Time.time+1.5f+index*.4f;hasGoal=false;
++   Mind?.Reset();Body?.ResetPose();reconsider=0;Speed=0;Health=100;Alerted=false;gameActions=0;reloadUntil=0;EncounterState="Patrol";requested=false;Inspected=false;hitUntil=0;poseHold=0;nextPressure=Time.time+1.5f+index*.4f;hasGoal=false;
+    var cc=GetComponent<CharacterController>();cc.enabled=false;transform.position=home;transform.rotation=Quaternion.Euler(0,180+index*65,0);cc.enabled=true;
+    var feet=GetComponent<ForestPilotRootMotion>();feet.FootIK=true;feet.ResetContacts();feet.ClearPlants();
+    anim.speed=.95f+index*.05f;clip="";Play("m_idle_neutral_01","Idle",0);idleUntil=Time.time+.7f;last=transform.position;
+  }
+- public bool ReceiveGameHit(float points){
++ public bool ReceiveGameHit(float points)=>ReceiveGameHit(points,transform.position+Vector3.up*1.22f,-TravelForward);
++ public bool ReceiveGameHit(float points,Vector3 point,Vector3 incoming){
+    if(Down)return false;
+-   Health=Mathf.Max(0,Health-points);Alerted=true;hitUntil=Time.time+.36f;
++   Health=Mathf.Max(0,Health-points);Alerted=true;hitUntil=Time.time+.31f+.13f*(Mind?.Resolve??.5f);
++   Mind?.Impact();Body?.React(point,incoming,points);
++   if(NativeCharacter)NativeCharacter.React(Down);
+    if(Down){EncounterState="Down";hasGoal=false;requested=false;poseHold=Time.time+.65f;Play("m_crouch_in","Down",.12f);Debug.Log("FOREST ENCOUNTER down actor "+index);}
+    else {EncounterState="React"; nextPressure=Time.time+1.0f; idleUntil=Time.time+.4f;hasGoal=false;Halt();Debug.Log($"FOREST ENCOUNTER hit actor {index} health {Health}");}
+    return true;
+@@ -67,14 +82,37 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+      return true;
+    }
+    if(arena==null||!arena.CombatActive){EncounterState="Patrol";return false;}
+-   bool visible=arena.CanSeeActor(this);
++   bool visible=Mind.Visible;
+    if(visible&&!Alerted){Alerted=true;EchoForestAudio.Current?.At(this,"wildFront",.46f);}
+    if(Time.time<hitUntil){EncounterState="React";return true;} if(Time.time<reloadUntil){EncounterState="Reload";return true;}
+-   if(!Alerted){EncounterState="Patrol";return false;}
+-   if(!visible){EncounterState="Searching";return false;}
++   if(!visible){
++     if(!Mind.HasMemory){
++       Alerted=false;EncounterState="Patrol";return false;
++     }
++     EncounterState=Mind.Heard?"Listen":"Searching";
++     if(Mind.Heard&&(Motion=="Run"||Motion=="Walk")){hasGoal=false;Halt();return true;}
++     if((Motion=="Idle"||Motion=="Look")&&Time.time>=reconsider){
++       Vector3 direction=Flat(Mind.Point-transform.position);
++       if(direction.sqrMagnitude>.09f){
++          float angle=Vector3.SignedAngle(TravelForward,direction,Vector3.up);
++          if(Mathf.Abs(angle)>51f){
++             hasGoal=false;turnTarget=Quaternion.LookRotation(direction)*Quaternion.Euler(0,-motionOffset,0);
++             Play(angle>0?"m_turn_right_90":"m_turn_left_90","Turn");reconsider=Time.time+.6f;return true;
++          }
++          if(Mathf.Abs(angle)>6){transform.rotation=Quaternion.AngleAxis(Mathf.Clamp(angle,-dt*68,dt*68),Vector3.up)*transform.rotation;return true;}
++          if(Mind.Heard)return true;
++          if(!hasGoal&&direction.magnitude>2.8f){
++             Vector3 estimate=transform.position+direction.normalized*Mathf.Min(direction.magnitude-.7f,4.8f);
++             if(Ground(estimate,out var h)&&Clear(transform.position,h.point)){goal=h.point;hasGoal=true;run=false;}
++          }
++          reconsider=Time.time+.84f;
++       }
++     }
++     return false;
++   }
+    if(Motion=="Idle"||Motion=="Look"){
+      // Short, readable in-game action phase; resume original locomotion afterwards.
+-     if(Time.time>=nextPressure&&!hasGoal){ if(gameActions>=4){gameActions=0;reloadUntil=Time.time+3.3f;nextPressure=reloadUntil+.5f;EncounterState="Reload";EchoForestAudio.Current?.At(this,"echo_reload",.4f);EchoForestAudio.Current?.At(this,"wildReload",.4f);return true;} if(observer){Vector3 delta=Flat(observer.position-transform.position);if(delta.sqrMagnitude>.1f){float ang=Vector3.SignedAngle(BodyForward,delta,Vector3.up);Quaternion facing=Quaternion.AngleAxis(ang,Vector3.up)*transform.rotation;if(Mathf.Abs(ang)>52){turnTarget=Quaternion.LookRotation(delta)*Quaternion.Euler(0,-motionOffset,0);nextPressure=Time.time+4.5f;Play(ang>0?"m_turn_right_90":"m_turn_left_90","Turn");return true;}transform.rotation=Quaternion.RotateTowards(transform.rotation,facing,Time.deltaTime*80);if(Mathf.Abs(ang)>12){nextPressure=Time.time+.6f;return false;}}}gameActions++;
++     if(Time.time>=nextPressure&&!hasGoal){ if(gameActions>=4){gameActions=0;reloadUntil=Time.time+3.3f;nextPressure=reloadUntil+.5f;EncounterState="Reload";EchoForestAudio.Current?.At(this,"echo_reload",.4f);EchoForestAudio.Current?.At(this,"wildReload",.4f);return true;} if(observer){Vector3 delta=Flat(Mind.Point-transform.position);if(delta.sqrMagnitude>.1f){float ang=Vector3.SignedAngle(TravelForward,delta,Vector3.up);Quaternion facing=Quaternion.AngleAxis(ang,Vector3.up)*transform.rotation;if(Mathf.Abs(ang)>52){turnTarget=Quaternion.LookRotation(delta)*Quaternion.Euler(0,-motionOffset,0);nextPressure=Time.time+4.5f;Play(ang>0?"m_turn_right_90":"m_turn_left_90","Turn");return true;}transform.rotation=Quaternion.RotateTowards(transform.rotation,facing,Time.deltaTime*80);if(Mathf.Abs(ang)>12){nextPressure=Time.time+.6f;return false;}}}gameActions++;
+        nextPressure=Time.time+2.6f+(float)rng.NextDouble()*1.7f;
+        poseHold=Time.time+.65f;EncounterState="Action";idleUntil=poseHold;
+        arena.NPCAction(this);
+@@ -117,7 +155,7 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  } void Update(){
+    if(!anim||rng==null)return; if(arena&&arena.Paused){if(!wasPaused){anim.speed=0;wasPaused=true;}return;} if(wasPaused){wasPaused=false;anim.speed=.95f+index*.05f;}
+    float dt=Mathf.Max(Time.deltaTime,.00001f);float dist=Flat(transform.position-last).magnitude;last=transform.position;
+-   DistanceWalked+=dist;Speed=Mathf.Lerp(Speed,dist/dt,1-Mathf.Exp(-8*dt)); if(EncounterTick(dt))return;
++   DistanceWalked+=dist;Speed=Mathf.Lerp(Speed,dist/dt,1-Mathf.Exp(-8*dt)); Mind.Sample(arena,dt); if(EncounterTick(dt))return;
+    if(Motion=="Stop"){if(Done()){idleUntil=Time.time+.65f;Play("m_idle_neutral_01","Idle");}return;}
+    if(Motion=="Crouch down"){if(Done())Play("m_crouch_idle","Crouch");return;}
+    if(Motion=="Crouch"){if(Time.time-startPhase>1.75f)Play("m_crouch_out","Stand up");return;}
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+index 711700c..2c72584 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+@@ -5,8 +5,8 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     Animator anim; ForestPlayableNPC playable; CharacterController capsule; public int GroundSamples{get;private set;} public float GroundRawCm{get;private set;} public float GroundCorrectedCm{get;private set;} public float TravelMatch{get;private set;} float groundRawSum,groundCorrectedSum,rootRawSum,rootActualSum; float visibleSoleSum; int visibleSoleSamples;
+     class Leg{
+         public Transform thigh,calf,foot,toe;
+-        public float restToe,idleToeHeight,offset,plantWeight; public bool planted,hasPrevious; public Vector3 anchor,previousLocal; public int plantSequence;
+-        public BootPoint[] bootPoints; public Vector3[] pivotWorld,pivotCandidate; public float[] pivotGap,pivotPredictedGap; public int pivotSequence=-1; public Vector3 goal,rawFoot,soleLocal; public bool soleMeasured; public Quaternion goalRotation; public float target,rawGap; public bool prepared; public bool Valid=>thigh&&calf&&foot&&toe;
++        public float restPitch,restToe,idleToeHeight,offset,plantWeight; public bool planted,hasPrevious; public Vector3 anchor,previousLocal; public int plantSequence;
++        public BootPoint[] clearancePoints; public BootPoint[] bootPoints; public Vector3[] pivotWorld,pivotCandidate; public float[] pivotGap,pivotPredictedGap; public int pivotSequence=-1; public Vector3 goal,rawFoot,soleLocal; public bool soleMeasured; public Quaternion goalRotation; public float target,rawGap; public bool prepared; public bool Valid=>thigh&&calf&&foot&&toe;
+     }
+     Leg left,right;
+     bool calibrated; bool nativeAvatar;
+@@ -26,6 +26,9 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         var l=new Leg{thigh=native.GetBoneTransform(HumanBodyBones.LeftUpperLeg),calf=native.GetBoneTransform(HumanBodyBones.LeftLowerLeg),foot=native.GetBoneTransform(HumanBodyBones.LeftFoot),toe=native.GetBoneTransform(HumanBodyBones.LeftToes)};
+         var r=new Leg{thigh=native.GetBoneTransform(HumanBodyBones.RightUpperLeg),calf=native.GetBoneTransform(HumanBodyBones.RightLowerLeg),foot=native.GetBoneTransform(HumanBodyBones.RightFoot),toe=native.GetBoneTransform(HumanBodyBones.RightToes)};
+         if(!l.Valid||!r.Valid)return false;
++        // A tall step offset lets the capsule climb the side of low props
++        // that neither foot can stand on. Keep shallow steps traversable.
++        if(capsule){capsule.stepOffset=.125f;capsule.slopeLimit=40f;}
+         nativeAvatar=true;left=l;right=r;pelvis=native.GetBoneTransform(HumanBodyBones.Hips);LegCount=2;ResetContacts();ClearPlants();return true;
+     }
+     Leg FindLeg(string side){
+@@ -66,10 +69,11 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         MeanTerrainCorrection=Mathf.Lerp(MeanTerrainCorrection,requested*.5f,.15f);
+         MeanResidual=Mathf.Lerp(MeanResidual,residual*.5f,.15f);
+ #if UNITY_EDITOR
+-        if(nativeAvatar&&playable)AuditBootMesh();
++        if(nativeAvatar&&playable&&(SlopeAudit||ReviewBoots))AuditBootMesh();
+ #endif
+     }
+ #if UNITY_EDITOR
++    [System.NonSerialized] public bool ReviewBoots;
+     // Editor-only independent mesh audit, not the contact point used by IK.
+     // Every vertex in the actual two-boot skinned renderer is ray tested.
+     // Classify the two feet from the skin's resting geometry, then follow
+@@ -171,6 +175,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         if(worldBounds.size.magnitude>1.5f||worldBounds.size.magnitude<.15f||Vector3.Distance(worldBounds.center,transform.position)>1.2f){Debug.LogError($"ECHO ACTUAL BOOT MESH invalid coordinate conversion {worldBounds}");Destroy(meshAuditBake);meshAuditSkin=null;meshAuditNext=float.PositiveInfinity;return false;} Debug.Log($"ECHO ACTUAL BOOT MESH actor {playable.index} init: {verts.Length} vertices, left={l}, right={r}; renderer={meshAuditSkin.name}; world bounds={worldBounds}");
+         return l>50&&r>50;
+     }
++    [System.NonSerialized] public bool SlopeAudit;
+     void AuditBootMesh(){
+         if(float.IsPositiveInfinity(meshAuditNext)||!meshAuditSkin&&!InitBootMeshAudit())return;
+         if(Time.time<meshAuditNext||(!left.planted&&!right.planted))return;
+@@ -191,6 +196,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         }
+         for(int side=0;side<2;side++){
+             if(hits[side]<50||!float.IsFinite(minimum[side]))continue;
++            if(SlopeAudit && playable.index==1 && Ground((side==0?left:right).foot.position,out var floorHit)) Debug.Log($"SLOPE SAMPLE {Time.frameCount} {side} {clip} {Vector3.Angle(floorHit.normal,Vector3.up):F3} {minimum[side]*100:F4}");
+             AuditStance(side,side==0?left:right,transition?clip:playable.Motion,minimum[side]); float cm=minimum[side]*100; AuditContactOutlier(side,side==0?left:right,clip,cm);
+             if(transition){
+                 if(!transitionAudit.TryGetValue(clip,out var w)){w=new ContactWindow();transitionAudit.Add(clip,w);}
+@@ -247,6 +253,8 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         }
+         for(int i=0;i<2;i++){
+             legs[i].soleMeasured=false;
++            Vector3 footAxis=legs[i].toe.position-legs[i].foot.position;
++            legs[i].restPitch=Vector3.SignedAngle(Vector3.ProjectOnPlane(footAxis,Vector3.up),footAxis,Vector3.Cross(Vector3.up,footAxis));
+             if(count[i]<5)continue;
+             float measured=legs[i].toe.position.y-min[i];
+             if(measured>-.16f&&measured<.18f){legs[i].restToe=measured;legs[i].soleLocal=legs[i].foot.InverseTransformPoint(lowest[i]);legs[i].soleMeasured=true;}
+@@ -300,6 +308,22 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+                 error=Mathf.Max(error,Vector3.Distance(point.World(),world[i]));points.Add(point);
+             }
+             if(error<.025f&&points.Count>=8)leg.bootPoints=points.ToArray();
++            // Keep the original pivot set for stance locking. Add a finer
++            // underside to the post-solve collision check for each fitted avatar.
++            if(leg.bootPoints!=null){
++                var cells=new System.Collections.Generic.Dictionary<Vector2Int,int>();
++                foreach(int idx in indices){
++                    Vector3 v=transform.InverseTransformDirection(world[idx]-leg.foot.position);
++                    var cell=new Vector2Int(Mathf.FloorToInt(v.x/.018f),Mathf.FloorToInt(v.z/.018f));
++                    if(!cells.TryGetValue(cell,out int prev)||world[idx].y<world[prev].y)cells[cell]=idx;
++                }
++                var underside=new System.Collections.Generic.List<BootPoint>();
++                foreach(int idx in cells.Values){
++                    var sample=new BootPoint{bones=bones,bind=bind,weight=weights[idx],vertex=vertices[idx]};
++                    if(Vector3.Distance(sample.World(),world[idx])<.005f)underside.Add(sample);
++                }
++                if(underside.Count>=points.Count)leg.clearancePoints=underside.ToArray();
++            }
+             Debug.Log($"ECHO BOOT HULL actor {playable.index} side={(leg==left?"L":"R")} samples={points.Count} bind accuracy={100*error:F2}cm active={leg.bootPoints!=null}");
+         }
+     }
+@@ -337,7 +361,31 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+             correction+=Vector3.ProjectOnPlane(l.pivotWorld[i]-l.pivotCandidate[i],Vector3.up)*w;total+=w;
+         }
+         if(total<.08f)return planar;
+-        return Vector3.ClampMagnitude(planar+Vector3.ClampMagnitude(correction/total,.18f)*.96f,.22f);
++        float cap=playable.Motion=="Run"?.29f:.245f;
++        return Vector3.ClampMagnitude(planar+Vector3.ClampMagnitude(correction/total,cap),cap);
++    }
++    // Refine the estimate *after* knee flexion changes the skinning weights'
++    // contribution. Follow only the small patch in contact on both frames.
++    void FollowSupport(Leg l){
++        if(!UseSolePivot(l)||!l.planted||l.plantWeight<.85f||l.pivotSequence!=l.plantSequence||l.pivotWorld==null)return;
++        Vector3 delta=Vector3.zero;
++        float total=0;
++        for(int i=0;i<l.bootPoints.Length;i++){
++            if(Mathf.Abs(l.pivotGap[i])>.018f)continue;
++            Vector3 point=l.bootPoints[i].World();
++            if(!Ground(point,out var surface))continue;
++            float gap=Mathf.Abs(point.y-surface.point.y);
++            float w=Mathf.Clamp01(1-gap/.018f)*Mathf.Clamp01(1-Mathf.Abs(l.pivotGap[i])/.018f);
++            total+=w;delta+=w*(l.pivotWorld[i]-point);
++        }
++        if(total<.08f)return;
++        delta.y=0;
++        delta=Vector3.ClampMagnitude(delta/total,.027f);
++        if(delta.sqrMagnitude<.00000036f)return;
++        var p=l.foot.position;
++        if(Ground(p,out var oldSurface)&&Ground(p+delta,out var newSurface))
++            delta.y=Mathf.Clamp(newSurface.point.y-oldSurface.point.y,-.015f,.015f);
++        FitAnkle(l,p+delta);
+     }
+     void RememberSolePivot(Leg l){
+         if(!UseSolePivot(l)||!l.planted||l.plantWeight<.85f){l.pivotSequence=-1;return;}
+@@ -372,7 +420,17 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         if(!Ground(toe+planar,out var support))support=hit;
+         Quaternion original=l.foot.rotation;
+         Quaternion tilt=Quaternion.RotateTowards(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,support.normal),20f);
+-        l.goalRotation=Quaternion.Slerp(original,tilt*original,Mathf.Max(contact,l.plantWeight)*.75f); planar=ContactPivot(l,c,planar,original); if(!Ground(toe+planar,out support))support=hit;
++        l.goalRotation=Quaternion.Slerp(original,tilt*original,Mathf.Max(contact,l.plantWeight)*.75f);
++        if(UseSolePivot(l)&&l.plantWeight>0){
++            // A loaded boot rolls more slowly than a bare ankle. Preserve
++            // yaw, bank, direction of roll and free flight during release.
++            Vector3 axis=toe-c,side=Vector3.Cross(Vector3.up,axis);
++            float pitch=Vector3.SignedAngle(Vector3.ProjectOnPlane(axis,Vector3.up),axis,side);
++            float roll=Mathf.DeltaAngle(l.restPitch,pitch);
++            float excess=roll-Mathf.Clamp(roll,-8f,13f);
++            l.goalRotation=tilt*Quaternion.AngleAxis(-excess*.55f*l.plantWeight,side)*original;
++        }
++        planar=ContactPivot(l,c,planar,original); if(!Ground(toe+planar,out support))support=hit;
+         Vector3 rotatedToe=l.goalRotation*(Quaternion.Inverse(original)*(toe-c));
+         float desiredY=support.point.y+l.restToe-rotatedToe.y; if(nativeAvatar&&l.soleMeasured){Vector3 sole=l.foot.TransformPoint(l.soleLocal); Vector3 rotatedSole=l.goalRotation*(Quaternion.Inverse(original)*(sole-c)); if(Ground(c+planar+rotatedSole,out var soleSupport)) desiredY=soleSupport.point.y-rotatedSole.y;}
+         if(nativeAvatar)desiredY=BootHullHeight(l,c,planar,original,desiredY);
+@@ -398,24 +456,42 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         hipApplied=pelvis.parent?pelvis.parent.InverseTransformVector(world):world;
+         pelvis.localPosition+=hipApplied;
+     }
+-    void SolvePrepared(Leg l,ref float requested,ref float residual){
+-        if(!l.prepared)return;
++    bool FitAnkle(Leg l,Vector3 target){
++
+         Vector3 a=l.thigh.position,b=l.calf.position,c=l.foot.position;
+-        Vector3 axis=l.goal-a;float raw=axis.magnitude;
++        Vector3 axis=target-a;float raw=axis.magnitude;
+         float upper=Vector3.Distance(a,b),lower=Vector3.Distance(b,c);
+-        if(upper<.05f||lower<.05f||raw<.001f)return;
++        if(upper<.05f||lower<.05f||raw<.001f)return false;
+         axis/=raw;
+         float dist=Mathf.Clamp(raw,Mathf.Abs(upper-lower)+.002f,upper+lower-.003f);
+         Vector3 bend=Vector3.ProjectOnPlane(b-a,axis);
+         if(bend.sqrMagnitude<.00001f)bend=Vector3.ProjectOnPlane(transform.forward,axis);
+-        if(bend.sqrMagnitude<.00001f)return;
++        if(bend.sqrMagnitude<.00001f)return false;
+         bend.Normalize();
+         float along=(upper*upper+dist*dist-lower*lower)/(2*dist);
+         float across=Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
+         Vector3 knee=a+axis*along+bend*across,ankle=a+axis*dist;
+         l.thigh.rotation=Quaternion.FromToRotation(b-a,knee-a)*l.thigh.rotation;
+         l.calf.rotation=Quaternion.FromToRotation(l.foot.position-l.calf.position,ankle-l.calf.position)*l.calf.rotation;
+-        l.foot.rotation=l.goalRotation;RememberSolePivot(l);
++        l.foot.rotation=l.goalRotation;return true;
++    }
++    // Skinning can move the sole below the predicted rigid hull when the knee bends.
++    // Refit only the supporting leg. Preserve the horizontal lock and captured rotation.
++    void ClearBootPenetration(Leg l){
++        if(!nativeAvatar || l.bootPoints==null)return;
++        float lift=0f;
++        foreach(var sample in l.clearancePoints ?? l.bootPoints){
++            Vector3 point=sample.World();
++            if(Ground(point,out var hit))lift=Mathf.Max(lift,hit.point.y-point.y);
++        }
++        if(lift>.0005f)
++            FitAnkle(l,l.foot.position+Vector3.up*Mathf.Min(lift+.001f,.04f));
++    }
++    void SolvePrepared(Leg l,ref float requested,ref float residual){
++        if(!l.prepared || !FitAnkle(l,l.goal))return;
++        FollowSupport(l);
++        if(l.planted || l.target>0)ClearBootPenetration(l);
++        RememberSolePivot(l);
+         requested+=Mathf.Abs(l.target);residual+=Vector3.Distance(l.goal,l.foot.position);
+         if(l.planted&&l.plantWeight>.85f&&rootVelocity.magnitude>.25f){
+             if(l.soleMeasured){var visiblePoint=l.foot.TransformPoint(l.soleLocal);if(Ground(visiblePoint,out var surface)){visibleSoleSum+=Mathf.Abs(visiblePoint.y-surface.point.y);visibleSoleSamples++;if(playable&&visibleSoleSamples%200==0)Debug.Log($"ECHO RENDERED SOLE actor {playable.index} {visibleSoleSamples} contacts mean {100*visibleSoleSum/visibleSoleSamples:F2} cm");}} if(Ground(l.toe.position,out var actual)){groundRawSum+=l.rawGap;groundCorrectedSum+=Mathf.Abs(l.toe.position.y-actual.point.y-l.restToe);GroundSamples++;GroundRawCm=100*groundRawSum/GroundSamples;GroundCorrectedCm=100*groundCorrectedSum/GroundSamples;}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoForestPresentation.cs b/Assets/ECHO-Forest-Pilot/EchoForestPresentation.cs
+index fc6ed76..bc27900 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoForestPresentation.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoForestPresentation.cs
+@@ -60,6 +60,12 @@ public static class EchoOriginalVisual {
+   prop=EchoOriginalVisual.Create(transform,"Original game visual (character)");
+  }
+  void Update(){
++  if(actor&&actor.Body){
++    if(driver&&driver.enabled)driver.enabled=false;
++    var feet=actor.GetComponent<ForestPilotRootMotion>();
++    if(feet)feet.FootIK=!actor.Down;
++    return;
++  }
+   if(!Ready||!actor)return; if(actor.observer&&actor.observer.GetComponent<ForestPlayable>() is ForestPlayable game&&game.Paused){driver.speed=0;return;}driver.speed=1;
+   string state=actor.Down?new[]{"DownA","DownB","DownC"}[actor.index%3]:actor.EncounterState=="React"?"Hit":actor.EncounterState=="Reload"?"Reload":actor.EncounterState=="Action"?"Action":actor.Motion.Contains("Crouch")?"Crouched":actor.Motion.Contains("Run")?"Run":actor.Motion.Contains("Walk")?"Walk":actor.Alerted?"IdleAim":"Idle";
+   if(current!=state){if(driver.HasState(0,Animator.StringToHash(state))){driver.CrossFadeInFixedTime(state,state=="Hit"?.07f:.16f,0,0);current=state;}else if(!logged){Debug.LogWarning("ECHO COMBAT state missing "+state);logged=true;}}
+@@ -68,6 +74,7 @@ public static class EchoOriginalVisual {
+  }
+  void LateUpdate(){
+   if(!actor)return;
++  if(actor.Body&&prop&&actor.Body.Hold(prop.transform))return;
+   if(Ready&&pairs!=null){
+    float target=actor.Down||actor.Alerted?1f:.88f;blend=Mathf.MoveTowards(blend,target,Time.deltaTime*6);
+    if(actor.Down)lastDown=1;
+@@ -77,7 +84,7 @@ public static class EchoOriginalVisual {
+   if(actor.NativeCharacter&&actor.NativeCharacter.Ready){var a=actor.NativeCharacter.AvatarAnimator;right=a.GetBoneTransform(HumanBodyBones.RightHand);left=a.GetBoneTransform(HumanBodyBones.LeftHand);} if(prop&&right&&left){
+    // Two visual hand anchors taken from the imported game presentation mesh.
+    Vector3 rear=new Vector3(.004f,-.134f,-.093f),front=new Vector3(-.008f,-.089f,.301f);
+-   Vector3 v=left.position-right.position;Vector3 forward=actor.BodyForward;
++   Vector3 v=left.position-right.position;Vector3 forward=actor.TravelForward;
+    Vector3 dir=v.sqrMagnitude>.018f?v.normalized:forward;
+    if(Vector3.Dot(dir,forward)<-.3f)dir=forward;
+    Quaternion q=Quaternion.LookRotation(dir,Vector3.up)*Quaternion.Inverse(Quaternion.LookRotation(front-rear,Vector3.up));
+diff --git a/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs b/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
+index d6f3ceb..c2e7ffc 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
+@@ -13,6 +13,12 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+  float gaitWeight; Renderer[] originals;
+  SkinnedMeshRenderer face; int blinkLeft=-1,blinkRight=-1; float nextBlink,blinkStart=-1,blinkDuration; uint blinkSeed; int blinkCount;
+  public Animator AvatarAnimator=>animator;
++ public int PoseFrame {get;private set;}
++ float reactLayer;
++ public void React(bool down){
++   if(!Ready||down)return;
++   if(upper.HasState(0,Animator.StringToHash("Hit"))){upper.CrossFadeInFixedTime("Hit",.064f,0,0);reactLayer=.52f;}
++ }
+  public bool Ready=>model&&animator&&graph.IsValid();
+  public bool Initialize(ForestPlayableNPC actor,GameObject prefab){
+   owner=actor;
+@@ -54,6 +60,7 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+  float RandomBlink(){blinkSeed=1664525u*blinkSeed+1013904223u;return (blinkSeed>>8)/16777216f;}
+  float NextBlinkInterval()=>2.6f+RandomBlink()*3.2f;
+  void SampleFace(){
++  PoseFrame=Time.frameCount;
+   if(!face)return;float now=Time.time;
+   if(blinkStart<0&&now>=nextBlink){blinkStart=now;blinkDuration=.15f+RandomBlink()*.07f;}
+   float weight=0;
+@@ -63,7 +70,7 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+   }
+   face.SetBlendShapeWeight(blinkLeft,weight);face.SetBlendShapeWeight(blinkRight,weight);
+  }
+- void Align(){if(!model)return;model.transform.position=owner.transform.position;var forward=owner.Motion=="Turn"?owner.transform.rotation*Quaternion.Euler(0,owner.MotionAngle,0)*Vector3.forward:owner.BodyForward;if(forward.sqrMagnitude>.1f)model.transform.rotation=Quaternion.LookRotation(forward);}
++ void Align(){if(!model)return;model.transform.position=owner.transform.position;var forward=owner.Motion=="Turn"?owner.transform.rotation*Quaternion.Euler(0,owner.MotionAngle,0)*Vector3.forward:owner.TravelForward;if(forward.sqrMagnitude>.1f)model.transform.rotation=Quaternion.LookRotation(forward);}
+  public void SampleTransition(AnimationClip clip,float time,float dt){
+    if(!Ready||!clip)return;
+    if(transitionClip!=clip||!transition.IsValid()){
+@@ -75,7 +82,8 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+    transitionWeight=Mathf.MoveTowards(transitionWeight,1,dt*8f);
+    Align();
+    mixer.SetInputWeight(0,1-transitionWeight);mixer.SetInputWeight(1,0);mixer.SetInputWeight(2,0);mixer.SetInputWeight(3,transitionWeight);
+-   layers.SetInputWeight(1,0);
++   reactLayer=Mathf.Max(0,reactLayer-dt);
++   layers.SetInputWeight(1,Mathf.SmoothStep(0,.93f,Mathf.Clamp01(reactLayer/.24f)));
+    graph.Evaluate(dt);Align();SampleFace();
+  }
+  public void Sample(string gait,double time,float blend,float dt){
+@@ -84,7 +92,8 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+   string next=owner.Down?new[]{"DownA","DownB","DownC"}[owner.index%3]:owner.EncounterState=="React"?"Hit":owner.EncounterState=="Reload"?"Reload":owner.EncounterState=="Action"?"Action":owner.Motion.Contains("Crouch")?"Crouched":owner.Motion.Contains("Run")?"Run":owner.Motion.Contains("Walk")?"Walk":owner.Alerted?"IdleAim":"Idle";
+   if(next!=state&&rest.HasState(0,Animator.StringToHash(next))){rest.CrossFadeInFixedTime(next,.16f,0,0);upper.CrossFadeInFixedTime(next,.16f,0,0);state=next;}
+   gaitWeight=owner.Down?0:Mathf.Clamp01(blend);
+-  transitionWeight=owner.Down?0:Mathf.MoveTowards(transitionWeight,0,dt*8f); float baseWeight=1-transitionWeight; layers.SetInputWeight(1,gaitWeight*baseWeight); mixer.SetInputWeight(0,(1-gaitWeight)*baseWeight);mixer.SetInputWeight(1,gait=="Walk"?gaitWeight*baseWeight:0);mixer.SetInputWeight(2,gait=="Run"?gaitWeight*baseWeight:0);mixer.SetInputWeight(3,transitionWeight);
++  transitionWeight=owner.Down?0:Mathf.MoveTowards(transitionWeight,0,dt*8f); float baseWeight=1-transitionWeight; reactLayer=owner.Down?0:Mathf.Max(0,reactLayer-dt);
++  layers.SetInputWeight(1,Mathf.Max(gaitWeight*baseWeight,Mathf.SmoothStep(0,.9f,Mathf.Clamp01(reactLayer/.24f)))); mixer.SetInputWeight(0,(1-gaitWeight)*baseWeight);mixer.SetInputWeight(1,gait=="Walk"?gaitWeight*baseWeight:0);mixer.SetInputWeight(2,gait=="Run"?gaitWeight*baseWeight:0);mixer.SetInputWeight(3,transitionWeight);
+   // Both native and existing displacement use the exact same source clip phase.
+   if(gait=="Walk")walk.SetTime(time);else if(gait=="Run")run.SetTime(time);
+   walk.SetSpeed(0);run.SetSpeed(0);graph.Evaluate(dt);Align();SampleFace();
+diff --git a/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs b/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
+index 3f4c1b5..eb87773 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
+@@ -96,7 +96,7 @@ public sealed class EchoRecordedPoseDriver:MonoBehaviour {
+    var clip=next=="Walk"?walkClip:runClip;float angle=Mathf.Atan2(clip.averageSpeed.x,clip.averageSpeed.z)*Mathf.Rad2Deg;
+    // Rotate the recorded displacement as a vector to follow the existing
+    // actor heading; its magnitude comes from the same recorded frame as the pose.
+-   Vector3 forward=actor.BodyForward;
++   Vector3 forward=actor.TravelForward;
+    if(forward.sqrMagnitude<.1f)return original;
+    delta=Quaternion.LookRotation(forward)*Quaternion.Euler(0,-angle,0)*delta;
+    weight=Mathf.MoveTowards(weight,leaving?0:1,dt*(leaving?8:5));
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPlayable.unity b/Assets/ECHO-Forest-Pilot/ForestPlayable.unity
+index 0855dff..c207c7e 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPlayable.unity
++++ b/Assets/ECHO-Forest-Pilot/ForestPlayable.unity
+@@ -83898,7 +83898,7 @@ MonoBehaviour:
+   m_Name: 
+   m_EditorClassIdentifier: Assembly-CSharp::ForestPlayableNPC
+   observer: {fileID: 107049047}
+-  nativeCandidate: {fileID: 0}
++  nativeCandidate: {fileID: 919132149155446097, guid: 05e8b87594acff044827ca71fdf9af70, type: 3}
+   index: 2
+   home: {x: 10, y: 0.1492423, z: 4}
+ --- !u!143 &1415515002
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoMPFBTrialImport.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoMPFBTrialImport.cs
+index 222fdfb..9057585 100644
+--- a/Assets/ECHO-Forest-Pilot/Editor/EchoMPFBTrialImport.cs
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoMPFBTrialImport.cs
+@@ -32,17 +32,26 @@ public static class EchoMPFBTrialImport {
+  public static void Import()=>ImportCandidate(Candidate,"MPFB_Skin","Aksel_Skin_diffuse.png","Aksel_Skin_NRM.png");
+  [MenuItem("ECHO/Import MPFB second face candidate")]
+  public static void ImportB()=>ImportCandidate(CandidateB,"MPFB_Skin_B","skin_male_african_middleage.png","skin_male_african_middleage_NRM.png");
++ [MenuItem("ECHO/Import MPFB patrol face C")]
++ public static void ImportC()=>ImportCandidate(Folder+"/Doctortex_MPFBC_Trial.fbx","MPFB_Skin_C","middleage_lightskinned_male_diffuse2.png",null);
+  static void ImportCandidate(string asset,string skinName,string diffuse,string normal){
+   if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+   var original=(ModelImporter)AssetImporter.GetAtPath(OldFolder+"/DoctortexSoldier.fbx");
+   if(!original||!AssetImporter.GetAtPath(asset)){Debug.LogError("ECHO MPFB missing source");return;}
+-  var skin=MaterialAsset(skinName,Texture(diffuse,false),Texture(normal,true),.32f);
++  var skin=MaterialAsset(skinName,Texture(diffuse,false),normal!=null?Texture(normal,true):null,.32f);
+   skin.SetFloat("_BumpScale",skinName=="MPFB_Skin"?.55f:1f);EditorUtility.SetDirty(skin);
+-  var eye=MaterialAsset("MPFB_Eye",Texture("brownlight_eye.png",false),null,.55f);
++  if(normal==null){
++    // Both fitted skins use the same HM08 UV layout. Reuse the existing
++    // portrait normal at a reduced strength, keeping its colour map separate.
++    skin.SetFloat("_Smoothness",.24f);
++    var detail=AssetDatabase.LoadAssetAtPath<Texture2D>(Folder+"/Aksel_Skin_NRM.png");
++    if(detail){skin.SetTexture("_BumpMap",detail);skin.SetFloat("_BumpScale",.43f);LitGUI.SetMaterialKeywords(skin);}
++  }
++  var eye=normal==null?AssetDatabase.LoadAssetAtPath<Material>(Folder+"/MPFB_Eye.mat"):MaterialAsset("MPFB_Eye",Texture("brownlight_eye.png",false),null,.55f);
+    // Source high-poly eyes include a transparent outer shell mapped to zero alpha.
+    // Preserve the source alpha instead of rendering that shell as opaque black.
+    eye.SetFloat("_AlphaClip",1);eye.SetFloat("_Cutoff",.5f);LitGUI.SetMaterialKeywords(eye);EditorUtility.SetDirty(eye);
+-  var brow=MaterialAsset("MPFB_Brow",Texture("eyebrow003.png",false),null,.18f);
++  var brow=normal==null?AssetDatabase.LoadAssetAtPath<Material>(Folder+"/MPFB_Brow.mat"):MaterialAsset("MPFB_Brow",Texture("eyebrow003.png",false),null,.18f);
+   brow.SetFloat("_AlphaClip",1);brow.SetFloat("_Cutoff",.24f);brow.SetFloat("_Cull",0);brow.SetOverrideTag("RenderType","TransparentCutout");brow.EnableKeyword("_ALPHATEST_ON");brow.renderQueue=2450;EditorUtility.SetDirty(brow);
+   original=(ModelImporter)AssetImporter.GetAtPath(OldFolder+"/DoctortexSoldier.fbx");
+   var imp=(ModelImporter)AssetImporter.GetAtPath(asset);
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs
+@@ -0,0 +1,239 @@
++using System.Collections.Generic;
++using UnityEngine;
++
++// Additive post-animation layer. The Animator supplies the full pose,
++// ForestPilotRootMotion owns live legs and the only collision root,
++// EchoCombatPose places the prop after these upper-body adjustments.
++[DefaultExecutionOrder(620)]
++public sealed class EchoPatrolBody : MonoBehaviour {
++    ForestPlayableNPC owner;
++    Animator rig;
++    Transform chest,neck,head,hips;
++    EchoPatrolGrip hands;
++    EchoFallContact fall;
++    SkinnedMeshRenderer skin,eyes;
++    Mesh originalEyes,eyeMesh;
++    readonly Dictionary<string,int> shapes=new();
++    readonly List<(Transform joint,float radius)> contacts=new();
++    Vector3 previousHeading;
++    float previousSpeed,bank,lean,lateral,brace,gazeX,gazeY,faceTension;
++    float leftClose,rightClose,breath,groundShift,fallSpeed,fallStart=-1,hitStart=-10;
++    float headStart=-10,actionAge=5f;
++    bool firing;
++    int sequence;
++    struct Spring {
++        public float angle,velocity;
++        public void Kick(float impulse){velocity=Mathf.Clamp(velocity+impulse,-370f,370f);}
++        public float Evaluate(float stiffness,float dt){
++            float c=velocity+stiffness*angle,decay=Mathf.Exp(-stiffness*dt);
++            velocity=(velocity-stiffness*c*dt)*decay;
++            angle=(angle+c*dt)*decay;return angle;
++        }
++    }
++    Spring pitch,roll,twist,kick;
++    public float ArmResidual=>hands?.Residual??0;
++    public float UpperReaction=>Mathf.Abs(pitch.angle)+Mathf.Abs(roll.angle)+Mathf.Abs(twist.angle);
++    public float Shift=>groundShift;
++    public float Attention=>gazeX;
++    public float Jaw { get; private set; }
++    public int Variant { get; private set; }
++    public bool HasMovingEyes=>eyeMesh!=null;
++    public void Bind(ForestPlayableNPC actor,Animator animator){
++        owner=actor;rig=animator;
++        Transform Bone(HumanBodyBones b)=>animator.GetBoneTransform(b);
++        hips=Bone(HumanBodyBones.Hips);head=Bone(HumanBodyBones.Head);
++        chest=Bone(HumanBodyBones.Chest)??Bone(HumanBodyBones.Spine);
++        neck=Bone(HumanBodyBones.Neck);
++        hands=new EchoPatrolGrip(actor,animator);
++        Add(hips,.113f);Add(chest,.137f);Add(head,.106f);
++        foreach(var bone in new[]{HumanBodyBones.LeftShoulder,HumanBodyBones.RightShoulder,HumanBodyBones.LeftUpperArm,HumanBodyBones.RightUpperArm,HumanBodyBones.LeftLowerArm,HumanBodyBones.RightLowerArm,
++            HumanBodyBones.LeftHand,HumanBodyBones.RightHand,HumanBodyBones.LeftLowerLeg,HumanBodyBones.RightLowerLeg,HumanBodyBones.LeftFoot,HumanBodyBones.RightFoot,HumanBodyBones.LeftToes,HumanBodyBones.RightToes}){
++            float r=bone==HumanBodyBones.LeftHand||bone==HumanBodyBones.RightHand?.041f:
++              bone==HumanBodyBones.LeftFoot||bone==HumanBodyBones.RightFoot?.091f:
++              bone==HumanBodyBones.LeftToes||bone==HumanBodyBones.RightToes?.04f:.071f;
++            Add(Bone(bone),r);
++        }
++        foreach(var s in rig.GetComponentsInChildren<SkinnedMeshRenderer>()){
++            if(!s.sharedMesh)continue;
++            if(s.name.EndsWith("_Head")&&s.sharedMesh.blendShapeCount>0){
++                skin=s;
++                for(int i=0;i<skin.sharedMesh.blendShapeCount;i++)shapes[s.sharedMesh.GetBlendShapeName(i)]=i;
++            }
++            if(s.name.EndsWith("_Eyes"))eyes=s;
++            Outfit(s);
++        }
++        RegisterEyes();ResetPose();
++    }
++    void Add(Transform joint,float radius){if(joint)contacts.Add((joint,radius));}
++    // Same authored camo weave, separate field palettes. Property blocks
++    // don't edit any shared assets or change the scene's lighting.
++    void Outfit(SkinnedMeshRenderer s){
++        var mat=s.sharedMaterial;
++        if(!mat||!mat.HasProperty("_BaseColor"))return;
++        string name=mat.name;
++        bool fabric=name=="Topmat"||name=="Bottommat"||name=="Hatmat";
++        bool utility=name=="Glovemat"||name=="Shoesmat";
++        bool face=name.StartsWith("MPFB_Skin");
++        if(!fabric&&!utility&&!face)return;
++        Color tint=Color.white;
++        int style=owner.index%3;
++        if(fabric){
++            tint=style==0?new Color(.67f,.65f,.49f):style==1?new Color(.502f,.552f,.447f):new Color(.47f,.525f,.488f);
++            if(name=="Bottommat")tint=Color.Lerp(tint,new Color(.34f,.36f,.30f),style==0?.27f:.15f);
++            if(name=="Hatmat")tint=Color.Lerp(tint,new Color(.38f,.395f,.34f),.34f);
++        }
++        if(utility)tint=name=="Shoesmat"?new Color(.49f,.445f,.383f):new Color(.83f,.82f,.74f);
++        var data=new MaterialPropertyBlock();s.GetPropertyBlock(data);
++        data.SetColor("_BaseColor",tint);
++        data.SetFloat("_Smoothness",face?.27f:utility?.265f:.20f);
++        if(fabric)data.SetFloat("_BumpScale",.91f);
++        if(face&&style==1)data.SetFloat("_BumpScale",.71f);
++        s.SetPropertyBlock(data);
++    }
++    // The fitted MPFB eyes use a single rigid Head influence. Build four
++    // small GPU blendshapes, rotating each globe about its own centre.
++    void RegisterEyes(){
++        if(!eyes||!eyes.sharedMesh||!eyes.sharedMesh.isReadable)return;
++        originalEyes=eyes.sharedMesh;
++        Vector3[] points=originalEyes.vertices;
++        if(points.Length<24||originalEyes.blendShapeCount>0)return;
++        Vector3 size=originalEyes.bounds.size;
++        int x=size.x>=size.z&&size.x>=size.y?0:size.y>size.z?1:2;
++        float split=originalEyes.bounds.center[x];
++        Bounds[] bounds={new Bounds(),new Bounds()};
++        int[] counts=new int[2];
++        foreach(var p in points){
++            int i=p[x]<split?0:1;
++            if(counts[i]++==0)bounds[i]=new Bounds(p,Vector3.zero);
++            else bounds[i].Encapsulate(p);
++        }
++        if(counts[0]<10||counts[1]<10)return;
++        eyeMesh=Instantiate(originalEyes);eyeMesh.name="ECHO eye rotations";
++        var delta=new Vector3[points.Length];
++        for(int i=0;i<4;i++){
++            Vector3 axis=eyes.transform.InverseTransformDirection(i<2?Vector3.up:rig.transform.right);
++            Quaternion q=Quaternion.AngleAxis(i%2==0?10:-10,axis);
++            for(int j=0;j<points.Length;j++){
++                Vector3 p=points[j]-bounds[points[j][x]<split?0:1].center;
++                delta[j]=q*p-p;
++            }
++            eyeMesh.AddBlendShapeFrame("gaze"+i,100,delta,null,null);
++        }
++        eyes.sharedMesh=eyeMesh;
++    }
++    void OnDestroy(){fall?.Release();if(eyeMesh){if(eyes)eyes.sharedMesh=originalEyes;Destroy(eyeMesh);}}
++    public void ResetPose(){
++        fall?.Reset();previousHeading=owner.TravelForward;
++        pitch=roll=twist=kick=default;
++        previousSpeed=lean=bank=lateral=brace=gazeX=gazeY=faceTension=0;
++        leftClose=rightClose=breath=groundShift=fallSpeed=0;
++        fallStart=-1;hitStart=headStart=-10;firing=false;actionAge=5;
++    }
++    public void React(Vector3 point,Vector3 incoming,float strength){
++        Vector3 f=owner.TravelForward,r=Vector3.Cross(Vector3.up,f);
++        var impact=point-owner.transform.position;
++        float side=Vector3.Dot(impact,r),vertical=impact.y;
++        if(Mathf.Abs(side)<.035f)side=-Vector3.Dot(incoming,r);
++        if(Mathf.Abs(side)<.04f)side=(sequence+owner.index)%2==0?-1:1;
++        side=Mathf.Sign(side);
++        int region=vertical<.78f?0:vertical>1.42f?2:1;
++        Variant=region*2+(side>0?1:0);
++        float impulse=Mathf.Clamp(strength/25,.38f,1.42f)*(.87f+.13f*Mathf.Sin((sequence+1)*2.37f+owner.index));
++        float dir=Vector3.Dot(incoming,f);
++        pitch.Kick(impulse*(region==0?182:region==1?121:204*Mathf.Clamp(dir,-1,1)));
++        roll.Kick(side*impulse*(region==0?214:127));
++        twist.Kick(-side*impulse*(region==1?282:167));
++        if(region==2)headStart=Time.time;
++        if(owner.Down)fallStart=Time.time;
++        hitStart=Time.time;sequence++;
++    }
++    static float Blend(float a,float b,float rate,float dt)=>Mathf.Lerp(a,b,1-Mathf.Exp(-rate*dt));
++    void Shape(string name,float value){if(shapes.TryGetValue(name,out var index))skin.SetBlendShapeWeight(index,Mathf.Clamp(value,0,100));}
++    void Face(float dt){
++        if(!skin)return;
++        var mind=owner.Mind;
++        float elapsed=Time.time-hitStart;
++        float pain=Mathf.Clamp01(1-elapsed/.73f);
++        float squint=Mathf.Clamp01(1-Mathf.Abs(elapsed-.099f)/.105f);
++        faceTension=Blend(faceTension,Mathf.Max(mind.Stress,pain),7,dt);
++        float shut=owner.Down?Mathf.Clamp01((Time.time-fallStart)*3.2f):0;
++        float weight=Mathf.Max(squint,shut);
++        float focus=mind.Visible?.9f:.26f;
++        float tired=mind.Effort;
++        float rise=(1-shut)*mind.Interest;
++        float phase=mind.Breath;
++        leftClose=Blend(leftClose,weight,37,dt);rightClose=Blend(rightClose,weight,31,dt);
++        if(leftClose>.01f)Shape("eyeBlinkLeft",Mathf.Max(skin.GetBlendShapeWeight(shapes["eyeBlinkLeft"]),leftClose*100));
++        if(rightClose>.01f)Shape("eyeBlinkRight",Mathf.Max(skin.GetBlendShapeWeight(shapes["eyeBlinkRight"]),rightClose*100));
++        Jaw=(1-shut)*((.14f+tired*2.85f)*(1+.35f*Mathf.Sin(phase))+.27f*faceTension+3.1f*pain);
++        Shape("jawOpen",Jaw);
++        Shape("browInnerUp",26*rise+14*pain);
++        Shape("mouthFrownLeft",(faceTension*20+pain*(Variant%2==0?28:16))*(1-shut));
++        Shape("mouthFrownRight",(faceTension*20+pain*(Variant%2==1?28:16))*(1-shut));
++        Shape("browDownLeft",31*focus+17*faceTension);
++        Shape("browDownRight",25*focus+20*faceTension);
++        Shape("eyeSquintLeft",17*faceTension+12*tired);
++        Shape("eyeSquintRight",16*faceTension+13*tired);
++        Shape("eyeWideLeft",16*rise*(1-pain));
++        Shape("eyeWideRight",15*rise*(1-pain));
++        Shape("mouthPressLeft",14*faceTension);Shape("mouthPressRight",14*faceTension);
++        Shape("cheekSquintLeft",24*pain);Shape("cheekSquintRight",22*pain);
++        if(!eyeMesh)return;
++        float dwell=Mathf.Floor(Time.time*(.91f+mind.Resolve*.34f))+owner.index*2.3f;
++        float horizontal=Mathf.Clamp(1.36f*mind.Look+17*Mathf.Sin(3.21f*dwell)*(1-focus),-85,85);
++        gazeX=Blend(gazeX,horizontal*(1-shut),21,dt);
++        gazeY=Blend(gazeY,(Mathf.Sin(dwell*4.1f)*13+9*tired)*(1-shut),14,dt);
++        eyes.SetBlendShapeWeight(0,Mathf.Max(gazeX,0));eyes.SetBlendShapeWeight(1,Mathf.Max(-gazeX,0));
++        eyes.SetBlendShapeWeight(2,Mathf.Max(gazeY,0));eyes.SetBlendShapeWeight(3,Mathf.Max(-gazeY,0));
++    }
++    void Settle(float dt){
++        if(!hips)return;
++        // Use the imported fall, constrain it with ground contacts, then
++        // dissipate vertical energy instead of launching a second rigidbody.
++        float low=float.NegativeInfinity;
++        foreach(var pair in contacts){
++            var p=pair.joint.position;
++            if(Physics.Raycast(p+Vector3.up*.84f,Vector3.down,out var surface,1.75f,1<<8,QueryTriggerInteraction.Ignore))
++                low=Mathf.Max(low,surface.point.y+pair.radius-p.y);
++        }
++        float t=Time.time-fallStart;
++        if(!float.IsFinite(low))return;
++        fall??=new EchoFallContact(rig,hips);
++        groundShift=fall.Advance(t,dt,low);
++    }
++    void LateUpdate(){
++        if(!owner||!rig||!owner.NativeCharacter||owner.NativeCharacter.PoseFrame!=Time.frameCount||owner.Suspended)return;
++        float dt=Mathf.Clamp(Time.deltaTime,.001f,.095f);
++        var m=owner.Mind;
++        Face(dt);
++        float px=pitch.Evaluate(10.7f,dt),rz=roll.Evaluate(11.8f,dt),ry=twist.Evaluate(10.1f,dt);
++        if(owner.Down){Settle(dt);return;}
++        var f=owner.TravelForward;
++        var r=Vector3.Cross(Vector3.up,f);
++        float speed=owner.Speed,turn=Vector3.SignedAngle(previousHeading,f,Vector3.up)/dt;
++        float acceleration=Mathf.Clamp((speed-previousSpeed)/dt,-5,5);
++        previousSpeed=speed;previousHeading=f;
++        float run=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.85f,2.04f,speed));
++        bool active=owner.EncounterState=="Action";
++        if(active&&!firing){kick.Kick(-131);actionAge=0;}
++        firing=active;actionAge+=dt;
++        kick.Evaluate(19,dt);
++        breath=Blend(breath,Mathf.Sin(m.Breath)*(.52f+.88f*m.Effort),9,dt);
++        brace=Blend(brace,m.Interest*(m.Visible?1.6f:2.6f),9,dt);
++        lean=Blend(lean,run*(7.2f+m.Resolve*2.4f)+acceleration*.62f+brace+breath,6.7f,dt);
++        bank=Blend(bank,-Mathf.Clamp(turn*.05f,-6,6)*Mathf.Clamp01(speed),7,dt);
++        lateral=Blend(lateral,Mathf.Clamp(m.Look,-39,39),9,dt);
++        float headHit=Time.time-headStart;
++        float flinch=headHit<.34f?Mathf.Sin(Mathf.PI*headHit/.34f)*6:0;
++        if(chest)chest.rotation=Quaternion.AngleAxis(ry,Vector3.up)*Quaternion.AngleAxis(rz+bank,f)*
++            Quaternion.AngleAxis(lean+px+kick.angle,r)*chest.rotation;
++        if(neck)neck.rotation=Quaternion.AngleAxis(lateral*.38f,Vector3.up)*Quaternion.AngleAxis(-lean*.21f,r)*neck.rotation;
++        if(head)head.rotation=Quaternion.AngleAxis(lateral*.55f-ry*.25f,Vector3.up)*
++            Quaternion.AngleAxis(-rz*.26f,f)*Quaternion.AngleAxis(flinch-lean*.38f-px*.23f,r)*head.rotation;
++    }
++    public bool Hold(Transform prop){
++        if(!owner||hands==null)return false;
++        if(owner.Suspended)return true;
++        return hands.Pose(prop,kick.angle,lean+pitch.angle,roll.angle+bank,Mathf.Clamp(Time.deltaTime,.001f,.095f));
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs.meta b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d909eb946580f0d4294c4c7bb471d919
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs b/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs
+@@ -0,0 +1,109 @@
++using UnityEngine;
++
++// Two hands share one visual prop frame. The original game retains ownership
++// of aiming, damage, effects, ammo, input and the first-person weapon.
++public sealed class EchoPatrolGrip {
++    sealed class Arm {
++        readonly Transform upper,elbow,wrist,index,middle,little;
++        readonly Transform[] fingers=new Transform[12];
++        readonly float side;
++        public Arm(Animator rig,bool right){
++            side=right?1:-1;
++            upper=rig.GetBoneTransform(right?HumanBodyBones.RightUpperArm:HumanBodyBones.LeftUpperArm);
++            elbow=rig.GetBoneTransform(right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);
++            wrist=rig.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
++            int start=(int)(right?HumanBodyBones.RightIndexProximal:HumanBodyBones.LeftIndexProximal);
++            for(int j=0;j<12;j++)fingers[j]=rig.GetBoneTransform((HumanBodyBones)(start+j));
++            index=fingers[0];middle=fingers[3];little=fingers[9];
++        }
++        public Vector3 Shoulder=>upper.position;
++        public bool Valid=>upper&&elbow&&wrist&&index&&middle&&little;
++        float Length=>Vector3.Distance(upper.position,elbow.position)+Vector3.Distance(elbow.position,wrist.position);
++        public float Excess(Vector3 target)=>Mathf.Max(0,Vector3.Distance(upper.position,target)-Length+.014f);
++        public float Solve(Vector3 wristGoal,Quaternion grip,Vector3 pole,float weight,bool trigger){
++            Vector3 a=upper.position,b=elbow.position,c=wrist.position;
++            Vector3 axis=wristGoal-a;
++            float reach=axis.magnitude;
++            if(reach<.05f||weight<.001f)return 0;
++            axis/=reach;
++            Vector3 fore=middle.position-wrist.position,normal=Vector3.Cross(fore,index.position-little.position)*side;
++            if(normal.sqrMagnitude<1e-9f)return 0;
++            Quaternion wristGoalRotation=grip*Quaternion.Inverse(Quaternion.LookRotation(fore,normal))*wrist.rotation;
++            Quaternion oldWrist=wrist.rotation;
++            float l1=(b-a).magnitude,l2=(c-b).magnitude;
++            float distance=Mathf.Clamp(reach,Mathf.Abs(l1-l2)+.005f,l1+l2-.004f);
++            float axial=(l1*l1+distance*distance-l2*l2)/(2*distance);
++            Vector3 bend=Vector3.ProjectOnPlane(pole,axis);
++            if(bend.sqrMagnitude<.00001f)bend=Vector3.ProjectOnPlane(b-a,axis);
++            Vector3 targetElbow=a+axis*axial+bend.normalized*Mathf.Sqrt(Mathf.Max(.0001f,l1*l1-axial*axial));
++            Quaternion u=upper.rotation,e=elbow.localRotation;
++            upper.rotation=Quaternion.FromToRotation(b-a,targetElbow-a)*upper.rotation;
++            elbow.rotation=Quaternion.FromToRotation(wrist.position-elbow.position,a+distance*axis-elbow.position)*elbow.rotation;
++            if(weight<1){
++                upper.rotation=Quaternion.Slerp(u,upper.rotation,weight);
++                elbow.localRotation=Quaternion.Slerp(e,elbow.localRotation,weight);
++            }
++            wrist.rotation=Quaternion.Slerp(oldWrist,wristGoalRotation,weight);
++            // Use the current knuckle line as a hinge. Retain the imported
++            // thumb pose and leave the index more open at the trigger.
++            Vector3 across=grip*Vector3.left;
++            for(int j=0;j<fingers.Length;j++){
++                var bone=fingers[j];if(!bone||j%3==2||!fingers[j+1])continue;
++                Vector3 boneAxis=fingers[j+1].position-bone.position;
++                float curl=Vector3.SignedAngle(grip*Vector3.forward,boneAxis,across);
++                float target=(j%3==0?28f:77f)*(trigger&&j<3?.48f:1f);
++                float change=Mathf.Clamp(Mathf.DeltaAngle(curl,target),-32,43);
++                bone.rotation=Quaternion.AngleAxis(weight*change,across)*bone.rotation;
++            }
++            return Vector3.Distance(wrist.position,wristGoal);
++        }
++    }
++    readonly Arm left,right;
++    readonly ForestPlayableNPC owner;
++    float hold,aim,run,reload,block;
++    public float Residual { get; private set; }
++    public float Obstruction=>block;
++    public EchoPatrolGrip(ForestPlayableNPC actor,Animator rig){
++        owner=actor;left=new Arm(rig,false);right=new Arm(rig,true);
++        hold=1;
++    }
++    public bool Pose(Transform prop,float recoil,float lean,float sway,float dt){
++        if(!left.Valid||!right.Valid||!prop)return false;
++        if(owner.Down){prop.gameObject.SetActive(false);hold=0;Residual=0;return true;}
++        prop.gameObject.SetActive(true);
++        float pressure=owner.EncounterState=="Action"?1:owner.Mind.Visible?.82f:owner.Alerted?.36f:0;
++        aim=Mathf.Lerp(aim,pressure,1-Mathf.Exp(-dt*9));
++        run=Mathf.Lerp(run,Mathf.InverseLerp(1.17f,2.07f,owner.Speed),1-Mathf.Exp(-dt*8));
++        reload=Mathf.MoveTowards(reload,owner.EncounterState=="Reload"?1:0,dt*5);
++        hold=Mathf.MoveTowards(hold,1,dt*5);
++        Vector3 f=owner.TravelForward,r=Vector3.Cross(Vector3.up,f);
++        Vector3 shoulders=(left.Shoulder+right.Shoulder)*.5f;
++        bool obstruction=Physics.SphereCast(shoulders,.085f,f,out var wall,.92f,1<<0,QueryTriggerInteraction.Ignore);
++        block=Mathf.Lerp(block,obstruction?Mathf.Clamp01((.96f-wall.distance)*2.6f):0,1-Mathf.Exp(-dt*14));
++        float tuck=Mathf.Max(block,.65f*reload);
++        float pitch=12+7*run-15*aim+41*tuck+.52f*lean+recoil;
++        float yaw=-19+16*aim-7*run-19*tuck+owner.Mind.Look*aim*.23f;
++        float cant=-7+6*aim-18*reload+sway;
++        Quaternion frame=Quaternion.LookRotation(f);
++        Quaternion rot=frame*Quaternion.Euler(pitch,yaw,cant);
++        Vector3 barrel=rot*Vector3.forward,up=rot*Vector3.up,side=rot*Vector3.right;
++        // Coordinates measured on the existing visual, in metres.
++        Vector3 rear=new Vector3(.004f,-.109f,-.141f),front=new Vector3(-.008f,-.060f,.165f);
++        const float scale=.875f;
++        Vector3 root=shoulders+r*(.062f+.056f*aim)+f*(.312f+.011f*aim-.044f*tuck+recoil*.002f)
++            -Vector3.up*(.217f-.094f*aim+.027f*run-.05f*tuck);
++        Vector3 rearOffset=side*.036f-barrel*.068f-up*.011f;
++        Vector3 frontOffset=-side*.035f-barrel*.078f-up*.018f;
++        Vector3 separation=rot*((front-rear)*scale);
++        float pull=left.Excess(root+separation+frontOffset);
++        if(pull>0)root-=Mathf.Min(.075f,pull)*(root+separation+frontOffset-left.Shoulder).normalized;
++        float rightError=right.Solve(root+rearOffset,Quaternion.LookRotation(barrel-.18f*up,-side),
++            r*.59f-Vector3.up-f*.53f,hold,true);
++        float leftError=left.Solve(root+separation+frontOffset,Quaternion.LookRotation(barrel+.37f*side,up),
++            -r*.53f-Vector3.up-f*.37f,hold*(1-reload),false);
++        prop.localScale=Vector3.one*scale;
++        prop.SetPositionAndRotation(root-rot*(rear*scale),rot);
++        Residual=hold>.99f?Mathf.Max(rightError,reload<.01f?leftError:0):0;
++        return true;
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs.meta b/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPatrolGrip.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 381d8bf19d6e49546843eee63b2f41fb
+diff --git a/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs b/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs
+@@ -0,0 +1,106 @@
++using UnityEngine;
++
++// Local, non-omniscient guard senses. Decisions consume estimates here.
++// Nothing in the pose driver may directly query the player's location.
++public sealed class EchoGuardMind {
++    readonly ForestPlayableNPC owner;
++    readonly float confidence, acuity, delay, memoryTime;
++    readonly System.Random rng;
++    float sight, expires, soundAt, soundUntil, noticeAt, lookAngle;
++    bool pending;
++    Vector3 sound;
++    public Vector3 Point { get; private set; }
++    public bool Visible { get; private set; }
++    public bool Heard { get; private set; }
++    public bool HasMemory=>Time.time<expires;
++    public float Look=>lookAngle;
++    public float Effort { get; private set; }
++    public float Stress { get; private set; }
++    public float Breath { get; private set; }
++    public float Interest=>Mathf.Clamp01(1f-(Time.time-noticeAt)/.84f);
++    public float ResponseDelay=>delay*(1+.28f*Effort-.12f*Stress);
++    public float Tempo=>.952f+.101f*acuity;
++    public float Resolve=>confidence;
++    public int Cues { get; private set; }
++    public EchoGuardMind(ForestPlayableNPC npc){
++        owner=npc;
++        rng=new System.Random(1529+npc.index*107);
++        acuity=Next();confidence=Next();delay=.19f+.23f*(1-acuity)+.061f*Next();memoryTime=3.2f+3.8f*confidence;
++        Reset();
++    }
++    float Next()=>(float)rng.NextDouble();
++    public void Reset(){
++        sight=expires=soundAt=soundUntil=lookAngle=Stress=Effort=0;
++        pending=Visible=Heard=false;
++        Point=sound=Vector3.zero;
++        Breath=Next()*Mathf.PI*2;noticeAt=-10;Cues=0;
++    }
++    public void Impact(){
++        Stress=1;
++        noticeAt=Time.time;
++    }
++    public void Hear(Vector3 source,float loudness){
++        if(owner.Down||Visible||loudness<=0)return;
++        var start=owner.transform.position+Vector3.up*1.52f;
++        var delta=source-start;
++        float range=delta.magnitude;
++        if(range<.02f||range>27f*loudness)return;
++        bool blocked=Physics.Linecast(source,start,(1<<0)|(1<<8),QueryTriggerInteraction.Ignore);
++        float hear=(20+acuity*7)*loudness*(blocked?.59f:1f)*(1-.13f*Effort);
++        if(range>hear)return;
++        // Store a bearing and approximate range once, never the live source.
++        float uncertainty=Mathf.Lerp(blocked?26:14,blocked?14:5,acuity);
++        var ray=Quaternion.Euler(0,(Next()*2-1)*uncertainty,0)*Vector3.ProjectOnPlane(delta,Vector3.up);
++        sound=start+ray.normalized*Mathf.Clamp(range*(.77f+.43f*Next()),1.3f,12f);
++        if(!pending)soundAt=Time.time+ResponseDelay*(.65f+Next()*.38f);
++        pending=true;
++    }
++    public bool Sample(ForestPlayable arena,float dt){
++        float t=Time.time;
++        float goal=Mathf.Clamp01((owner.Speed-.21f)/2.29f);
++        Effort=Mathf.Lerp(Effort,goal,1-Mathf.Exp(-dt*(goal>Effort?1.25f:.39f)));
++        Stress=Mathf.MoveTowards(Stress,Visible?.47f:0,dt*.16f);
++        Breath+=dt*(1.48f+.44f*acuity+2.12f*Effort+.73f*Stress);
++        if(!arena||!arena.CombatActive||owner.Down||!arena.view){
++            Visible=pending=Heard=false;
++            sight=0;expires=0;
++            lookAngle=Mathf.MoveTowards(lookAngle,0,dt*112);
++            return false;
++        }
++        if(pending&&t>=soundAt){
++            pending=false;
++            if(!Visible){
++                Point=sound;Cues++;soundUntil=t+.92f+confidence*.64f;
++                expires=t+memoryTime*.7f;noticeAt=t;Stress=Mathf.Max(Stress,.36f);
++            }
++        }
++        var eye=owner.transform.position+Vector3.up*(owner.Motion.Contains("Crouch")?1.03f:1.56f);
++        Vector3 point=arena.view.transform.position,ray=point-eye;
++        float d=ray.magnitude;
++        var front=owner.TravelForward;
++        var flat=Vector3.ProjectOnPlane(ray,Vector3.up);
++        float cone=47+10*acuity+(HasMemory?12:0);
++        Vector3 gaze=Quaternion.AngleAxis(lookAngle*.55f,Vector3.up)*front;
++        bool possible=d<=21&&flat.sqrMagnitude>.01f&&Vector3.Dot(gaze,flat.normalized)>=Mathf.Cos(cone*Mathf.Deg2Rad)
++            &&Mathf.Abs(ray.y)<.85f+flat.magnitude*.81f;
++        bool sightLine=possible&&arena.CanSeeActor(owner)
++            &&!Physics.Linecast(point,eye,(1<<0)|(1<<8),QueryTriggerInteraction.Ignore);
++        float confirm=ResponseDelay*(.81f+d*.022f);
++        sight=Mathf.MoveTowards(sight,sightLine?1:0,dt/(sightLine?Mathf.Max(.12f,confirm):.15f));
++        bool old=Visible;
++        Visible=sightLine&&sight>=.999f;
++        if(Visible){
++            if(!old){noticeAt=t;Stress=Mathf.Max(.53f,Stress);}
++            Point=point;expires=t+memoryTime;pending=false;soundUntil=0;
++        }
++        Heard=!Visible&&HasMemory&&t<soundUntil;
++        float target=0;
++        if(HasMemory){
++            var direction=Vector3.ProjectOnPlane(Point-eye,Vector3.up);
++            target=Mathf.Clamp(Vector3.SignedAngle(front,direction,Vector3.up),-49,49);
++            if(!Visible&&!Heard)target+=Mathf.Sin(t*2.2f+confidence*10)*8;
++        }
++        lookAngle=Mathf.MoveTowardsAngle(lookAngle,target,dt*(104+acuity*70));
++        return Visible;
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs.meta b/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoGuardMind.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c7c401cdd4777db42927a53560bd359b
+diff --git a/Assets/ECHO-Forest-Pilot/EchoFallContact.cs b/Assets/ECHO-Forest-Pilot/EchoFallContact.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoFallContact.cs
+@@ -0,0 +1,109 @@
++using UnityEngine;
++using System.Collections.Generic;
++
++// The fall clip supplies joint motion. At ground contact, align its original
++// support plane to the actual forest, then stop the body at its skinned hull.
++// No duplicate body colliders, no impulses into the player or moved terrain.
++public sealed class EchoFallContact {
++    const int Size=64;
++    readonly SkinnedMeshRenderer[] skins;
++    readonly List<Vector3> vertices=new List<Vector3>(6000);
++    readonly Vector3[] points=new Vector3[Size*Size];
++    readonly float[] levels=new float[Size*Size];
++    readonly Mesh sample;
++    readonly Transform hips;
++    Vector3 normal=Vector3.up;
++    readonly Vector3[] hull=new Vector3[Size*Size];
++    readonly float[] offset=new float[Size*Size];
++    int count;
++    Vector2 slope;
++    Quaternion pitch=Quaternion.identity;
++    float nextMeasure,vertical,velocity;
++    public EchoFallContact(Animator rig,Transform pelvis){
++        hips=pelvis;skins=rig.GetComponentsInChildren<SkinnedMeshRenderer>();
++        sample=new Mesh{name="ECHO transient contact samples"};
++        sample.MarkDynamic();
++    }
++    public void Reset(){nextMeasure=vertical=velocity=shift=0;normal=Vector3.up;slope=Vector2.zero;pitch=Quaternion.identity;}
++    public void Release(){if(sample)Object.Destroy(sample);}
++    static bool Ground(Vector3 p,out RaycastHit hit)=>Physics.Raycast(p+Vector3.up*2f,Vector3.down,out hit,4f,1<<8,QueryTriggerInteraction.Ignore);
++    Vector3 GroundPlane(Vector3 center) {
++        if(!Ground(center,out var c))return Vector3.up;
++        if(!Ground(center+Vector3.forward*.49f,out var f)||!Ground(center-Vector3.forward*.49f,out var b)||
++           !Ground(center+Vector3.right*.49f,out var r)||!Ground(center-Vector3.right*.49f,out var l))return c.normal;
++        var n=Vector3.Cross(f.point-b.point,r.point-l.point).normalized;
++        return Vector3.RotateTowards(Vector3.up,n,.57f,0);
++    }
++    // Minimise the height of the mass centre over the supporting patches.
++    // A single terrain normal cannot seat a body spanning several triangles.
++    float Height(Vector2 s){
++        float y=-10;
++        for(int i=0;i<count;i++)y=Mathf.Max(y,offset[i]+hull[i].x*s.x+hull[i].z*s.y);
++        return y+.045f*s.sqrMagnitude;
++    }
++    void FindRest(Vector3 center,float settle){
++        count=0;
++        for(int i=0;i<levels.Length;i++){
++            if(!float.IsFinite(levels[i])||!Ground(points[i],out var h))continue;
++            hull[count]=points[i]-center;offset[count++]=h.point.y-points[i].y;
++        }
++        if(count<3)return;
++        Vector2 best=Vector2.zero;float low=Height(best);
++        for(float step=.24f;step>.005f;step*=.5f){
++            Vector2 s=best;
++            for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
++                Vector2 q=Vector2.ClampMagnitude(s+new Vector2(x*step,z*step),.49f);
++                float level=Height(q);
++                if(level<low){best=q;low=level;}
++            }
++        }
++        slope=Vector2.MoveTowards(slope,best*settle,.064f);
++        pitch=Quaternion.FromToRotation(Vector3.up,new Vector3(slope.x,1,slope.y).normalized);
++    }
++    float SkinFloor(Vector3 center,float settle){
++        System.Array.Fill(levels,float.PositiveInfinity);
++        foreach(var s in skins){
++            if(!s.enabled||!s.sharedMesh||s.name.EndsWith("_Eyes")||s.name.EndsWith("_Brows"))continue;
++            s.BakeMesh(sample,true);sample.GetVertices(vertices);
++            Matrix4x4 matrix=s.transform.localToWorldMatrix;
++            for(int i=0;i<vertices.Count;i++){
++                Vector3 p=matrix.MultiplyPoint3x4(vertices[i]),q=p-center;
++                int x=Mathf.Clamp((int)(q.x*23+Size*.5f),0,Size-1),z=Mathf.Clamp((int)(q.z*23+Size*.5f),0,Size-1);
++                int cell=x+Size*z;
++                float projection=Vector3.Dot(q,normal);
++                if(projection<levels[cell]){levels[cell]=projection;points[cell]=p;}
++            }
++        }
++        FindRest(center,settle);
++        float correction=float.NegativeInfinity;
++        for(int i=0;i<count;i++){
++            var p=center+pitch*hull[i];
++            if(Ground(p,out var floor))correction=Mathf.Max(correction,floor.point.y-p.y);
++        }
++        return correction;
++    }
++    public float Advance(float age,float dt,float proxy){
++        Vector3 center=hips.position;
++        if(age>=nextMeasure){
++            normal=GroundPlane(center);
++        }
++        float t=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.32f,1.62f,age));
++        var align=Quaternion.FromToRotation(Vector3.up,normal);
++        hips.rotation=Quaternion.Slerp(Quaternion.identity,align,t)*hips.rotation;
++        if(age>=nextMeasure){
++            float contact=SkinFloor(center,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.72f,2.12f,age)));
++            if(!float.IsFinite(contact))contact=proxy;
++            vertical=Mathf.Clamp(contact+(age<3.1f?.0055f:.0034f),-.36f,.37f);
++            // Stop skin sampling once the non-looping fall has settled.
++            nextMeasure=age>4.7f?float.PositiveInfinity:age+(age<2.95f?.022f:.077f);
++        }
++        hips.rotation=pitch*hips.rotation;
++        float low=Mathf.Max(vertical,-.32f*t);
++        velocity=Mathf.Max(velocity-9.81f*dt,-2.6f);
++        shift+=dt*velocity;
++        if(shift<low){shift=low;velocity=0;}
++        hips.position+=Vector3.up*shift;
++        return shift;
++    }
++    float shift;
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoFallContact.cs.meta b/Assets/ECHO-Forest-Pilot/EchoFallContact.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoFallContact.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a18694e2ff3332645960e5755caf8c61
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs
+@@ -0,0 +1,246 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using UnityEditor;
++using UnityEditor.SceneManagement;
++using UnityEngine;
++using UnityEngine.Profiling;
++using UnityEngine.Rendering;
++using UnityEngine.Rendering.Universal;
++using Object=UnityEngine.Object;
++
++// Batch-mode playtest of the existing playable scene. Never saves the scene.
++[InitializeOnLoad]
++public static class EchoPatrolReview {
++    static readonly string[] Args = Environment.GetCommandLineArgs();
++    static string Arg(string name,string fallback) {
++        int i=Array.IndexOf(Args,"-review"+name);
++        return i>=0 && i+1<Args.Length?Args[i+1]:fallback;
++    }
++    static readonly string Mode=Arg("Mode","group"), Images=Arg("Images","off");
++    static readonly int Hz=int.Parse(Arg("Hz","30")), Duration=int.Parse(Arg("Seconds","40"));
++    static readonly string Folder=Path.Combine(Directory.GetCurrentDirectory(),"Checks",Arg("Name","review"));
++    static readonly Dictionary<int,string> States=new();
++    static readonly List<double> Timings=new();
++    static StreamWriter csv;
++    static ForestPlayable game;
++    static int frame=-1,stage,errors;
++    static bool stopping,collect;
++    static bool heard,seen,lost,forgotten;
++    static Vector3 lastSeen;
++    static void Senses(ForestPlayableNPC b) {
++        var t=Time.time;
++        var eye=b.transform.position+Vector3.up*1.56f;
++        var f=b.TravelForward;
++        var m=b.Mind;
++        if(t<1.2f&&m.Visible)throw new Exception("Observed a player behind the guard");
++        if(t>.58f&&stage==0){
++            m.Hear(eye+Quaternion.AngleAxis(91,Vector3.up)*f*3,1);
++            if(m.Heard)throw new Exception("Noise cue had no response delay");
++            stage=1;
++        }
++        if(t<1.2f&&m.Heard)heard=true;
++        if(t>1.3f&&t<2.9f&&m.Visible){seen=true;lastSeen=m.Point;}
++        if(t>3.02f&&t<4.5f&&seen&&!m.Visible&&m.HasMemory){
++            if(Vector3.Distance(m.Point,lastSeen)>.14f)throw new Exception("Hidden player changed memory");
++            lost=true;
++        }
++        if(t>10.4f&&seen&&!m.HasMemory&&!m.Visible)forgotten=true;
++        game.view.transform.position=eye+f*(t>1.22f&&t<2.87f?2.65f:-4);
++        if(t>=Duration-.07f&&stage==1){
++            Debug.Log($"REVIEW SENSE heard={heard} seen={seen} lost={lost} forgotten={forgotten}");
++            if(!heard||!seen||!lost||!forgotten)throw new Exception("Perception sequence incomplete");
++            stage=2;
++        }
++    }
++    static double previous;
++    static float nextCapture,nextBodyCheck;
++    static readonly HashSet<string> Captured=new();
++    static void DownCheck(ForestPlayableNPC npc){
++        var rig=npc.NativeCharacter.AvatarAnimator;
++        Mesh mesh=new Mesh();
++        var points=new List<Vector3>(6000);
++        int count=0,under=0;float low=500f;string lowest="",parts="";
++        foreach(var s in rig.GetComponentsInChildren<SkinnedMeshRenderer>()){
++            if(!s.enabled)continue;
++            s.BakeMesh(mesh,true);mesh.GetVertices(points);float gap=500;
++            foreach(var v in points){
++                var world=s.transform.TransformPoint(v);
++                if(!Physics.Raycast(world+Vector3.up*2f,Vector3.down,out var floor,4,1<<8,QueryTriggerInteraction.Ignore))continue;
++                float d=world.y-floor.point.y;gap=Mathf.Min(gap,d);if(d<low){low=d;lowest=s.name;}
++                count++;if(d<-.018f)under++;
++            }
++            parts+=$" {s.name}:{gap*1000:F0}";
++        }
++        Object.DestroyImmediate(mesh);
++        if(count<5000)throw new Exception("Down mesh audit missed rendered geometry");
++        Debug.Log($"REVIEW DOWN t={Time.time:F3} actor={npc.index} vertices={count} below18mm={under} minMm={1000*low:F2} lowest={lowest}{parts}");
++    }
++    static EchoPatrolReview() {
++        if(Application.isBatchMode && Args.Contains("-reviewName"))
++            EditorApplication.playModeStateChanged+=Changed;
++    }
++    public static void Run(){
++        if(!Application.isBatchMode || !Args.Contains("-reviewName"))throw new InvalidOperationException("Use batch mode and -reviewName");
++        if(Args.Contains("-importFaceC"))EchoMPFBTrialImport.ImportC();
++        Directory.CreateDirectory(Folder);
++        EditorSceneManager.OpenScene("Assets/ECHO-Forest-Pilot/ForestPlayable.unity");
++        EditorApplication.delayCall+=()=>EditorApplication.EnterPlaymode();
++    }
++    static void Changed(PlayModeStateChange state){
++        if(state==PlayModeStateChange.EnteredPlayMode){
++            Time.captureFramerate=Hz;
++            csv=new StreamWriter(Path.Combine(Folder,"motion.csv"));
++            csv.WriteLine("frame,seconds,actor,motion,clip,state,x,y,z,mps,heading,health,rootRatio,plantCount,headY,headX,headZ,goalX,goalZ,travelYaw,hipYaw,visits,seen,heard,memory,cues,gaze,effort,stress,jaw,armError,reaction,variant,shift,eyeRig");
++            Application.logMessageReceived+=OnLog;
++            EditorApplication.update+=Tick;
++        }
++        if(state==PlayModeStateChange.ExitingPlayMode){
++            Time.captureFramerate=0;
++            EditorApplication.update-=Tick;
++            csv?.Dispose();
++            Application.logMessageReceived-=OnLog;
++            EditorApplication.delayCall+=()=>EditorApplication.Exit(errors==0&&collect?0:2);
++        }
++    }
++    static void OnLog(string s,string trace,LogType type){
++        if(type==LogType.Error||type==LogType.Exception||type==LogType.Assert)errors++;
++    }
++    static void Stop(){
++        if(stopping)return;
++        stopping=true;
++        Timings.Sort();
++        if(Timings.Count>0)Debug.Log(FormattableString.Invariant($"REVIEW frames={Timings.Count} editorUpdateP50ms={Timings[Timings.Count/2]:F2} editorUpdateP95ms={Timings[Timings.Count*95/100]:F2} allocatedMB={Profiler.GetTotalAllocatedMemoryLong()/1048576} managedMB={Profiler.GetMonoUsedSizeLong()/1048576} errors={errors}"));
++        EditorApplication.ExitPlaymode();
++    }
++    static void Flag(string field,bool value){
++        typeof(ForestPlayable).GetField(field,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(game,value);
++    }
++    static void Tick(){
++        if(!EditorApplication.isPlaying||stopping||Time.time<.1f||frame==Time.frameCount)return;
++        frame=Time.frameCount;
++        try{
++            if(!game){
++                game=Object.FindAnyObjectByType<ForestPlayable>();
++                if(!game||game.actors.Length!=3)throw new Exception("Expected three actors in ForestPlayable");
++                Flag("combat",Mode=="combat"||Mode=="encounter"||Mode=="sense");Flag("menu",false);
++                game.enabled=false;
++                foreach(var a in game.actors){
++                    a.GetComponent<ForestPilotRootMotion>().ReviewBoots=true;
++                    if((Mode=="single"||Mode=="stride"||Mode=="sense")&&a.index!=1)a.gameObject.SetActive(false);
++                    if(a.index==1 && (Mode=="single"||Mode=="stride"))a.GetComponent<ForestPilotRootMotion>().SlopeAudit=true;
++                    Debug.Log($"REVIEW actor={a.index} native={a.NativeCharacter!=null} recorded={a.RecordedGait} home={a.home} heading={a.BodyForward}");
++                    if(a.NativeCharacter){
++                        var anim=a.NativeCharacter.AvatarAnimator;
++                        foreach(var skin in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
++                            Debug.Log($"REVIEW skin {a.index} {skin.name} [{string.Join(",",skin.sharedMaterials.Select(m=>m?m.name:"null"))}] [{string.Join(",",Enumerable.Range(0,skin.sharedMesh.blendShapeCount).Select(skin.sharedMesh.GetBlendShapeName))}]");
++                    }
++                }
++                collect=true;
++                Debug.Log($"REVIEW START {Mode} hz={Hz} seconds={Duration} scene={game.gameObject.scene.name} GPU={SystemInfo.graphicsDeviceName}");
++            }
++            double now=EditorApplication.timeSinceStartup;
++            if(now>previous&&previous>0&&Time.time>1)Timings.Add((now-previous)*1000);
++            previous=now;
++            if(Mode=="sense")Senses(game.actors.First(a=>a.index==1));
++            if(Mode=="cascade"){
++                if(stage<4&&Time.time>=3.5f+stage*2.15f){
++                    foreach(var b in game.actors){
++                        var dir=b.TravelForward;var side=Vector3.Cross(Vector3.up,dir);
++                        var p=b.transform.position+Vector3.up*new[]{.51f,1.15f,1.52f,1.31f}[stage]+side*(stage%2==0?.13f:-.13f);
++                        if(!b.ReceiveGameHit(25,p,-dir))throw new Exception("Hit did not reach playable NPC");
++                    }
++                    stage++;
++                }
++                if(stage==4&&Time.time>=nextBodyCheck){
++                    foreach(var b in game.actors){
++                        if(!b.Down||!b.NativeCharacter||!b.Body)throw new Exception("Missing native fall");
++                        DownCheck(b);
++                        if(Time.time>14.7f&&Captured.Add("fall"+b.index)){
++                            var hips=b.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Hips);
++                            Capture(b,"rest",hips.position,3.5f,48,40);
++                        }
++                    }
++                    nextBodyCheck=Time.time+.3f;
++                }
++                if(stage==4&&Time.time>15.5f){
++                    foreach(var b in game.actors)b.ResetEncounter();
++                    stage++;
++                }
++                if(stage==5&&Time.time>16.35f){
++                    foreach(var b in game.actors)
++                        if(b.Down||b.Health!=100||!b.GetComponent<ForestPilotRootMotion>().FootIK)throw new Exception("NPC round reset failed");
++                    Debug.Log("REVIEW RESET three actors recovered");stage++;
++                }
++            }
++            if(Mode=="response"){
++                var b=game.actors.First(a=>a.index==1);
++                if(stage<4&&Time.time>=3.5f+stage*2.15f){Vector3 dir=b.TravelForward,side=Vector3.Cross(Vector3.up,dir);
++                    var point=b.transform.position+Vector3.up*new[]{.51f,1.15f,1.52f,1.31f}[stage]+side*(stage%2==0?.13f:-.13f);
++                    b.ReceiveGameHit(25,point,-dir);stage++;}
++                if(stage==4&&Time.time>14){b.ResetEncounter();stage++;}
++            }
++            foreach(var a in game.actors){
++                if(!a.gameObject.activeSelf)continue;
++                if(Mode=="stride" && (a.Motion=="Walk start"||a.Motion=="Walk"))
++                    typeof(ForestPlayableNPC).GetField("run",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(a,true);
++                var foot=a.GetComponent<ForestPilotRootMotion>();
++                var p=a.transform.position;
++                Vector3 head=a.NativeCharacter?a.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Head).position:p+Vector3.up*1.6f;
++                if(!float.IsFinite(head.sqrMagnitude)||!float.IsFinite(p.sqrMagnitude))throw new Exception("Invalid actor transform");
++                csv.WriteLine(FormattableString.Invariant($"{frame},{Time.time:F5},{a.index},{a.Motion},{a.CurrentClip},{a.EncounterState},{p.x:F5},{p.y:F5},{p.z:F5},{a.Speed:F4},{a.transform.eulerAngles.y:F2},{a.Health},{foot.TravelMatch:F4},{foot.PlantSamples},{head.y:F5},{head.x:F5},{head.z:F5},{a.Goal.x:F5},{a.Goal.z:F5},{Mathf.Atan2(a.TravelForward.x,a.TravelForward.z)*Mathf.Rad2Deg:F2},{Mathf.Atan2(a.BodyForward.x,a.BodyForward.z)*Mathf.Rad2Deg:F2},{a.Visits},{a.Mind.Visible},{a.Mind.Heard},{a.Mind.HasMemory},{a.Mind.Cues},{a.Body?.Attention:F3},{a.Mind.Effort:F3},{a.Mind.Stress:F3},{a.Body?.Jaw:F3},{a.Body?.ArmResidual:F5},{a.Body?.UpperReaction:F3},{a.Body?.Variant},{a.Body?.Shift:F4},{a.Body?.HasMovingEyes}"));
++                if(Images=="photos" && Time.time>.27f && !States.ContainsKey(a.index)){
++                    Capture(a,"face",head-Vector3.up*.018f,.71f,8,35);
++                    Capture(a,"front",p+Vector3.up*.94f,3.68f,-23,35);
++                    Capture(a,"back",p+Vector3.up*.98f,3.32f,155,39);
++                    States[a.index]=a.Motion;
++                }
++                if(Images=="photos" && a.index==1 && a.Motion=="Run"&&!States.ContainsKey(5)){
++                    Capture(a,"run",p+Vector3.up,.0f+3.45f,-84,37);States[5]=a.Motion;
++                }
++                if(Mode=="response"&&a.Down&&Time.time>=nextBodyCheck&&a.NativeCharacter){DownCheck(a);nextBodyCheck=Time.time+.28f;}
++                if(Images=="react"&&a.index==1){
++                    if(a.Down&&Time.time>13.48f&&Captured.Add("down")){
++                        var hip=a.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Hips).position;
++                        Capture(a,"down",hip,3.3f,54,43);Capture(a,"down-back",hip,3.3f,152,43);
++                    }
++                    if(!a.Down&&a.Body&&a.Body.UpperReaction>4&&Captured.Add("react"+stage)){
++                        Capture(a,"react"+stage,p+Vector3.up,3.1f,39,38);
++                        Capture(a,"expression"+stage,head,.81f,0,42);
++                    }
++                    if(Time.time>1&&Captured.Add("grip")){
++                        Capture(a,"grip",p+Vector3.up*1.18f,1.95f,-67,39);
++                        Capture(a,"gripR",p+Vector3.up*1.18f,1.95f,64,39);
++                    }
++                }
++                if(Images=="action" && a.index==1 && Time.time>nextCapture){
++                    Capture(a,$"motion-{Time.frameCount:D5}",p+Vector3.up*.96f,3.9f,77,37);
++                    nextCapture=Time.time+.29f;
++                }
++            }
++            if(Time.time>=Duration||errors>5){Debug.Log($"REVIEW COMPLETE t={Time.time} frame={frame}");Stop();}
++        }catch(Exception e){Debug.LogException(e);Stop();}
++    }
++    static void Capture(ForestPlayableNPC a,string name,Vector3 focus,float distance,float yaw,float fov){
++        Vector3 forward=Vector3.ProjectOnPlane(a.TravelForward,Vector3.up).normalized;
++        var eye=focus+Quaternion.AngleAxis(yaw,Vector3.up)*forward*distance+Vector3.up*distance*.033f;
++        var go=new GameObject("Review only");var cam=go.AddComponent<Camera>();cam.enabled=false;
++        cam.CopyFrom(game.view);cam.enabled=false;cam.nearClipPlane=.045f;cam.fieldOfView=fov;
++        cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
++        go.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing=true;
++        int size=Images=="photos"||Images=="react"?800:512;
++        var rt=new RenderTexture(size,size,24,RenderTextureFormat.ARGB32);
++        var pic=new Texture2D(size,size,TextureFormat.RGB24,false);
++        var old=RenderTexture.active;
++        try{
++            var req=new UniversalRenderPipeline.SingleCameraRequest{destination=rt};
++            RenderPipeline.SubmitRenderRequest(cam,req);RenderTexture.active=rt;
++            pic.ReadPixels(new Rect(0,0,size,size),0,0);pic.Apply();
++            File.WriteAllBytes(Path.Combine(Folder,$"actor{a.index}-{name}.png"),pic.EncodeToPNG());
++        }finally{
++            RenderTexture.active=old;Object.DestroyImmediate(pic);rt.Release();Object.DestroyImmediate(rt);Object.DestroyImmediate(go);
++        }
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs.meta b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a7db898ea3c90bf4c985c67b8ef58c99
+diff --git a/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs
+@@ -0,0 +1,104 @@
++#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
++using System;
++using System.Collections.Generic;
++using System.Reflection;
++using UnityEngine;
++using UnityEngine.Profiling;
++
++// Opt-in unattended player smoke test. A normal launch has no attached probe.
++public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++    static void Boot(){
++        var args=Environment.GetCommandLineArgs();
++        if((Application.isBatchMode&&Array.IndexOf(args,"-echoPatrolCheck")>=0)||
++            (!Application.isBatchMode&&Array.IndexOf(args,"-echoPatrolRenderCheck")>=0))
++            new GameObject("Temporary ECHO QA").AddComponent<EchoStandalonePatrolCheck>();
++    }
++    ForestPlayable arena;
++    readonly List<float> frames=new List<float>(1300);
++    readonly FrameTiming[] timing=new FrameTiming[1];
++    double gpu,cpu;
++    int gpuSamples,cpuSamples,errors;
++    bool started,rained,clear,captured;
++    int paused,rendered;
++    EchoForestClimate climate;
++    void OnEnable(){UnityEngine.Rendering.RenderPipelineManager.endCameraRendering+=Rendered;}
++    void OnDisable(){UnityEngine.Rendering.RenderPipelineManager.endCameraRendering-=Rendered;}
++    void Rendered(UnityEngine.Rendering.ScriptableRenderContext context,Camera cam){
++        if(started&&arena&&cam==arena.view)rendered++;
++    }
++    double t0,previous;
++    void Awake(){
++        t0=Time.realtimeSinceStartupAsDouble;
++        Application.runInBackground=true;
++        Application.logMessageReceived+=Record;
++    }
++    void OnDestroy(){Application.logMessageReceived-=Record;}
++    void Record(string text,string trace,LogType kind){
++        if(kind==LogType.Assert||kind==LogType.Exception||kind==LogType.Error)errors++;
++    }
++    System.Collections.IEnumerator CaptureView(string path){
++        yield return new WaitForEndOfFrame();
++        var picture=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
++        try{
++            picture.ReadPixels(new Rect(0,0,picture.width,picture.height),0,0);
++            picture.Apply();
++            System.IO.File.WriteAllBytes(path,picture.EncodeToPNG());
++            Debug.Log("PATROL capture "+path);
++        } finally{Destroy(picture);}
++    }
++    void LateUpdate(){
++        double now=Time.realtimeSinceStartupAsDouble,age=now-t0;
++        if(!started&&age>.6){
++            arena=FindAnyObjectByType<ForestPlayable>();
++            if(!arena||arena.actors.Length!=3){Debug.LogError("PATROL no playable scene");Application.Quit(5);return;}
++            var menu=typeof(ForestPlayable).GetField("menu",BindingFlags.Instance|BindingFlags.NonPublic);
++            menu.SetValue(arena,false);
++            climate=FindAnyObjectByType<EchoForestClimate>();
++            var fx=typeof(ForestPlayable).GetField("originalFX",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(arena) as AudioClip[];
++            var shader=Shader.Find("Universal Render Pipeline/Unlit");
++            if(!shader||!shader.isSupported||!climate||fx==null||fx.Length==0)Debug.LogError("PATROL incomplete rain or original audio initialization");
++            Debug.Log($"PATROL resources rain={shader?.name} cues={fx?.Length}");
++            Debug.Log($"PATROL start {arena.gameObject.scene.name} graphics={SystemInfo.graphicsDeviceName} resolution={Screen.width}x{Screen.height} age={age:F2}");
++            started=true;
++        }
++        if(started&&arena.Paused)paused++;
++        if(started&&age>7&&!rained&&climate){
++            climate.SetRain(true);
++            rained=true;
++            var rain=GameObject.Find("Forest rain visual");
++            if(!rain||!rain.GetComponent<Renderer>().sharedMaterial.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"))
++                Debug.LogError("PATROL rain not ready");
++        }
++        if(age>12&&rained&&!clear){climate.SetRain(false);clear=true;}
++        if(!Application.isBatchMode&&rendered>5&&age>15&&!captured){
++            captured=true;
++            string path=System.IO.Path.Combine(Application.temporaryCachePath,"Patrol-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".png");
++            StartCoroutine(CaptureView(path));
++        }
++        if(age>3&&previous>0){
++            frames.Add((float)(1000*(now-previous)));
++            FrameTimingManager.CaptureFrameTimings();
++            if(FrameTimingManager.GetLatestTimings(1,timing)>0){
++                if(timing[0].gpuFrameTime>0){gpu+=timing[0].gpuFrameTime;gpuSamples++;}
++                if(timing[0].cpuFrameTime>0){cpu+=timing[0].cpuFrameTime;cpuSamples++;}
++            }
++        }
++        previous=now;
++        if(age<36)return;
++        frames.Sort();
++        if(frames.Count==0){Debug.LogError("PATROL no frame timings");Application.Quit(3);return;}
++        if(!Application.isBatchMode&&rendered<30)Debug.LogError("PATROL no sustained camera rendering");
++        if(paused>frames.Count/4)Debug.LogError("PATROL paused during recording");
++        Debug.Log($"PATROL rendered={rendered} paused={paused} rainCycle={clear}");
++        int active=0;
++        foreach(var actor in arena.actors){
++            if(actor&&actor.NativeCharacter&&actor.NativeCharacter.Ready&&actor.Body&&actor.RecordedGait&&actor.DistanceWalked>.15f)active++;
++            if(actor)Debug.Log($"PATROL npc={actor.index} changes={actor.Changes} distance={actor.DistanceWalked:F3} visits={actor.Visits} state={actor.EncounterState} eyeRig={actor.Body?.HasMovingEyes}");
++        }
++        var count=frames.Count;
++        Debug.Log($"PATROL finish active={active} frames={count} ms50={frames[count/2]:F2} ms95={frames[count*95/100]:F2} cpuMs={(cpuSamples>0?cpu/cpuSamples:-1):F2} gpuMs={(gpuSamples>0?gpu/gpuSamples:-1):F2} allocMB={Profiler.GetTotalAllocatedMemoryLong()/1048576} managedMB={Profiler.GetMonoUsedSizeLong()/1048576} errors={errors}");
++        enabled=false;Application.Quit(errors==0&&active==3?0:2);
++    }
++}
++#endif
+diff --git a/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs.meta b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ccae39b70341bec48b5d3bccbd15b1dd
+diff --git a/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat b/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat
+@@ -0,0 +1,50 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: ForestRainShader
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 0
++  m_CustomRenderQueue: 3000
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses: []
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs: []
++    m_Ints: []
++    m_Floats:
++    - _DstBlend: 10
++    - _SrcBlend: 5
++    - _Surface: 1
++    - _ZWrite: 0
++    m_Colors:
++    - _BaseColor: {r: 0.62, g: 0.72, b: 0.78, a: 0.35}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
++--- !u!114 &8705224677078429893
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
++  version: 11
+diff --git a/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat.meta b/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Resources/EchoVisuals/ForestRainShader.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: ee8dc9d17cb8bc94fb07ca1efadaa2c4
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Tools/FreeCharacterArt/MPFB-CC0/BuildPatrolFace.py b/Tools/FreeCharacterArt/MPFB-CC0/BuildPatrolFace.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/FreeCharacterArt/MPFB-CC0/BuildPatrolFace.py
+@@ -0,0 +1,35 @@
++"""Make an additional MPFB head for the clothed Doctortex Unity avatar.
++Run with the existing local MPFB profile and its installed CC0 assets.
++The generated art stays with the local Unity project.
++"""
++import bpy, os
++from pathlib import Path
++from mathutils import Vector
++from bl_ext.user_default.mpfb.services import HumanService, TargetService, LocationService
++
++root=Path(__file__).resolve().parent
++data=Path(LocationService.get_user_data())
++print('CC0 core available:',(data/'skins'/'middleage_asian_male').exists())
++label=os.environ.get('ECHO_ADULT_VARIANT','AdultC')
++assert label=='AdultC'
++# Start with an empty in-memory scene. Do not load the user's Blender workspace.
++bpy.ops.wm.read_factory_settings(use_empty=True)
++d=TargetService.get_default_macro_info_dict()
++d.update(gender=.95,age=.62,weight=.51,muscle=.72,proportions=.46,
++         race={'caucasian':.19,'asian':.73,'african':.08})
++h=HumanService.create_human(mask_helpers=True,scale=.1,macro_detail_dict=d)
++h.name=label
++TargetService.bake_targets(h)
++skin=next((data/'skins'/'middleage_asian_male').glob('*.mhmat'))
++HumanService.set_character_skin(str(skin),h,skin_type='GAMEENGINE')
++keys=['eyeBlinkLeft','eyeBlinkRight','jawOpen','browInnerUp','mouthFrownLeft','mouthFrownRight',
++      'browDownLeft','browDownRight','eyeSquintLeft','eyeSquintRight','eyeWideLeft','eyeWideRight',
++      'cheekSquintLeft','cheekSquintRight','mouthPressLeft','mouthPressRight']
++for key in keys:
++    target=data/'targets'/'faceunits'/(key+'.target')
++    assert target.exists()
++    TargetService.load_target(h,str(target),weight=0,name=key)
++rig=HumanService.add_builtin_rig(h,'mixamo_unity')
++bpy.context.view_layer.update()
++bpy.ops.wm.save_as_mainfile(filepath=str(root/(label+'.blend')))
++print('PATROL_FACE',len(h.data.vertices),len(h.data.shape_keys.key_blocks),max((h.matrix_world@v.co).z for v in h.data.vertices))
+diff --git a/Tools/FreeCharacterArt/MPFB-CC0/FitPatrolHead.py b/Tools/FreeCharacterArt/MPFB-CC0/FitPatrolHead.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/FreeCharacterArt/MPFB-CC0/FitPatrolHead.py
+@@ -0,0 +1,50 @@
++import bpy, json, os
++from pathlib import Path
++from mathutils import Vector, Matrix
++from bl_ext.user_default.mpfb.services import HumanService, LocationService
++root=Path(__file__).resolve().parent
++data=Path(LocationService.get_user_data())
++label=os.environ.get('ECHO_ADULT_VARIANT','AdultC'); assert label=='AdultC'
++bpy.ops.wm.open_mainfile(filepath=str(root/(label+'.blend')))
++h=bpy.data.objects[label]
++# Use original MakeHuman eye geometry and material.
++eye=HumanService.add_mhclo_asset(str(data/'eyes'/'high-poly'/'high-poly.mhclo'),h,
++     asset_type='Eyes',subdiv_levels=0,material_type='GAMEENGINE')
++print('EYE',eye.name,len(eye.data.vertices),[m.name for m in eye.data.materials if m])
++brow=HumanService.add_mhclo_asset(str(data/'eyebrows'/'eyebrow003'/'eyebrow003.mhclo'),h, asset_type='Eyebrows',subdiv_levels=0,material_type='GAMEENGINE')
++# Freeze the eye geometry at rest and detach both meshes from the candidate rig.
++def detach(obj):
++    world=obj.matrix_world.copy()
++    for modifier in list(obj.modifiers):
++        obj.modifiers.remove(modifier)
++    obj.parent=None
++    obj.matrix_world=world
++detach(h); detach(eye); detach(brow)
++# Remove body and helper geometry, preserving the original face deformation keys.
++bpy.ops.object.select_all(action='DESELECT')
++bpy.context.view_layer.objects.active=h; h.select_set(True)
++body=h.vertex_groups['body'].index
++for v in h.data.vertices:
++    v.select=not(any(g.group==body for g in v.groups) and (h.matrix_world@v.co).z>=1.413)
++bpy.ops.object.mode_set(mode='EDIT')
++bpy.ops.mesh.delete(type='VERT')
++bpy.ops.object.mode_set(mode='OBJECT')
++# Fit to measured original head and collar dimensions. Preserve the authored
++# head geometry and facial blend shapes; trial remains outside runtime.
++eye_points=[eye.matrix_world@v.co for v in eye.data.vertices]
++center=(max(v.z for v in eye_points)+min(v.z for v in eye_points))*.5
++print('EYE_CENTER',center)
++# Helmet size and chin strap are fixed. Register at the measured iris height.
++fit=Matrix.Translation(Vector((0,.024,1.6444))) @ Matrix.Diagonal((1.05,1.05,.93,1)) @ Matrix.Translation(Vector((0,0,-center)))
++for obj in [h,eye,brow]:
++    obj.matrix_world=fit@obj.matrix_world
++    world=obj.matrix_world.copy()
++    obj.matrix_world=Matrix.Identity(4)
++    obj.data.transform(world,shape_keys=True)
++h.name='MPFB_'+label+'_Head'; eye.name='MPFB_'+label+'_Eyes'; brow.name='MPFB_'+label+'_Brows'
++# Save only the fitted head-and-eye objects as a source for reversible character integration.
++bpy.ops.object.select_all(action='DESELECT')
++for o in [h,eye,brow]: o.select_set(True)
++bpy.context.view_layer.objects.active=h
++bpy.ops.export_scene.fbx(filepath=str(root/(label+'_FittedHead.fbx')),use_selection=True,object_types={'MESH'},add_leaf_bones=False,bake_anim=False,axis_forward='-Z',axis_up='Y',apply_unit_scale=True)
++print('FITTED_HEAD',len(h.data.vertices),len(eye.data.vertices),[k.name for k in h.data.shape_keys.key_blocks])
+diff --git a/Tools/FreeCharacterArt/MPFB-CC0/AssemblePatrolSoldier.py b/Tools/FreeCharacterArt/MPFB-CC0/AssemblePatrolSoldier.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/FreeCharacterArt/MPFB-CC0/AssemblePatrolSoldier.py
+@@ -0,0 +1,109 @@
++import bpy,json,os
++from pathlib import Path
++from mathutils import Vector,Matrix
++from mathutils.bvhtree import BVHTree
++from collections import defaultdict
++root=Path(__file__).resolve().parent.parent
++source=root/'Candidates'/'Doctortex-Soldier'/'DoctortexSoldier.blend'
++out=root/'MPFB-CC0'
++label=os.environ.get('ECHO_ADULT_VARIANT','AdultC'); assert label=='AdultC'
++bpy.ops.wm.open_mainfile(filepath=str(source))
++arm=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
++orig=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.startswith('Soldier_')]
++body=next(o for o in orig if o.name=='Soldier_Bodymat_2')
++# Remove only the old head, eyes and lashes from the *candidate copy*.
++bpy.ops.object.select_all(action='DESELECT')
++body.select_set(True); bpy.context.view_layer.objects.active=body
++bpy.context.tool_settings.mesh_select_mode=(True,False,False)
++bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT"); bpy.ops.object.mode_set(mode="OBJECT")
++for v in body.data.vertices: v.select=(body.matrix_world@v.co).z>1.48
++bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.delete(type='VERT'); bpy.ops.object.mode_set(mode='OBJECT')
++assert 0<len(body.data.vertices)<250, len(body.data.vertices)
++for o in list(orig):
++    if o.name in {'Soldier_Bodymat_0','Soldier_Bodymat_1'}:
++        orig.remove(o); bpy.data.objects.remove(o,do_unlink=True)
++before=set(bpy.data.objects)
++bpy.ops.import_scene.fbx(filepath=str(out/(label+'_FittedHead.fbx')))
++heads=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
++assert len(heads)==3
++for o in heads:
++    is_eye='Eyes' in o.name; is_brow='Brows' in o.name
++    # Skin head/neck plus eye geometry to existing original skeleton; no change
++    # to avatar topology or the previously proven recording-based foot motion.
++    mw=o.matrix_world.copy(); o.parent=arm; o.matrix_world=mw
++    for g in list(o.vertex_groups): o.vertex_groups.remove(g)
++    head=o.vertex_groups.new(name='Head'); neck=o.vertex_groups.new(name='Neck')
++    for v in o.data.vertices:
++        z=(o.matrix_world@v.co).z
++        w=1 if is_eye or is_brow else max(0,min(1,(z-1.504)/.046))
++        if w>0: head.add([v.index],w,'REPLACE')
++        if w<1: neck.add([v.index],1-w,'REPLACE')
++    mod=o.modifiers.new('ECHO head rig','ARMATURE'); mod.object=arm
++    o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new('MPFB_Eye' if is_eye else ('MPFB_Brow' if is_brow else 'MPFB_Skin')))
++    for p in o.data.polygons: p.use_smooth=True
++# Refit original chin/cheek strap components to each new face. Keep helmet
++# shell, inner lining, goggles, clothing, skeleton and material UVs unchanged.
++hat=next(o for o in orig if 'Hatmat' in o.name)
++skin=next(o for o in heads if o.name.endswith('_Head'))
++skin_pts=[skin.matrix_world@v.co for v in skin.data.vertices]
++surface=BVHTree.FromPolygons(skin_pts,[tuple(p.vertices) for p in skin.data.polygons])
++positions=[hat.matrix_world@v.co for v in hat.data.vertices]
++adj=defaultdict(list)
++for edge in hat.data.edges:
++    a,b=edge.vertices; adj[a].append(b); adj[b].append(a)
++seen=set(); move={}
++for j in range(len(positions)):
++    if j in seen:continue
++    todo=[j];seen.add(j);comp=[]
++    while todo:
++        i=todo.pop();comp.append(i)
++        for k in adj[i]:
++            if k not in seen:seen.add(k);todo.append(k)
++    # Only narrow separate parts under helmet edge. Do not alter liner/shell.
++    if len(comp)>70 or len(comp)<3 or max(positions[i].z for i in comp)>1.705 or min(positions[i].z for i in comp)>1.645:continue
++    if min(positions[i].y for i in comp)>-.04:continue
++    if max(positions[i].y for i in comp)>.005:continue
++    overlap=[]
++    for i in comp:
++        p,n,_,d=surface.find_nearest(positions[i])
++        if p is not None and d<.025:
++            signed=(positions[i]-p).dot(n)
++            if signed<.0015:overlap.append((i,p,n,signed))
++    if not overlap:continue
++    # A coherent outward shift per component preserves small buckle geometry.
++    nsum=Vector((0,0,0))
++    for i,p,n,signed in overlap:nsum+=n
++    if nsum.length<.001:continue
++    outward=nsum.normalized()
++    amount=0
++    for i,p,n,signed in overlap:
++        alignment=outward.dot(n)
++        if alignment>.35:amount=max(amount,(.002-signed)/alignment)
++    amount=min(.016,amount)
++    for i in comp:
++        base=positions[i]
++        delta=outward*amount
++        # Lower the chin pad from the lower lip, fading through cheek straps.
++        delta.z-=.018*max(0,min(1,(1.64-base.z)/.06))
++        trial=base+delta
++        point,normal,_,distance=surface.find_nearest(trial)
++        if point is not None and distance<.025:
++            signed=(trial-point).dot(normal)
++            if signed<.001:
++                delta+=normal*min(.008,.001-signed)
++        move[i]=delta
++    print('STRAP_COMPONENT',len(comp),'overlap',len(overlap),'shift_mm',round(amount*1000,2))
++# Weld-equivalent seams have identical positions; apply averaged shared correction.
++by_location=defaultdict(list)
++for i in move:by_location[tuple(round(v,5) for v in positions[i])].append(move[i])
++inv=hat.matrix_world.inverted()
++for i,p in enumerate(positions):
++    values=by_location.get(tuple(round(v,5) for v in p))
++    if values:hat.data.vertices[i].co=inv@(p+sum(values,Vector())/len(values))
++print('REFIT_STRAP',label,len(move),'vertices; geometry only')
++bpy.ops.object.select_all(action='DESELECT')
++for o in [arm]+orig+heads: o.select_set(True)
++bpy.context.view_layer.objects.active=arm
++bpy.ops.export_scene.fbx(filepath=str(out/('Doctortex_MPFB'+label[-1]+'_Trial.fbx')),use_selection=True,object_types={'ARMATURE','MESH'},add_leaf_bones=False,bake_anim=False,axis_forward='-Z',axis_up='Y',apply_unit_scale=True)
++print('CANDIDATE',[(o.name,len(o.data.vertices),len(o.data.shape_keys.key_blocks) if o.data.shape_keys else 0) for o in orig+heads])
++print('BONES',len(arm.data.bones))
+diff --git a/Tools/FreeCharacterArt/MPFB-CC0/PatrolFitAudit.py b/Tools/FreeCharacterArt/MPFB-CC0/PatrolFitAudit.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/FreeCharacterArt/MPFB-CC0/PatrolFitAudit.py
+@@ -0,0 +1,11 @@
++"""Compare fitted eye and head coordinates before retargeting."""
++import bpy
++from pathlib import Path
++root=Path(__file__).resolve().parent
++for letter in "ABC":
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    bpy.ops.import_scene.fbx(filepath=str(root/("Adult"+letter+"_FittedHead.fbx")))
++    for o in bpy.context.scene.objects:
++        pts=[o.matrix_world@v.co for v in o.data.vertices]
++        if not pts: continue
++        print("FACE_FIT",letter,o.name,*[tuple(round(f(p[j] for p in pts),4) for j in range(3)) for f in (min,max)])

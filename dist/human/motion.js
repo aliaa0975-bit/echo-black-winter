@@ -32,7 +32,7 @@ function echoPerformance(bank){
   else if(f.adjusting||s<.31&&f.turning){near='turn'}
   else if(f.slope>.19&&s<2.1){near='climb'}
   else if(f.slope<-.19&&s<2.1){near='descend'}
-  else if(h.limp>.22&&s<1.67){near='favour'}
+  else if(h.limp>.22&&s<1.67&&!back&&lateral<.6){near='favour'}
   else if(lateral>.66&&Math.abs(f.forward)<.76){
    near=h.caution>.55?'edge':'shuffle';far=back?'back':'jog';blend=fade(s,1.36,3.1)*.57
   }else if(back){
@@ -105,6 +105,14 @@ function echoPerformance(bank){
    m.cross=Math.min(1,m.cross+dt/.19)
    pair(m,m.old,m.prior,m.priorB,m.priorMix,f.phase)
    mix(m.cycle,m.old,1-fade(m.cross,0,1))
+  }
+  // A wounded runner still covers distance with the underlying run.
+  // Blend the measured weight transfer above the hips without retiming
+  // the swing legs or moving the anchor of a planted shoe.
+  if(h.limp>.01&&f.speed>=1.6&&f.forward>.36&&f.knee<.52&&f.crawl<.2){
+   sample('favour',f.phase,m.blend)
+   const amount=.39*h.limp*fade(f.speed,1.6,2.08)
+   for(let i=0;i<11;i++)m.cycle[i]+=(m.blend[i]-m.cycle[i])*amount
   }
   m.body.set(m.idle)
   mix(m.body,m.cycle,f.move)

@@ -10,6 +10,9 @@ function echoLocomotion(G,performance,contact){
   h.mass=68+15*h.seed+15*h.load
   h.fatigue=0;h.limp=0;h.caution=.29+.55*h.seed
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0
+  h.stress=h.kickLean=h.kickRoll=h.kickVelocity=h.rollVelocity=0
+  h.latency=.058+.088*h.caution
+  h.lastWound=h.lastShock=h.lastDodge=-1;h.recoveryAt=-1;h.reactionNo=0
   contact.reset(a)
  }
  // Attention follows the last audible estimate. Aim and injury retain priority.
@@ -25,6 +28,57 @@ function echoLocomotion(G,performance,contact){
   h.orient=respond(h.orient||0,target,dt,weight?12-3*h.fatigue:9)
   const recoil=listening?h.surprise*fade(age,0,.1)*(1-fade(age,.1,.57))*weight:0
   h.startleWeight=respond(h.startleWeight||0,recoil,dt,17)
+ }
+ // Only the upper body responds here. Existing collision, damage, foot
+ // anchors, and the terminal fall each retain their original authority.
+ function reactions(a,h,f,dt){
+  if(dt<=0||a.hp<=0)return
+  h.stress=max(0,h.stress-dt*(.17-.055*h.fatigue))
+  h.limp=max(0,h.limp-dt*(.30-.08*h.fatigue))
+  const wound=a.struckAt,shock=a.shockAt,near=a.lastNear
+  const delay=h.latency+.048*h.fatigue
+  const hit=wound>=0&&wound!==h.lastWound&&clock>=wound+delay*.54&&clock-wound<.47
+  const blast=shock>=0&&shock!==h.lastShock&&clock>=shock+delay&&clock-shock<.64
+  const dodge=near>=0&&near!==h.lastDodge&&clock>=near+delay&&clock-near<.45
+  if(hit||blast||dodge){
+   if(hit)h.lastWound=wound
+   if(blast)h.lastShock=shock
+   if(dodge)h.lastDodge=near
+   const leg=hit&&(a.lowStrike||a.zone==='leg')
+   const force=hit?(leg?.84:1):blast?clamp(a.blastForce||0,0,1):.31
+   if(force>.04){
+    const side=hit?(a.struckSide||1):(a.dodge||a.flank||1)
+    const weight=force*84/h.mass
+    h.kickVelocity=clamp(h.kickVelocity+weight*(leg?2.7:hit&&a.zone==='abdomen'?3.1:-2.25),-4.8,4.8)
+    h.rollVelocity=clamp(h.rollVelocity-side*weight*(hit&&a.zone==='shoulder'?3.4:2.4),-4,4)
+    h.stress=min(1,h.stress+.62*force)
+    if(leg)h.limp=1
+    const moving=f.speed>.85&&a.duck<.48
+    const alternate=(h.identity+h.reactionNo++)%2
+    const clip=leg&&moving?'stumble':hit?(alternate?'catch':moving?'stumble':'under'):blast&&moving?'catch':'under'
+    const priority=hit?6:blast?5:4
+    if(performance.event(h,clip,priority,1.33+.23*h.seed-.18*h.fatigue,.22+.42*force)){
+     h.reactionClip=clip
+     h.recoveryAt=(leg||blast&&force>.54)?clock+h.motion.action.duration:-1
+    }
+   }
+  }
+  if(h.recoveryAt>=0&&clock>=h.recoveryAt){
+   if(!h.motion.action&&f.speed<1.8&&a.duck<.3&&!a.canEngage)performance.event(h,'recover',2,2.05,.23)
+   if(!h.motion.action||clock>h.recoveryAt+.16||h.motion.action.key==='recover')h.recoveryAt=-1
+  }
+  // Damped angular response scales by carried mass. Substeps bound the
+  // integration after a resumed tab or dropped frames.
+  let time=min(dt,.12)
+  const stiffness=286*84/h.mass,drag=1.65*Math.sqrt(stiffness)
+  while(time>0){
+   const step=min(.01,time)
+   h.kickVelocity-=(stiffness*h.kickLean+drag*h.kickVelocity)*step
+   h.rollVelocity-=(stiffness*h.kickRoll+drag*h.rollVelocity)*step
+   h.kickLean=clamp(h.kickLean+step*h.kickVelocity,-.12,.12)
+   h.kickRoll=clamp(h.kickRoll+step*h.rollVelocity,-.11,.11)
+   time-=step
+  }
  }
  function posture(a,h,f,hiding,dt){
   const desire=h.posture
@@ -105,6 +159,7 @@ function echoLocomotion(G,performance,contact){
   const h=a.human,f=h.feet
   const p=a.position,root=a.root,chest=a.chest,head=a.head,gun=a.rifle
   p.y=G.floor(p)
+  reactions(a,h,f,dt)
   posture(a,h,f,hiding,dt)
   const m=contact.tick(a,dt,travel,dist),mocap=m.body
   const x=m.overlay,k=m.strength
@@ -125,7 +180,7 @@ function echoLocomotion(G,performance,contact){
   const accel=clamp(.011*forward,-.1,.119)
   const lean=clamp(.012*side+.012*f.turn*(.64+move),-.16,.16)
   const breathe=sin(clock*(2.01+.24*h.seed)+4.71*h.seed+2.43*h.fatigue)
-  const breath=breathe*(1-.68*aim)*(1+.66*h.fatigue)
+  const breath=breathe*(1-.68*aim)*(1+.66*h.fatigue+.28*h.stress)
   const load=f.load*(.92+.15*h.load)
   firePosture(a)
   const idle=1-s
@@ -146,9 +201,9 @@ function echoLocomotion(G,performance,contact){
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
   const rider=.47+.53*weight
   const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
-  chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight,
+  chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight+h.kickLean+.024*h.fatigue*run,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
-   shoulder*rider-roll*.73-lean*.76-.024*travelSide,'YXZ')
+   shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
    .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
@@ -167,7 +222,7 @@ function echoLocomotion(G,performance,contact){
   reflex(a);bracePosture(a,breath)
   hitMotion(a)
   G.posture(a)
-  suspension(h,f,side,forward,dt)
+  suspension(h,f,side-14*h.kickRoll,forward+14*h.kickLean,dt)
   contact.fit(a,dt)
   shoulderRifle(a,breath,load)
   a.body.scale.y=1.9-.75*crouch-.59*seat-.99*crawl

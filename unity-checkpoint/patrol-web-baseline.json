@@ -1,0 +1,24 @@
+{
+  "scope": "V95 well-0, bank, 30Hz. Geometry in millimetres. CPU simulation only.",
+  "gaps": {
+    "n": 246,
+    "min": -73.8,
+    "mean": 10.25,
+    "p95": 28.48,
+    "max": 72.93
+  },
+  "swing": {
+    "n": 234,
+    "min": -74.89,
+    "mean": 67.28,
+    "p95": 202.89,
+    "max": 214.75
+  },
+  "drift": {
+    "n": 100,
+    "min": 0,
+    "mean": 6.24,
+    "p95": 30.86,
+    "max": 87.95
+  }
+}

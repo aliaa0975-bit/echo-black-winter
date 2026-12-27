@@ -1,0 +1,48 @@
+[before]
+REVIEW START group hz=30 seconds=48 scene=ForestPlayable GPU=Intel(R) UHD Graphics 620
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=20 common support vertices=559 mean interval=0.133s ankle travel=6.89cm mean vertex travel=1.65cm min vertex travel=0.76cm max vertex travel=5.70cm intervals mean >3cm=2 mean foot rotation=26.7deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=40 common support vertices=1202 mean interval=0.133s ankle travel=6.53cm mean vertex travel=1.49cm min vertex travel=0.75cm max vertex travel=5.70cm intervals mean >3cm=4 mean foot rotation=25.5deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=60 common support vertices=1925 mean interval=0.133s ankle travel=6.34cm mean vertex travel=1.44cm min vertex travel=0.70cm max vertex travel=5.70cm intervals mean >3cm=4 mean foot rotation=25.0deg
+REVIEW frames=1410 editorUpdateP50ms=16.76 editorUpdateP95ms=18.67 allocatedMB=693 managedMB=28 errors=0
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=64 common support vertices=2126 mean interval=0.133s ankle travel=6.35cm mean vertex travel=1.49cm min vertex travel=0.69cm max vertex travel=5.70cm intervals mean >3cm=5 mean foot rotation=25.3deg
+
+[clear]
+REVIEW START stride hz=30 seconds=126 scene=ForestPlayable GPU=Intel(R) UHD Graphics 620
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=20 common support vertices=628 mean interval=0.133s ankle travel=7.39cm mean vertex travel=1.13cm min vertex travel=0.41cm max vertex travel=3.63cm intervals mean >3cm=0 mean foot rotation=26.2deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=40 common support vertices=1265 mean interval=0.133s ankle travel=6.75cm mean vertex travel=1.11cm min vertex travel=0.39cm max vertex travel=3.68cm intervals mean >3cm=0 mean foot rotation=25.1deg
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=60 common support vertices=1924 mean interval=0.133s ankle travel=6.75cm mean vertex travel=1.11cm min vertex travel=0.39cm max vertex travel=3.68cm intervals mean >3cm=0 mean foot rotation=25.1deg
+REVIEW frames=3750 editorUpdateP50ms=16.70 editorUpdateP95ms=18.68 allocatedMB=692 managedMB=26 errors=0
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=74 common support vertices=2350 mean interval=0.133s ankle travel=6.66cm mean vertex travel=1.10cm min vertex travel=0.39cm max vertex travel=3.68cm intervals mean >3cm=0 mean foot rotation=24.9deg
+
+[sense]
+REVIEW START sense hz=30 seconds=12 scene=ForestPlayable GPU=Intel(R) UHD Graphics 620
+REVIEW SENSE heard=True seen=True lost=True forgotten=True
+REVIEW frames=330 editorUpdateP50ms=16.77 editorUpdateP95ms=18.45 allocatedMB=683 managedMB=24 errors=0
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=1 common support vertices=18 mean interval=0.133s ankle travel=11.26cm mean vertex travel=1.17cm min vertex travel=0.31cm max vertex travel=2.15cm intervals mean >3cm=0 mean foot rotation=32.7deg
+
+[patrol1]
+REVIEW START group hz=30 seconds=70 scene=ForestPlayable GPU=Intel(R) UHD Graphics 620
+REVIEW frames=2070 editorUpdateP50ms=16.70 editorUpdateP95ms=19.39 allocatedMB=705 managedMB=22 errors=0
+ECHO HORIZONTAL STANCE actor 1 Run same-lock pairs=6 common support vertices=189 mean interval=0.133s ankle travel=6.81cm mean vertex travel=1.10cm min vertex travel=0.35cm max vertex travel=3.68cm intervals mean >3cm=0 mean foot rotation=25.1deg
+ECHO HORIZONTAL STANCE actor 2 Run same-lock pairs=2 common support vertices=41 mean interval=0.133s ankle travel=10.85cm mean vertex travel=0.99cm min vertex travel=0.80cm max vertex travel=1.30cm intervals mean >3cm=0 mean foot rotation=31.8deg
+ECHO HORIZONTAL STANCE actor 0 Run same-lock pairs=16 common support vertices=404 mean interval=0.133s ankle travel=8.86cm mean vertex travel=1.06cm min vertex travel=0.41cm max vertex travel=2.92cm intervals mean >3cm=0 mean foot rotation=29.5deg
+
+[cascade2]
+REVIEW START cascade hz=30 seconds=19 scene=ForestPlayable GPU=Intel(R) UHD Graphics 620
+REVIEW RESET three actors recovered
+REVIEW frames=540 editorUpdateP50ms=16.93 editorUpdateP95ms=28.34 allocatedMB=713 managedMB=22 errors=0
+REVIEW DOWN t=15.533 actor=0 vertices=12928 below18mm=0 minMm=3.40
+REVIEW DOWN t=15.533 actor=1 vertices=12911 below18mm=0 minMm=3.13
+REVIEW DOWN t=15.533 actor=2 vertices=12881 below18mm=0 minMm=3.40
+
+[Windows hidden window, no render, failed visual check. Do not use for FPS.]
+FOREST ENCOUNTER ready, original sound cues 27
+FOREST PLAYABLE ready: 3 independently animated NPCs
+PATROL resources rain=Universal Render Pipeline/Unlit cues=27
+PATROL start ForestPlayable graphics=Intel(R) UHD Graphics 620 resolution=1280x720 age=1.78
+PATROL no sustained camera rendering
+PATROL rendered=0 paused=0 rainCycle=True
+PATROL npc=0 changes=26 distance=17.236 visits=3 state=Move eyeRig=True
+PATROL npc=1 changes=30 distance=22.003 visits=3 state=Patrol eyeRig=True
+PATROL npc=2 changes=31 distance=14.184 visits=2 state=Move eyeRig=True
+PATROL finish active=3 frames=1897 ms50=16.83 ms95=26.15 cpuMs=-1.00 gpuMs=-1.00 allocMB=342 managedMB=2 errors=1

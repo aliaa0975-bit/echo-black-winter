@@ -173,6 +173,7 @@ function echoAppearance(G,head){
    const eye=new T.Mesh(cornea,eyeMat[id%eyeMat.length])
    eye.scale.set(.01455*w,.01345,.0128)
    eye.position.set(.0289*w*side,.0318,.0593)
+   eye.visible=false
    group.add(eye)
    return eye
   })
@@ -196,7 +197,7 @@ function echoAppearance(G,head){
   const alive=a.hp>0,w=f.face.morphTargetInfluences
   const tired=h.fatigue||0,notice=clock-Math.max(a.startle??-9,a.lastStartle??-9)
   const start=alive&&notice>=0?Math.max(0,1-notice/.61):0
-  const stress=alive?Math.min(1,.09+(a.under>clock?.7:0)+(a.alert?.38:0)+(a.fear||0)*.46+.42*(h.startleWeight||0)):0
+  const stress=alive?Math.min(1,.09+(a.under>clock?.7:0)+(a.alert?.38:0)+(a.fear||0)*.46+.42*(h.startleWeight||0)+.38*(h.stress||0)):0
   if(clock>f.blink+.27){
    f.blinks++
    f.blink=clock+(random(id,f.blinks+131)*3.56+1.6)*(1.05-.22*stress-.26*tired)

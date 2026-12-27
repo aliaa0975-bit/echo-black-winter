@@ -52,3 +52,17 @@ The following [pinned packages](tools/npc/requirements.txt) are used in `tools/n
 | trimesh 5.2.6 | [Michael Dawson-Haggerty](https://github.com/mikedh/trimesh) | MIT | Occlusion geometry |
 | embreex 4.4.0.post1 | [Anthony Scopatz and contributors](https://github.com/trimesh/embreex), [Intel Embree](https://github.com/RenderKit/embree) | BSD, Embree Apache-2.0 | Offline ray tests |
 | fast-simplification 0.2.0 | [PyVista developers and Sven Forstmann](https://github.com/pyvista/fast-simplification) | MIT | Distant portrait levels |
+
+## متابعة دورية الغابة V96
+
+The changes are game-specific adaptations of existing authorized material. New asset spend is USD 0. Raw production assets remain local or in the existing private game. Do not redistribute an animation pack, blend file or standalone asset collection through the code branch.
+
+| Source and author | Terms, credit and restricted distribution | Where used |
+| --- | --- | --- |
+| [Soldier by doctortex](https://sketchfab.com/3d-models/soldier-b3da5a50991d4bf5bc3ff92d066c1871), alternate Adobe Fuse model | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Commercial use, modification and Unity integration permitted. Retain author, source, licence and change notice. Changes include retargeting, fitted head, straps, UV adjustment, material tint and rig adaptation. | Unity ForestPlayable clothing and rig including variant C. Preserve the separate credits in the original web data. |
+| [MakeHuman core](https://static.makehumancommunity.org/about/license.html), Data Collection AB, Joel Palmius and Jonas Hauquier, [asset packs](https://static.makehumancommunity.org/assets/assetpacks/) and [MPFB](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) | CC0 core and selected skin, eye and expression assets. Commercial use and adaptation in Unity allowed, attribution optional and retained. Selected male skin file header dated September 2020. Blender and MPFB are production tools, never bundled. | Adult C, skinned head with matched neck and chin strap. Existing A and B credits remain. Facial targets are authored expressions. |
+| [Rokoko walk and run](https://www.rokoko.com/resources/rokoko-mocap-16-free-walk-and-run-cycle-animations) and [gun capture](https://www.rokoko.com/resources/rokoko-mocap-11-free-gun-animations), Sam Lazarus | Free commercial game usage, clips trimmed and retargeted for use in the games. Keep performer credit and project notices. No standalone source redistribution assumed. | Unity imported overground recordings and private web rWalk, rRun, rHurtRun and guards. Web runs are treadmill recordings. |
+| [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), Microsoft 2020 | MIT, commercial use and adaptation permitted with full copyright and licence notice. | Six private Web GLB soldiers, including the existing ROCKETBOX-LICENSE.txt. |
+| [Human Soldier Animations FREE 2.0](https://kevdev.itch.io/human-soldier-animations-free), Kevin Iglesias | [Publisher licence](https://www.keviniglesias.com/#license). Free commercial game integration, retain COMBAT-MOTION-NOTICE.txt. No source pack resale or redistribution. | Existing retargeted actions and hits in the private browser build. No claim that every action is mocap. |
+
+Other existing uses and notices remain unchanged. Do not infer interchangeability between the Unity project, the private site and the CMU-based repository. No Unreal asset was transferred.
