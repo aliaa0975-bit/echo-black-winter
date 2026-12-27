@@ -57,7 +57,7 @@ After the uniform build, run `python3 tools/npc/bake-folds.py "$WORK/output/body
 
 `node tests/human-feet.cjs` uses the existing engine, a minimal DOM/renderer stub, synthetic surfaces and an actual dressed guard. For detailed logs use `node tools/npc/quick.cjs 30,120 walk,switch,stairs /tmp/boots.json`. For the forest and GL run `python3 tools/npc/contacts.py --mesa --out /tmp/contacts --full`. The `trail` case retains the forest terrain. Other paths substitute specified height functions and bypass obstacle steering to isolate contact behaviour. The raw stair finite-difference statistic crosses risers and is reported alongside the upright normal of the actual horizontal treads. Only the latter measures boot alignment on the stair itself. The camera tests in `look.py --full` use the same guard in the game with scripted positions. A separate free patrol run is necessary to exercise tactical decisions.
 
-## Reproducing the V88 review
+## Reproducing the V89 review
 
 The public source intentionally omits the pre-existing radio WAV. Restore the original from the owner's V87 handoff in dist/audio, locally only. The release verifier checks the original digest. Install Python Playwright and Chromium for a local browser check. The profile in the report used Linux Chromium 156.0.8078.79 and Mesa llvmpipe. Timing measurements require an idle machine without other benchmarks. Tests run against the actual ECHO scripts in a fresh disposable browser profile. This harness never contacts a deployed game, the user's device or a signed-in browser.
 
@@ -67,7 +67,7 @@ work=$(mktemp -d)
 mkdir -p "$work/tools"
 cp tools/serve.py "$work/tools/"
 python3 -B tools/npc/release.py --out "$work/dist/forest"
-field=(--mesa --root "$work" --route '/forest/?forest=1&v=88')
+field=(--mesa --root "$work" --route '/forest/?forest=1&v=89')
 paths=(rest stroll walk run dash back side sideRun diagonal turn turnRound hook reverse switch halt knee aim blend ramp downhill cross stairs downstairs rock rough runSlope trail seated prone pause restart spinStart)
 python3 -B tools/npc/contacts.py "${field[@]}" --out "$work/steps" --full --ids well-0 well-1 --cases "${paths[@]}"
 python3 -B tools/npc/postures.py "${field[@]}" --out "$work/poses" --snap --width 740 --height 444 --step .167
@@ -76,9 +76,9 @@ python3 -B tools/npc/controls.py "${field[@]}" --out "$work/keys" --isolated --l
 python3 -B tools/npc/assess.py --contacts "$work/steps/contacts.json" --postures "$work/poses/postures.json" --controls "$work/handset" "$work/keys" --out "$work/results.json"
 python3 -B tools/npc/offline.py "${field[@]}" --out "$work/cache" --upgrade --width 640 --height 360
 python3 -B tools/npc/offline.py "${field[@]}" --out "$work/mobile" --touch --android --level 0 --width 820 --height 386
-python3 -B tools/npc/encounter.py "${field[@]}" --out "$work/encounter" --snap --seconds 41 --hz 30
+python3 -B tools/npc/encounter.py "${field[@]}" --out "$work/encounter" --feet --trace --seconds 31 --hz 30
 python3 -B tools/npc/indoor.py "${field[@]}" --out "$work/stairs" --id well-0 --hz 30
-python3 -B tools/npc/falls.py "${field[@]}" --out "$work/falls" --id well-1 --hz 60
+python3 -B tools/npc/falls.py "${field[@]}" --out "$work/falls" --id well-0 --hz 30 --sequence
 python3 -B tools/npc/population.py "${field[@]}" --out "$work/crowd" --render 4 --hz 60 --width 640 --height 360
 ```
 
@@ -89,8 +89,23 @@ For the reference use an isolated checkout of `backup/forest-v87-runtime` with i
 ```sh
 profile=(--mesa --width 640 --height 360 --samples 8 --updates 600 --live 46)
 python3 -B tools/npc/measure.py "${profile[@]}" --root "$V87" --out "$work/v87"
-python3 -B tools/npc/measure.py "${profile[@]}" --out "$work/v88"
-python3 -B tools/npc/assess.py --profile "$work/v87" "$work/v88" --out "$work/comparison.json"
+python3 -B tools/npc/measure.py "${profile[@]}" --out "$work/v89"
+python3 -B tools/npc/assess.py --profile "$work/v87" "$work/v89" --out "$work/comparison.json"
 ```
 
 When intentionally rebuilding an asset, verify its origin, licence, hashes, schema and bone mapping first. Update the byte and SHA-256 pins in `dist/human/people.js`, then use `python3 -B tools/npc/release.py --update`. Current release validation without that flag never changes the source. Each packaged output directory must be new. Retain a verified previous deployment, and check the accessible route and every new bank after publication.
+
+### Investigating the well rotation
+
+Re-use the published-package `field` Bash array above. The Node runner uses the real simulation and data banks on a level, unobstructed strip. The browser runner starts at the original forest spawn and follows the live patrol decisions. On the reference use the same observation harness and the old runtime. These probes print simulated frequencies only.
+
+```sh
+node tests/human-walk.cjs
+node tests/human-restart.cjs
+node tools/npc/walking.cjs "$work/walk89" 100
+node tools/npc/transitions.cjs "$work/restart.json" '{"rates":[20,30,60,120],"poses":["kneel","sit","crawl"],"angles":[-2.5,-1.3,0,1.1,2.32],"holds":[0.25,0.36,0.47,0.57,0.86,1.31]}'
+python3 -B tools/npc/watch.py "${field[@]}" --hz 30 --seconds 40 --out "$work/patrol89" --width 640 --height 360
+python3 -B tools/npc/reel.py "${field[@]}" --shot rotation --fps 30 --period 1 --frames 213 --skip 582 --width 832 --height 468 --level 2 --out "$work/side89"
+```
+
+The reference is `9710886`. Use its clean `dist` and a copy of the current `tests/guard-driver.js`, `tests/simulation.js`, `tools/npc/gait.js` and `tools/npc/walking.cjs` for a matching CPU run. To compare, pass the two output directories and the two patrol JSON files to `gait_metrics.py --before DIR --after DIR --watch-before OLD.json --watch-after NEW.json --out SUMMARY.json`. It compares the same unprompted departure relative to the change of watch. The measured gait may differ after the first waypoint. Place the browser observer only for recorded frames. The game camera is restored before decisions. None of these inspection scripts are part of the release.

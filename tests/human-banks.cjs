@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const source=name=>fs.readFileSync(path.join(__dirname,'../dist',name))
 const manifest=JSON.parse(source('forest-offline-manifest.json'))
 const main=source('index.html').toString()
-assert.equal(manifest.version,'V88')
+assert.equal(manifest.version,'V89')
 assert.equal(new Set(manifest.entries.map(x=>x.path)).size,manifest.entries.length)
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
 const runtime=source('human/people.js').toString()
@@ -18,7 +18,7 @@ for(const entry of manifest.entries){
  assert.equal(hash(b),entry.sha256,filename+' is out of date in the offline manifest')
  assert.equal(entry.bytes,b.length)
  assert.equal(entry.desktop,false,filename+' missing on phones')
- if(filename.endsWith('.js'))assert(main.includes('src="'+filename+'?v=88"'),filename+' not activated in the game')
+ if(filename.endsWith('.js'))assert(main.includes('src="'+filename+'?v=89"'),filename+' not activated in the game')
  if(filename.match(/\.(bin|jpg)$/)){
    const pin='"'+path.basename(filename)+'":['+b.length+',"'+hash(b)+'"]'
    assert(runtime.includes(pin),'Character release mismatch '+filename)

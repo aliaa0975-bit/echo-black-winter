@@ -33,3 +33,11 @@ The owner's Arabic sections 1–26 follow the preserved original attachment. The
 | 31–34 | Rebuild offline integrity list, commit, publish a tested review, report | Keep the stable release accessible. Wait for the owner's acceptance before any other episode work. |
 
 The public project source excludes the pre-existing reference radio WAV. Restore it from the owner's original V87 copy against its digest before testing. Review [PROGRESS.md](PROGRESS.md) for current status. Actual hardware testing and subjective acceptance require separate evidence.
+
+## V89 walking review
+
+1. Preserve the published V88 at `backup/forest-v88-9710886`, keep its live parent intact and restrict the comparison to existing well guards. Reproduce the owner's start, side view and stop. Do not embed the recording.
+2. Measure both kinematic and dressed sole positions. Extend coverage through an interrupted low stance. Preserve contact authority through turns. Trace capsule, pelvis, knee, helmet and rifle separately.
+3. Retarget angular release, cadence, toe rocker and transfer height. Recheck consecutive contacts, front-to-back tracking, knee velocity and head stability. Match a neutral rifle load, preserve the original shooting, reload and aim paths.
+4. Use a frozen release package under `/forest/` for field and save tests. Validate offline assets, controls, scripted replay, natural patrol and falls. Compare the unprompted walk from the existing player spawn. Record isolated software render and simulation timings.
+5. Preserve versioned Git commits. Publish the review only when these gates pass. Verify anonymous HTTP responses, send the exact playback link and record owner acceptance separately. Keep all other episode work on hold.

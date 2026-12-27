@@ -92,6 +92,7 @@ if __name__=='__main__':
     parser.add_argument('--postures',type=Path)
     parser.add_argument('--controls',type=Path,nargs='+')
     parser.add_argument('--profile',type=Path,nargs=2)
+    parser.add_argument('--labels',nargs=2,default=['V87','V89'])
     parser.add_argument('--out',type=Path)
     a=parser.parse_args()
     report={}
@@ -102,7 +103,8 @@ if __name__=='__main__':
         old,new=[performance(p) for p in a.profile]
         for k in ('browser','renderer','width','height','quality'):
             assert old[k]==new[k],k
-        report['profiles']={'V87':old,'V88':new}
+        assert len(set(a.labels))==2
+        report['profiles']=dict(zip(a.labels,(old,new)))
     assert report
     if a.out:a.out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print('Validated',list(report))

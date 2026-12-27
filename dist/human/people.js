@@ -13,7 +13,7 @@ const EchoPeople=(()=>{
   "uniform.jpg":[529349,"4af10e29c6ef507f511dfbe719ce1cf47fb4cdfb827acee4cc2f9f9c9acfc596"]
  }
  async function receive(file){
-  const res=await fetch('human/'+file+'?v=88')
+  const res=await fetch('human/'+file+'?v=89')
   if(!res.ok)throw Error('NPC '+file+' '+res.status)
   const buffer=await res.arrayBuffer()
   const [bytes,hash]=assets[file]

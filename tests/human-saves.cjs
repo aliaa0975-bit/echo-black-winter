@@ -9,7 +9,7 @@ function on(route){
  const location=new URL('https://echo.test'+route)
  return vm.runInNewContext(script+'\nEchoCampaign.storage',{location,URLSearchParams,localStorage})
 }
-const stable=on('/?forest=1&v=87'),review=on('/forest/?forest=1&v=88')
+const stable=on('/?forest=1&v=87'),review=on('/forest/?forest=1&v=89')
 assert.equal(review.getItem(key),null)
 for(const [k,v] of original){
  assert.equal(stable.getItem(k),v)

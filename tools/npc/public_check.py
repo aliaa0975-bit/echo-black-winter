@@ -51,7 +51,7 @@ if __name__=='__main__':
     if args.parent:work[urljoin(args.url,'/')]=args.parent
     for n in files:
         if n.startswith('human/') or n in ('game.js','dawn/patrol.js','dawn/main.js','forest-sw.js'):
-            version='' if n.endswith('.txt') or n=='forest-sw.js' else '?v=88'
+            version='' if n.endswith('.txt') or n=='forest-sw.js' else '?v=89'
             work[urljoin(args.url,n+version)]=ROOT/n
     if args.full:
         for n in files:work[urljoin(args.url,n)]=ROOT/n

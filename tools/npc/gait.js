@@ -51,7 +51,7 @@
  }
  function strip(a,speed,hz=60,duration=5){
   const h=a.human,dt=1/hz
-  const save={floor:G.floor,step:G.stepClear,clock}
+  const save={floor:G.floor,step:G.stepClear,clock,position:a.position.clone(),eye:c.position.clone()}
   G.floor=()=>0;G.stepClear=()=>true
   try{
    clock=18
@@ -72,7 +72,11 @@
     out.push(read(a,t))
    }
    return out
-  }finally{G.floor=save.floor;G.stepClear=save.step;clock=save.clock}
+  }finally{
+   // The second actor must not detour around the first one's end mark.
+   G.floor=save.floor;G.stepClear=save.step;clock=save.clock
+   a.position.copy(save.position);c.position.copy(save.eye)
+  }
  }
  return {read,strip}
 }

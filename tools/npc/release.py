@@ -1,4 +1,4 @@
-"""Validate the V88 integrity list and assemble the existing forest route.
+"""Validate the V89 integrity list and assemble the existing forest route.
 Rebuild with --update. A release directory must be new. Publishing is a
 separate step. Nothing else in the source tree is part of the web build.
 """
@@ -11,7 +11,7 @@ import shutil
 
 ROOT=Path(__file__).resolve().parents[2]/'dist'
 LIST='forest-offline-manifest.json'
-VERSION='V88'
+VERSION='V89'
 
 def local(name):
     p=PurePosixPath(name)

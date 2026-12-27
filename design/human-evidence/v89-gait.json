@@ -1,0 +1,1610 @@
+{
+  "notes": [
+    "Controlled level walking, both well identities, same requested speeds. Filter excludes launch and stop.",
+    "DX and DZ in this portable probe are rounded to 10 micrometres. For submillimetre contacts see the independent full-precision skinned boot probes.",
+    "Live well-0 forward travel is measured from 1.1 to 7.05 seconds after the observed change of watch. No remote steering or target pose.",
+    "Peak commanded lift is the free sole rise requested by the solver. Final clearance is checked independently in the release contact tests.",
+    "The source knee curve reflects the selected blend for each revision, which can change. Compare actual video as well as timing."
+  ],
+  "controlled": {
+    "0-0.89": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "slow"
+        ],
+        "meanSpeed": 0.89,
+        "speedSD": 0.0,
+        "meanStepRate": 1.4825,
+        "hipRangeMm": 43.31,
+        "headRangeMm": 44.83,
+        "peakHeadVelocity": 0.273,
+        "lateralTransferMm": 37.24,
+        "shoulderRangeDeg": 14.8942,
+        "lowCarryRangeDeg": 6.6815,
+        "right": {
+          "plantPairs": 162,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 80.6253,
+          "sourceKneeDeg": 69.9861,
+          "rmsKneeErrorDeg": 9.1435,
+          "peakKneeDegSec": 453.17,
+          "p95KneeDegSec": 297.3365,
+          "peakCommandedLiftMm": 119.14,
+          "ankleTravelMm": 167.66,
+          "strideRangeMm": 681.44
+        },
+        "left": {
+          "plantPairs": 123,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 80.5935,
+          "sourceKneeDeg": 64.083,
+          "rmsKneeErrorDeg": 11.8121,
+          "peakKneeDegSec": 483.049,
+          "p95KneeDegSec": 341.4017,
+          "peakCommandedLiftMm": 120.64,
+          "ankleTravelMm": 155.1,
+          "strideRangeMm": 756.35
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike",
+          "slow"
+        ],
+        "meanSpeed": 0.8901,
+        "speedSD": 0.0394,
+        "meanStepRate": 1.5127,
+        "hipRangeMm": 31.56,
+        "headRangeMm": 41.5,
+        "peakHeadVelocity": 0.43,
+        "lateralTransferMm": 42.26,
+        "shoulderRangeDeg": 13.1044,
+        "lowCarryRangeDeg": 6.217,
+        "right": {
+          "plantPairs": 129,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 72.18,
+          "sourceKneeDeg": 70.7725,
+          "rmsKneeErrorDeg": 8.5528,
+          "peakKneeDegSec": 249.812,
+          "p95KneeDegSec": 221.7934,
+          "peakCommandedLiftMm": 50.16,
+          "ankleTravelMm": 136.52,
+          "strideRangeMm": 598.17
+        },
+        "left": {
+          "plantPairs": 102,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 67.0841,
+          "sourceKneeDeg": 64.6285,
+          "rmsKneeErrorDeg": 10.8171,
+          "peakKneeDegSec": 337.708,
+          "p95KneeDegSec": 207.0366,
+          "peakCommandedLiftMm": 55.01,
+          "ankleTravelMm": 124.88,
+          "strideRangeMm": 666.55
+        }
+      }
+    },
+    "0-0.96": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 0.96,
+        "speedSD": 0.0,
+        "meanStepRate": 1.5635,
+        "hipRangeMm": 35.57,
+        "headRangeMm": 38.13,
+        "peakHeadVelocity": 0.23,
+        "lateralTransferMm": 36.35,
+        "shoulderRangeDeg": 14.3444,
+        "lowCarryRangeDeg": 6.3096,
+        "right": {
+          "plantPairs": 150,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.2539,
+          "sourceKneeDeg": 71.4052,
+          "rmsKneeErrorDeg": 7.9542,
+          "peakKneeDegSec": 437.393,
+          "p95KneeDegSec": 312.1747,
+          "peakCommandedLiftMm": 120.4,
+          "ankleTravelMm": 170.23,
+          "strideRangeMm": 690.41
+        },
+        "left": {
+          "plantPairs": 133,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.159,
+          "sourceKneeDeg": 65.6524,
+          "rmsKneeErrorDeg": 10.9908,
+          "peakKneeDegSec": 509.725,
+          "p95KneeDegSec": 381.3435,
+          "peakCommandedLiftMm": 123.83,
+          "ankleTravelMm": 160.8,
+          "strideRangeMm": 766.15
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 0.9578,
+        "speedSD": 0.039,
+        "meanStepRate": 1.5945,
+        "hipRangeMm": 30.66,
+        "headRangeMm": 43.85,
+        "peakHeadVelocity": 0.418,
+        "lateralTransferMm": 43.26,
+        "shoulderRangeDeg": 12.683,
+        "lowCarryRangeDeg": 6.4627,
+        "right": {
+          "plantPairs": 120,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 73.781,
+          "sourceKneeDeg": 72.3735,
+          "rmsKneeErrorDeg": 6.6849,
+          "peakKneeDegSec": 275.34,
+          "p95KneeDegSec": 249.7959,
+          "peakCommandedLiftMm": 52.1,
+          "ankleTravelMm": 139.98,
+          "strideRangeMm": 602.56
+        },
+        "left": {
+          "plantPairs": 118,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 68.6259,
+          "sourceKneeDeg": 66.5111,
+          "rmsKneeErrorDeg": 9.4781,
+          "peakKneeDegSec": 296.676,
+          "p95KneeDegSec": 243.673,
+          "peakCommandedLiftMm": 56.49,
+          "ankleTravelMm": 129.81,
+          "strideRangeMm": 670.22
+        }
+      }
+    },
+    "0-1.03": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.03,
+        "speedSD": 0.0,
+        "meanStepRate": 1.6947,
+        "hipRangeMm": 27.23,
+        "headRangeMm": 28.89,
+        "peakHeadVelocity": 0.235,
+        "lateralTransferMm": 37.69,
+        "shoulderRangeDeg": 14.109,
+        "lowCarryRangeDeg": 7.1589,
+        "right": {
+          "plantPairs": 142,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 85.3004,
+          "sourceKneeDeg": 74.9055,
+          "rmsKneeErrorDeg": 6.5157,
+          "peakKneeDegSec": 460.885,
+          "p95KneeDegSec": 371.0217,
+          "peakCommandedLiftMm": 124.35,
+          "ankleTravelMm": 177.92,
+          "strideRangeMm": 676.63
+        },
+        "left": {
+          "plantPairs": 138,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 86.2454,
+          "sourceKneeDeg": 69.4514,
+          "rmsKneeErrorDeg": 9.8203,
+          "peakKneeDegSec": 459.338,
+          "p95KneeDegSec": 416.3119,
+          "peakCommandedLiftMm": 133.54,
+          "ankleTravelMm": 177.2,
+          "strideRangeMm": 738.23
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.0284,
+        "speedSD": 0.0386,
+        "meanStepRate": 1.6726,
+        "hipRangeMm": 30.16,
+        "headRangeMm": 44.24,
+        "peakHeadVelocity": 0.397,
+        "lateralTransferMm": 43.92,
+        "shoulderRangeDeg": 13.0385,
+        "lowCarryRangeDeg": 6.8566,
+        "right": {
+          "plantPairs": 113,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.1301,
+          "sourceKneeDeg": 73.7226,
+          "rmsKneeErrorDeg": 5.2218,
+          "peakKneeDegSec": 308.123,
+          "p95KneeDegSec": 278.9726,
+          "peakCommandedLiftMm": 53.86,
+          "ankleTravelMm": 143.1,
+          "strideRangeMm": 611.52
+        },
+        "left": {
+          "plantPairs": 113,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 69.7867,
+          "sourceKneeDeg": 68.0899,
+          "rmsKneeErrorDeg": 9.3973,
+          "peakKneeDegSec": 292.708,
+          "p95KneeDegSec": 260.0357,
+          "peakCommandedLiftMm": 58.08,
+          "ankleTravelMm": 133.87,
+          "strideRangeMm": 669.94
+        }
+      }
+    },
+    "0-1.15": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.15,
+        "speedSD": 0.0,
+        "meanStepRate": 1.7849,
+        "hipRangeMm": 25.98,
+        "headRangeMm": 31.35,
+        "peakHeadVelocity": 0.219,
+        "lateralTransferMm": 37.02,
+        "shoulderRangeDeg": 13.7149,
+        "lowCarryRangeDeg": 7.0316,
+        "right": {
+          "plantPairs": 151,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 84.8855,
+          "sourceKneeDeg": 74.9082,
+          "rmsKneeErrorDeg": 7.4096,
+          "peakKneeDegSec": 535.381,
+          "p95KneeDegSec": 397.2037,
+          "peakCommandedLiftMm": 124.34,
+          "ankleTravelMm": 177.78,
+          "strideRangeMm": 716.21
+        },
+        "left": {
+          "plantPairs": 129,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 86.3836,
+          "sourceKneeDeg": 69.4705,
+          "rmsKneeErrorDeg": 9.4921,
+          "peakKneeDegSec": 522.55,
+          "p95KneeDegSec": 468.6384,
+          "peakCommandedLiftMm": 133.63,
+          "ankleTravelMm": 177.02,
+          "strideRangeMm": 773.55
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.1501,
+        "speedSD": 0.0406,
+        "meanStepRate": 1.7845,
+        "hipRangeMm": 30.25,
+        "headRangeMm": 45.38,
+        "peakHeadVelocity": 0.355,
+        "lateralTransferMm": 43.12,
+        "shoulderRangeDeg": 13.0928,
+        "lowCarryRangeDeg": 6.8085,
+        "right": {
+          "plantPairs": 126,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 76.3145,
+          "sourceKneeDeg": 74.9071,
+          "rmsKneeErrorDeg": 4.2268,
+          "peakKneeDegSec": 347.523,
+          "p95KneeDegSec": 302.4316,
+          "peakCommandedLiftMm": 55.22,
+          "ankleTravelMm": 147.88,
+          "strideRangeMm": 629.63
+        },
+        "left": {
+          "plantPairs": 104,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 70.8754,
+          "sourceKneeDeg": 69.468,
+          "rmsKneeErrorDeg": 8.0179,
+          "peakKneeDegSec": 342.935,
+          "p95KneeDegSec": 281.2516,
+          "peakCommandedLiftMm": 59.6,
+          "ankleTravelMm": 136.8,
+          "strideRangeMm": 660.57
+        }
+      }
+    },
+    "0-1.27": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.27,
+        "speedSD": 0.0,
+        "meanStepRate": 1.8731,
+        "hipRangeMm": 32.08,
+        "headRangeMm": 38.05,
+        "peakHeadVelocity": 0.561,
+        "lateralTransferMm": 35.41,
+        "shoulderRangeDeg": 13.8816,
+        "lowCarryRangeDeg": 6.7956,
+        "right": {
+          "plantPairs": 156,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 84.1459,
+          "sourceKneeDeg": 74.9024,
+          "rmsKneeErrorDeg": 10.0056,
+          "peakKneeDegSec": 549.41,
+          "p95KneeDegSec": 445.86,
+          "peakCommandedLiftMm": 124.26,
+          "ankleTravelMm": 177.71,
+          "strideRangeMm": 756.65
+        },
+        "left": {
+          "plantPairs": 123,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 86.1191,
+          "sourceKneeDeg": 69.4905,
+          "rmsKneeErrorDeg": 9.7959,
+          "peakKneeDegSec": 585.82,
+          "p95KneeDegSec": 490.7337,
+          "peakCommandedLiftMm": 133.55,
+          "ankleTravelMm": 177.18,
+          "strideRangeMm": 792.52
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.2657,
+        "speedSD": 0.0415,
+        "meanStepRate": 1.8737,
+        "hipRangeMm": 29.86,
+        "headRangeMm": 45.42,
+        "peakHeadVelocity": 0.305,
+        "lateralTransferMm": 41.35,
+        "shoulderRangeDeg": 12.8569,
+        "lowCarryRangeDeg": 6.3025,
+        "right": {
+          "plantPairs": 125,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 76.2919,
+          "sourceKneeDeg": 74.8844,
+          "rmsKneeErrorDeg": 3.6315,
+          "peakKneeDegSec": 458.325,
+          "p95KneeDegSec": 346.4301,
+          "peakCommandedLiftMm": 54.15,
+          "ankleTravelMm": 146.68,
+          "strideRangeMm": 669.23
+        },
+        "left": {
+          "plantPairs": 97,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 70.9576,
+          "sourceKneeDeg": 69.5501,
+          "rmsKneeErrorDeg": 7.1495,
+          "peakKneeDegSec": 379.135,
+          "p95KneeDegSec": 307.5671,
+          "peakCommandedLiftMm": 59.52,
+          "ankleTravelMm": 137.23,
+          "strideRangeMm": 674.47
+        }
+      }
+    },
+    "0-1.46": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 1.46,
+        "speedSD": 0.0,
+        "meanStepRate": 2.1376,
+        "hipRangeMm": 32.8,
+        "headRangeMm": 37.86,
+        "peakHeadVelocity": 0.655,
+        "lateralTransferMm": 29.26,
+        "shoulderRangeDeg": 13.4004,
+        "lowCarryRangeDeg": 6.8939,
+        "right": {
+          "plantPairs": 125,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.9787,
+          "sourceKneeDeg": 74.7178,
+          "rmsKneeErrorDeg": 8.7885,
+          "peakKneeDegSec": 583.473,
+          "p95KneeDegSec": 506.8304,
+          "peakCommandedLiftMm": 119.42,
+          "ankleTravelMm": 170.1,
+          "strideRangeMm": 764.64
+        },
+        "left": {
+          "plantPairs": 140,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 84.8551,
+          "sourceKneeDeg": 70.4171,
+          "rmsKneeErrorDeg": 9.1354,
+          "peakKneeDegSec": 621.409,
+          "p95KneeDegSec": 528.9214,
+          "peakCommandedLiftMm": 131.52,
+          "ankleTravelMm": 176.46,
+          "strideRangeMm": 766.58
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "hike",
+          "stride"
+        ],
+        "meanSpeed": 1.4574,
+        "speedSD": 0.0383,
+        "meanStepRate": 2.133,
+        "hipRangeMm": 23.55,
+        "headRangeMm": 35.2,
+        "peakHeadVelocity": 0.314,
+        "lateralTransferMm": 33.64,
+        "shoulderRangeDeg": 11.8925,
+        "lowCarryRangeDeg": 7.2075,
+        "right": {
+          "plantPairs": 97,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 76.0806,
+          "sourceKneeDeg": 74.6731,
+          "rmsKneeErrorDeg": 3.9815,
+          "peakKneeDegSec": 447.982,
+          "p95KneeDegSec": 415.4366,
+          "peakCommandedLiftMm": 46.63,
+          "ankleTravelMm": 138.69,
+          "strideRangeMm": 673.6
+        },
+        "left": {
+          "plantPairs": 110,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 72.0753,
+          "sourceKneeDeg": 70.6678,
+          "rmsKneeErrorDeg": 8.2935,
+          "peakKneeDegSec": 438.956,
+          "p95KneeDegSec": 384.9337,
+          "peakCommandedLiftMm": 59.84,
+          "ankleTravelMm": 141.67,
+          "strideRangeMm": 677.85
+        }
+      }
+    },
+    "0-1.64": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "stride"
+        ],
+        "meanSpeed": 1.64,
+        "speedSD": 0.0,
+        "meanStepRate": 2.4012,
+        "hipRangeMm": 30.56,
+        "headRangeMm": 30.34,
+        "peakHeadVelocity": 0.702,
+        "lateralTransferMm": 22.05,
+        "shoulderRangeDeg": 12.124,
+        "lowCarryRangeDeg": 7.8453,
+        "right": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 80.9752,
+          "sourceKneeDeg": 74.5547,
+          "rmsKneeErrorDeg": 6.6654,
+          "peakKneeDegSec": 679.708,
+          "p95KneeDegSec": 510.5558,
+          "peakCommandedLiftMm": 112.72,
+          "ankleTravelMm": 159.49,
+          "strideRangeMm": 760.13
+        },
+        "left": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 83.4993,
+          "sourceKneeDeg": 71.9337,
+          "rmsKneeErrorDeg": 8.5478,
+          "peakKneeDegSec": 757.565,
+          "p95KneeDegSec": 540.891,
+          "peakCommandedLiftMm": 128.92,
+          "ankleTravelMm": 176.09,
+          "strideRangeMm": 762.67
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "stride"
+        ],
+        "meanSpeed": 1.6426,
+        "speedSD": 0.0381,
+        "meanStepRate": 2.4028,
+        "hipRangeMm": 26.43,
+        "headRangeMm": 31.44,
+        "peakHeadVelocity": 0.246,
+        "lateralTransferMm": 25.02,
+        "shoulderRangeDeg": 11.217,
+        "lowCarryRangeDeg": 8.3568,
+        "right": {
+          "plantPairs": 94,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.9376,
+          "sourceKneeDeg": 74.5301,
+          "rmsKneeErrorDeg": 6.5724,
+          "peakKneeDegSec": 504.882,
+          "p95KneeDegSec": 425.227,
+          "peakCommandedLiftMm": 40.26,
+          "ankleTravelMm": 131.26,
+          "strideRangeMm": 659.95
+        },
+        "left": {
+          "plantPairs": 94,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.1433,
+          "sourceKneeDeg": 72.0766,
+          "rmsKneeErrorDeg": 10.2927,
+          "peakKneeDegSec": 476.058,
+          "p95KneeDegSec": 439.12,
+          "peakCommandedLiftMm": 62.37,
+          "ankleTravelMm": 147.82,
+          "strideRangeMm": 661.27
+        }
+      }
+    },
+    "1-0.89": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "heavy"
+        ],
+        "meanSpeed": 0.89,
+        "speedSD": 0.0,
+        "meanStepRate": 1.422,
+        "hipRangeMm": 60.66,
+        "headRangeMm": 66.42,
+        "peakHeadVelocity": 0.49,
+        "lateralTransferMm": 48.05,
+        "shoulderRangeDeg": 23.4149,
+        "lowCarryRangeDeg": 9.8628,
+        "right": {
+          "plantPairs": 113,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 83.3891,
+          "sourceKneeDeg": 70.0411,
+          "rmsKneeErrorDeg": 8.7327,
+          "peakKneeDegSec": 571.122,
+          "p95KneeDegSec": 363.5338,
+          "peakCommandedLiftMm": 129.22,
+          "ankleTravelMm": 174.57,
+          "strideRangeMm": 787.37
+        },
+        "left": {
+          "plantPairs": 170,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 84.179,
+          "sourceKneeDeg": 61.3584,
+          "rmsKneeErrorDeg": 13.9932,
+          "peakKneeDegSec": 437.604,
+          "p95KneeDegSec": 377.0992,
+          "peakCommandedLiftMm": 123.78,
+          "ankleTravelMm": 162.09,
+          "strideRangeMm": 726.79
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "heavy",
+          "march"
+        ],
+        "meanSpeed": 0.8855,
+        "speedSD": 0.0476,
+        "meanStepRate": 1.4291,
+        "hipRangeMm": 48.79,
+        "headRangeMm": 57.46,
+        "peakHeadVelocity": 0.404,
+        "lateralTransferMm": 51.06,
+        "shoulderRangeDeg": 16.3263,
+        "lowCarryRangeDeg": 7.5806,
+        "right": {
+          "plantPairs": 92,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 66.6084,
+          "sourceKneeDeg": 65.2009,
+          "rmsKneeErrorDeg": 10.5857,
+          "peakKneeDegSec": 443.273,
+          "p95KneeDegSec": 195.0719,
+          "peakCommandedLiftMm": 59.96,
+          "ankleTravelMm": 139.4,
+          "strideRangeMm": 712.71
+        },
+        "left": {
+          "plantPairs": 139,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 69.0075,
+          "sourceKneeDeg": 54.1084,
+          "rmsKneeErrorDeg": 14.7289,
+          "peakKneeDegSec": 249.515,
+          "p95KneeDegSec": 218.9848,
+          "peakCommandedLiftMm": 80.25,
+          "ankleTravelMm": 105.5,
+          "strideRangeMm": 662.24
+        }
+      }
+    },
+    "1-0.96": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "walk"
+        ],
+        "meanSpeed": 0.96,
+        "speedSD": 0.0,
+        "meanStepRate": 1.518,
+        "hipRangeMm": 52.82,
+        "headRangeMm": 57.14,
+        "peakHeadVelocity": 0.397,
+        "lateralTransferMm": 45.11,
+        "shoulderRangeDeg": 20.9919,
+        "lowCarryRangeDeg": 9.0768,
+        "right": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 83.5932,
+          "sourceKneeDeg": 69.3981,
+          "rmsKneeErrorDeg": 9.3022,
+          "peakKneeDegSec": 543.605,
+          "p95KneeDegSec": 377.9078,
+          "peakCommandedLiftMm": 130.3,
+          "ankleTravelMm": 175.39,
+          "strideRangeMm": 789.18
+        },
+        "left": {
+          "plantPairs": 157,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 84.5511,
+          "sourceKneeDeg": 62.6052,
+          "rmsKneeErrorDeg": 15.5,
+          "peakKneeDegSec": 459.09,
+          "p95KneeDegSec": 391.1017,
+          "peakCommandedLiftMm": 125.56,
+          "ankleTravelMm": 162.77,
+          "strideRangeMm": 725.28
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 0.9587,
+        "speedSD": 0.047,
+        "meanStepRate": 1.5205,
+        "hipRangeMm": 52.21,
+        "headRangeMm": 60.98,
+        "peakHeadVelocity": 0.398,
+        "lateralTransferMm": 47.68,
+        "shoulderRangeDeg": 15.2686,
+        "lowCarryRangeDeg": 7.1043,
+        "right": {
+          "plantPairs": 102,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 66.7521,
+          "sourceKneeDeg": 64.6545,
+          "rmsKneeErrorDeg": 10.9478,
+          "peakKneeDegSec": 552.186,
+          "p95KneeDegSec": 205.4122,
+          "peakCommandedLiftMm": 61.92,
+          "ankleTravelMm": 141.34,
+          "strideRangeMm": 715.26
+        },
+        "left": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 68.7225,
+          "sourceKneeDeg": 54.5474,
+          "rmsKneeErrorDeg": 15.1878,
+          "peakKneeDegSec": 281.425,
+          "p95KneeDegSec": 252.8071,
+          "peakCommandedLiftMm": 84.76,
+          "ankleTravelMm": 107.21,
+          "strideRangeMm": 668.12
+        }
+      }
+    },
+    "1-1.03": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.03,
+        "speedSD": 0.0,
+        "meanStepRate": 1.5081,
+        "hipRangeMm": 54.76,
+        "headRangeMm": 61.85,
+        "peakHeadVelocity": 0.613,
+        "lateralTransferMm": 38.09,
+        "shoulderRangeDeg": 29.4878,
+        "lowCarryRangeDeg": 10.3265,
+        "right": {
+          "plantPairs": 125,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 74.5712,
+          "sourceKneeDeg": 60.1857,
+          "rmsKneeErrorDeg": 21.3084,
+          "peakKneeDegSec": 415.238,
+          "p95KneeDegSec": 302.268,
+          "peakCommandedLiftMm": 115.82,
+          "ankleTravelMm": 156.16,
+          "strideRangeMm": 822.48
+        },
+        "left": {
+          "plantPairs": 157,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 78.3633,
+          "sourceKneeDeg": 54.7792,
+          "rmsKneeErrorDeg": 17.5534,
+          "peakKneeDegSec": 428.061,
+          "p95KneeDegSec": 322.9568,
+          "peakCommandedLiftMm": 99.03,
+          "ankleTravelMm": 120.86,
+          "strideRangeMm": 772.47
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.0258,
+        "speedSD": 0.0475,
+        "meanStepRate": 1.598,
+        "hipRangeMm": 44.74,
+        "headRangeMm": 53.01,
+        "peakHeadVelocity": 0.367,
+        "lateralTransferMm": 45.32,
+        "shoulderRangeDeg": 14.2663,
+        "lowCarryRangeDeg": 6.9228,
+        "right": {
+          "plantPairs": 119,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 66.8313,
+          "sourceKneeDeg": 64.6842,
+          "rmsKneeErrorDeg": 10.3585,
+          "peakKneeDegSec": 529.747,
+          "p95KneeDegSec": 227.5127,
+          "peakCommandedLiftMm": 62.92,
+          "ankleTravelMm": 142.35,
+          "strideRangeMm": 714.07
+        },
+        "left": {
+          "plantPairs": 120,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 68.6825,
+          "sourceKneeDeg": 55.382,
+          "rmsKneeErrorDeg": 14.4844,
+          "peakKneeDegSec": 320.89,
+          "p95KneeDegSec": 287.38,
+          "peakCommandedLiftMm": 86.1,
+          "ankleTravelMm": 108.62,
+          "strideRangeMm": 679.5
+        }
+      }
+    },
+    "1-1.15": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.15,
+        "speedSD": 0.0,
+        "meanStepRate": 1.6838,
+        "hipRangeMm": 35.09,
+        "headRangeMm": 45.48,
+        "peakHeadVelocity": 0.576,
+        "lateralTransferMm": 37.48,
+        "shoulderRangeDeg": 31.5274,
+        "lowCarryRangeDeg": 10.8477,
+        "right": {
+          "plantPairs": 139,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.3473,
+          "sourceKneeDeg": 60.1748,
+          "rmsKneeErrorDeg": 21.214,
+          "peakKneeDegSec": 435.488,
+          "p95KneeDegSec": 331.8985,
+          "peakCommandedLiftMm": 115.81,
+          "ankleTravelMm": 156.21,
+          "strideRangeMm": 811.39
+        },
+        "left": {
+          "plantPairs": 140,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 78.2727,
+          "sourceKneeDeg": 54.779,
+          "rmsKneeErrorDeg": 19.2809,
+          "peakKneeDegSec": 480.672,
+          "p95KneeDegSec": 367.7201,
+          "peakCommandedLiftMm": 99.05,
+          "ankleTravelMm": 120.86,
+          "strideRangeMm": 768.97
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.1501,
+        "speedSD": 0.0493,
+        "meanStepRate": 1.7148,
+        "hipRangeMm": 45.59,
+        "headRangeMm": 55.61,
+        "peakHeadVelocity": 0.35,
+        "lateralTransferMm": 43.7,
+        "shoulderRangeDeg": 15.3912,
+        "lowCarryRangeDeg": 6.6773,
+        "right": {
+          "plantPairs": 109,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 66.4336,
+          "sourceKneeDeg": 65.0261,
+          "rmsKneeErrorDeg": 9.5077,
+          "peakKneeDegSec": 443.835,
+          "p95KneeDegSec": 273.0404,
+          "peakCommandedLiftMm": 63.36,
+          "ankleTravelMm": 142.85,
+          "strideRangeMm": 717.03
+        },
+        "left": {
+          "plantPairs": 119,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 68.7828,
+          "sourceKneeDeg": 56.8165,
+          "rmsKneeErrorDeg": 11.7037,
+          "peakKneeDegSec": 407.138,
+          "p95KneeDegSec": 338.0036,
+          "peakCommandedLiftMm": 83.43,
+          "ankleTravelMm": 109.42,
+          "strideRangeMm": 706.26
+        }
+      }
+    },
+    "1-1.27": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.27,
+        "speedSD": 0.0,
+        "meanStepRate": 1.8594,
+        "hipRangeMm": 31.14,
+        "headRangeMm": 42.17,
+        "peakHeadVelocity": 0.607,
+        "lateralTransferMm": 39.28,
+        "shoulderRangeDeg": 31.555,
+        "lowCarryRangeDeg": 10.2921,
+        "right": {
+          "plantPairs": 124,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.636,
+          "sourceKneeDeg": 60.3798,
+          "rmsKneeErrorDeg": 21.5852,
+          "peakKneeDegSec": 498.813,
+          "p95KneeDegSec": 348.1924,
+          "peakCommandedLiftMm": 115.52,
+          "ankleTravelMm": 155.99,
+          "strideRangeMm": 797.23
+        },
+        "left": {
+          "plantPairs": 156,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 78.8453,
+          "sourceKneeDeg": 54.9518,
+          "rmsKneeErrorDeg": 18.4412,
+          "peakKneeDegSec": 498.554,
+          "p95KneeDegSec": 399.6374,
+          "peakCommandedLiftMm": 98.58,
+          "ankleTravelMm": 121.2,
+          "strideRangeMm": 764.47
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.2644,
+        "speedSD": 0.0537,
+        "meanStepRate": 1.8534,
+        "hipRangeMm": 43.12,
+        "headRangeMm": 55.31,
+        "peakHeadVelocity": 0.375,
+        "lateralTransferMm": 43.08,
+        "shoulderRangeDeg": 15.6343,
+        "lowCarryRangeDeg": 7.3371,
+        "right": {
+          "plantPairs": 99,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 66.4634,
+          "sourceKneeDeg": 64.9691,
+          "rmsKneeErrorDeg": 8.3018,
+          "peakKneeDegSec": 425.225,
+          "p95KneeDegSec": 294.0027,
+          "peakCommandedLiftMm": 62.9,
+          "ankleTravelMm": 142.39,
+          "strideRangeMm": 692.85
+        },
+        "left": {
+          "plantPairs": 128,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 69.0241,
+          "sourceKneeDeg": 56.7179,
+          "rmsKneeErrorDeg": 9.9798,
+          "peakKneeDegSec": 429.105,
+          "p95KneeDegSec": 355.3602,
+          "peakCommandedLiftMm": 83.11,
+          "ankleTravelMm": 110.53,
+          "strideRangeMm": 709.29
+        }
+      }
+    },
+    "1-1.46": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march"
+        ],
+        "meanSpeed": 1.46,
+        "speedSD": 0.0,
+        "meanStepRate": 2.1376,
+        "hipRangeMm": 32.16,
+        "headRangeMm": 39.06,
+        "peakHeadVelocity": 0.719,
+        "lateralTransferMm": 29.75,
+        "shoulderRangeDeg": 20.0699,
+        "lowCarryRangeDeg": 7.3742,
+        "right": {
+          "plantPairs": 140,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 77.4762,
+          "sourceKneeDeg": 65.5513,
+          "rmsKneeErrorDeg": 14.074,
+          "peakKneeDegSec": 556.722,
+          "p95KneeDegSec": 400.909,
+          "peakCommandedLiftMm": 110.96,
+          "ankleTravelMm": 152.31,
+          "strideRangeMm": 765.75
+        },
+        "left": {
+          "plantPairs": 125,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.6456,
+          "sourceKneeDeg": 59.9967,
+          "rmsKneeErrorDeg": 14.2072,
+          "peakKneeDegSec": 563.379,
+          "p95KneeDegSec": 434.4157,
+          "peakCommandedLiftMm": 127.57,
+          "ankleTravelMm": 134.67,
+          "strideRangeMm": 769.53
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "march",
+          "stride"
+        ],
+        "meanSpeed": 1.4513,
+        "speedSD": 0.0525,
+        "meanStepRate": 2.1235,
+        "hipRangeMm": 33.06,
+        "headRangeMm": 46.68,
+        "peakHeadVelocity": 0.374,
+        "lateralTransferMm": 35.98,
+        "shoulderRangeDeg": 12.5943,
+        "lowCarryRangeDeg": 6.479,
+        "right": {
+          "plantPairs": 112,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 69.0225,
+          "sourceKneeDeg": 67.2338,
+          "rmsKneeErrorDeg": 6.2904,
+          "peakKneeDegSec": 470.616,
+          "p95KneeDegSec": 365.4574,
+          "peakCommandedLiftMm": 53.85,
+          "ankleTravelMm": 133.06,
+          "strideRangeMm": 687.54
+        },
+        "left": {
+          "plantPairs": 98,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 70.1086,
+          "sourceKneeDeg": 59.4744,
+          "rmsKneeErrorDeg": 9.8067,
+          "peakKneeDegSec": 461.545,
+          "p95KneeDegSec": 355.8444,
+          "peakCommandedLiftMm": 86.33,
+          "ankleTravelMm": 125.64,
+          "strideRangeMm": 683.52
+        }
+      }
+    },
+    "1-1.64": {
+      "V88": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "stride"
+        ],
+        "meanSpeed": 1.64,
+        "speedSD": 0.0,
+        "meanStepRate": 2.4012,
+        "hipRangeMm": 30.17,
+        "headRangeMm": 30.34,
+        "peakHeadVelocity": 0.684,
+        "lateralTransferMm": 22.87,
+        "shoulderRangeDeg": 11.8577,
+        "lowCarryRangeDeg": 7.1858,
+        "right": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 80.6797,
+          "sourceKneeDeg": 72.9551,
+          "rmsKneeErrorDeg": 7.4642,
+          "peakKneeDegSec": 635.014,
+          "p95KneeDegSec": 527.6984,
+          "peakCommandedLiftMm": 110.7,
+          "ankleTravelMm": 154.61,
+          "strideRangeMm": 762.36
+        },
+        "left": {
+          "plantPairs": 127,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 83.2754,
+          "sourceKneeDeg": 69.7936,
+          "rmsKneeErrorDeg": 10.2044,
+          "peakKneeDegSec": 711.719,
+          "p95KneeDegSec": 535.5747,
+          "peakCommandedLiftMm": 126.54,
+          "ankleTravelMm": 167.67,
+          "strideRangeMm": 762.66
+        }
+      },
+      "V89": {
+        "samples": 359,
+        "start": 1.38,
+        "end": 4.96,
+        "hz": 100,
+        "clips": [
+          "stride"
+        ],
+        "meanSpeed": 1.6403,
+        "speedSD": 0.0364,
+        "meanStepRate": 2.4007,
+        "hipRangeMm": 28.85,
+        "headRangeMm": 34.74,
+        "peakHeadVelocity": 0.286,
+        "lateralTransferMm": 26.3,
+        "shoulderRangeDeg": 9.5367,
+        "lowCarryRangeDeg": 7.0539,
+        "right": {
+          "plantPairs": 92,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.7872,
+          "sourceKneeDeg": 74.3797,
+          "rmsKneeErrorDeg": 5.9533,
+          "peakKneeDegSec": 502.032,
+          "p95KneeDegSec": 415.7226,
+          "peakCommandedLiftMm": 39.63,
+          "ankleTravelMm": 127.83,
+          "strideRangeMm": 661.18
+        },
+        "left": {
+          "plantPairs": 93,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 75.4001,
+          "sourceKneeDeg": 71.0202,
+          "rmsKneeErrorDeg": 10.8132,
+          "peakKneeDegSec": 500.069,
+          "p95KneeDegSec": 458.3768,
+          "peakCommandedLiftMm": 61.26,
+          "ankleTravelMm": 146.59,
+          "strideRangeMm": 660.07
+        }
+      }
+    }
+  },
+  "live": {
+    "V88": {
+      "observation": [
+        -64,
+        2.8177,
+        686
+      ],
+      "start": 20.2667,
+      "forward": {
+        "samples": 178,
+        "start": 21.4,
+        "end": 27.3,
+        "hz": 30.0,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 0.9644,
+        "speedSD": 0.0,
+        "meanStepRate": 1.5687,
+        "hipRangeMm": 23.61,
+        "headRangeMm": 28.78,
+        "peakHeadVelocity": 0.1368,
+        "lateralTransferMm": 41.02,
+        "shoulderRangeDeg": 17.3887,
+        "lowCarryRangeDeg": 6.2783,
+        "right": {
+          "plantPairs": 59,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.4793,
+          "sourceKneeDeg": 71.4863,
+          "rmsKneeErrorDeg": 7.843,
+          "peakKneeDegSec": 359.9988,
+          "p95KneeDegSec": 318.0977,
+          "peakCommandedLiftMm": 120.45,
+          "ankleTravelMm": 170.47,
+          "strideRangeMm": 689.74
+        },
+        "left": {
+          "plantPairs": 70,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 82.4414,
+          "sourceKneeDeg": 65.7377,
+          "rmsKneeErrorDeg": 11.705,
+          "peakKneeDegSec": 380.0304,
+          "p95KneeDegSec": 329.4512,
+          "peakCommandedLiftMm": 124.03,
+          "ankleTravelMm": 161.23,
+          "strideRangeMm": 701.01
+        }
+      },
+      "changes": [
+        {
+          "t": 0,
+          "id": "well-0",
+          "new": "warm",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -1.5927
+        },
+        {
+          "t": 0,
+          "id": "well-1",
+          "new": "patrol",
+          "x": -32.28,
+          "z": 666.59,
+          "dir": 2.0409
+        },
+        {
+          "t": 6.9333,
+          "id": "well-1",
+          "new": "watch",
+          "x": -25.363,
+          "z": 664.0241,
+          "dir": 2.8593
+        },
+        {
+          "t": 7.6333,
+          "id": "well-1",
+          "new": "chat",
+          "x": -25.3534,
+          "z": 663.9865,
+          "dir": 2.4396
+        },
+        {
+          "t": 7.6667,
+          "id": "well-0",
+          "new": "chat",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -1.6254
+        },
+        {
+          "t": 11.6,
+          "id": "well-0",
+          "new": "warm",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -4.234
+        },
+        {
+          "t": 11.6,
+          "id": "well-1",
+          "new": "watch",
+          "x": -25.3534,
+          "z": 663.9865,
+          "dir": 5.1916
+        },
+        {
+          "t": 11.7,
+          "id": "well-1",
+          "new": "patrol",
+          "x": -25.3534,
+          "z": 663.979,
+          "dir": 5.3235
+        },
+        {
+          "t": 16.5333,
+          "id": "well-1",
+          "new": "watch",
+          "x": -28.6726,
+          "z": 660.6203,
+          "dir": 4.5541
+        },
+        {
+          "t": 20.2667,
+          "id": "well-0",
+          "new": "patrol",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -1.5553
+        },
+        {
+          "t": 20.2667,
+          "id": "well-1",
+          "new": "return",
+          "x": -28.7111,
+          "z": 660.6155,
+          "dir": 3.2614
+        },
+        {
+          "t": 25.6,
+          "id": "well-1",
+          "new": "warm",
+          "x": -32.0588,
+          "z": 666.0529,
+          "dir": 5.926
+        }
+      ],
+      "soles": {
+        "well-0": {
+          "frames": 960,
+          "invalid": 0,
+          "unsupported": 492,
+          "pairs": 1398,
+          "moving": 253,
+          "maxAnkle": 0.0,
+          "maxVertex": 2.4271,
+          "minClearance": 1.2,
+          "maxClearance": 1.21,
+          "events": [],
+          "poses": {
+            "warm": 490,
+            "chat": 118,
+            "patrol": 352
+          }
+        },
+        "well-1": {
+          "frames": 960,
+          "invalid": 0,
+          "unsupported": 753,
+          "pairs": 1116,
+          "moving": 343,
+          "maxAnkle": 0.0,
+          "maxVertex": 2.366,
+          "minClearance": 1.2,
+          "maxClearance": 1.2,
+          "events": [],
+          "poses": {
+            "patrol": 353,
+            "watch": 136,
+            "chat": 119,
+            "return": 160,
+            "warm": 192
+          }
+        }
+      }
+    },
+    "V89": {
+      "observation": [
+        -64,
+        2.8177,
+        686
+      ],
+      "start": 20.2667,
+      "forward": {
+        "samples": 178,
+        "start": 21.4,
+        "end": 27.3,
+        "hz": 30.0,
+        "clips": [
+          "hike"
+        ],
+        "meanSpeed": 0.964,
+        "speedSD": 0.0385,
+        "meanStepRate": 1.6006,
+        "hipRangeMm": 29.77,
+        "headRangeMm": 43.14,
+        "peakHeadVelocity": 0.2931,
+        "lateralTransferMm": 46.85,
+        "shoulderRangeDeg": 15.9022,
+        "lowCarryRangeDeg": 6.7967,
+        "right": {
+          "plantPairs": 52,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 74.1245,
+          "sourceKneeDeg": 72.7171,
+          "rmsKneeErrorDeg": 6.6671,
+          "peakKneeDegSec": 281.0307,
+          "p95KneeDegSec": 241.1013,
+          "peakCommandedLiftMm": 52.52,
+          "ankleTravelMm": 140.6,
+          "strideRangeMm": 612.67
+        },
+        "left": {
+          "plantPairs": 55,
+          "maxAnkleMm": 0.0,
+          "kneeDeg": 68.9742,
+          "sourceKneeDeg": 66.9156,
+          "rmsKneeErrorDeg": 11.3231,
+          "peakKneeDegSec": 237.0414,
+          "p95KneeDegSec": 202.0385,
+          "peakCommandedLiftMm": 56.9,
+          "ankleTravelMm": 130.69,
+          "strideRangeMm": 623.63
+        }
+      },
+      "changes": [
+        {
+          "t": 0,
+          "id": "well-0",
+          "new": "warm",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -1.5927
+        },
+        {
+          "t": 0,
+          "id": "well-1",
+          "new": "patrol",
+          "x": -32.28,
+          "z": 666.59,
+          "dir": 2.0409
+        },
+        {
+          "t": 2.3,
+          "id": "well-1",
+          "new": "recover",
+          "x": -31.9494,
+          "z": 665.8394,
+          "dir": 6.3
+        },
+        {
+          "t": 3.2,
+          "id": "well-1",
+          "new": "patrol",
+          "x": -31.9494,
+          "z": 666.0047,
+          "dir": 6.3382
+        },
+        {
+          "t": 8.3,
+          "id": "well-1",
+          "new": "chat",
+          "x": -29.5045,
+          "z": 660.5279,
+          "dir": 8.9278
+        },
+        {
+          "t": 8.3333,
+          "id": "well-1",
+          "new": "watch",
+          "x": -29.4881,
+          "z": 660.495,
+          "dir": 8.9278
+        },
+        {
+          "t": 15.9333,
+          "id": "well-1",
+          "new": "patrol",
+          "x": -29.4229,
+          "z": 660.3646,
+          "dir": 8.8132
+        },
+        {
+          "t": 19.2333,
+          "id": "well-1",
+          "new": "watch",
+          "x": -33.3155,
+          "z": 660.5198,
+          "dir": 11.002
+        },
+        {
+          "t": 20.2667,
+          "id": "well-0",
+          "new": "patrol",
+          "x": -29.63,
+          "z": 666.03,
+          "dir": -1.5553
+        },
+        {
+          "t": 20.2667,
+          "id": "well-1",
+          "new": "return",
+          "x": -33.4805,
+          "z": 660.5263,
+          "dir": 10.0745
+        },
+        {
+          "t": 24.8667,
+          "id": "well-1",
+          "new": "warm",
+          "x": -32.3849,
+          "z": 666.06,
+          "dir": 12.7953
+        },
+        {
+          "t": 31.2667,
+          "id": "well-0",
+          "new": "watch",
+          "x": -27.4135,
+          "z": 676.1336,
+          "dir": 0.2486
+        },
+        {
+          "t": 34.2667,
+          "id": "well-0",
+          "new": "patrol",
+          "x": -27.3998,
+          "z": 676.196,
+          "dir": 0.3865
+        },
+        {
+          "t": 38.1,
+          "id": "well-0",
+          "new": "watch",
+          "x": -24.7294,
+          "z": 674.0017,
+          "dir": 2.226
+        }
+      ],
+      "soles": {
+        "well-0": {
+          "frames": 1200,
+          "invalid": 0,
+          "unsupported": 656,
+          "pairs": 1710,
+          "moving": 270,
+          "maxAnkle": 0.0,
+          "maxVertex": 2.4612,
+          "minClearance": 1.197,
+          "maxClearance": 1.2032,
+          "events": [],
+          "poses": {
+            "warm": 608,
+            "patrol": 445,
+            "watch": 147
+          }
+        },
+        "well-1": {
+          "frames": 1200,
+          "invalid": 0,
+          "unsupported": 708,
+          "pairs": 1647,
+          "moving": 275,
+          "maxAnkle": 0.0,
+          "maxVertex": 2.422,
+          "minClearance": 1.2,
+          "maxClearance": 1.2,
+          "events": [],
+          "poses": {
+            "patrol": 321,
+            "recover": 27,
+            "chat": 1,
+            "watch": 259,
+            "return": 138,
+            "warm": 454
+          }
+        }
+      }
+    }
+  }
+}

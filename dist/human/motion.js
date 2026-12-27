@@ -6,6 +6,14 @@ function echoPerformance(bank){
  const raw=read(Int16Array,0,length/2),scale=1/table.scale
  const N=()=>new Float32Array(count),fade=T.MathUtils.smoothstep
  const IX=Object.fromEntries(table.fields.map((name,i)=>[name,i]))
+ // Per-take mean from the same samples as the within-step speed.
+ // The total path also contains any drift in heading over the take.
+ const meanSpeed={}
+ for(const [key,take] of Object.entries(clips)){
+  let speed=0
+  for(let i=0;i<take.count;i++)speed+=raw[take.offset+i*count+15]
+  meanSpeed[key]=speed*scale/take.count
+ }
  function sample(name,t,out){
   const clip=clips[name],n=clip.count,o=clip.offset
   const u=clip.loop?(t-Math.floor(t))*n:clamp(t,0,1)*(n-1)
@@ -28,6 +36,7 @@ function echoPerformance(bank){
   const f=h.feet,s=f.speed*1.0/(a.scale.y||1),r=h.variant
   const lateral=Math.abs(f.side),back=f.forward<-.24
   let near,far,blend=0
+  const walking=r===2?'hike':r===3&&!a.alert?'march':'walk'
   if(f.crawl>.22){near='crawl'}
   else if(f.adjusting||s<.31&&f.turning){near='turn'}
   else if(f.slope>.19&&s<2.1){near='climb'}
@@ -37,12 +46,12 @@ function echoPerformance(bank){
    near=h.caution>.55?'edge':'shuffle';far=back?'back':'jog';blend=fade(s,1.36,3.1)*.57
   }else if(back){
    near='back';far='edge';blend=fade(lateral,.31,.8)*.86
-  }else if(s<.99){
+  }else if(s<1.12){
    near=h.caution>.54?'stalk':h.load>.65?'heavy':'slow'
-   far=r===2?'hike':'walk';blend=fade(s,.57,1.22)
+   far=walking;blend=fade(s,.53,1.12)
   }else if(s<1.65){
-   near=r===2?'hike':r===3&&!a.alert?'march':'walk'
-   far='stride';blend=fade(s,1.22,1.72)
+   near=walking
+   far='stride';blend=fade(s,1.16,1.65)
   }else if(s<2.57){
    near='stride';far=r===1?'lope':'jog';blend=fade(s,1.69,2.36)
   }else if(s<3.36){
@@ -55,6 +64,12 @@ function echoPerformance(bank){
   const first=clips[near],second=clips[far]||first
   m.metres=first.metres+(second.metres-first.metres)*blend
   m.duration=first.duration+(second.duration-first.duration)*blend
+  m.meanSpeed=meanSpeed[near]+((meanSpeed[far]??meanSpeed[near])-meanSpeed[near])*blend
+  const march=near==='march'?1-blend:far==='march'?blend:0
+  const casual=.71*march
+  m.meanSpeed+=(meanSpeed.walk-m.meanSpeed)*casual
+  m.duration+=(clips.walk.duration-m.duration)*casual
+  m.metres+=(clips.walk.metres-m.metres)*casual
   m.direction=near==='back'?-1:1
   m.side=near==='shuffle'||near==='edge'
   return m
@@ -83,6 +98,11 @@ function echoPerformance(bank){
  function pair(m,out,a,b,blend,t){
   sample(a,t,out)
   if(b&&blend>.001){sample(b,t,m.blend);mix(out,m.blend,blend)}
+  // The recorded march has an extended lead knee and free arm swing.
+  // A loaded rifle patrol uses its timing with a more relaxed walking
+  // pass. Apply it to the whole pose so the upper and lower halves agree.
+  const march=a==='march'?1-blend:b==='march'?blend:0
+  if(march>.001){sample('walk',t,m.blend);mix(out,m.blend,.71*march)}
  }
  function play(h,a,dt){
   const m=h.motion,f=h.feet

@@ -107,6 +107,25 @@ function echoLocomotion(G,performance,contact){
   const angle=look.angleTo(head.quaternion)
   head.quaternion.slerp(look,min(.94,.76/max(.06,angle))*aim)
  }
+ const parent=new T.Quaternion(),carryTarget=new T.Quaternion()
+ // The slung weight follows the shoulders with a finite response. Filter
+ // the orientation in the world, before the existing stock mount and arm
+ // constraints. No accumulated change to the gun or to projectile logic.
+ function carryLoad(a,f,dt,w,wrists,reach){
+  const gun=a.rifle,h=a.human
+  if(w<.001){f.cradle=null;return}
+  const hand=clamp(wrists,-.096,.096)
+  gun.rotateX(w*(.23*hand+.012*h.load-.016*f.load))
+  gun.rotateZ(w*(.11*reach-.032*h.load))
+  parent.copy(a.quaternion).multiply(a.root.quaternion).multiply(a.chest.quaternion)
+  carryTarget.copy(parent).multiply(gun.quaternion)
+  if(!f.cradle){f.cradle=carryTarget.clone();return}
+  const rate=14.7-4.2*h.load+4.3*f.dash
+  f.cradle.slerp(carryTarget,1-Math.exp(-dt*rate))
+  const lag=carryTarget.angleTo(f.cradle)
+  const amount=w*min(.84,.105/max(.0001,lag))
+  gun.quaternion.slerp(parent.invert().multiply(f.cradle),amount)
+ }
  function walk(a,dt,travel,dist,hiding){
   const h=a.human,f=h.feet
   const p=a.position,root=a.root,chest=a.chest,head=a.head,gun=a.rifle
@@ -136,7 +155,8 @@ function echoLocomotion(G,performance,contact){
   const idle=1-s
   const tilt=f.bearing
   const hip=clamp(mocap[1],-.061,.061)
-  const shift=hip*.77+.013*travelSide+.011*k*clamp(x[1]*15,-1,1)+.014*idle*sin(clock*1.15+4.7*h.seed)
+  const stroll=f.track*(1-dash)*(1-aim)*(1-max(crouch,seat,crawl))
+  const shift=hip*(.77+.19*stroll)+.013*travelSide+.011*k*clamp(x[1]*15,-1,1)+.014*idle*sin(clock*1.15+4.7*h.seed)
   const seated=h.environment.seat
   if(seated){h.seatPosition=seated.z;h.seatHeight=seated.y}
   const fore=clamp(-.011*forward,-.042,.046)+(h.seatPosition??-.034)*seat-.053*crouch-.078*crawl
@@ -151,12 +171,12 @@ function echoLocomotion(G,performance,contact){
   const spine=clamp(mocap[6]+k*x[6]*.71,-.32,.32)
   const bend=clamp(mocap[5]*.86+k*x[5]*.53,-.148,.226)
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
-  const rider=.47+.53*weight
-  const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+1.11*crawl
+  const rider=(.47+.53*weight)*(1-.14*h.load*stroll)
+  const chestTilt=.076+.032*h.load+.034*stroll+.157*run+.056*travelZ+.201*crouch+.103*seat+1.11*crawl
   chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
-   shoulder*rider-roll*.73-lean*.76-.024*travelSide,'YXZ')
-  head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
+   shoulder*rider-roll*.73-lean*.76-.024*travelSide+stroll*clamp(mocap[12]*1.45,-.036,.036),'YXZ')
+  head.rotation.set(-(.61+.12*stroll)*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
    .109-.17*tilt-spine*rider*.61+a.lookLead+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
   const firePoint=a.memory
@@ -169,6 +189,10 @@ function echoLocomotion(G,performance,contact){
   gun.rotation.set(.146*low+.197*move*low+.14*run+.094*crouch+breath*.017+lift*.145-.68*crawl,
    .264*run-(chest.rotation.y+root.rotation.y)*(.62+.37*aim)+carry*.084*weight,
    -.28*run+carry*.169*weight+.059*spine-.066*travelSide+.009*breath,'YXZ')
+  const grip=fade(clock-a.struckAt,.24,.61)*(1-fade(a.flinch,.015,.47))*
+   (1-fade(aim,.002,.31))*(1-(a.warm||0))*(1-a.duck)*(1-fade(abs(f.turn),.67,2.62))
+  const burden=a.magTime>clock||a.salvo||a.canEngage?0:f.track*grip
+  carryLoad(a,f,dt,burden,mocap[25]+mocap[37]+.84,carry)
   // Main game owns all action timing and projectile behaviour.
   braceGuard(a,dt);shoulderGesture(a,dt)
   reflex(a);bracePosture(a,breath)

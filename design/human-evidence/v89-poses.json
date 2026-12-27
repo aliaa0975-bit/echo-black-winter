@@ -1,0 +1,125 @@
+{
+  "poses": {
+    "locations": [
+      {
+        "x": -35.246476638317105,
+        "y": 0.2476137354180446,
+        "z": 688.9319554775954,
+        "height": 0.42523325100541093,
+        "kind": "wood"
+      },
+      {
+        "x": -20.015905457735062,
+        "y": 0.007184608130765571,
+        "z": 675.4263138085604,
+        "height": 0.45859980284702034,
+        "kind": "wood"
+      }
+    ],
+    "checks": [
+      {
+        "id": "well-0",
+        "pose": "kneel",
+        "metres": 0,
+        "samples": 26,
+        "clips": [
+          "kneel",
+          "rise",
+          "shift"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 917.78,
+          "pack": 618.4,
+          "rifle": 64.84
+        }
+      },
+      {
+        "id": "well-0",
+        "pose": "crawl",
+        "metres": 0.8310758008129824,
+        "samples": 26,
+        "clips": [
+          "crawl",
+          "shift"
+        ],
+        "minimumMm": {
+          "body": 1.19,
+          "face": 392.29,
+          "pack": 543.66,
+          "rifle": 56.63
+        }
+      },
+      {
+        "id": "well-0",
+        "pose": "sit",
+        "metres": 0,
+        "samples": 26,
+        "clips": [
+          "shift",
+          "sit",
+          "standUp"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 1007.46,
+          "pack": 721.34,
+          "rifle": 98.62
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "kneel",
+        "metres": 0,
+        "samples": 26,
+        "clips": [
+          "kneel",
+          "rise",
+          "scan",
+          "stand"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 967.39,
+          "pack": 587.34,
+          "rifle": 202.12
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "crawl",
+        "metres": 0.8182410130690414,
+        "samples": 26,
+        "clips": [
+          "crawl",
+          "scan",
+          "stand"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 374.96,
+          "pack": 536.52,
+          "rifle": 57.28
+        }
+      },
+      {
+        "id": "well-1",
+        "pose": "sit",
+        "metres": 0,
+        "samples": 26,
+        "clips": [
+          "scan",
+          "sit",
+          "stand",
+          "standUp"
+        ],
+        "minimumMm": {
+          "body": 1.2,
+          "face": 1073.18,
+          "pack": 686.55,
+          "rifle": 245.41
+        }
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 /* Offline forest pack; explicit preparation only. Each original file must
    pass size and SHA-256 checks before a version is marked available. */
 'use strict'
-const VERSION='V88',PREFIX='echo-forest-offline-',CACHE=PREFIX+VERSION
+const VERSION='V89',PREFIX='echo-forest-offline-',CACHE=PREFIX+VERSION
 const MARK='__forest_ready__',MANIFEST='forest-offline-manifest.json'
 const scope=new URL(self.registration.scope)
 const address=p=>new URL(p,scope).href

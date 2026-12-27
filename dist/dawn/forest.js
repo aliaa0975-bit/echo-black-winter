@@ -21,8 +21,8 @@ function dawnForest(G){
  }
  G.forestMenu=()=>{
   document.documentElement.setAttribute('data-forest','')
-  document.title='صدى | غابة الصنوبر V88'
-  $('menu').querySelector('small span').textContent='FOREST · V88'
+  document.title='صدى | غابة الصنوبر V89'
+  $('menu').querySelector('small span').textContent='FOREST · V89'
   $('chapterList').hidden=$('chapterNext').hidden=$('dawnBack').hidden=true
   $('goal').textContent=G.recovered?'غابة الصنوبر · استعدنا آخر حفظ سليم':'غابة الصنوبر'
   $('campaign').textContent=G.read()?'دخول من البداية':'ادخل الغابة'

@@ -9,7 +9,7 @@ cli.add_argument('--upgrade',action='store_true')
 args=cli.parse_args()
 with game(args,enter=False) as g:
     page=g.page
-    start=urljoin(page.url,'./?forest=1&v=88')
+    start=urljoin(page.url,'./?forest=1&v=89')
     page.goto(urljoin(page.url,'forest-offline.html'))
     page.wait_for_function("!document.getElementById('prepare').disabled",timeout=65000)
     result=[]
@@ -23,7 +23,7 @@ with game(args,enter=False) as g:
         print(msg,flush=True)
         assert 'جاهزة' in msg,msg
         info=g.eval("""async()=>{
-         const cache=await caches.open('echo-forest-offline-V88')
+         const cache=await caches.open('echo-forest-offline-V89')
          const marker=await (await cache.match(new URL('__forest_ready__',location.href))).json()
          const manifest=await (await fetch('forest-offline-manifest.json')).json()
          return {marker,count:(await cache.keys()).length,full:manifest.bytes,mobile:manifest.mobileBytes}
