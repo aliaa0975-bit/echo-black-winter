@@ -1,0 +1,1815 @@
+{
+ "notes": [
+  "V88 reference 9710886 using current two-guard CPU fixture. V89 84baaa7. Run under Node.js in the same process. The order is reversed on alternating pairs.",
+  "The first short pass was sensitive to cold V8 execution and VM pauses. The longer pass discards 20 warmup pairs before measuring 24 more. CPU time is as accounted by the VM.",
+  "Does not exercise WebGL, path decisions, collisions in the full level or a real handset."
+ ],
+ "initial": {
+  "version": "v24.22.3",
+  "os": "linux",
+  "arch": "x64",
+  "measuredPairs": 10,
+  "warmupPairs": 4,
+  "ticksPerBlock": 600,
+  "simulationHz": 60,
+  "method": "Alternating order, 2 well guards on level ground. Includes walk, post-pose and matrix updates. No rendering or full patrol decisions. CPU times measured on the calling thread in microseconds per tick for the pair. Relative is a fraction.",
+  "medians": {
+   "reference": 313.255,
+   "candidate": 389.4941666666667,
+   "difference": 131.84333333333333,
+   "relative": 0.46921518782692107,
+   "referenceWall": 314.0830633333341,
+   "candidateWall": 390.3829933333357
+  },
+  "pairs": [
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 411.4633333333333,
+     "wallUsPerTick": 411.30232499999994,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085363868790306,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5776577838697121,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 680.5916666666667,
+     "wallUsPerTick": 681.2744950000008,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080356469129673,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5777098634705693,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 269.1283333333334
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 415.22,
+     "wallUsPerTick": 417.16315500000144,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608269719773432,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5776354528396732,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 912.6783333333333,
+     "wallUsPerTick": 912.9620066666668,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608116367221296,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5777094704758754,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 497.45833333333326
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 271.1983333333333,
+     "wallUsPerTick": 267.7904366666674,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085162224196194,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775286495601994,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 319.985,
+     "wallUsPerTick": 321.40648666666794,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080142263696877,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5777807085697027,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 48.78666666666669
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 313.2133333333333,
+     "wallUsPerTick": 316.24402833333386,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083273249105843,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577525737716079,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 513.3383333333334,
+     "wallUsPerTick": 516.4057800000015,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080938362675514,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.577769247885371,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 200.12500000000006
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 313.2966666666667,
+     "wallUsPerTick": 311.92209833333436,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608485781688536,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577448999859517,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 301.11,
+     "wallUsPerTick": 299.7713500000009,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080841794285736,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778244178508727,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -12.186666666666667
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 459.11,
+     "wallUsPerTick": 484.1239233333332,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083532682336625,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774567569696558,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 596.6083333333333,
+     "wallUsPerTick": 600.7592383333334,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080301732923266,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778089700568922,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 137.49833333333333
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 339.52166666666665,
+     "wallUsPerTick": 340.61550000000045,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084683457710454,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.57742363873714,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 317.92833333333334,
+     "wallUsPerTick": 318.9590849999998,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080827290213104,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778533365854477,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -21.593333333333305
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 133.00166666666667,
+     "wallUsPerTick": 137.52583666666396,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608353023771362,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774882217762678,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 459.00333333333333,
+     "wallUsPerTick": 459.3595000000035,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080374897437884,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778352620944955,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 326.00166666666667
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 146.67666666666668,
+     "wallUsPerTick": 146.79739333333296,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084862506683946,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577522260639943,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 272.865,
+     "wallUsPerTick": 275.9769616666684,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080518980818292,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778724724282793,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 126.18833333333333
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 139.675,
+     "wallUsPerTick": 141.72107833333334,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083438330108846,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577581734454677,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 153.48,
+     "wallUsPerTick": 154.50331000000006,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080804227058585,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778550555204622,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 13.804999999999978
+   }
+  ]
+ },
+ "warmed": {
+  "version": "v24.22.3",
+  "os": "linux",
+  "arch": "x64",
+  "measuredPairs": 24,
+  "warmupPairs": 20,
+  "ticksPerBlock": 600,
+  "simulationHz": 60,
+  "method": "Alternating order, 2 well guards on level ground. Includes walk, post-pose and matrix updates. No rendering or full patrol decisions. CPU times measured on the calling thread in microseconds per tick for the pair. Relative is a fraction.",
+  "medians": {
+   "reference": 146.51083333333332,
+   "candidate": 167.71583333333334,
+   "difference": 23.999166666666675,
+   "relative": 0.16705432161068617,
+   "referenceWall": 149.2909774999983,
+   "candidateWall": 168.93156249999873
+  },
+  "pairs": [
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 153.325,
+     "wallUsPerTick": 148.64506333333338,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608508585781605,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774831882836644,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 153.24666666666667,
+     "wallUsPerTick": 156.93400499999976,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080528644213938,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778931843531456,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -0.07833333333331893
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 140.23333333333332,
+     "wallUsPerTick": 139.12821500000064,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083385159713057,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577471613271661,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 161.935,
+     "wallUsPerTick": 165.48169833333304,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.60807061240387,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.577872081093326,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 21.701666666666682
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 113.1,
+     "wallUsPerTick": 115.45603999999912,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084886809251473,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775069381602451,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 132.77666666666667,
+     "wallUsPerTick": 136.40893499999947,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080397147761794,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778788373069037,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 19.676666666666677
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 146.65833333333333,
+     "wallUsPerTick": 149.93689166666323,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083383729897025,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577528278700294,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 133.33166666666668,
+     "wallUsPerTick": 130.46864333333664,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608070249027383,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.577866109895158,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -13.326666666666654
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 140.51666666666668,
+     "wallUsPerTick": 141.59089666666355,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084818278112172,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775731362165282,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 179.915,
+     "wallUsPerTick": 181.41702333333038,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080731740736507,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778747762104324,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 39.39833333333331
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 120.01,
+     "wallUsPerTick": 123.22231166666825,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608334529140087,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775549962687596,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 133.32666666666665,
+     "wallUsPerTick": 134.86995833333518,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080510791895484,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778639876302514,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 13.316666666666649
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 93.34,
+     "wallUsPerTick": 97.933194999999,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084950421874458,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775586078837076,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 159.985,
+     "wallUsPerTick": 155.67307999999684,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608075321441152,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778682278471565,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 66.64500000000001
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 100.38,
+     "wallUsPerTick": 104.61378166666691,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608326101315201,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577526122191108,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 126.67666666666666,
+     "wallUsPerTick": 131.6964516666667,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080592925975412,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778559115989865,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 26.296666666666667
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 99.54166666666667,
+     "wallUsPerTick": 96.28381333333284,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.60850653823749,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775170032384156,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 193.355,
+     "wallUsPerTick": 193.9327099999961,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080551305652944,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778638868001034,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 93.81333333333332
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 206.65333333333334,
+     "wallUsPerTick": 203.5475916666716,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083150093420975,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775196669460363,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 153.28666666666666,
+     "wallUsPerTick": 155.78960333333575,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080672231776492,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778534626327803,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -53.366666666666674
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 173.31666666666666,
+     "wallUsPerTick": 173.54214666666545,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085104128046126,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775071794038595,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 218.21666666666667,
+     "wallUsPerTick": 218.66191833333383,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080434090240772,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778532500492928,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 44.900000000000006
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 139.87166666666667,
+     "wallUsPerTick": 142.8350833333328,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083219769427781,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774971109311458,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 240.115,
+     "wallUsPerTick": 240.14769333333484,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608064992154793,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778449981220621,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 100.24333333333334
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 179.995,
+     "wallUsPerTick": 174.26538333333156,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085159702395089,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774826344573682,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 146.71,
+     "wallUsPerTick": 150.97303666666753,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080721799756965,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778398540928231,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -33.285
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 140.405,
+     "wallUsPerTick": 138.06231666666767,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083361884909508,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775084064071652,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 326.55333333333334,
+     "wallUsPerTick": 323.8721866666674,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080484317720893,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778423347466908,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 186.14833333333334
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 119.58,
+     "wallUsPerTick": 120.60869999999947,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085055475786234,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775193767032318,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 173.625,
+     "wallUsPerTick": 172.82168499999898,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080712978843512,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778356787242238,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 54.045
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 146.36333333333334,
+     "wallUsPerTick": 150.20023666666626,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083436831445987,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775985354304451,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 213.49833333333333,
+     "wallUsPerTick": 213.9933533333351,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080649573034336,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.577831514845231,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 67.13499999999999
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 159.97666666666666,
+     "wallUsPerTick": 159.3237450000015,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608491327510111,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775373595882038,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 159.85166666666666,
+     "wallUsPerTick": 155.34410000000207,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080590718679733,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778431630395924,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -0.125
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 358.0133333333333,
+     "wallUsPerTick": 354.406599999996,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608340222512552,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775667355354313,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 240.01833333333335,
+     "wallUsPerTick": 244.46629833333645,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080690827727455,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778294512685718,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -117.99499999999998
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 166.65333333333334,
+     "wallUsPerTick": 168.1216916666684,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608498353320062,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774248895309824,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 193.34,
+     "wallUsPerTick": 193.67826166666418,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080463988813634,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778533039184222,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 26.686666666666667
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 199.02666666666667,
+     "wallUsPerTick": 203.0936033333334,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.608338699918184,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5776071123559494,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 254.24166666666667,
+     "wallUsPerTick": 248.9575166666691,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080606675777391,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778261415754375,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 55.215
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 279.9033333333333,
+     "wallUsPerTick": 280.90545833333334,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6085075452592157,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.577573298549512,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 206.65166666666667,
+     "wallUsPerTick": 211.97627833333172,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080669858095638,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778122589112153,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -73.25166666666664
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 193.355,
+     "wallUsPerTick": 196.8033016666656,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083151312705097,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774325104620817,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 160,
+     "wallUsPerTick": 156.3042150000001,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080460936678218,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5779029735673187,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -33.35499999999999
+   },
+   {
+    "first": 0,
+    "reference": {
+     "cpuUsPerTick": 473.255,
+     "wallUsPerTick": 469.66328166666545,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6084965234600612,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5774351165780964,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 173.49666666666667,
+     "wallUsPerTick": 172.3814266666644,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080694326981786,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.577914337706046,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": -299.7583333333333
+   },
+   {
+    "first": 1,
+    "reference": {
+     "cpuUsPerTick": 113.32833333333333,
+     "wallUsPerTick": 116.64929500000046,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6083115658540175,
+       "travel": 5.150053301854996,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 20,
+       "head": 1.5775369875253842,
+       "travel": 5.082421869469158,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "candidate": {
+     "cpuUsPerTick": 153.15833333333333,
+     "wallUsPerTick": 151.65972333333534,
+     "actors": [
+      {
+       "id": "well-0",
+       "identity": 2,
+       "steps": 20,
+       "head": 1.6080677654681934,
+       "travel": 5.007478279677002,
+       "stable": true,
+       "speed": 0
+      },
+      {
+       "id": "well-1",
+       "identity": 7,
+       "steps": 21,
+       "head": 1.5778890898050588,
+       "travel": 4.933553320543183,
+       "stable": true,
+       "speed": 0
+      }
+     ]
+    },
+    "difference": 39.83
+   }
+  ]
+ }
+}

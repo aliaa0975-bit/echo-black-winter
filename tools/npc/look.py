@@ -28,7 +28,9 @@ with game(args) as g:
     def snap(name,d,angle,eye=1.42,target=.95):
         g.eval("a=>viewGuard(actor,...a)",[d,angle,eye,target])
         res=g.shoot(name)
-        print(name,res['render']['triangles'],res['actors'][0].get('clip'),res['actors'][0]['visible'],flush=True)
+        target=next(b for b in res['actors'] if b['id']==args.id)
+        assert target['visible'],(name,target)
+        print(name,res['render']['triangles'],target.get('clip'),target['visible'],flush=True)
     snap("pair",4.45,1.33,1.4,.94)
     snap("close",1.1,.32,1.57,1.53)
     snap("face",.60,.05,1.52,1.55)

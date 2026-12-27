@@ -114,3 +114,15 @@ python3 -B tools/npc/watch.py "${field[@]}" --touch --width 852 --height 392 --l
 `--stalls` deliberately includes 100 repeated timestamps, plus gaps up to 0.5 s. `--pts /path/to/timestamps.csv` can instead accept local presentation times in seconds in the first column. This repeats the intervals after a warm-up of 19.4 s at 30 Hz. The game still advances using its own bounded step rules. A timing trace from a recording does not reveal the phone’s actual simulation or display rate. Keep private media and raw traces outside this project.
 
 The reference is `9710886`. Use its clean `dist` and a copy of the current `tests/guard-driver.js`, `tests/simulation.js`, `tools/npc/gait.js` and `tools/npc/walking.cjs` for a matching CPU run. To compare, pass the two output directories and the two patrol JSON files to `gait_metrics.py --before DIR --after DIR --watch-before OLD.json --watch-after NEW.json --out SUMMARY.json`. It compares the same unprompted departure relative to the change of watch. The measured gait may differ after the first waypoint. Place the browser observer only for recorded frames. The game camera is restored before decisions. None of these inspection scripts are part of the release.
+
+### Isolating controller work from the software renderer
+
+Use the same comparison tree as the walk check, including the two-guard test driver. Only supply trusted checkouts, because the probe executes their code. With Node.js 24.22.3 the following command runs the actual well pair in each revision. It alternates execution order. Each timed block is 600 steps at 60 simulated Hz on a flat strip. A block must include motion and finish settled with finite head positions on both actors.
+
+```sh
+node tools/npc/pose-cost.cjs "$work/reference88" "$work/pose-cost.json" 24 "$PWD" 20
+```
+
+Each reported timing is for both actors together. `process.threadCpuUsage()` covers the JavaScript thread as accounted by the operating system. It excludes time spent waiting for the WebGL renderer. VM scheduling, compiler warmup and memory collection can still affect individual measurements. Inspect the full distribution and compare against independent in-engine checks. `population.py` separately measures groups from 1 to 12 distinct actors, including a ten-second decision exercise. Its visible count refers to actors enabled for rendering. Trees, walls and transient effects still occlude them.
+
+The published V89 measurements are in [the field profiles](../../design/human-evidence/v89-perf.json), [the paired CPU runs](../../design/human-evidence/v89-pose-cost.json), [the population exercise](../../design/human-evidence/v89-population.json) and [the anonymous integrity check](../../design/human-evidence/v89-public.json).

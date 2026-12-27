@@ -1,0 +1,386 @@
+{
+ "well-0": {
+  "quality": 2,
+  "buffer": [
+   832,
+   468
+  ],
+  "aim": {
+   "hands": [
+    0,
+    0
+   ],
+   "eye": [
+    0.021137883077017253,
+    0.11551969034733392,
+    -0.2057212731560441
+   ],
+   "ready": 0.9999832982992097
+  },
+  "shots": [
+   {
+    "key": "pair",
+    "metres": 4.6650294747192955,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "close",
+    "metres": 1.917002869064108,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "face",
+    "metres": 1.6341358572652405,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "front",
+    "metres": 2.7714256259188854,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "side",
+    "metres": 2.91871547088788,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "back",
+    "metres": 2.971279185805348,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "boots",
+    "metres": 1.1690166808048876,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "medium",
+    "metres": 8.649277426467457,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "far",
+    "metres": 29.048621309797145,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "aim",
+    "metres": 2.3365786954433676,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "aimLeft",
+    "metres": 2.0089798406156256,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "reload",
+    "metres": 2.3176712450215793,
+    "clip": "shift",
+    "visible": true,
+    "identity": 2,
+    "x": -29.63,
+    "z": 666.03
+   },
+   {
+    "key": "stride0",
+    "metres": 2.7313000567494963,
+    "clip": "launch",
+    "visible": true,
+    "identity": 2,
+    "x": -29.634991125552546,
+    "z": 666.0298907052799
+   },
+   {
+    "key": "stride1",
+    "metres": 2.7313000567494963,
+    "clip": "launch",
+    "visible": true,
+    "identity": 2,
+    "x": -29.72721296358957,
+    "z": 666.0278712489726
+   },
+   {
+    "key": "stride2",
+    "metres": 2.7313000567494963,
+    "clip": "launch",
+    "visible": true,
+    "identity": 2,
+    "x": -29.895672937194274,
+    "z": 666.0241823444412
+   },
+   {
+    "key": "stride3",
+    "metres": 2.7313000567494963,
+    "clip": "launch",
+    "visible": true,
+    "identity": 2,
+    "x": -30.071418455433328,
+    "z": 666.020316125925
+   },
+   {
+    "key": "stride4",
+    "metres": 2.7313000567494963,
+    "clip": "hike",
+    "visible": true,
+    "identity": 2,
+    "x": -30.239866131278795,
+    "z": 666.0158678792154
+   },
+   {
+    "key": "stride5",
+    "metres": 2.7313000567494963,
+    "clip": "slow",
+    "visible": true,
+    "identity": 2,
+    "x": -30.313452228279836,
+    "z": 666.0091428576873
+   },
+   {
+    "key": "stride6",
+    "metres": 2.7313000567494963,
+    "clip": "shuffle",
+    "visible": true,
+    "identity": 2,
+    "x": -30.313452228279836,
+    "z": 666.0011851838489
+   }
+  ]
+ },
+ "well-1": {
+  "quality": 1,
+  "buffer": [
+   720,
+   406
+  ],
+  "aim": {
+   "hands": [
+    0,
+    0
+   ],
+   "eye": [
+    0.02277383718262627,
+    0.1167527150144281,
+    -0.2049554413262627
+   ],
+   "ready": 0.9999832982992097
+  },
+  "shots": [
+   {
+    "key": "pair",
+    "metres": 4.665029474719266,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "close",
+    "metres": 1.9170028690640888,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "face",
+    "metres": 1.6341358572652318,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "front",
+    "metres": 2.7714256259189094,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "side",
+    "metres": 2.91871547088781,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "back",
+    "metres": 2.971279185805331,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "boots",
+    "metres": 1.1690166808048885,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "medium",
+    "metres": 8.649277426467492,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "far",
+    "metres": 29.048621309797152,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "aim",
+    "metres": 2.3365786954433747,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "aimLeft",
+    "metres": 2.0089798406156114,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "reload",
+    "metres": 2.3176712450216126,
+    "clip": "scan",
+    "visible": true,
+    "identity": 7,
+    "x": -32.28,
+    "z": 666.59
+   },
+   {
+    "key": "stride0",
+    "metres": 2.7313000567494847,
+    "clip": "launch",
+    "visible": true,
+    "identity": 7,
+    "x": -32.2798721941371,
+    "z": 666.5899410894851
+   },
+   {
+    "key": "stride1",
+    "metres": 2.7313000567494847,
+    "clip": "launch",
+    "visible": true,
+    "identity": 7,
+    "x": -32.23116689658149,
+    "z": 666.567490991393
+   },
+   {
+    "key": "stride2",
+    "metres": 2.7313000567494847,
+    "clip": "launch",
+    "visible": true,
+    "identity": 7,
+    "x": -32.10018703990266,
+    "z": 666.5071174637052
+   },
+   {
+    "key": "stride3",
+    "metres": 2.731300056749484,
+    "clip": "launch",
+    "visible": true,
+    "identity": 7,
+    "x": -31.939793980408485,
+    "z": 666.4331861544185
+   },
+   {
+    "key": "stride4",
+    "metres": 2.7313000567494847,
+    "clip": "march",
+    "visible": true,
+    "identity": 7,
+    "x": -31.786642996917955,
+    "z": 666.3622510302414
+   },
+   {
+    "key": "stride5",
+    "metres": 2.731300056749484,
+    "clip": "heavy",
+    "visible": true,
+    "identity": 7,
+    "x": -31.69574034002761,
+    "z": 666.2905177998391
+   },
+   {
+    "key": "stride6",
+    "metres": 2.7313000567494847,
+    "clip": "shuffle",
+    "visible": true,
+    "identity": 7,
+    "x": -31.686344932266337,
+    "z": 666.2151242773081
+   }
+  ]
+ }
+}
