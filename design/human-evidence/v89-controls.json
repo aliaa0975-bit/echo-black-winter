@@ -1,0 +1,371 @@
+{
+ "controls": [
+  {
+   "quality": 1,
+   "buffer": [
+    800,
+    450
+   ],
+   "touch": false,
+   "androidUA": false,
+   "browser": "156.0.8078.79",
+   "assets": 7,
+   "travelM": 4.0506,
+   "yawDelta": -0.754,
+   "rounds": [
+    60,
+    58,
+    60
+   ],
+   "aim": true,
+   "save": true,
+   "restoreErrorM": 0.0,
+   "parentSeparationVerified": true,
+   "actors": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "launch"
+    }
+   ],
+   "afterStreaming": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "march"
+    }
+   ]
+  },
+  {
+   "quality": 0,
+   "buffer": [
+    343,
+    742
+   ],
+   "touch": true,
+   "androidUA": false,
+   "browser": "156.0.8078.79",
+   "assets": 6,
+   "travelM": 3.941,
+   "yawDelta": 0.1479,
+   "rounds": [
+    60,
+    58,
+    60
+   ],
+   "aim": true,
+   "save": true,
+   "restoreErrorM": 0.0,
+   "parentSeparationVerified": true,
+   "actors": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "launch"
+    }
+   ],
+   "afterStreaming": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "march"
+    }
+   ]
+  },
+  {
+   "quality": 2,
+   "buffer": [
+    852,
+    392
+   ],
+   "touch": true,
+   "androidUA": true,
+   "browser": "156.0.8078.79",
+   "assets": 7,
+   "travelM": 3.9423,
+   "yawDelta": 0.1479,
+   "rounds": [
+    60,
+    58,
+    60
+   ],
+   "aim": true,
+   "save": true,
+   "restoreErrorM": null,
+   "parentSeparationVerified": true,
+   "actors": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "launch"
+    }
+   ],
+   "afterStreaming": null
+  },
+  {
+   "quality": 3,
+   "buffer": [
+    768,
+    432
+   ],
+   "touch": false,
+   "androidUA": false,
+   "browser": "156.0.8078.79",
+   "assets": 7,
+   "travelM": 4.0506,
+   "yawDelta": -0.7105,
+   "rounds": [
+    60,
+    58,
+    60
+   ],
+   "aim": true,
+   "save": true,
+   "restoreErrorM": null,
+   "parentSeparationVerified": true,
+   "actors": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "launch"
+    }
+   ],
+   "afterStreaming": null
+  },
+  {
+   "quality": 4,
+   "buffer": [
+    704,
+    396
+   ],
+   "touch": false,
+   "androidUA": false,
+   "browser": "156.0.8078.79",
+   "assets": 7,
+   "travelM": 4.0506,
+   "yawDelta": -0.6525,
+   "rounds": [
+    60,
+    58,
+    60
+   ],
+   "aim": true,
+   "save": true,
+   "restoreErrorM": null,
+   "parentSeparationVerified": true,
+   "actors": [
+    {
+     "id": "well-0",
+     "identity": 2,
+     "clip": "shift"
+    },
+    {
+     "id": "well-1",
+     "identity": 7,
+     "clip": "launch"
+    }
+   ],
+   "afterStreaming": null
+  }
+ ],
+ "offline": {
+  "mobileJ": [
+   {
+    "marker": {
+     "version": "V89",
+     "mode": "mobile",
+     "files": 273,
+     "bytes": 56088543
+    },
+    "count": 274,
+    "full": 68510005,
+    "mobile": 56088543
+   },
+   {
+    "started": {
+     "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+     "width": 362,
+     "height": 784,
+     "quality": 0,
+     "assets": [
+      {
+       "name": "head.bin?v=89",
+       "ms": 493.29999999701977,
+       "bytes": 704436
+      },
+      {
+       "name": "motion.bin?v=89",
+       "ms": 493.20000000298023,
+       "bytes": 180340
+      },
+      {
+       "name": "gear.bin?v=89",
+       "ms": 513.3999999910593,
+       "bytes": 693464
+      },
+      {
+       "name": "body.bin?v=89",
+       "ms": 544.5,
+       "bytes": 136823
+      },
+      {
+       "name": "skin-specular.jpg?v=89",
+       "ms": 547.7999999970198,
+       "bytes": 682006
+      },
+      {
+       "name": "uniform.jpg?v=89",
+       "ms": 566,
+       "bytes": 529349
+      }
+     ],
+     "characters": 575.7999999970198,
+     "jsHeap": 162198807,
+     "gl": 0,
+     "gpuTimer": true,
+     "devices": {
+      "mobile": true,
+      "ram": 16,
+      "thin": false,
+      "pixelBudget": 2280000,
+      "maxEdge": 16384
+     }
+    },
+    "actors": [
+     [
+      "well-0",
+      2,
+      "shift"
+     ],
+     [
+      "well-1",
+      7,
+      "scan"
+     ]
+    ]
+   }
+  ],
+  "offlineJ": [
+   {
+    "marker": {
+     "version": "V89",
+     "mode": "mobile",
+     "files": 273,
+     "bytes": 56088543
+    },
+    "count": 274,
+    "full": 68510005,
+    "mobile": 56088543
+   },
+   {
+    "marker": {
+     "version": "V89",
+     "mode": "full",
+     "files": 277,
+     "bytes": 68510005
+    },
+    "count": 278,
+    "full": 68510005,
+    "mobile": 56088543
+   },
+   {
+    "started": {
+     "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+     "width": 680,
+     "height": 384,
+     "quality": 1,
+     "assets": [
+      {
+       "name": "head.bin?v=89",
+       "ms": 156.79999999701977,
+       "bytes": 704436
+      },
+      {
+       "name": "motion.bin?v=89",
+       "ms": 155.79999999701977,
+       "bytes": 180340
+      },
+      {
+       "name": "gear.bin?v=89",
+       "ms": 155.79999999701977,
+       "bytes": 693464
+      },
+      {
+       "name": "body.bin?v=89",
+       "ms": 161.90000000596046,
+       "bytes": 136823
+      },
+      {
+       "name": "skin-specular.jpg?v=89",
+       "ms": 171.59999999403954,
+       "bytes": 682006
+      },
+      {
+       "name": "uniform.jpg?v=89",
+       "ms": 171.5,
+       "bytes": 529349
+      },
+      {
+       "name": "seams.jpg?v=89",
+       "ms": 171.40000000596046,
+       "bytes": 679699
+      }
+     ],
+     "characters": 173.29999999701977,
+     "jsHeap": 155379955,
+     "gl": 0,
+     "gpuTimer": true,
+     "devices": {
+      "mobile": false,
+      "ram": 16,
+      "thin": false,
+      "pixelBudget": 8294400,
+      "maxEdge": 16384
+     }
+    },
+    "actors": [
+     [
+      "well-0",
+      2,
+      "shift"
+     ],
+     [
+      "well-1",
+      7,
+      "scan"
+     ]
+    ]
+   }
+  ]
+ }
+}

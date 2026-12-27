@@ -73,7 +73,8 @@ def controls(folder):
     return dict(quality=b['quality'],buffer=[b['width'],b['height']],touch=b['touchEmulation'],
         androidUA=b['androidUA'],browser=b['browser'],assets=len(b['assets']),
         travelM=round(travel,4),yawDelta=round(aim,4),rounds=ammo,aim=True,save=True,
-        restoreErrorM=reloadError,parentSeparationVerified=bool(isolation),actors=start['actors'])
+        restoreErrorM=reloadError,parentSeparationVerified=bool(isolation),actors=start['actors'],
+        afterStreaming=u.get('resumed',{}).get('actors'))
 
 def performance(folder):
     b=read(folder/'browser.json')

@@ -133,6 +133,15 @@ with game(args,extra=init) as g:
         after=state()
         if args.isolated:assert g.eval('parentSave()')==protected['before']
         data['afterReload']=after
+        # The first captured state is before the first patrol update.
+        # Confirm that streaming from the restored location keeps the actors.
+        tick(30)
+        resumed=state()
+        data['resumed']=resumed
         g.save('controls.json',data)
+        identities=lambda row:{a['id']:a.get('identity') for a in row['actors']}
+        assert resumed['run'] and identities(start)==identities(resumed), (start,resumed)
+        assert all(a.get('clip') for a in resumed['actors'])
+        assert resumed['rounds']==ready['rounds']
         assert abs(after['x']-saved['x'])+abs(after['z']-saved['z'])<.05
     if args.touch:dev.detach()

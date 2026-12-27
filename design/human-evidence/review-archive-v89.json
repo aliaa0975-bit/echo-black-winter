@@ -1,0 +1,21 @@
+{
+  "source": "34274f02611cfac1b6eb7f2a93e63607c7dc807c",
+  "previous": "826151f358d6bcfa16f552022a51f62adfb5bf6c",
+  "retained": 229,
+  "review": 284,
+  "changes": [
+    "dist/forest/dawn/forest.js",
+    "dist/forest/forest-offline-manifest.json",
+    "dist/forest/forest-sw.js",
+    "dist/forest/human/feet.js",
+    "dist/forest/human/locomotion.js",
+    "dist/forest/human/motion.js",
+    "dist/forest/human/people.js",
+    "dist/forest/index.html",
+    "dist/forest/offline-raw/index.html.txt"
+  ],
+  "total": 513,
+  "size": 126210039,
+  "archiveSha256": "e9181fac78e1833e7e1d32642a2248ffa4659a81ae0baead07fff1ffdd933617",
+  "manifestSha256": "a46c5ee7fb5d566ef95344045977250e138c6c03d88824e732893d25a984bb88"
+}
