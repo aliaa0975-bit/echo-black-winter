@@ -35,6 +35,8 @@ function echoContacts(G,performance){
   return plan(a)
  }
  function velocity(a,dt,x,z,duck){
+  // A repeated display timestamp carries no displacement or loading time.
+  if(!(dt>0))return
   const h=a.human
   let f=h.feet
   if(!f||f.air||a.paceState!==f||hypot(a.position.x-f.x,a.position.z-f.z)>.62)f=reset(a)

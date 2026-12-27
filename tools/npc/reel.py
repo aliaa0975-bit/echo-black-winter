@@ -13,13 +13,15 @@ cli.add_argument('--fps',type=int,default=24)
 cli.add_argument('--period',type=int,default=3)
 cli.add_argument('--side',type=float,default=1.832)
 cli.add_argument('--follow',type=float,default=3.12)
+cli.add_argument('--centre',type=float,default=.936,help='Height of the rotation camera target in metres')
+cli.add_argument('--eye',type=float,default=1.091,help='Height of the rotation camera in metres')
 cli.add_argument('--focus',type=int,choices=[0,1],default=0)
 args=cli.parse_args()
-assert args.step>0
+assert args.step>0 and args.period>0 and args.frames>0 and args.fps>0 and args.skip>=0
 with game(args) as g:
     initial=g.eval((HERE/'reel.js').read_text(),dict(mode=args.shot,fps=args.fps,
-        period=args.period,side=args.side,distance=args.follow,focus=args.focus))
-    report=dict(shot=args.shot,initial=initial,controlHz=args.fps*args.period,playbackHz=args.fps,step=args.step,frames=[])
+        period=args.period,side=args.side,distance=args.follow,focus=args.focus,centre=args.centre,eye=args.eye))
+    report=dict(shot=args.shot,initial=initial,controlHz=args.fps*args.period,playbackHz=args.fps,step=args.step,skip=args.skip,frames=[])
     print(initial,flush=True)
     for j in range(args.frames+args.skip):
         take=j>=args.skip and (j-args.skip)%args.step==0

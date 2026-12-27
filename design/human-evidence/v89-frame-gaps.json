@@ -1,0 +1,221 @@
+{
+ "method": "Replicate presentation intervals on a Linux Chromium touch context in the forest after 19.4 s at 30 simulated Hz. These are controlled input times, not a device or game performance trace. The steady walking sample covers [2.0,7.9) s. No original media or timestamp traces. Synthetic case includes a 0.5 s pause and repeated marks.",
+ "V88": {
+  "observer": [
+   -64,
+   2.8176689100265504,
+   686
+  ],
+  "clock": 0.016,
+  "timing": {
+   "warmup": 19.4,
+   "inputFrames": 331,
+   "min": 0.016665999999999848,
+   "max": 0.17000000000000082,
+   "elapsed": 10.041667,
+   "advanced": 10.041667000000004,
+   "divided": 33,
+   "steps": 379
+  },
+  "soles": {
+   "well-0": {
+    "frames": 379,
+    "invalid": 0,
+    "unsupported": 405,
+    "pairs": 336,
+    "moving": 255,
+    "maxAnkle": 2.274846706538671e-10,
+    "maxVertex": 2.4067521410898625,
+    "minClearance": 1.1999999999997013,
+    "maxClearance": 1.2000000000005202,
+    "events": [],
+    "poses": {
+     "warm": 39,
+     "patrol": 340
+    }
+   },
+   "well-1": {
+    "frames": 379,
+    "invalid": 0,
+    "unsupported": 308,
+    "pairs": 434,
+    "moving": 158,
+    "maxAnkle": 2.274846706538671e-10,
+    "maxVertex": 2.329044828377082,
+    "minClearance": 1.1999999999994573,
+    "maxClearance": 1.2000000000004307,
+    "events": [],
+    "poses": {
+     "watch": 39,
+     "return": 226,
+     "warm": 114
+    }
+   }
+  },
+  "hz": null,
+  "browser": "156.0.8078.79",
+  "buffer": [
+   749,
+   344
+  ],
+  "touch": true,
+  "walk": {
+   "samples": 233,
+   "meanSpeed": 0.96436,
+   "peakRequestedLiftMm": [
+    120.47,
+    123.99
+   ],
+   "peakKneeDeg": [
+    82.23879,
+    82.15568
+   ]
+  }
+ },
+ "V89": {
+  "observer": [
+   -64,
+   2.8176689100265504,
+   686
+  ],
+  "clock": 0.016,
+  "timing": {
+   "warmup": 19.4,
+   "inputFrames": 331,
+   "min": 0.016665999999999848,
+   "max": 0.17000000000000082,
+   "elapsed": 10.041667,
+   "advanced": 10.041667000000004,
+   "divided": 33,
+   "steps": 379,
+   "repeated": 0
+  },
+  "soles": {
+   "well-0": {
+    "frames": 379,
+    "invalid": 0,
+    "unsupported": 451,
+    "pairs": 290,
+    "moving": 206,
+    "maxAnkle": 2.2740142932498854e-10,
+    "maxVertex": 2.519642870872613,
+    "minClearance": 1.1999999999996687,
+    "maxClearance": 1.2000000000005622,
+    "events": [],
+    "poses": {
+     "warm": 39,
+     "patrol": 340
+    }
+   },
+   "well-1": {
+    "frames": 379,
+    "invalid": 0,
+    "unsupported": 303,
+    "pairs": 441,
+    "moving": 124,
+    "maxAnkle": 2.274846706538671e-10,
+    "maxVertex": 2.325503725936209,
+    "minClearance": 1.1999999999996442,
+    "maxClearance": 1.200000000000588,
+    "events": [],
+    "poses": {
+     "watch": 39,
+     "return": 203,
+     "warm": 137
+    }
+   }
+  },
+  "hz": null,
+  "browser": "156.0.8078.79",
+  "buffer": [
+   749,
+   344
+  ],
+  "touch": true,
+  "walk": {
+   "samples": 233,
+   "meanSpeed": 0.9642348068669527,
+   "peakRequestedLiftMm": [
+    52.57,
+    56.78
+   ],
+   "peakKneeDeg": [
+    74.10611,
+    68.75396
+   ]
+  }
+ },
+ "V89Synthetic": {
+  "observer": [
+   -64,
+   2.8176689100265504,
+   686
+  ],
+  "clock": 0.016,
+  "timing": {
+   "warmup": 19.4,
+   "inputFrames": 400,
+   "min": -0.0,
+   "max": 0.5,
+   "elapsed": 9.090000000000007,
+   "advanced": 8.623000000000006,
+   "divided": 26,
+   "steps": 432,
+   "repeated": 100
+  },
+  "soles": {
+   "well-0": {
+    "frames": 432,
+    "invalid": 0,
+    "unsupported": 510,
+    "pairs": 339,
+    "moving": 237,
+    "maxAnkle": 2.2740142932498854e-10,
+    "maxVertex": 2.0787722036890774,
+    "minClearance": 1.1999999999996733,
+    "maxClearance": 1.2000000000003965,
+    "events": [],
+    "poses": {
+     "warm": 47,
+     "patrol": 385
+    }
+   },
+   "well-1": {
+    "frames": 432,
+    "invalid": 0,
+    "unsupported": 321,
+    "pairs": 529,
+    "moving": 134,
+    "maxAnkle": 2.2781733181718378e-10,
+    "maxVertex": 2.2507565677469543,
+    "minClearance": 1.1999999999995923,
+    "maxClearance": 1.200000000000431,
+    "events": [],
+    "poses": {
+     "watch": 47,
+     "return": 218,
+     "warm": 167
+    }
+   }
+  },
+  "hz": null,
+  "browser": "156.0.8078.79",
+  "buffer": [
+   749,
+   344
+  ],
+  "touch": true,
+  "walk": {
+   "samples": 279,
+   "meanSpeed": 0.9630039068100358,
+   "peakRequestedLiftMm": [
+    52.75,
+    56.65
+   ],
+   "peakKneeDeg": [
+    74.20412,
+    68.96276
+   ]
+  }
+ }
+}

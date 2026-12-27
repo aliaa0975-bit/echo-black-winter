@@ -127,6 +127,8 @@ function echoLocomotion(G,performance,contact){
   gun.quaternion.slerp(parent.invert().multiply(f.cradle),amount)
  }
  function walk(a,dt,travel,dist,hiding){
+  // Match the velocity gate. Retain the whole last pose if the clock stalls.
+  if(!(dt>0))return
   const h=a.human,f=h.feet
   const p=a.position,root=a.root,chest=a.chest,head=a.head,gun=a.rifle
   posture(a,h,f,hiding,dt)

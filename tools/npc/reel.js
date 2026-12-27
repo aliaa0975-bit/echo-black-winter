@@ -1,4 +1,4 @@
-({mode,fps,period,side,distance,focus})=>{
+({mode,fps,period,side,distance,focus,centre=.936,eye=1.091})=>{
  const rotation=mode==='rotation',dt=1/(fps*period)
  const at=rotation?[c.position.x,c.position.z]:mode==='patrol'?[-41,678]:[-31,676]
  const asXYZ=p=>p.toArray().map(n=>+n.toFixed(3))
@@ -51,7 +51,7 @@
    const cp=get(0).position.clone().lerp(get(1).position,.5)
    cp.y+=1
    point(player,cp,56)
-  }else if(shot===5)view(t,id,distance,side,42,.936,1.091)
+  }else if(shot===5)view(t,id,distance,side,42,centre,eye)
   else if(shot===0)lookPair(t)
   else if(shot===1)view(t,id,3.22,.54+.056*(t-4),42,.95,1.26)
   else if(shot===2)view(t,id,3.32,-.64+.039*(t-7),41,.97,1.14)

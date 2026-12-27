@@ -101,11 +101,16 @@ Re-use the published-package `field` Bash array above. The Node runner uses the 
 
 ```sh
 node tests/human-walk.cjs
+node tests/human-clock.cjs
 node tests/human-restart.cjs
 node tools/npc/walking.cjs "$work/walk89" 100
 node tools/npc/transitions.cjs "$work/restart.json" '{"rates":[20,30,60,120],"poses":["kneel","sit","crawl"],"angles":[-2.5,-1.3,0,1.1,2.32],"holds":[0.25,0.36,0.47,0.57,0.86,1.31]}'
 python3 -B tools/npc/watch.py "${field[@]}" --hz 30 --seconds 40 --out "$work/patrol89" --width 640 --height 360
 python3 -B tools/npc/reel.py "${field[@]}" --shot rotation --fps 30 --period 1 --frames 213 --skip 582 --width 832 --height 468 --level 2 --out "$work/side89"
+python3 -B tools/npc/reel.py "${field[@]}" --shot rotation --fps 60 --period 1 --frames 180 --skip 1302 --width 832 --height 468 --level 2 --follow 1.99 --centre 0.565 --eye 0.78 --out "$work/feet89"
+python3 -B tools/npc/watch.py "${field[@]}" --touch --width 852 --height 392 --level 0 --hz 30 --stalls --out "$work/stalls"
 ```
+
+`--stalls` deliberately includes 100 repeated timestamps, plus gaps up to 0.5 s. `--pts /path/to/timestamps.csv` can instead accept local presentation times in seconds in the first column. This repeats the intervals after a warm-up of 19.4 s at 30 Hz. The game still advances using its own bounded step rules. A timing trace from a recording does not reveal the phone’s actual simulation or display rate. Keep private media and raw traces outside this project.
 
 The reference is `9710886`. Use its clean `dist` and a copy of the current `tests/guard-driver.js`, `tests/simulation.js`, `tools/npc/gait.js` and `tools/npc/walking.cjs` for a matching CPU run. To compare, pass the two output directories and the two patrol JSON files to `gait_metrics.py --before DIR --after DIR --watch-before OLD.json --watch-after NEW.json --out SUMMARY.json`. It compares the same unprompted departure relative to the change of watch. The measured gait may differ after the first waypoint. Place the browser observer only for recorded frames. The game camera is restored before decisions. None of these inspection scripts are part of the release.
