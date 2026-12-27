@@ -66,3 +66,20 @@ The changes are game-specific adaptations of existing authorized material. New a
 | [Human Soldier Animations FREE 2.0](https://kevdev.itch.io/human-soldier-animations-free), Kevin Iglesias | [Publisher licence](https://www.keviniglesias.com/#license). Free commercial game integration, retain COMBAT-MOTION-NOTICE.txt. No source pack resale or redistribution. | Existing retargeted actions and hits in the private browser build. No claim that every action is mocap. |
 
 Other existing uses and notices remain unchanged. Do not infer interchangeability between the Unity project, the private site and the CMU-based repository. No Unreal asset was transferred.
+
+## دورية الغابة V97 · خامات محلية واستجابة الوجه
+
+تستعمل EchoWardrobeBake داخل نسخة Unity ثمانية ملفات من المكتبة المحلية بعد مطابقة بصمات SHA-256. الخامات لا تعدّل سلاح اللاعب أو المواد الأصلية. تُختبر التعديلات على B أولاً. تلخّص القائمة مسارات الإسناد ومصادر الملفات، وتبقى الخامات الخام والأصول المشتقة المخزنة محلياً خارج GitHub.
+
+| الأصل، المؤلف، المعرف | الترخيص والتعديل | موضع الاستخدام في Unity |
+|---|---|---|
+| [Rough Linen](https://polyhaven.com/a/rough_linen) · colormass وRico Cilliers · 1K | [CC0 1.0](https://polyhaven.com/license). يجوز العمل التجاري والتعديل والتوزيع في Unity. الإسناد اختياري. جرى ضبط النسيج ليتبع تمويه الزي مع استخلاص الخشونة والحجب والـNormal. | EchoWardrobe/Linen، Topmat وBottommat وHatmat |
+| [Brown Leather](https://polyhaven.com/a/brown_leather) · Rob Tuytel · 2K | CC0 1.0 بالشروط نفسها. احتُفظ بالأصل داخل المكتبة. عُدّل مستوى التفاصيل وملمس الجلد وأعيد تغليف انعكاس السطح. | EchoWardrobe/Hide، Glovemat وShoesmat |
+| [MakeHuman core](https://static.makehumancommunity.org/about/license.html) · Data Collection AB وJoel Palmius وJonas Hauquier · إعلان سبتمبر 2020 في ملفات mhmat | CC0 1.0 بالأذونات نفسها. ألوان بنية وخضراء مزرقة فوق نموذج العين الموجود، نقل حركات MPFB بواسطة إحداثيات UV وربط الحاجبين. لا تُضمَّن أداة Blender أو منطق MPFB في المشغّل. | IrisB وIrisC، FaceA وFaceB وBrowsA/B/C ضمن EchoWardrobe |
+
+3D assets from [Poly Haven](https://polyhaven.com), free and CC0 thanks to [supporters](https://polyhaven.com/support-us).
+
+### حركات CMU الإضافية · V97
+تسجيلات [Carnegie Mellon University](https://mocap.cs.cmu.edu/) وتحويل BVH بواسطة Bruce Hahne / CGspeed. النسخة معرفة ببصمة SHA-256 لكل ملف ومدى العينات في Tools/PatrolMotion/recordings.json وcaptures.json. [تعليمات المصدر وإعادة الاستخدام](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt#L169-L184) تسمح بتكييف البيانات واستعمالها في الألعاب التجارية، بما فيها Unity. لا تباع البيانات الخام ولا توزّع المكتبة منفردة في مستودع الشفرة. تُعاد معايرة هيكل 20 مفصلاً واستخراج مقاطع ثنائية قصيرة بمعدل 30 هرتز. موضعها المحلي Resources/EchoTakes، وسجل استعمالها داخل الاختبار منفصل عن المقاطع التي يستدعيها الذكاء الاصطناعي.
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

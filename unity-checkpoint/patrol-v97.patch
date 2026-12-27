@@ -1,0 +1,2433 @@
+diff --git a/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs b/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs
+@@ -0,0 +1,262 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++// A brief captured action has the same root authority as locomotion.
++// Poses are calibrated against the source T frame and the actual Humanoid
++// bind lengths. A phase drives both displacement and the joint rotations.
++public sealed class EchoContextMotion {
++    static readonly HumanBodyBones[] Bones={
++        HumanBodyBones.Hips,HumanBodyBones.Spine,HumanBodyBones.Chest,HumanBodyBones.UpperChest,
++        HumanBodyBones.Neck,HumanBodyBones.Head,HumanBodyBones.LeftUpperLeg,HumanBodyBones.LeftLowerLeg,
++        HumanBodyBones.LeftFoot,HumanBodyBones.LeftToes,HumanBodyBones.RightUpperLeg,HumanBodyBones.RightLowerLeg,
++        HumanBodyBones.RightFoot,HumanBodyBones.RightToes,HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm,
++        HumanBodyBones.LeftHand,HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm,HumanBodyBones.RightHand};
++    public static readonly string[] Keys={
++        "quiet","scan","shift","duck","kneel","sidestep","otherstep","back","limp","stumble",
++        "careful","crouch","crouchBack","crawl","step","uphill","downhill","under",
++        "jog","slow","fast","run","start","stop","brake","rush","sit","rise"};
++    readonly struct Frame {
++        public readonly Vector3 path,hip;
++        public Frame(BinaryReader reader){
++            path=new Vector3(reader.ReadSingle(),0,reader.ReadSingle());
++            var x=reader.ReadSingle();var z=reader.ReadSingle();
++            hip=new Vector3(x,reader.ReadSingle(),z);
++            if(!float.IsFinite(hip.sqrMagnitude+path.sqrMagnitude)||hip.y<-.12f||hip.y>1.65f)
++                throw new InvalidDataException("Invalid centre of mass");
++        }
++    }
++    sealed class Take {
++        public Frame[] poses;
++        public Quaternion[] turns;
++        public readonly float length;
++        public readonly int rate;
++        public Take(TextAsset asset){
++            using var reader=new BinaryReader(new MemoryStream(asset.bytes));
++            if(reader.ReadUInt32()!=0x314d4345)throw new InvalidDataException("Bad motion bank version");
++            int count=reader.ReadInt32();rate=reader.ReadInt32();
++            if(count<3||count>800||rate!=30||reader.ReadInt32()!=Bones.Length)throw new InvalidDataException("Bad rig layout");
++            length=(count-1f)/rate;
++            poses=new Frame[count];turns=new Quaternion[count*Bones.Length];
++            for(int i=0;i<count;i++){
++                poses[i]=new Frame(reader);
++                for(int b=0;b<Bones.Length;b++){
++                    float Read()=>reader.ReadInt16()/32767f;
++                    var rot=new Quaternion(Read(),Read(),Read(),Read());
++                    if(Mathf.Abs(Quaternion.Dot(rot,rot)-1)>.001f)throw new InvalidDataException("Corrupt joint");
++                    turns[i*Bones.Length+b]=rot.normalized;
++                }
++            }
++            if(reader.BaseStream.Position!=reader.BaseStream.Length)throw new InvalidDataException("Unexpected trailing pose");
++        }
++    }
++    // Shared read-only compressed pose bank. No per-frame parsing or file IO.
++    static readonly Dictionary<string,Take> Bank=new();
++    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
++    static void Clear(){Bank.Clear();}
++    static Take Load(string key){
++        if(Bank.TryGetValue(key,out var data))return data;
++        var asset=Resources.Load<TextAsset>("EchoTakes/"+key);
++        if(!asset)return null;
++        Bank[key]=data=new Take(asset);
++        return data;
++    }
++    readonly Transform[] joints=new Transform[Bones.Length];
++    readonly Quaternion[] rest=new Quaternion[Bones.Length],prior=new Quaternion[Bones.Length];
++    readonly ForestPlayableNPC owner;
++    readonly float scale,hipHeight;
++    readonly CharacterController controller;
++    readonly float height;
++    readonly Vector3 center;
++    readonly System.Random choice;
++    Quaternion heading;
++    Take current;
++    Vector3 lastPath;
++    string key="";
++    float time,tail,rate,weight,ready,nextObserve,threat;
++    int count;
++    bool interrupted;
++    public string Name=>key;
++    public float Clock=>time;
++    public float Phase=>Active?time/current.length:0;
++    public float Weight=>weight;
++    public bool Active=>current!=null;
++    public bool GroundedHands=>Active&&(key=="crawl"||key=="rise");
++    public float Hands=>GroundedHands?Mathf.Clamp01((.83f-hipRatio)/.24f)*weight:0;
++    public float NaturalHeight=>controller.height;
++    float hipRatio=1;
++    public bool Listening=>Active&&(key=="quiet"||key=="shift"||key=="scan");
++    public int Played=>count;
++    public EchoContextMotion(ForestPlayableNPC actor,Animator animator){
++        owner=actor;
++        controller=owner.GetComponent<CharacterController>();
++        height=controller.height;center=controller.center;
++        var r=animator.transform;
++        var inverse=Quaternion.Inverse(r.rotation);
++        for(int i=0;i<joints.Length;i++){
++            var joint=joints[i]=animator.GetBoneTransform(Bones[i]);
++            if(!joint)continue;
++            rest[i]=inverse*joint.rotation;
++        }
++        // Correct a relaxed A-pose importer to the reference arm directions.
++        void Fit(int number,int next,Vector3 axis){
++            if(!joints[number]||!joints[next])return;
++            Vector3 v=inverse*(joints[next].position-joints[number].position);
++            rest[number]=Quaternion.FromToRotation(v,axis)*rest[number];
++        }
++        Fit(6,7,Vector3.down);Fit(7,8,Vector3.down);Fit(10,11,Vector3.down);Fit(11,12,Vector3.down);
++        Fit(14,15,Vector3.left);Fit(15,16,Vector3.left);Fit(17,18,Vector3.right);Fit(18,19,Vector3.right);
++        scale=(joints[6].position-joints[7].position).magnitude+(joints[7].position-joints[8].position).magnitude;
++        hipHeight=Mathf.Clamp(joints[0].position.y-joints[9].position.y+.028f,.82f,1.07f);
++        choice=new System.Random(479+actor.index*73);
++        Reset();
++        Debug.Log($"ECHO V97 CAPTURE bind={actor.index} length={scale:F3} hip={hipHeight:F3} valid={animator.avatar.isValid}");
++    }
++    public void Reset(){
++        current=null;weight=tail=time=0;key="";interrupted=false;hipRatio=1;
++        nextObserve=ready=Time.time+3.2f+owner.index*1.8f;
++        threat=0;lowHitUntil=coverAfter=0;seen=lowResponse=false;heardAt=0;
++        SetHeight(height);
++    }
++    void SetHeight(float target){
++        target=Mathf.Clamp(target,controller.radius*2+.03f,height);
++        if(Mathf.Abs(controller.height-target)<.001f)return;
++        controller.height=target;
++        controller.center=center+Vector3.up*((target-height)*.5f);
++    }
++    public void Interrupt(bool down){
++        if(!Active)return;
++        if(down){Reset();return;}
++        interrupted=true;
++    }
++    public bool TryPlay(string name,bool inspect=false){
++        if(owner.Down||Active||owner.Suspended||(!inspect&&Time.time<ready))return false;
++        var data=Load(name);
++        if(data==null)return false;
++        var basis=Quaternion.LookRotation(owner.TravelForward);
++        if(!inspect&&!PathFits(data,basis))return false;
++        current=data;key=name;heading=basis;time=0;tail=0;weight=0;
++        rate=inspect?1:owner.Mind.Tempo*Mathf.Lerp(.985f,1.035f,(float)choice.NextDouble());
++        lastPath=data.poses[0].path;interrupted=false;count++;
++        Debug.Log($"ECHO V97 TAKE actor={owner.index} clip={name} length={data.length:F2} inspection={inspect}");
++        return true;
++    }
++    bool PathFits(Take take,Quaternion basis){
++        var p=owner.transform.position;
++        for(int i=0;i<take.poses.Length+6;i+=6){
++            var step=take.poses[Mathf.Min(i,take.poses.Length-1)].path;
++            var at=p+basis*step*scale;
++            if(!Physics.Raycast(at+Vector3.up*1.5f,Vector3.down,out var hit,3.3f,1<<8,QueryTriggerInteraction.Ignore)||
++                hit.normal.y<.76f||
++                Physics.CheckCapsule(hit.point+Vector3.up*.435f,hit.point+Vector3.up*1.46f,.342f,1<<0,QueryTriggerInteraction.Ignore)||
++                !owner.HasSpace(hit.point,.84f))return false;
++        }
++        return true;
++    }
++    public Vector3 Evaluate(float dt){
++        if(!Active||dt<=0)return Vector3.zero;
++        if(interrupted)tail+=dt;
++        else time+=dt*rate;
++        float duration=current.length;
++        float fade=Mathf.Min(.21f,duration*.27f);
++        weight=Mathf.SmoothStep(0,1,Mathf.Clamp01(Mathf.Min(time,duration-time)/fade))*
++            Mathf.SmoothStep(0,1,1-Mathf.Clamp01(tail/.15f));
++        if(time>=duration||tail>=.15f){
++            current=null;key="";weight=0;ready=Time.time+1.4f+.55f*owner.Mind.Resolve;
++            SetHeight(height);hipRatio=1;
++            return Vector3.zero;
++        }
++        int last=current.poses.Length-1;
++        float playhead=Mathf.Clamp(time*current.rate,0,last);
++        int left=Mathf.Min(Mathf.FloorToInt(playhead),last-1),right=left+1;
++        float t=playhead-left;
++        var f0=current.poses[left];var f1=current.poses[right];
++        var path=Vector3.Lerp(f0.path,f1.path,t);
++        var offset=Vector3.Lerp(f0.hip,f1.hip,t);
++        Vector3 delta=heading*(path-lastPath)*scale;
++        lastPath=path;
++        hipRatio=offset.y;
++        offset.x*=scale;offset.z*=scale;offset.y*=hipHeight;
++        // During the steady state, original motion and visual pose share the
++        // same frame. Blend entry/exit with the current recorded ready pose.
++        for(int i=0;i<joints.Length;i++)if(joints[i])prior[i]=joints[i].localRotation;
++        var hips=joints[0];
++        hips.position=Vector3.Lerp(hips.position,owner.transform.position+heading*offset,weight);
++        for(int i=0;i<joints.Length;i++){
++            if(!joints[i])continue;
++            var a=current.turns[left*joints.Length+i];var b=current.turns[right*joints.Length+i];
++            joints[i].rotation=heading*Quaternion.Slerp(a,b,t)*rest[i];
++        }
++        for(int i=0;i<joints.Length;i++){
++            if(!joints[i])continue;
++            float w=weight;
++            if(i>=14)w*=Mathf.Lerp(.23f,1,Hands);
++            else if(i>0&&i<6&&!GroundedHands)w*=i>=4?.68f:.84f;
++            joints[i].localRotation=Quaternion.Slerp(prior[i],joints[i].localRotation,w);
++        }
++        float lower=1-Mathf.Clamp01((joints[5].position.y-owner.transform.position.y-.36f)/1.21f);
++        SetHeight(height-lower*1.12f);
++        return Vector3.ClampMagnitude(delta*weight,dt*5.35f);
++    }
++
++    int heardAt;
++    float lowHitUntil,coverAfter;
++    bool seen,lowResponse;
++    public void Impact(float relativeHeight){
++        Interrupt(owner.Down);
++        if(owner.Down)return;
++        lowResponse=relativeHeight<.80f;
++        lowHitUntil=Time.time+2.25f;
++    }
++    public void AfterAction(){
++        coverAfter=Time.time+.68f+owner.Mind.ResponseDelay*.68f;
++    }
++    public bool Tick(bool encounter,bool free){
++        var mind=owner.Mind;
++        bool spotted=mind.Visible&&!seen;
++        seen=mind.Visible;
++        if(Active){
++            if(mind.Visible&&Listening)interrupted=true;
++            return !interrupted;
++        }
++        float now=Time.time;
++        if(spotted)threat=now+1.38f;
++        if(!free||!encounter||owner.Down||now<ready)return false;
++        if(lowHitUntil>now){
++            lowHitUntil=0;
++            if(lowResponse&&TryPlay("limp"))return true;
++            return TryPlay(mind.Resolve>.6f?"back":"duck");
++        }
++        if(mind.Visible){
++            if(coverAfter>0&&now>=coverAfter&&now<coverAfter+1.34f){
++                coverAfter=0;
++                float option=(float)choice.NextDouble();
++                if(option<.18f*(1+mind.Effort))return TryPlay("duck");
++                if(option<.62f)return TryPlay(choice.Next(2)==0?"sidestep":"otherstep");
++                if(owner.Health<55)return TryPlay("crouchBack");
++            }
++            if(now<threat&&mind.Stress>.5f&&mind.Resolve<.45f){
++                threat=0;
++                return TryPlay("back");
++            }
++            return false;
++        }
++        if(mind.HasMemory){
++            if(mind.Heard&&heardAt!=mind.Cues&&Mathf.Abs(mind.Look)<32){
++                heardAt=mind.Cues;
++                return TryPlay(mind.Stress>.54f?"crouch":"careful");
++            }
++            return false;
++        }
++        if(now<nextObserve)return false;
++        nextObserve=now+10+8*(float)choice.NextDouble();
++        if(mind.Effort>.46f)return TryPlay("quiet");
++        switch(choice.Next(4)){
++            case 0:return TryPlay("scan");
++            case 1:return TryPlay("shift");
++            case 2:return TryPlay("quiet");
++            default:return TryPlay("careful");
++        }
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs.meta b/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoContextMotion.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3af61c135cbf2c1429fc73db85f0e1f1
+diff --git a/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs b/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs
+@@ -0,0 +1,81 @@
++using UnityEngine;
++using System.Collections.Generic;
++
++// One shared material per garment. The original material remains the distance LOD.
++// Shape transfers are paired to the MPFB mesh, independent of encounter order.
++public sealed class EchoFieldAppearance {
++    const string Prefix="EchoWardrobe/";
++    readonly ForestPlayableNPC owner;
++    readonly List<(SkinnedMeshRenderer renderer,Material baseMat,Material close)> surfaces=new();
++    readonly List<(int source,int target)> linked=new();
++    SkinnedMeshRenderer brows;
++    bool detailed;
++    float nextCheck;
++    public int Parts=>surfaces.Count;
++    public bool Detailed=>detailed;
++    public int PairedShapes=>linked.Count;
++    public bool Portrait {get;private set;}=true;
++    public EchoFieldAppearance(ForestPlayableNPC npc){owner=npc;}
++    public void Attach(SkinnedMeshRenderer part){
++        var mat=part.sharedMaterial;
++        if(!mat||!part.sharedMesh)return;
++        if(part.name.StartsWith("MPFB_Adult")){
++            string id=part.name.Substring("MPFB_Adult".Length,1);
++            if(part.name.EndsWith("_Head")&&id!="C"){
++                var face=Resources.Load<Mesh>(Prefix+"Face"+id);
++                if(face&&face.vertexCount==part.sharedMesh.vertexCount&&face.bindposeCount==part.sharedMesh.bindposeCount)
++                    part.sharedMesh=face;
++            }
++            if(part.name.EndsWith("_Brows")){
++                var hair=Resources.Load<Mesh>(Prefix+"Brows"+id);
++                if(hair&&hair.vertexCount==part.sharedMesh.vertexCount&&hair.bindposeCount==part.sharedMesh.bindposeCount){
++                    brows=part;brows.sharedMesh=hair;
++                    var block=new MaterialPropertyBlock();brows.GetPropertyBlock(block);
++                    block.SetFloat("_Cutoff",.36f);
++                    brows.SetPropertyBlock(block);
++                }
++            }
++            if(part.name.EndsWith("_Eyes")&&(id=="B"||id=="C")){
++                var iris=Resources.Load<Material>(Prefix+"Iris"+id);
++                if(iris)part.sharedMaterial=iris;
++            }
++            return;
++        }
++        if(mat.name!="Topmat"&&mat.name!="Bottommat"&&mat.name!="Glovemat"&&mat.name!="Shoesmat"&&mat.name!="Hatmat")return;
++        var fine=Resources.Load<Material>(Prefix+mat.name);
++        if(!fine||!fine.IsKeywordEnabled("_DETAIL_SCALED")||!fine.GetTexture("_DetailNormalMap"))return;
++        surfaces.Add((part,mat,fine));part.sharedMaterial=fine;detailed=true;
++    }
++    public void Link(SkinnedMeshRenderer face){
++        if(face&&brows){
++            for(int i=0;i<brows.sharedMesh.blendShapeCount;i++){
++                int index=face.sharedMesh.GetBlendShapeIndex(brows.sharedMesh.GetBlendShapeName(i));
++                if(index>=0)linked.Add((index,i));
++            }
++        }
++        Debug.Log($"ECHO V97 WEAR npc={owner.index} maps={Parts} expressionPairs={linked.Count} faceShapes={face?.sharedMesh.blendShapeCount}");
++    }
++    public void UpdateDistance(){
++        if(Time.time<nextCheck||!owner.observer)return;
++        nextCheck=Time.time+.27f+.023f*owner.index;
++        float distance=(owner.observer.position-owner.transform.position).sqrMagnitude;
++        float radius=Application.isMobilePlatform?9:16;
++        float margin=detailed?1.5f:0;
++        Portrait=distance<(radius+5)*(radius+5);
++        bool use=distance<(radius+margin)*(radius+margin);
++        if(detailed==use)return;
++        detailed=use;
++        foreach(var item in surfaces){
++            if(!item.renderer)continue;
++            item.renderer.sharedMaterial=use?item.close:item.baseMat;
++            var block=new MaterialPropertyBlock();item.renderer.GetPropertyBlock(block);
++            block.SetFloat("_Smoothness",use?1f:item.baseMat.GetFloat("_Smoothness"));
++            item.renderer.SetPropertyBlock(block);
++        }
++    }
++    public void Sync(SkinnedMeshRenderer face){
++        if(!face||!brows)return;
++        foreach(var entry in linked)
++            brows.SetBlendShapeWeight(entry.target,face.GetBlendShapeWeight(entry.source));
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs.meta b/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoFieldAppearance.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 40920a44ced9dbb49ba5613479a15421
+diff --git a/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs b/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
+index c2e7ffc..113be96 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoNativeForestCharacter.cs
+@@ -13,8 +13,11 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+  float gaitWeight; Renderer[] originals;
+  SkinnedMeshRenderer face; int blinkLeft=-1,blinkRight=-1; float nextBlink,blinkStart=-1,blinkDuration; uint blinkSeed; int blinkCount;
+  public Animator AvatarAnimator=>animator;
++ public EchoContextMotion Context {get;private set;}
+  public int PoseFrame {get;private set;}
+  float reactLayer;
++ EchoPoseBridge bridge;
++ public void ResetMotion(){bridge?.Reset();transitionWeight=gaitWeight=reactLayer=0;state="";}
+  public void React(bool down){
+    if(!Ready||down)return;
+    if(upper.HasState(0,Animator.StringToHash("Hit"))){upper.CrossFadeInFixedTime("Hit",.064f,0,0);reactLayer=.52f;}
+@@ -41,9 +44,12 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+   mixer=AnimationMixerPlayable.Create(graph,4);
+   graph.Connect(rest,0,mixer,0);graph.Connect(walk,0,mixer,1);graph.Connect(run,0,mixer,2);
+   mixer.SetInputWeight(0,1); layers=AnimationLayerMixerPlayable.Create(graph,2);graph.Connect(mixer,0,layers,0);graph.Connect(upper,0,layers,1);layers.SetInputWeight(0,1);layers.SetInputWeight(1,0); upperMask=new AvatarMask();for(int i=0;i<(int)AvatarMaskBodyPart.LastBodyPart;i++)upperMask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i,false); foreach(var part in new[]{AvatarMaskBodyPart.Body,AvatarMaskBodyPart.Head,AvatarMaskBodyPart.LeftArm,AvatarMaskBodyPart.RightArm,AvatarMaskBodyPart.LeftFingers,AvatarMaskBodyPart.RightFingers})upperMask.SetHumanoidBodyPartActive(part,true);layers.SetLayerMaskFromAvatarMask(1,upperMask);AnimationPlayableOutput.Create(graph,"Native character",animator).SetSourcePlayable(layers);graph.Play();
+-  Align();graph.Evaluate(0);Align();
++  Align();
++  if(actor.index==1)Context=new EchoContextMotion(actor,animator);
++  graph.Evaluate(0);Align();
+   if(!actor.GetComponent<ForestPilotRootMotion>().ConfigureNativeAvatar(animator)){graph.Destroy();Destroy(model);return false;}
+   foreach(var r in originals)r.enabled=false;
++  if(actor.index==1)bridge=new EchoPoseBridge(animator);
+   SetupFace();
+   Debug.Log("ECHO NATIVE FOREST actor "+actor.index+" native Humanoid renderer integrated");
+   return true;
+@@ -79,24 +85,28 @@ public sealed class EchoNativeForestCharacter : MonoBehaviour {
+       graph.Connect(transition,0,mixer,3);transition.SetSpeed(0);
+    }
+    transition.SetTime(Mathf.Clamp(time,0,clip.length));
+-   transitionWeight=Mathf.MoveTowards(transitionWeight,1,dt*8f);
++   transitionWeight=bridge!=null?1:Mathf.MoveTowards(transitionWeight,1,dt*8f);
+    Align();
+    mixer.SetInputWeight(0,1-transitionWeight);mixer.SetInputWeight(1,0);mixer.SetInputWeight(2,0);mixer.SetInputWeight(3,transitionWeight);
+    reactLayer=Mathf.Max(0,reactLayer-dt);
+    layers.SetInputWeight(1,Mathf.SmoothStep(0,.93f,Mathf.Clamp01(reactLayer/.24f)));
+-   graph.Evaluate(dt);Align();SampleFace();
++   graph.Evaluate(dt);Align();bridge?.Pose(clip.name,dt,.176f);SampleFace();
+  }
+  public void Sample(string gait,double time,float blend,float dt){
+   if(!Ready)return;
+   Align();
+   string next=owner.Down?new[]{"DownA","DownB","DownC"}[owner.index%3]:owner.EncounterState=="React"?"Hit":owner.EncounterState=="Reload"?"Reload":owner.EncounterState=="Action"?"Action":owner.Motion.Contains("Crouch")?"Crouched":owner.Motion.Contains("Run")?"Run":owner.Motion.Contains("Walk")?"Walk":owner.Alerted?"IdleAim":"Idle";
+-  if(next!=state&&rest.HasState(0,Animator.StringToHash(next))){rest.CrossFadeInFixedTime(next,.16f,0,0);upper.CrossFadeInFixedTime(next,.16f,0,0);state=next;}
+-  gaitWeight=owner.Down?0:Mathf.Clamp01(blend);
+-  transitionWeight=owner.Down?0:Mathf.MoveTowards(transitionWeight,0,dt*8f); float baseWeight=1-transitionWeight; reactLayer=owner.Down?0:Mathf.Max(0,reactLayer-dt);
++  if(next!=state&&rest.HasState(0,Animator.StringToHash(next))){
++      if(bridge!=null)rest.Play(next,0,0);
++      else rest.CrossFadeInFixedTime(next,.16f,0,0);
++      upper.CrossFadeInFixedTime(next,.16f,0,0);state=next;
++  }
++  gaitWeight=owner.Down?0:bridge!=null?(gait=="Walk"||gait=="Run"?1:0):Mathf.Clamp01(blend);
++  transitionWeight=owner.Down||bridge!=null?0:Mathf.MoveTowards(transitionWeight,0,dt*8f); float baseWeight=1-transitionWeight; reactLayer=owner.Down?0:Mathf.Max(0,reactLayer-dt);
+   layers.SetInputWeight(1,Mathf.Max(gaitWeight*baseWeight,Mathf.SmoothStep(0,.9f,Mathf.Clamp01(reactLayer/.24f)))); mixer.SetInputWeight(0,(1-gaitWeight)*baseWeight);mixer.SetInputWeight(1,gait=="Walk"?gaitWeight*baseWeight:0);mixer.SetInputWeight(2,gait=="Run"?gaitWeight*baseWeight:0);mixer.SetInputWeight(3,transitionWeight);
+   // Both native and existing displacement use the exact same source clip phase.
+   if(gait=="Walk")walk.SetTime(time);else if(gait=="Run")run.SetTime(time);
+-  walk.SetSpeed(0);run.SetSpeed(0);graph.Evaluate(dt);Align();SampleFace();
++  walk.SetSpeed(0);run.SetSpeed(0);graph.Evaluate(dt);Align();bridge?.Pose(gaitWeight>0?gait:next,dt,gaitWeight>0?.16f:owner.Down?.12f:.21f);SampleFace();
+  }
+  void OnDestroy(){if(graph.IsValid())graph.Destroy();if(upperMask)Destroy(upperMask);}
+ }
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs
+index f592037..e0776d6 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoPatrolBody.cs
+@@ -10,6 +10,9 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+     Animator rig;
+     Transform chest,neck,head,hips;
+     EchoPatrolGrip hands;
++    EchoFieldAppearance appearance;
++    public EchoFieldAppearance Appearance=>appearance;
++    float nextPortrait;
+     EchoFallContact fall;
+     SkinnedMeshRenderer skin,eyes;
+     Mesh originalEyes,eyeMesh;
+@@ -45,6 +48,7 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+         chest=Bone(HumanBodyBones.Chest)??Bone(HumanBodyBones.Spine);
+         neck=Bone(HumanBodyBones.Neck);
+         hands=new EchoPatrolGrip(actor,animator);
++        if(actor.index==1)appearance=new EchoFieldAppearance(actor);
+         Add(hips,.113f);Add(chest,.137f);Add(head,.106f);
+         foreach(var bone in new[]{HumanBodyBones.LeftShoulder,HumanBodyBones.RightShoulder,HumanBodyBones.LeftUpperArm,HumanBodyBones.RightUpperArm,HumanBodyBones.LeftLowerArm,HumanBodyBones.RightLowerArm,
+             HumanBodyBones.LeftHand,HumanBodyBones.RightHand,HumanBodyBones.LeftLowerLeg,HumanBodyBones.RightLowerLeg,HumanBodyBones.LeftFoot,HumanBodyBones.RightFoot,HumanBodyBones.LeftToes,HumanBodyBones.RightToes}){
+@@ -55,6 +59,7 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+         }
+         foreach(var s in rig.GetComponentsInChildren<SkinnedMeshRenderer>()){
+             if(!s.sharedMesh)continue;
++            appearance?.Attach(s);
+             if(s.name.EndsWith("_Head")&&s.sharedMesh.blendShapeCount>0){
+                 skin=s;
+                 for(int i=0;i<skin.sharedMesh.blendShapeCount;i++)shapes[s.sharedMesh.GetBlendShapeName(i)]=i;
+@@ -62,6 +67,7 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+             if(s.name.EndsWith("_Eyes"))eyes=s;
+             Outfit(s);
+         }
++        appearance?.Link(skin);
+         RegisterEyes();ResetPose();
+     }
+     void Add(Transform joint,float radius){if(joint)contacts.Add((joint,radius));}
+@@ -85,7 +91,7 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+         if(utility)tint=name=="Shoesmat"?new Color(.49f,.445f,.383f):new Color(.83f,.82f,.74f);
+         var data=new MaterialPropertyBlock();s.GetPropertyBlock(data);
+         data.SetColor("_BaseColor",tint);
+-        data.SetFloat("_Smoothness",face?.27f:utility?.265f:.20f);
++        data.SetFloat("_Smoothness",face?.27f:mat.IsKeywordEnabled("_METALLICSPECGLOSSMAP")?1:utility?.265f:.20f);
+         if(fabric)data.SetFloat("_BumpScale",.91f);
+         if(face&&style==1)data.SetFloat("_BumpScale",.71f);
+         s.SetPropertyBlock(data);
+@@ -205,7 +211,12 @@ public sealed class EchoPatrolBody : MonoBehaviour {
+         if(!owner||!rig||!owner.NativeCharacter||owner.NativeCharacter.PoseFrame!=Time.frameCount||owner.Suspended)return;
+         float dt=Mathf.Clamp(Time.deltaTime,.001f,.095f);
+         var m=owner.Mind;
+-        Face(dt);
++        appearance?.UpdateDistance();
++        if(appearance==null||appearance.Portrait||Time.time>=nextPortrait||owner.Down||Time.time-hitStart<.8f){
++            Face(dt);
++            appearance?.Sync(skin);
++            nextPortrait=Time.time+.071f;
++        }
+         float px=pitch.Evaluate(10.7f,dt),rz=roll.Evaluate(11.8f,dt),ry=twist.Evaluate(10.1f,dt);
+         if(owner.Down){Settle(dt);return;}
+         var f=owner.TravelForward;
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs b/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs
+@@ -0,0 +1,55 @@
++using UnityEngine;
++using System.Collections.Generic;
++
++// The recorded driver owns the root trajectory. Blend pose changes in the
++// avatar's local joint space only. Never average offsets from different
++// unwrapped Playable timelines, which can be metres apart after a few strides.
++// The cache is taken before contacts, reactions and grip constraints.
++public sealed class EchoPoseBridge {
++    readonly Transform root,pelvis;
++    readonly Transform[] joints;
++    readonly Quaternion[] from,last;
++    Vector3 previousHip,entryHip,velocity,entryVelocity;
++    float elapsed,duration;
++    string clip;
++    bool ready;
++    public EchoPoseBridge(Animator rig){
++        root=rig.transform;
++        pelvis=rig.GetBoneTransform(HumanBodyBones.Hips);
++        var list=new List<Transform>();
++        for(int i=0;i<(int)HumanBodyBones.LastBone;i++){
++            Transform joint=rig.GetBoneTransform((HumanBodyBones)i);
++            if(joint&&!list.Contains(joint))list.Add(joint);
++        }
++        joints=list.ToArray();
++        from=new Quaternion[joints.Length];
++        last=new Quaternion[joints.Length];
++    }
++    public void Reset(){ready=false;clip=null;duration=elapsed=0;velocity=Vector3.zero;}
++    public void Pose(string key,float dt,float fade){
++        if(dt<=0)return;
++        Vector3 hip=root.InverseTransformPoint(pelvis.position);
++        if(ready&&key!=clip){
++            System.Array.Copy(last,from,joints.Length);
++            elapsed=0;duration=fade;
++            entryVelocity=Vector3.ClampMagnitude(velocity,.65f);
++            entryHip=previousHip;
++        }
++        elapsed+=dt;
++        float t=duration>0?Mathf.Clamp01(elapsed/duration):1;
++        float t2=t*t*(3-2*t);
++        if(ready&&t<1){
++            // Hermite carry-over of the old centre of mass fades to zero
++            // velocity at the end of the pose match.
++            hip=Vector3.Lerp(entryHip,hip,t2)+entryVelocity*(elapsed*(1-t)*(1-t));
++            pelvis.position=root.TransformPoint(hip);
++        }
++        for(int i=0;i<joints.Length;i++){
++            var rot=joints[i].localRotation;
++            if(ready&&t<1)joints[i].localRotation=rot=Quaternion.Slerp(from[i],rot,t2);
++            last[i]=rot;
++        }
++        if(ready)velocity=(hip-previousHip)/dt;
++        previousHip=hip;clip=key;ready=true;
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs.meta b/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/EchoPoseBridge.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: efc91f25bd383ea43ab29efcc09411d3
+diff --git a/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs b/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
+index eb87773..198806f 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoRecordedPoseDriver.cs
+@@ -84,11 +84,32 @@ public sealed class EchoRecordedPoseDriver:MonoBehaviour {
+  }
+  public Vector3 Evaluate(Vector3 original){
+    if(!graph.IsValid()||!actor)return original; if(actor.Down){actor.NativeCharacter?.Sample("",0,0,Time.deltaTime);return original;}
++   if(actor.Context!=null&&actor.Context.Active){
++       actor.NativeCharacter.Sample("",0,0,Time.deltaTime);
++       return actor.Context.Evaluate(Time.deltaTime);
++   }
+    if(UsesCapturedTransition(actor.CurrentClip))return EvaluateTransition(original,Time.deltaTime); if(transitionState.Length>0){Debug.Log($"ECHO LIVE TRANSITION end actor={actor.index} state={transitionState} played={transitionAge:F2} yaw={turnDegrees:F1}");transitionState="";mixer.SetInputWeight(2,0);}
+    string next=actor.Motion=="Walk"?"Walk":actor.Motion=="Run"?"Run":"";
+    float dt=Time.deltaTime;if(dt<=0)return original;
++   if(actor.index==1&&actor.NativeCharacter){
++      // The generic state previously selected the idle lower body on these
++      // two states even though the collision root was still travelling.
++      if(actor.Motion=="Ease to run")next=actor.MotionAge<.33f?"Walk":"Run";
++      else if(actor.Motion=="Ease to walk")next=actor.MotionAge<.17f?"Run":"Walk";
++   }
+    bool leaving=next.Length==0;if(leaving){if(active.Length==0||weight<=.001f){weight=0;active="";actor.NativeCharacter?.Sample("",0,0,dt);return original;}next=active;}
+    if(next!=active){active=next;weight=0;var selected=next=="Walk"?walk:run;selected.SetTime((next=="Walk"?walkClip.length:runClip.length)*Mathf.Repeat(actor.index*.317f,1f));mixer.SetInputWeight(0,next=="Walk"?1:0);mixer.SetInputWeight(1,next=="Run"?1:0);graph.Evaluate(0);}
++   if(actor.index==1&&actor.NativeCharacter){
++      float tempo=actor.Mind.Tempo;
++      if(actor.Motion=="Ease to run"){
++          float u=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.67f,actor.MotionAge));
++          tempo*=next=="Walk"?1+.38f*u:.77f+.23f*u;
++      }else if(actor.Motion=="Ease to walk"){
++          float u=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.38f,actor.MotionAge));
++          tempo*=next=="Run"?1-.37f*u:1.22f-.22f*u;
++      }
++      walk.SetSpeed(tempo);run.SetSpeed(tempo);
++   }
+    relay.delta=Vector3.zero; graph.Evaluate(dt);
+    Vector3 delta=Vector3.ProjectOnPlane(relay.delta,Vector3.up);
+    float speed=delta.magnitude/dt;
+@@ -99,7 +120,7 @@ public sealed class EchoRecordedPoseDriver:MonoBehaviour {
+    Vector3 forward=actor.TravelForward;
+    if(forward.sqrMagnitude<.1f)return original;
+    delta=Quaternion.LookRotation(forward)*Quaternion.Euler(0,-angle,0)*delta;
+-   weight=Mathf.MoveTowards(weight,leaving?0:1,dt*(leaving?8:5));
++   weight=actor.index==1&&actor.NativeCharacter&&!leaving?1:Mathf.MoveTowards(weight,leaving?0:1,dt*(leaving?8:5));
+    foreach(var b in pairs)b.visible.localRotation=Quaternion.Slerp(b.visible.localRotation,b.recorded.localRotation,weight);
+    if(next=="Walk"&&!reportedWalk){reportedWalk=true; Debug.Log($"ECHO RECORDED LIVE walk actor {actor.index} source speed {speed:F2} m/s");}
+    if(next=="Run"&&!reportedRun){reportedRun=true; Debug.Log($"ECHO RECORDED LIVE run actor {actor.index} source speed {speed:F2} m/s");}
+diff --git a/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs
+index e96d9fb..3171ed2 100644
+--- a/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs
++++ b/Assets/ECHO-Forest-Pilot/EchoStandalonePatrolCheck.cs
+@@ -4,6 +4,8 @@ using System.Collections.Generic;
+ using System.Reflection;
+ using UnityEngine;
+ using UnityEngine.Profiling;
++using UnityEngine.Rendering;
++using UnityEngine.Rendering.Universal;
+ 
+ // Opt-in unattended player smoke test. A normal launch has no attached probe.
+ public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
+@@ -15,6 +17,43 @@ public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
+             new GameObject("Temporary ECHO QA").AddComponent<EchoStandalonePatrolCheck>();
+     }
+     ForestPlayable arena;
++    RenderTexture offscreen;
++    UniversalRenderPipeline.SingleCameraRequest request;
++    int renderedOffscreen,requested,readbacks;
++    readonly bool forceOffscreen=Array.IndexOf(Environment.GetCommandLineArgs(),"-echoOffscreen")>=0;
++    void RenderForest(double age){
++        if(!offscreen){
++            offscreen=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
++            offscreen.Create();
++            request=new UniversalRenderPipeline.SingleCameraRequest{destination=offscreen};
++            if(!RenderPipeline.SupportsRenderRequest(arena.view,request)){
++                Debug.LogError("PATROL real URP rendering unsupported");enabled=false;Application.Quit(6);return;
++            }
++        }
++        int n=rendered;
++        RenderPipeline.SubmitRenderRequest(arena.view,request);
++        requested++;
++        if(rendered>n)renderedOffscreen++;
++        if((readbacks==0&&age>5)||(readbacks==1&&age>9)||(readbacks==2&&age>17)){
++            var old=RenderTexture.active;
++            var pic=new Texture2D(offscreen.width,offscreen.height,TextureFormat.RGB24,false);
++            try {
++                RenderTexture.active=offscreen;
++                pic.ReadPixels(new Rect(0,0,pic.width,pic.height),0,0);
++                pic.Apply();
++                Color32[] sample=pic.GetPixels32();
++                int min=765,max=0;
++                for(int i=0;i<sample.Length;i+=137){
++                    int l=sample[i].r+sample[i].g+sample[i].b;min=Math.Min(l,min);max=Math.Max(l,max);
++                }
++                if(max-min<35)Debug.LogError("PATROL blank capture");
++                string path=System.IO.Path.Combine(Application.temporaryCachePath,"ECHO-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+readbacks+".png");
++                System.IO.File.WriteAllBytes(path,pic.EncodeToPNG());
++                Debug.Log("PATROL capture "+path);
++                readbacks++;
++            } finally {RenderTexture.active=old;Destroy(pic);}
++        }
++    }
+     readonly List<float> frames=new List<float>(1300);
+     readonly FrameTiming[] timing=new FrameTiming[1];
+     double gpu,cpu;
+@@ -33,7 +72,7 @@ public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
+         Application.runInBackground=true;
+         Application.logMessageReceived+=Record;
+     }
+-    void OnDestroy(){Application.logMessageReceived-=Record;}
++    void OnDestroy(){Application.logMessageReceived-=Record;if(offscreen){offscreen.Release();Destroy(offscreen);}}
+     void Record(string text,string trace,LogType kind){
+         if(kind==LogType.Assert||kind==LogType.Exception||kind==LogType.Error)errors++;
+     }
+@@ -71,7 +110,8 @@ public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
+                 Debug.LogError("PATROL rain not ready");
+         }
+         if(age>12&&rained&&!clear){climate.SetRain(false);clear=true;}
+-        if(!Application.isBatchMode&&rendered>5&&age>15&&!captured){
++        if(forceOffscreen&&started)RenderForest(age);
++        if(!forceOffscreen&&!Application.isBatchMode&&rendered>5&&age>15&&!captured){
+             captured=true;
+             string path=System.IO.Path.Combine(Application.temporaryCachePath,"Patrol-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".png");
+             StartCoroutine(CaptureView(path));
+@@ -88,6 +128,10 @@ public sealed class EchoStandalonePatrolCheck : MonoBehaviour {
+         if(age<36)return;
+         frames.Sort();
+         if(frames.Count==0){Debug.LogError("PATROL no frame timings");Application.Quit(3);return;}
++        if(forceOffscreen){
++            Debug.Log($"PATROL URP offscreen 1280x720 requests={requested} verifiedEvents={renderedOffscreen} nonblankChecks={readbacks} cpuSamples={cpuSamples} gpuSamples={gpuSamples}");
++            if(readbacks!=3||renderedOffscreen<30)Debug.LogError("PATROL insufficient offscreen renders");
++        }
+         if(!Application.isBatchMode&&rendered<30)Debug.LogError("PATROL no sustained camera rendering");
+         if(paused>frames.Count/4)Debug.LogError("PATROL paused during recording");
+         Debug.Log($"PATROL rendered={rendered} paused={paused} rainCycle={clear}");
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+index 2c72584..7b68caf 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPilotRootMotion.cs
+@@ -5,6 +5,9 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     Animator anim; ForestPlayableNPC playable; CharacterController capsule; public int GroundSamples{get;private set;} public float GroundRawCm{get;private set;} public float GroundCorrectedCm{get;private set;} public float TravelMatch{get;private set;} float groundRawSum,groundCorrectedSum,rootRawSum,rootActualSum; float visibleSoleSum; int visibleSoleSamples;
+     class Leg{
+         public Transform thigh,calf,foot,toe;
++        public float releaseAge,releaseTime;
++        public bool lastLoaded;
++        public Vector3 departure,previousGoal;
+         public float restPitch,restToe,idleToeHeight,offset,plantWeight; public bool planted,hasPrevious; public Vector3 anchor,previousLocal; public int plantSequence;
+         public BootPoint[] clearancePoints; public BootPoint[] bootPoints; public Vector3[] pivotWorld,pivotCandidate; public float[] pivotGap,pivotPredictedGap; public int pivotSequence=-1; public Vector3 goal,rawFoot,soleLocal; public bool soleMeasured; public Quaternion goalRotation; public float target,rawGap; public bool prepared; public bool Valid=>thigh&&calf&&foot&&toe;
+     }
+@@ -41,13 +44,14 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         }
+         return leg;
+     }
+-    public void ClearPlants(){ foreach(var l in new[]{left,right}) if(l!=null){l.planted=false;l.hasPrevious=false;l.plantWeight=0;l.offset=0;l.plantSequence++;} PlantSamples=0;rawSum=correctedSum=PlantRawCm=PlantCorrectedCm=0;rootVelocity=Vector3.zero; } public void ReportPlants(){Debug.Log($"FOREST CONTACT: {PlantSamples} planted samples; uncorrected {PlantRawCm:F2} cm, corrected {PlantCorrectedCm:F2} cm");} public void ResetContacts(){
++    public void ClearPlants(){ foreach(var l in new[]{left,right}) if(l!=null){l.planted=false;l.hasPrevious=false;l.plantWeight=0;l.offset=0;l.plantSequence++;l.releaseTime=l.releaseAge=0;l.lastLoaded=false;l.pivotSequence=-1;} PlantSamples=0;rawSum=correctedSum=PlantRawCm=PlantCorrectedCm=0;rootVelocity=Vector3.zero; } public void ReportPlants(){Debug.Log($"FOREST CONTACT: {PlantSamples} planted samples; uncorrected {PlantRawCm:F2} cm, corrected {PlantCorrectedCm:F2} cm");} public void ResetContacts(){
+         calibrated=false;
+         if(left!=null)left.offset=0;
+         if(right!=null)right.offset=0;
+     }
+     bool Ground(Vector3 p,out RaycastHit hit){return Physics.Raycast(p+Vector3.up*3f,Vector3.down,out hit,6f,1<<8,QueryTriggerInteraction.Ignore);}
+-    void Update(){if(pelvis&&hipApplied.sqrMagnitude>0){pelvis.localPosition-=hipApplied;hipApplied=Vector3.zero;}} void OnAnimatorMove(){
++    void Update(){if(playable&&playable.Suspended)return;if(pelvis&&hipApplied.sqrMagnitude>0){pelvis.localPosition-=hipApplied;hipApplied=Vector3.zero;}} void OnAnimatorMove(){
++        if(playable&&playable.Suspended)return;
+         Vector3 d=Vector3.ProjectOnPlane(anim.deltaPosition,Vector3.up);var npc=playable;if(npc){d=npc.OrientRoot(d);var recorded=GetComponent<EchoRecordedPoseDriver>();if(recorded&&npc.RecordedGait)d=recorded.Evaluate(d);}
+         rootVelocity=d/Mathf.Max(Time.deltaTime,.0001f); Vector3 p=transform.position+d;
+         if(Ground(p,out RaycastHit hit))p.y=hit.point.y;
+@@ -55,7 +59,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         if(!npc)transform.rotation*=Quaternion.Euler(0,anim.deltaRotation.eulerAngles.y,0);
+     }
+     void LateUpdate(){
+-        if(LegCount!=2||left==null||right==null)return;
++        if(LegCount!=2||left==null||right==null||(playable&&playable.Suspended&&calibrated))return;
+         if(!calibrated){
+             // Capture each original toe's idle offset above the root, not an assumed boot height.
+             left.idleToeHeight=left.toe.position.y-transform.position.y; left.restToe=left.idleToeHeight;
+@@ -74,6 +78,10 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     }
+ #if UNITY_EDITOR
+     [System.NonSerialized] public bool ReviewBoots;
++    public void ReviewContact(int side,out bool locked,out int sequence,out float weight){
++        var leg=side==0?left:right;
++        locked=leg.planted;sequence=leg.plantSequence;weight=leg.plantWeight;
++    }
+     // Editor-only independent mesh audit, not the contact point used by IK.
+     // Every vertex in the actual two-boot skinned renderer is ray tested.
+     // Classify the two feet from the skin's resting geometry, then follow
+@@ -314,7 +322,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+                 var cells=new System.Collections.Generic.Dictionary<Vector2Int,int>();
+                 foreach(int idx in indices){
+                     Vector3 v=transform.InverseTransformDirection(world[idx]-leg.foot.position);
+-                    var cell=new Vector2Int(Mathf.FloorToInt(v.x/.018f),Mathf.FloorToInt(v.z/.018f));
++                    var cell=new Vector2Int(Mathf.FloorToInt(v.x/.013f),Mathf.FloorToInt(v.z/.013f));
+                     if(!cells.TryGetValue(cell,out int prev)||world[idx].y<world[prev].y)cells[cell]=idx;
+                 }
+                 var underside=new System.Collections.Generic.List<BootPoint>();
+@@ -341,7 +349,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     // Match identical sparse skinned sole points from consecutive solved
+     // frames, using only points close to the ground at both frames.
+     bool UseSolePivot(Leg l)=>nativeAvatar&&l.bootPoints!=null&&playable&&
+-        (playable.Motion=="Walk"||playable.Motion=="Run"||playable.CurrentClip=="m_walk_start"||playable.CurrentClip=="m_walk_stop"||playable.CurrentClip=="m_run_stop");
++        ((playable.index==1&&!playable.Down)||playable.Motion=="Walk"||playable.Motion=="Run"||playable.CurrentClip=="m_walk_start"||playable.CurrentClip=="m_walk_stop"||playable.CurrentClip=="m_run_stop");
+     Vector3 ContactPivot(Leg l,Vector3 c,Vector3 planar,Quaternion original){
+         if(!UseSolePivot(l)||!l.planted||l.plantWeight<.85f||l.pivotSequence!=l.plantSequence||l.pivotWorld==null)return planar;
+         Quaternion delta=l.goalRotation*Quaternion.Inverse(original);
+@@ -395,7 +403,12 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         }
+         for(int i=0;i<n;i++){
+             Vector3 p=l.bootPoints[i].World();
+-            l.pivotWorld[i]=p;l.pivotGap[i]=Ground(p,out var h)?p.y-h.point.y:float.PositiveInfinity;
++            float gap=Ground(p,out var h)?p.y-h.point.y:float.PositiveInfinity;
++            bool shared=playable.index==1&&l.pivotSequence==l.plantSequence&&Mathf.Abs(gap)<.012f&&Mathf.Abs(l.pivotGap[i])<.012f;
++            // Retain the world anchor of a patch, not the moving ankle. A fresh
++            // patch is free to take over when the heel rolls towards the toe.
++            l.pivotWorld[i]=shared?Vector3.Lerp(p,l.pivotWorld[i],.13f):p;
++            l.pivotGap[i]=gap;
+         }
+         l.pivotSequence=l.plantSequence;
+     }
+@@ -413,10 +426,41 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         Vector3 travel=rootVelocity.sqrMagnitude>.01f?rootVelocity.normalized:transform.forward;
+         float swing=Vector3.Dot(vel,travel);
+         float error=Vector3.ProjectOnPlane(c-l.anchor,Vector3.up).magnitude;
+-        if(l.planted&&(lift>.105f||swing>.42f||error>.26f))l.planted=false;
+-        if(!l.planted&&lift<.052f&&(swing<-.12f||rootVelocity.magnitude<.12f&&Mathf.Abs(swing)<.16f)){l.anchor=c;l.planted=true;l.plantSequence++; if(playable&&rootVelocity.magnitude>.45f)EchoForestAudio.Current?.At(playable,"leaf"+(PlantSamples%3),.17f);}
++        bool guided=playable.index==1&&nativeAvatar;
++        bool standing=(playable.Context==null||!playable.Context.Active||playable.Context.Listening)&&(playable.Motion=="Idle"||playable.Motion=="Look"||playable.Motion=="Crouch");
++        bool settling=standing||playable.Motion=="Turn"||playable.Motion=="Stop";
++        bool unloaded=lift>.105f||swing>.42f||error>.26f;
++        if(guided&&l.planted){
++            float range=standing?.16f:playable.Motion=="Turn"?.18f:.238f;
++            float trailing=Vector3.Dot(l.previousGoal-l.thigh.position,playable.TravelForward);
++            bool pushOff=l.lastLoaded&&playable.Motion=="Walk start"&&trailing<-.313f&&rootVelocity.sqrMagnitude>.30f;
++            bool step=error>range||pushOff;
++            if(standing&&error<.24f&&(l==left?right:left).releaseTime>0)step=false;
++            if(lift>.105f||swing>.42f||step){
++                l.planted=false;
++                // A locked sole must actually leave its old support before it
++                // can plant at a different position, including idle pivots.
++                if(l.lastLoaded){
++                    l.departure=l.previousGoal;l.releaseAge=0;
++                    l.releaseTime=settling&&step?.175f:Mathf.Lerp(.060f,.103f,Mathf.Clamp01(error/.21f));
++                }
++            }
++        }else if(l.planted&&unloaded)l.planted=false;
++        if(guided&&l.releaseTime>0){
++            l.releaseAge+=Time.deltaTime;
++            if(l.releaseAge>=l.releaseTime)l.releaseTime=0;
++        }
++        if(!l.planted&&l.releaseTime<=0&&lift<.052f&&(swing<-.12f||rootVelocity.magnitude<.12f&&Mathf.Abs(swing)<.16f)){l.anchor=c;l.planted=true;l.plantSequence++; if(playable&&rootVelocity.magnitude>.45f)EchoForestAudio.Current?.At(playable,"leaf"+(PlantSamples%3),.17f);}
+         l.plantWeight=Mathf.MoveTowards(l.plantWeight,l.planted?1f:0f,Time.deltaTime*(l.planted?45f:25f));
+         Vector3 planar=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(l.anchor-c,Vector3.up),.22f)*l.plantWeight;
++        float arc=0;
++        if(guided&&l.releaseTime>0){
++            float t=Mathf.Clamp01(l.releaseAge/l.releaseTime);
++            float progress=Mathf.SmoothStep(0,1,t);
++            Vector3 trail=Vector3.ProjectOnPlane(l.departure-c,Vector3.up);
++            planar=Vector3.ClampMagnitude(trail*(1-progress),.29f);
++            arc=Mathf.Sin(t*Mathf.PI)*(settling?.034f:.018f);
++        }
+         if(!Ground(toe+planar,out var support))support=hit;
+         Quaternion original=l.foot.rotation;
+         Quaternion tilt=Quaternion.RotateTowards(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,support.normal),20f);
+@@ -424,11 +468,20 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         if(UseSolePivot(l)&&l.plantWeight>0){
+             // A loaded boot rolls more slowly than a bare ankle. Preserve
+             // yaw, bank, direction of roll and free flight during release.
+-            Vector3 axis=toe-c,side=Vector3.Cross(Vector3.up,axis);
+-            float pitch=Vector3.SignedAngle(Vector3.ProjectOnPlane(axis,Vector3.up),axis,side);
++            Vector3 axis=toe-c;
++            // A toe which rolls behind the ankle used to flip the correction
++            // axis at vertical. Use a heading-relative sagittal plane while
++            // keeping the recorded yaw for a normally extended foot.
++            Vector3 ahead=playable.TravelForward;
++            var flatAxis=Vector3.ProjectOnPlane(axis,Vector3.up);
++            float facing=Vector3.Dot(flatAxis,ahead)/Mathf.Max(axis.magnitude,.001f);
++            if(facing>.09f)ahead=Vector3.Slerp(ahead,flatAxis.normalized,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.09f,.45f,facing))).normalized;
++            Vector3 side=Vector3.Cross(Vector3.up,ahead);
++            float pitch=Vector3.SignedAngle(ahead,Vector3.ProjectOnPlane(axis,side),side);
+             float roll=Mathf.DeltaAngle(l.restPitch,pitch);
+-            float excess=roll-Mathf.Clamp(roll,-8f,13f);
+-            l.goalRotation=tilt*Quaternion.AngleAxis(-excess*.55f*l.plantWeight,side)*original;
++            float excess=roll-Mathf.Clamp(roll,-7f,11f);
++            float damping=Mathf.Lerp(.66f,.88f,Mathf.InverseLerp(18,48,Mathf.Abs(excess)));
++            l.goalRotation=tilt*Quaternion.AngleAxis(-excess*damping*l.plantWeight,side)*original;
+         }
+         planar=ContactPivot(l,c,planar,original); if(!Ground(toe+planar,out support))support=hit;
+         Vector3 rotatedToe=l.goalRotation*(Quaternion.Inverse(original)*(toe-c));
+@@ -437,6 +490,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         l.target=Mathf.Clamp(desiredY-c.y,-.30f,.30f);
+         l.offset=Mathf.Lerp(l.offset,l.target*contact,1-Mathf.Exp(-30f*Time.deltaTime));
+         l.goal=c+planar+Vector3.up*Mathf.Lerp(l.offset,l.target,l.plantWeight);
++        if(guided&&arc>0)l.goal.y=Mathf.Max(l.goal.y,desiredY+arc);
+         l.rawFoot=c;l.rawGap=Mathf.Abs(toe.y-hit.point.y-l.restToe);
+         l.prepared=true;
+     }
+@@ -479,19 +533,20 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+     // Refit only the supporting leg. Preserve the horizontal lock and captured rotation.
+     void ClearBootPenetration(Leg l){
+         if(!nativeAvatar || l.bootPoints==null)return;
+-        float lift=0f;
++        float lift=float.NegativeInfinity;
+         foreach(var sample in l.clearancePoints ?? l.bootPoints){
+             Vector3 point=sample.World();
+             if(Ground(point,out var hit))lift=Mathf.Max(lift,hit.point.y-point.y);
+         }
+-        if(lift>.0005f)
+-            FitAnkle(l,l.foot.position+Vector3.up*Mathf.Min(lift+.001f,.04f));
++        if(lift>-.00135f)
++            FitAnkle(l,l.foot.position+Vector3.up*Mathf.Min(lift+.0016f,.046f));
+     }
+     void SolvePrepared(Leg l,ref float requested,ref float residual){
+         if(!l.prepared || !FitAnkle(l,l.goal))return;
+         FollowSupport(l);
+-        if(l.planted || l.target>0)ClearBootPenetration(l);
++        if(l.planted || l.target>0 || (playable.index==1&&(l.target>-.058f||l.offset<-.002f)))ClearBootPenetration(l);
+         RememberSolePivot(l);
++        l.previousGoal=l.foot.position;l.lastLoaded=l.planted&&l.plantWeight>.8f;
+         requested+=Mathf.Abs(l.target);residual+=Vector3.Distance(l.goal,l.foot.position);
+         if(l.planted&&l.plantWeight>.85f&&rootVelocity.magnitude>.25f){
+             if(l.soleMeasured){var visiblePoint=l.foot.TransformPoint(l.soleLocal);if(Ground(visiblePoint,out var surface)){visibleSoleSum+=Mathf.Abs(visiblePoint.y-surface.point.y);visibleSoleSamples++;if(playable&&visibleSoleSamples%200==0)Debug.Log($"ECHO RENDERED SOLE actor {playable.index} {visibleSoleSamples} contacts mean {100*visibleSoleSum/visibleSoleSamples:F2} cm");}} if(Ground(l.toe.position,out var actual)){groundRawSum+=l.rawGap;groundCorrectedSum+=Mathf.Abs(l.toe.position.y-actual.point.y-l.restToe);GroundSamples++;GroundRawCm=100*groundRawSum/GroundSamples;GroundCorrectedCm=100*groundCorrectedSum/GroundSamples;}
+@@ -518,7 +573,7 @@ public sealed class ForestPilotRootMotion : MonoBehaviour
+         // In world space a supporting boot should remain on its initial plant point.
+         // Lift and forward swing release the lock; never drag a swinging leg.
+         if(l.planted&&(lift>.105f||swing>.42f||anchorError>.26f))l.planted=false;
+-        if(!l.planted&&lift<.052f&&(swing<-.12f||rootVelocity.magnitude<.12f&&Mathf.Abs(swing)<.16f)){
++        if(!l.planted&&l.releaseTime<=0&&lift<.052f&&(swing<-.12f||rootVelocity.magnitude<.12f&&Mathf.Abs(swing)<.16f)){
+             l.anchor=c;l.planted=true;l.plantSequence++; if(playable&&rootVelocity.magnitude>.45f)EchoForestAudio.Current?.At(playable,"leaf"+(PlantSamples%3),.17f);
+         }
+         l.plantWeight=Mathf.MoveTowards(l.plantWeight,l.planted?1f:0f,Time.deltaTime*(l.planted?45f:25f));
+diff --git a/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs b/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
+index 3c497ac..668fa05 100644
+--- a/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
++++ b/Assets/ECHO-Forest-Pilot/ForestPlayableNPC.cs
+@@ -3,10 +3,19 @@ using UnityEngine;
+ [RequireComponent(typeof(Animator),typeof(ForestPilotRootMotion))]
+ public sealed class ForestPlayableNPC : MonoBehaviour {
+  public Transform observer; public GameObject nativeCandidate; public EchoNativeForestCharacter NativeCharacter {get;private set;}
++ public EchoContextMotion Context=>NativeCharacter?.Context;
++ public bool HasSpace(Vector3 point,float radius){
++   if(!arena||arena.actors==null)return true;
++   foreach(var npc in arena.actors){
++      if(npc&&npc!=this&&npc.isActiveAndEnabled&&Flat(point-npc.transform.position).sqrMagnitude<radius*radius)return false;
++   }
++   return true;
++ }
+  public EchoGuardMind Mind {get;private set;}
+  public EchoPatrolBody Body {get;private set;}
+  public bool Suspended=>arena&&arena.Paused;
+  public int index;
++ public float MotionAge=>Mathf.Max(0,Time.time-startPhase);
+  float reconsider;
+  public Vector3 home;
+  public string Motion {get;private set;} = "Idle";
+@@ -61,7 +70,7 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  }
+  void Halt(){if(Motion=="Run"||Motion=="Run start")Play("m_run_stop","Stop");else if(Motion=="Walk"||Motion=="Walk start"||Motion=="Ease to walk")Play("m_walk_stop","Stop");else if(Motion=="Ease to run")Play("m_run_stop","Stop");}
+  public void ResetEncounter(){
+-   Mind?.Reset();Body?.ResetPose();reconsider=0;Speed=0;Health=100;Alerted=false;gameActions=0;reloadUntil=0;EncounterState="Patrol";requested=false;Inspected=false;hitUntil=0;poseHold=0;nextPressure=Time.time+1.5f+index*.4f;hasGoal=false;
++   Mind?.Reset();Context?.Reset();Body?.ResetPose();NativeCharacter?.ResetMotion();reconsider=0;Speed=0;Health=100;Alerted=false;gameActions=0;reloadUntil=0;EncounterState="Patrol";requested=false;Inspected=false;hitUntil=0;poseHold=0;nextPressure=Time.time+1.5f+index*.4f;hasGoal=false;
+    var cc=GetComponent<CharacterController>();cc.enabled=false;transform.position=home;transform.rotation=Quaternion.Euler(0,180+index*65,0);cc.enabled=true;
+    var feet=GetComponent<ForestPilotRootMotion>();feet.FootIK=true;feet.ResetContacts();feet.ClearPlants();
+    anim.speed=.95f+index*.05f;clip="";Play("m_idle_neutral_01","Idle",0);idleUntil=Time.time+.7f;last=transform.position;
+@@ -70,7 +79,7 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  public bool ReceiveGameHit(float points,Vector3 point,Vector3 incoming){
+    if(Down)return false;
+    Health=Mathf.Max(0,Health-points);Alerted=true;hitUntil=Time.time+.31f+.13f*(Mind?.Resolve??.5f);
+-   Mind?.Impact();Body?.React(point,incoming,points);
++   Mind?.Impact();Context?.Impact(point.y-transform.position.y);Body?.React(point,incoming,points);
+    if(NativeCharacter)NativeCharacter.React(Down);
+    if(Down){EncounterState="Down";hasGoal=false;requested=false;poseHold=Time.time+.65f;Play("m_crouch_in","Down",.12f);Debug.Log("FOREST ENCOUNTER down actor "+index);}
+    else {EncounterState="React"; nextPressure=Time.time+1.0f; idleUntil=Time.time+.4f;hasGoal=false;Halt();Debug.Log($"FOREST ENCOUNTER hit actor {index} health {Health}");}
+@@ -115,7 +124,7 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+      if(Time.time>=nextPressure&&!hasGoal){ if(gameActions>=4){gameActions=0;reloadUntil=Time.time+3.3f;nextPressure=reloadUntil+.5f;EncounterState="Reload";EchoForestAudio.Current?.At(this,"echo_reload",.4f);EchoForestAudio.Current?.At(this,"wildReload",.4f);return true;} if(observer){Vector3 delta=Flat(Mind.Point-transform.position);if(delta.sqrMagnitude>.1f){float ang=Vector3.SignedAngle(TravelForward,delta,Vector3.up);Quaternion facing=Quaternion.AngleAxis(ang,Vector3.up)*transform.rotation;if(Mathf.Abs(ang)>52){turnTarget=Quaternion.LookRotation(delta)*Quaternion.Euler(0,-motionOffset,0);nextPressure=Time.time+4.5f;Play(ang>0?"m_turn_right_90":"m_turn_left_90","Turn");return true;}transform.rotation=Quaternion.RotateTowards(transform.rotation,facing,Time.deltaTime*80);if(Mathf.Abs(ang)>12){nextPressure=Time.time+.6f;return false;}}}gameActions++;
+        nextPressure=Time.time+2.6f+(float)rng.NextDouble()*1.7f;
+        poseHold=Time.time+.65f;EncounterState="Action";idleUntil=poseHold;
+-       arena.NPCAction(this);
++       arena.NPCAction(this);Context?.AfterAction();
+        return true;
+      }
+      if(Time.time<poseHold){EncounterState="Action";return true;}
+@@ -155,7 +164,13 @@ public sealed class ForestPlayableNPC : MonoBehaviour {
+  } void Update(){
+    if(!anim||rng==null)return; if(arena&&arena.Paused){if(!wasPaused){anim.speed=0;wasPaused=true;}return;} if(wasPaused){wasPaused=false;anim.speed=.95f+index*.05f;}
+    float dt=Mathf.Max(Time.deltaTime,.00001f);float dist=Flat(transform.position-last).magnitude;last=transform.position;
+-   DistanceWalked+=dist;Speed=Mathf.Lerp(Speed,dist/dt,1-Mathf.Exp(-8*dt)); Mind.Sample(arena,dt); if(EncounterTick(dt))return;
++   DistanceWalked+=dist;Speed=Mathf.Lerp(Speed,dist/dt,1-Mathf.Exp(-8*dt)); Mind.Sample(arena,dt);
++   if(Context!=null&&Context.Tick(arena&&arena.CombatActive,!requested&&!hasGoal&&
++      (Motion=="Idle"||Motion=="Look")&&Time.time>=hitUntil&&Time.time>=reloadUntil&&Time.time>=poseHold)){
++      EncounterState=Context.Name;
++      return;
++   }
++   if(EncounterTick(dt))return;
+    if(Motion=="Stop"){if(Done()){idleUntil=Time.time+.65f;Play("m_idle_neutral_01","Idle");}return;}
+    if(Motion=="Crouch down"){if(Done())Play("m_crouch_idle","Crouch");return;}
+    if(Motion=="Crouch"){if(Time.time-startPhase>1.75f)Play("m_crouch_out","Stand up");return;}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs
+@@ -0,0 +1,126 @@
++using System;
++using System.IO;
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor;
++using UnityEngine;
++using Object=UnityEngine.Object;
++
++// MPFB core heads share the same UV parametrisation. Transfer only the
++// missing expression deltas, never the neutral shape or skin weights.
++public static class EchoExpressionBake {
++    const string Root="Assets/ECHO-Forest-Pilot/";
++    const string Output=Root+"Resources/EchoWardrobe/";
++    static SkinnedMeshRenderer Part(char variant,string suffix){
++        var root=AssetDatabase.LoadAssetAtPath<GameObject>(Root+"Characters/MPFBTrial/Doctortex_MPFB"+variant+"_Trial.fbx");
++        return root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(s=>s.name.EndsWith(suffix));
++    }
++    static Vector2Int Cell(Vector2 v)=>new Vector2Int(Mathf.RoundToInt(v.x*8192),Mathf.RoundToInt(v.y*8192));
++    static void Save(Mesh mesh,string key){
++        var path=Output+key+".asset";
++        if(File.Exists(path))throw new IOException("Retain earlier rig. Choose another path for a new bake. "+path);
++        mesh.name=key;
++        AssetDatabase.CreateAsset(mesh,path);
++    }
++    static int[] UvLookup(Mesh from,Mesh to){
++        var table=new Dictionary<Vector2Int,int>();
++        var source=from.uv;
++        for(int i=0;i<source.Length;i++)table[Cell(source[i])]=i;
++        var coords=to.uv;
++        var indices=new int[coords.Length];
++        int missing=0,near=0;var vertices=to.vertices;float high=-100,low=100;
++        for(int i=0;i<indices.Length;i++){
++            if(!table.TryGetValue(Cell(coords[i]),out var m)){
++                m=-1;float best=.0008f*.0008f;
++                for(int k=0;k<source.Length;k++){
++                    float distance=(coords[i]-source[k]).sqrMagnitude;
++                    if(distance>=best)continue;
++                    m=k;best=distance;
++                }
++                if(m<0){missing++;high=Mathf.Max(high,vertices[i].y);low=Mathf.Min(low,vertices[i].y);}else near++;
++            }
++            indices[i]=m;
++        }
++        Debug.Log($"ECHO V97 UV reference={source.Length} destination={coords.Length} missing={missing} near={near} unmatchedY={low:F4}..{high:F4} span={to.bounds}");
++        if(indices.Length!=to.vertexCount||missing>.02f*indices.Length)throw new Exception("Expression UV reference mismatch");
++        return indices;
++    }
++    static void CopyShapes(SkinnedMeshRenderer reference,SkinnedMeshRenderer destination,Mesh target){
++        var source=reference.sharedMesh;
++        int[] index=UvLookup(source,target);
++        var delta=new Vector3[source.vertexCount];
++        var normal=new Vector3[delta.Length];
++        var transformed=new Vector3[target.vertexCount];
++        var transformedNormal=new Vector3[transformed.Length];
++        Matrix4x4 basis=destination.transform.worldToLocalMatrix*reference.transform.localToWorldMatrix;
++        for(int i=0;i<source.blendShapeCount;i++){
++            string name=source.GetBlendShapeName(i);
++            if(target.GetBlendShapeIndex(name)>=0)continue;
++            source.GetBlendShapeFrameVertices(i,0,delta,normal,null);
++            float limit=0;
++            for(int j=0;j<index.Length;j++){
++                int k=index[j];
++                if(k<0){
++                    // Cropping the fitted neck can retain extra loops. Never substitute
++                    // an expression across a UV seam or drag unmatched neck vertices.
++                    transformed[j]=Vector3.zero;transformedNormal[j]=Vector3.zero;continue;
++                }
++                transformed[j]=basis.MultiplyVector(delta[k]);
++                transformedNormal[j]=basis.MultiplyVector(normal[k]);
++                limit=Mathf.Max(limit,destination.transform.TransformVector(transformed[j]).magnitude);
++            }
++            if(limit>.04f||!float.IsFinite(limit))throw new Exception("Expression exceeds facial range "+name);
++            target.AddBlendShapeFrame(name,100,transformed,transformedNormal,null);
++            Debug.Log($"ECHO V97 expression {name} maxMm={limit*1000:F2}");
++        }
++    }
++    static void FollowSkin(Mesh head,Transform face,Mesh brow,Transform tr){
++        var surface=head.vertices;
++        var p=brow.vertices;
++        var delta=new Vector3[surface.Length];
++        var result=new Vector3[p.Length];
++        int[,] ids=new int[p.Length,3];
++        float[,] weights=new float[p.Length,3];
++        var matrix=tr.worldToLocalMatrix*face.localToWorldMatrix;
++        for(int j=0;j<surface.Length;j++)surface[j]=matrix.MultiplyPoint3x4(surface[j]);
++        for(int i=0;i<p.Length;i++){
++            float[] nearest={float.MaxValue,float.MaxValue,float.MaxValue};
++            for(int j=0;j<surface.Length;j++){
++                float d=(p[i]-surface[j]).sqrMagnitude;
++                if(d>=nearest[2])continue;
++                int rank=d<nearest[0]?0:d<nearest[1]?1:2;
++                for(int k=2;k>rank;k--){nearest[k]=nearest[k-1];ids[i,k]=ids[i,k-1];}
++                nearest[rank]=d;ids[i,rank]=j;
++            }
++            float sum=0;
++            for(int j=0;j<3;j++){weights[i,j]=1/Mathf.Max(nearest[j],1e-10f);sum+=weights[i,j];}
++            for(int j=0;j<3;j++)weights[i,j]/=sum;
++        }
++        for(int i=0;i<head.blendShapeCount;i++){
++            string name=head.GetBlendShapeName(i);
++            if(!name.StartsWith("brow")&&!name.StartsWith("eyeWide")&&!name.StartsWith("eyeSquint"))continue;
++            head.GetBlendShapeFrameVertices(i,0,delta,null,null);
++            for(int j=0;j<p.Length;j++){
++                Vector3 move=Vector3.zero;
++                for(int k=0;k<3;k++)move+=delta[ids[j,k]]*weights[j,k];
++                result[j]=matrix.MultiplyVector(move);
++            }
++            brow.AddBlendShapeFrame(name,100,result,null,null);
++        }
++    }
++    public static void Generate(){
++        var reference=Part('C',"_Head");
++        foreach(char variant in "BAC"){
++            var h=Part(variant,"_Head");var b=Part(variant,"_Brows");
++            var face=variant=='C'?h.sharedMesh:Object.Instantiate(h.sharedMesh);
++            var brow=Object.Instantiate(b.sharedMesh);
++            if(variant!='C')CopyShapes(reference,h,face);
++            FollowSkin(face,h.transform,brow,b.transform);
++            if(face.blendShapeCount<16||brow.blendShapeCount<3)throw new Exception("Incomplete expression transfer");
++            if(variant!='C')Save(face,"Face"+variant);
++            Save(brow,"Brows"+variant);
++            Debug.Log($"ECHO V97 ACTOR {variant} head={face.vertexCount} faceShapes={face.blendShapeCount} browVerts={brow.vertexCount} browShapes={brow.blendShapeCount}");
++        }
++        AssetDatabase.SaveAssets();
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs.meta b/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoExpressionBake.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 71eccb25bfa430248966d04006a8aa88
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs
+@@ -0,0 +1,35 @@
++using System;
++using System.IO;
++using UnityEditor;
++using UnityEditor.Build.Reporting;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++// Isolated QA player. Preserve the ordinary project's build targets and settings.
++public static class EchoPatrolBuild {
++    public static void Windows() {
++        var args=Environment.GetCommandLineArgs();
++        int idx=Array.IndexOf(args,"-patrolBuild");
++        if(!Application.isBatchMode||idx<0||idx>=args.Length-1)throw new ArgumentException("Supply a unique patrol build name");
++        string name=args[idx+1];
++        if(!System.Text.RegularExpressions.Regex.IsMatch(name,"^[a-zA-Z0-9_-]+$")) throw new ArgumentException("Invalid build name");
++        string path="Builds/"+name+"/ECHO-Forest.exe";
++        if(File.Exists(path))throw new IOException("Preserve prior builds");
++        const BuildTarget target=BuildTarget.StandaloneWindows64;
++        var apis=PlayerSettings.GetGraphicsAPIs(target);
++        bool auto=PlayerSettings.GetUseDefaultGraphicsAPIs(target), stats=PlayerSettings.enableFrameTimingStats;
++        try {
++            if(!stats)PlayerSettings.enableFrameTimingStats=true;
++            PlayerSettings.SetUseDefaultGraphicsAPIs(target,false);
++            PlayerSettings.SetGraphicsAPIs(target,new[]{GraphicsDeviceType.Direct3D11});
++            var options=new BuildPlayerOptions{target=target,options=BuildOptions.None,locationPathName=path,scenes=new[]{"Assets/ECHO-Forest-Pilot/ForestPlayable.unity"}};
++            var report=BuildPipeline.BuildPlayer(options);
++            Debug.Log($"ECHO PATROL BUILD {name} {report.summary.result} bytes={report.summary.totalSize} errors={report.summary.totalErrors}");
++            if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Forest build failed");
++        } finally {
++            PlayerSettings.SetGraphicsAPIs(target,apis);
++            PlayerSettings.SetUseDefaultGraphicsAPIs(target,auto);
++            PlayerSettings.enableFrameTimingStats=stats;
++        }
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs.meta b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolBuild.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 62e6c6c07f27fbf428333b79a7368d0e
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs
+index f8cf424..bbed232 100644
+--- a/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoPatrolReview.cs
+@@ -25,6 +25,7 @@ public static class EchoPatrolReview {
+     static readonly Dictionary<int,string> States=new();
+     static readonly List<double> Timings=new();
+     static StreamWriter csv;
++    static readonly Dictionary<int,EchoSoleTrace> traces=new();
+     static ForestPlayable game;
+     static int frame=-1,stage,errors;
+     static bool stopping,collect;
+@@ -56,6 +57,42 @@ public static class EchoPatrolReview {
+         }
+     }
+     static double previous;
++    static float nextTake=.66f;
++    static bool playing;
++    static void Takes(ForestPlayableNPC b){
++        var ctx=b.Context;
++        if(ctx==null)throw new Exception("Missing captured motion extension");
++        if(ctx.Active){
++            string key=ctx.Name;
++            if(Images=="takes"&&ctx.Phase>=.51f&&Captured.Add(key)){
++                var hips=b.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Hips);
++                var focus=Vector3.Lerp(hips.position,b.transform.position+Vector3.up*(ctx.GroundedHands?.52f:.87f),.53f);
++                Capture(b,"take-"+key,focus,3.46f,67,37);
++            }
++            if(Args.Contains("-takeMesh")&&Time.time>nextBodyCheck){
++                DownCheck(b);
++                nextBodyCheck=Time.time+.23f;
++            }
++            return;
++        }
++        if(playing){
++            playing=false;
++            Debug.Log($"REVIEW TAKE {stage} {EchoContextMotion.Keys[stage-1]} frame={frame} displacement={Vector3.Distance(b.transform.position,b.home):F3}");
++            nextTake=Time.time+.28f;
++            if(stage==EchoContextMotion.Keys.Length){
++                Debug.Log($"REVIEW TAKES completed={ctx.Played} photos={Captured.Count}");
++                if(ctx.Played!=stage)throw new Exception("Missing take");
++                Stop();return;
++            }
++        }
++        if(Time.time>=Duration-.2f)throw new Exception("Review incomplete");
++        if(Time.time>=nextTake){
++            b.ResetEncounter();
++            string name=EchoContextMotion.Keys[stage++];
++            if(!ctx.TryPlay(name,true))throw new Exception("Could not load "+name);
++            playing=true;
++        }
++    }
+     static float nextCapture,nextBodyCheck;
+     static readonly HashSet<string> Captured=new();
+     static void DownCheck(ForestPlayableNPC npc){
+@@ -101,6 +138,8 @@ public static class EchoPatrolReview {
+             Time.captureFramerate=0;
+             EditorApplication.update-=Tick;
+             csv?.Dispose();
++            foreach(var audit in traces.Values)audit.Dispose();
++            traces.Clear();
+             Application.logMessageReceived-=OnLog;
+             EditorApplication.delayCall+=()=>EditorApplication.Exit(errors==0&&collect?0:2);
+         }
+@@ -129,7 +168,7 @@ public static class EchoPatrolReview {
+                 game.enabled=false;
+                 foreach(var a in game.actors){
+                     a.GetComponent<ForestPilotRootMotion>().ReviewBoots=true;
+-                    if((Mode=="single"||Mode=="stride"||Mode=="sense")&&a.index!=1)a.gameObject.SetActive(false);
++                    if((Mode=="single"||Mode=="stride"||Mode=="sense"||Mode=="portrait"||Mode=="takes")&&a.index!=1)a.gameObject.SetActive(false);
+                     if(a.index==1 && (Mode=="single"||Mode=="stride"))a.GetComponent<ForestPilotRootMotion>().SlopeAudit=true;
+                     Debug.Log($"REVIEW actor={a.index} native={a.NativeCharacter!=null} recorded={a.RecordedGait} home={a.home} heading={a.BodyForward}");
+                     if(a.NativeCharacter){
+@@ -144,6 +183,48 @@ public static class EchoPatrolReview {
+             double now=EditorApplication.timeSinceStartup;
+             if(now>previous&&previous>0&&Time.time>1)Timings.Add((now-previous)*1000);
+             previous=now;
++            if(Mode=="portrait"){
++                var b=game.actors.First(a=>a.index==1);
++                var d=b.Body.Appearance;
++                if(d==null||d.Parts!=5||d.PairedShapes!=7)throw new Exception("Missing appearance maps or expression rig");
++                var depth=Time.time<4?2:Time.time<6?11:Time.time<8?29:3;
++                var focus=b.transform.position+Vector3.up*1.14f;
++                if(b.observer==game.view.transform)game.view.transform.position=focus+b.TravelForward*depth;
++                // The observer is the player root. The camera is one of its children.
++                if(b.observer&&b.observer!=game.view.transform)
++                    b.observer.position=b.transform.position+b.TravelForward*depth;
++                if(Time.time>1&&Captured.Add("shirt")){
++                    Capture(b,"textile",focus+Vector3.up*.065f,1.18f,48,37);
++                    Capture(b,"shell",focus+Vector3.up*.065f,1.44f,139,37);
++                }
++                if(Time.time>4.6f&&Captured.Add("mid"))Capture(b,"middle",focus,11,43,43);
++                if(Time.time>6.6f&&Captured.Add("far")){
++                    Debug.Log($"ECHO V97 DETAIL far={d.Detailed} at {Vector3.Distance(b.observer.position,b.transform.position):F1}");
++                    if(d.Detailed)throw new Exception("Detail LOD never released");
++                    Capture(b,"distant",focus,29,-46,39);
++                }
++                if(Time.time>8.7f&&Captured.Add("return")){
++                    Debug.Log($"ECHO V97 DETAIL near={d.Detailed} at {Vector3.Distance(b.observer.position,b.transform.position):F1}");
++                    if(!d.Detailed)throw new Exception("Detail LOD never restored");
++                    b.ReceiveGameHit(25,b.transform.position+Vector3.up*1.55f,-b.TravelForward);
++                }
++                if(Time.time>8.86f&&Captured.Add("express")){
++                    var head=b.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Head);
++                    Capture(b,"facial",head.position,.74f,3,35);
++                    var items=b.NativeCharacter.AvatarAnimator.GetComponentsInChildren<SkinnedMeshRenderer>();
++                    var skin=items.First(n=>n.name.EndsWith("_Head"));
++                    var brow=items.First(n=>n.name.EndsWith("_Brows"));
++                    string key="browDownLeft";
++                    float value=skin.GetBlendShapeWeight(skin.sharedMesh.GetBlendShapeIndex(key));
++                    float paired=brow.GetBlendShapeWeight(brow.sharedMesh.GetBlendShapeIndex(key));
++                    Debug.Log($"ECHO V97 DETAILS expression={value:F2} brow={paired:F2}");
++                    if(value<2||Mathf.Abs(value-paired)>.001f)throw new Exception("Eyebrow mismatch");
++                }
++            }
++            if(Mode=="takes"){
++                Takes(game.actors.First(a=>a.index==1));
++                if(stopping)return;
++            }
+             if(Mode=="sense")Senses(game.actors.First(a=>a.index==1));
+             if(Mode=="cascade"){
+                 if(stage<4&&Time.time>=3.5f+stage*2.15f){
+@@ -186,6 +267,10 @@ public static class EchoPatrolReview {
+                 if(!a.gameObject.activeSelf)continue;
+                 if(Mode=="stride" && (a.Motion=="Walk start"||a.Motion=="Walk"))
+                     typeof(ForestPlayableNPC).GetField("run",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(a,true);
++                if(Args.Contains("-shoeTrace")){
++                    if(!traces.TryGetValue(a.index,out var audit))traces[a.index]=audit=new EchoSoleTrace(a,Folder);
++                    audit.Sample();
++                }
+                 var foot=a.GetComponent<ForestPilotRootMotion>();
+                 var p=a.transform.position;
+                 Vector3 head=a.NativeCharacter?a.NativeCharacter.AvatarAnimator.GetBoneTransform(HumanBodyBones.Head).position:p+Vector3.up*1.6f;
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs
+@@ -0,0 +1,90 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using UnityEngine;
++
++// Editor-only independent mesh & contact replay. Includes unlocked samples,
++// turns, easing frames, steps and swing, not just a planted ankle target.
++public sealed class EchoSoleTrace : IDisposable {
++    readonly ForestPlayableNPC actor;
++    readonly Animator rig;
++    readonly ForestPilotRootMotion motor;
++    readonly SkinnedMeshRenderer boots;
++    readonly Mesh baked=new Mesh();
++    readonly StreamWriter file;
++    readonly List<Vector3> positions=new();
++    readonly Vector3[] previous;
++    readonly float[] oldHeight;
++    readonly int[] oldPlant={-1,-1};
++    readonly int[] side;
++    readonly Transform[] foot=new Transform[2],lower=new Transform[2],upper=new Transform[2],toe=new Transform[2];
++    readonly Transform head,hips;
++    readonly float[] lowest=new float[2],mean=new float[2],peak=new float[2];
++    readonly int[] count=new int[2],stable=new int[2];
++    readonly Vector3[] prevAnkle=new Vector3[2];
++    Vector3 lastHip,lastRoot;
++    bool valid;
++    public EchoSoleTrace(ForestPlayableNPC npc,string folder){
++        actor=npc;rig=npc.NativeCharacter.AvatarAnimator;motor=npc.GetComponent<ForestPilotRootMotion>();
++        boots=rig.GetComponentsInChildren<SkinnedMeshRenderer>().First(r=>r.enabled&&r.name.Contains("Shoesmat"));
++        head=rig.GetBoneTransform(HumanBodyBones.Head);hips=rig.GetBoneTransform(HumanBodyBones.Hips);
++        foot[0]=rig.GetBoneTransform(HumanBodyBones.LeftFoot);foot[1]=rig.GetBoneTransform(HumanBodyBones.RightFoot);
++        lower[0]=rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg);lower[1]=rig.GetBoneTransform(HumanBodyBones.RightLowerLeg);
++        upper[0]=rig.GetBoneTransform(HumanBodyBones.LeftUpperLeg);upper[1]=rig.GetBoneTransform(HumanBodyBones.RightUpperLeg);
++        toe[0]=rig.GetBoneTransform(HumanBodyBones.LeftToes);toe[1]=rig.GetBoneTransform(HumanBodyBones.RightToes);
++        boots.BakeMesh(baked,true);baked.GetVertices(positions);
++        int n=positions.Count;
++        if(n<300)throw new Exception("Missing rendered boots");
++        previous=new Vector3[n];oldHeight=new float[n];side=new int[n];
++        for(int i=0;i<n;i++){
++            var w=boots.transform.TransformPoint(positions[i]);
++            float D(int j)=>Mathf.Min((foot[j].position-w).sqrMagnitude,(toe[j].position-w).sqrMagnitude);
++            side[i]=D(0)<D(1)?0:1;
++            count[side[i]]++;
++        }
++        if(count[0]!=count[1])throw new Exception("Check per-foot vertex assignment");
++        Debug.Log($"ECHO V97 SOLES npc={actor.index} vertices={count[0]}+{count[1]}");
++        file=new StreamWriter(Path.Combine(folder,"soles-"+npc.index+".csv"));
++        file.WriteLine("frame,seconds,actor,state,side,planted,plant,gapMm,pairs,driftMm,peakMm,kneeDegrees,ankleDeltaMm,hipDeltaMm,rootDeltaMm,groundDegrees,hipY,headY,ankleY,ankleX,ankleZ,forward,toePitch,stepWidth,plantWeight");
++    }
++    public void Sample(){
++        boots.BakeMesh(baked,true);baked.GetVertices(positions);
++        if(positions.Count!=side.Length)throw new Exception("Boot topology changed within motion");
++        for(int j=0;j<2;j++){lowest[j]=float.PositiveInfinity;mean[j]=peak[j]=0;count[j]=stable[j]=0;}
++        var unit=actor.TravelForward;
++        for(int i=0;i<positions.Count;i++){
++            int j=side[i];var p=boots.transform.TransformPoint(positions[i]);
++            if(!Physics.Raycast(p+Vector3.up*2,Vector3.down,out var hit,4,1<<8,QueryTriggerInteraction.Ignore))continue;
++            float gap=p.y-hit.point.y;
++            lowest[j]=Mathf.Min(lowest[j],gap);
++            if(valid&&Mathf.Abs(gap)<.012f&&Mathf.Abs(oldHeight[i])<.012f){
++                var delta=p-previous[i];delta.y=0;float mm=1000*delta.magnitude;
++                mean[j]+=mm;peak[j]=Mathf.Max(peak[j],mm);stable[j]++;
++            }
++            previous[i]=p;oldHeight[i]=gap;count[j]++;
++        }
++        float hip=valid?(hips.position-lastHip).magnitude*1000:0;
++        float root=valid?(actor.transform.position-lastRoot).magnitude*1000:0;
++        float width=Mathf.Abs(Vector3.Dot(foot[0].position-foot[1].position,Vector3.Cross(Vector3.up,unit)));
++        for(int j=0;j<2;j++){
++            if(count[j]<side.Length*.45f)throw new Exception("Insufficient ground samples");
++            motor.ReviewContact(j,out bool planted,out int token,out float weight);
++            var a=foot[j].position;
++            float delta=valid?1000*(a-prevAnkle[j]).magnitude:0;
++            bool same=oldPlant[j]==token&&planted;
++            float knee=180-Vector3.Angle(upper[j].position-lower[j].position,a-lower[j].position);
++            float pitch=Vector3.SignedAngle(unit,toe[j].position-a,Vector3.Cross(Vector3.up,unit));
++            float forward=Vector3.Dot(a-hips.position,unit);
++            float tilt=Physics.Raycast(a+Vector3.up*2,Vector3.down,out var h,4,1<<8)?Vector3.Angle(Vector3.up,h.normal):-1;
++            float drift=stable[j]>0?mean[j]/stable[j]:0;
++            file.WriteLine(FormattableString.Invariant($"{Time.frameCount},{Time.time:F4},{actor.index},{actor.Motion},{j},{(planted?1:0)},{token},{lowest[j]*1000:F4},{(same?stable[j]:-stable[j])},{drift:F4},{peak[j]:F4},{knee:F2},{delta:F3},{hip:F3},{root:F3},{tilt:F2},{hips.position.y:F4},{head.position.y:F4},{a.y:F4},{a.x:F4},{a.z:F4},{forward:F4},{pitch:F3},{width:F3},{weight:F3}"));
++            oldPlant[j]=planted?token:-1;prevAnkle[j]=a;
++        }
++        lastRoot=actor.transform.position;lastHip=hips.position;valid=true;
++    }
++    public void Dispose(){
++        file.Dispose();
++        if(baked)UnityEngine.Object.DestroyImmediate(baked);
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs.meta b/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoSoleTrace.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 92f469b0c0576074fb29302773e819fb
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs b/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs
+@@ -0,0 +1,148 @@
++using System;
++using System.IO;
++using System.Security.Cryptography;
++using UnityEditor;
++using UnityEditor.Rendering.Universal.ShaderGUI;
++using UnityEngine;
++using Object=UnityEngine.Object;
++
++// Rebuild only the patrol's new materials from the verified local library.
++// No writes to the library, source materials, prefabs, project settings or scene.
++public static class EchoWardrobeBake {
++    const string Base="Assets/ECHO-Forest-Pilot/";
++    const string Out=Base+"Resources/EchoWardrobe/";
++    const string Cloth="04_Military_Uniforms/PolyHaven/";
++    const string Eyes="03_Skin_Eyes_Hair/MakeHuman/eyes/materials/";
++    static byte[] Read(string name,string sha){
++        string root=Environment.GetEnvironmentVariable("ECHO_LIBRARY")??
++            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Realistic_War_Game_Master_Asset_Library");
++        var bytes=File.ReadAllBytes(Path.Combine(root,name));
++        using var h=SHA256.Create();
++        if(BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()!=sha)
++            throw new IOException("Source changed. Check licence and checksum before use. "+name);
++        return bytes;
++    }
++    static Texture2D Load(byte[] b){
++        var tmp=new Texture2D(2,2,TextureFormat.RGBA32,false,true);
++        if(!tmp.LoadImage(b))throw new IOException("Texture decode failure");
++        return tmp;
++    }
++    static Texture2D Map(string name,byte[] bytes,int size,bool normal=false,bool color=false){
++        string path=Out+name;
++        if(File.Exists(path)){
++            using var h=SHA256.Create();
++            string a=Convert.ToBase64String(h.ComputeHash(bytes)),b=Convert.ToBase64String(h.ComputeHash(File.ReadAllBytes(path)));
++            if(a!=b)throw new IOException("Preserve local texture "+path);
++        } else File.WriteAllBytes(path,bytes);
++        AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
++        var im=(TextureImporter)AssetImporter.GetAtPath(path);
++        im.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;
++        im.sRGBTexture=color; im.alphaSource=TextureImporterAlphaSource.FromInput;
++        im.isReadable=false;im.mipmapEnabled=true;im.streamingMipmaps=true;im.anisoLevel=4;
++        im.maxTextureSize=size;im.textureCompression=TextureImporterCompression.CompressedHQ;
++        im.wrapMode=TextureWrapMode.Repeat;
++        foreach(string platform in new[]{"Android","iPhone"}){
++            var p=im.GetPlatformTextureSettings(platform);
++            p.overridden=true;p.maxTextureSize=Mathf.Min(512,size);p.format=TextureImporterFormat.ASTC_6x6;
++            im.SetPlatformTextureSettings(p);
++        }
++        im.SaveAndReimport();
++        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
++    }
++    static Material New(string name,string source){
++        string path=Out+name+".mat";
++        var existing=AssetDatabase.LoadAssetAtPath<Material>(path);
++        if(existing)return existing;
++        var src=AssetDatabase.LoadAssetAtPath<Material>(Base+"Characters/"+source+".mat");
++        if(!src)throw new IOException("Cannot resolve "+source);
++        var m=new Material(src){name=name}; AssetDatabase.CreateAsset(m,path);
++        return m;
++    }
++    static byte Unit(float scalar)=>(byte)Mathf.RoundToInt(Mathf.Clamp01(scalar)*255);
++    static byte[] Pack(int size,Color32[] pixels,int height=0){
++        var result=new Texture2D(size,height==0?size:height,TextureFormat.RGBA32,false,true);
++        result.SetPixels32(pixels);result.Apply();
++        var bytes=result.EncodeToPNG();Object.DestroyImmediate(result);return bytes;
++    }
++    static void Surface(string prefix,byte[] albedo,byte[] detail,byte[] arms,bool leather,string[] parts){
++        Texture2D d=Load(albedo),arm=Load(arms);
++        var c=d.GetPixels32();var data=arm.GetPixels32();
++        if(arm.width!=d.width||arm.height!=d.height||c.Length!=data.Length)throw new IOException("Unexpected UV layout");
++        int width=d.width,height=d.height;
++        double mean=0;
++        foreach(var p in c)mean+=(p.r*.213+p.g*.715+p.b*.072);
++        float center=(float)(mean/c.Length);
++        var tone=new Color32[c.Length];
++        for(int i=0;i<c.Length;i++){
++            float value=(c[i].r*.213f+c[i].g*.715f+c[i].b*.072f-center)/255;
++            byte n=Unit(.5f+Mathf.Clamp(value*1.85f,-.32f,.32f));
++            tone[i]=new Color32(n,n,n,255);
++        }
++        var micro=Map(prefix+"Fiber.png",Pack(width,tone,height),1024);
++        var norm=Map(prefix+"Normal.jpg",detail,1024,true);
++        Object.DestroyImmediate(d);Object.DestroyImmediate(arm);
++        // Bake ambient occlusion and dielectric gloss into garment UV space.
++        // Preserve the artist's macro contrast from the original smoothness map.
++        foreach(var part in parts){
++            var m=New(part,"Doctortex/"+part);
++            int scale=part=="Topmat"?8:part=="Bottommat"?7:part=="Hatmat"?4:part=="Shoesmat"?4:3;
++            int size=512;
++            var packed=new Color32[size*size];var ao=new Color32[packed.Length];
++            string artist=Base+"Characters/Doctortex/"+part+"_SpecularSmoothness.png";
++            Color32[] src=Array.Empty<Color32>();int srcWidth=0;
++            if(File.Exists(artist)){
++                var image=Load(File.ReadAllBytes(artist));src=image.GetPixels32();srcWidth=image.width;
++                Object.DestroyImmediate(image);
++            }
++            // Sample multiple locations so the 512px reflectance mask doesn't alias the weave.
++            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
++                float occ=0,rough=0;
++                for(int j=0;j<4;j++)for(int k=0;k<4;k++){
++                    int u=((x*8+k*2+1)*scale*width/(size*8))%width;
++                    int v=((y*8+j*2+1)*scale*height/(size*8))%height;
++                    var texel=data[v*width+u];
++                    occ+=texel.r/4080f;rough+=texel.g/4080f;
++                }
++                var baseSpec=srcWidth>0?src[y*srcWidth/size*srcWidth+x*srcWidth/size]:new Color32(9,9,9,55);
++                float smooth=Mathf.Clamp(.69f*baseSpec.a/255f+.31f*(1-rough),.13f,leather?.45f:.34f);
++                packed[x+y*size]=new Color32(baseSpec.r,baseSpec.g,baseSpec.b,Unit(smooth));
++                byte a=Unit(.27f+.73f*occ);ao[x+y*size]=new Color32(a,a,a,255);
++            }
++            m.SetFloat("_WorkflowMode",0);m.SetFloat("_Smoothness",1);
++            m.SetTexture("_SpecGlossMap",Map(part+"Response.png",Pack(size,packed),size));
++            m.SetTexture("_OcclusionMap",Map(part+"AO.png",Pack(size,ao),size));m.SetFloat("_OcclusionStrength",.81f);
++            m.SetTexture("_DetailNormalMap",norm);m.SetTexture("_DetailAlbedoMap",micro);
++            m.SetTextureScale("_DetailAlbedoMap",new Vector2(scale,scale));
++            m.SetFloat("_DetailNormalMapScale",leather?.43f:.48f);
++            m.SetFloat("_DetailAlbedoMapScale",leather?.30f:.46f);
++            LitGUI.SetMaterialKeywords(m);
++            m.DisableKeyword("_DETAIL_MULX2");m.EnableKeyword("_DETAIL_SCALED");m.EnableKeyword("_OCCLUSIONMAP");
++            EditorUtility.SetDirty(m);
++            Debug.Log($"ECHO V97 PBR {part} {prefix} normal={norm.width} detail={scale} mean={center:F2} AO={m.IsKeywordEnabled("_OCCLUSIONMAP")}");
++        }
++    }
++    static void Iris(string style,string color,string sha){
++        var m=New(style,"MPFBTrial/MPFB_Eye");
++        var tex=Map(style+".png",Read(Eyes+color+"_eye.png",sha),512,false,true);
++        m.SetTexture("_BaseMap",tex);m.SetTexture("_MainTex",tex);
++        m.SetFloat("_Smoothness",.56f);m.SetColor("_BaseColor",new Color(.84f,.82f,.78f,1));
++        LitGUI.SetMaterialKeywords(m);EditorUtility.SetDirty(m);
++    }
++    public static void Generate(){
++        Directory.CreateDirectory(Out);
++        AssetDatabase.Refresh();
++        const string f=Cloth+"rough_linen/rough_linen_",s=Cloth+"brown_leather/brown_leather_";
++        Surface("Linen",Read(f+"diff_1k.jpg","04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57"),
++            Read(f+"nor_gl_1k.jpg","e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"),
++            Read(f+"arm_1k.jpg","e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6"),false,
++            new[]{"Topmat","Bottommat","Hatmat"});
++        Surface("Hide",Read(s+"albedo_2k.jpg","b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8"),
++            Read(s+"nor_gl_2k.jpg","3386277290af50b4d464dc9a9f195bbf8dd6f137b9ae0274552397d2f0135c98"),
++            Read(s+"arm_2k.jpg","3c043ed2e4595e735c1cd013dacbcdfbaf8b2e5975b868d1dc188ecfe463f66d"),true,
++            new[]{"Glovemat","Shoesmat"});
++        Iris("IrisB","brown","4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b");
++        Iris("IrisC","bluegreen","653b3154e67f67e118c22acd19c472aa7543e0c229209f687c3f7f669f191fd9");
++        AssetDatabase.SaveAssets();
++        Debug.Log("ECHO V97 WARDROBE generated from 8 licensed local sources");
++    }
++}
+diff --git a/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs.meta b/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/Assets/ECHO-Forest-Pilot/Editor/EchoWardrobeBake.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 0528365e99ee56046abfe8a918e52229
+diff --git a/Tools/PatrolMotion/Bake.py b/Tools/PatrolMotion/Bake.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolMotion/Bake.py
+@@ -0,0 +1,200 @@
++"""Extract compact, calibrated game-space poses from verified CMU files.
++
++Reads only the local library. The first row is the added CGspeed reference.
++Cuts are indexed from the first measured sample. No BVH or converted library
++is copied into the code repository. See THIRD_PARTY_LICENSES.md.
++"""
++import hashlib, json, math, os, struct
++from pathlib import Path
++from functools import lru_cache
++
++HERE=Path(__file__).resolve().parent
++ROOT=Path(os.environ.get('ECHO_LIBRARY',Path.home()/'Realistic_War_Game_Master_Asset_Library'))
++RECORDINGS=json.loads((HERE/'recordings.json').read_text(encoding='utf-8'))
++TARGET=HERE.parents[1]/'Assets/ECHO-Forest-Pilot/Resources/EchoTakes'
++BONES='Hips LowerBack Spine Spine1 Neck1 Head LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase LeftArm LeftForeArm LeftHand RightArm RightForeArm RightHand'.split()
++CUTS={
++    'shift':('139_02',41,518,'still'),
++    'scan':('139_01',604,970,'still'),
++    'quiet':('111_28',232,620,'still'),
++    'duck':('139_09',93,508,'still'),
++    'kneel':('23_03',17,664,'still'),
++    'sidestep':('139_14',221,405,'side'),
++    'otherstep':('139_14',622,834,'side'),
++    'stumble':('104_13',180,421,'advance'),
++    'limp':('139_19',181,405,'advance'),
++    'careful':('139_29',484,683,'advance'),
++    'crouch':('136_09',356,654,'advance'),
++    'crouchBack':('136_11',378,607,'retreat'),
++    'back':('136_25',318,520,'retreat'),
++    'crawl':('133_01',309,1090,'hands'),
++    'rise':('139_16',176,522,'recover'),
++    'step':('113_22',178,432,'advance'),
++    'uphill':('113_19',106,302,'up'),
++    'downhill':('113_19',452,626,'down'),
++    'sit':('113_15',142,763,'seat'),
++    'under':('127_29',32,164,'advance'),
++    'jog':('02_03',21,113,'advance'),
++    'slow':('07_04',22,191,'advance'),
++    'fast':('08_01',52,176,'advance'),
++    'run':('09_01',49,137,'advance'),
++    'start':('127_03',129,275,'advance'),
++    'stop':('16_33',94,271,'advance'),
++    'brake':('16_57',99,246,'advance'),
++    'rush':('139_10',260,313,'advance'),
++}
++def add(v,w):
++    return tuple(a+b for a,b in zip(v,w))
++
++def sub(v,w):
++    return tuple(a-b for a,b in zip(v,w))
++
++def mul(v,s):
++    return tuple(a*s for a in v)
++
++def norm(v):
++    return math.sqrt(sum(i*i for i in v))
++
++def avg(vs):
++    return tuple(sum(axis)/len(axis) for axis in zip(*vs))
++
++def conjugate(q):
++    return (-q[0],-q[1],-q[2],q[3])
++
++def product(v,w):
++    x,y,z,a=v
++    u,b,c,d=w
++    return (a*u+x*d+y*c-z*b,a*b+y*d+z*u-x*c,a*c+z*d+x*b-y*u,a*d-x*u-y*b-z*c)
++
++def turn(q,p):
++    return product(product(q,(*p,0)),conjugate(q))[:3]
++
++def yaw(angle):
++    return (0,math.sin(.5*angle),0,math.cos(.5*angle))
++
++def rotation(z,y,x):
++    # Reflect the source X axis into Unity's left-handed coordinate space.
++    f=math.pi/360
++    z,y,x=-z*f,-y*f,x*f
++    return product(product((0,0,math.sin(z),math.cos(z)),(0,math.sin(y),0,math.cos(y))),(math.sin(x),0,0,math.cos(x)))
++
++def mirror(x,y,z):
++    return -x,y,z
++
++@lru_cache(maxsize=4)
++def load(take):
++    spec=RECORDINGS[take]
++    data=(ROOT/spec['file']).read_bytes()
++    if hashlib.sha256(data).hexdigest()!=spec['sha256']:
++        raise ValueError('Unexpected source or conversion for '+take)
++    header,numbers=data.decode('ascii').replace('\r','').split('MOTION')
++    nodes=[];stack=[];parent={};offset={};group={}
++    for line in header.splitlines():
++        p=line.split()
++        if not p:continue
++        k=p[0]
++        if k in ('ROOT','JOINT'):
++            key=p[1];nodes.append(key);parent[key]=stack[-1] if stack else None
++        elif k=='End':key=None
++        elif k=='{':stack.append(key)
++        elif k=='}':stack.pop()
++        elif k=='OFFSET' and stack[-1]:
++            offset[stack[-1]]=mirror(*map(float,p[1:]))
++        elif k=='CHANNELS':
++            group[key]=p[2:]
++            if group[key][-3:]!=['Zrotation','Yrotation','Xrotation']:
++                raise ValueError('Different channel order for '+take)
++    assert nodes[0]=='Hips' and group[nodes[0]][:3]==['Xposition','Yposition','Zposition']
++    values=numbers.strip().splitlines()
++    dt=float(values[1].split()[-1])
++    frames=[list(map(float,row.split())) for row in values[2:] if row.strip()]
++    assert len(frames)==int(values[0].split()[-1]) and abs(dt-1/120)<1e-6
++    assert all(len(row)==3+len(nodes)*3 for row in frames)
++    length=0.5*sum(norm(offset[side+part]) for side in ['Left','Right'] for part in ['Leg','Foot'])
++    def pose(f):
++        row=frames[f]; pos={}; orient={}
++        for j,node in enumerate(nodes):
++            par=parent[node]
++            q=rotation(*row[3+j*3:6+j*3])
++            if par:
++                pos[node]=add(pos[par],turn(orient[par],offset[node]))
++                orient[node]=product(orient[par],q)
++            else:
++                pos[node]=mirror(*row[:3])
++                orient[node]=q
++        return {k:mul(v,1/length) for k,v in pos.items()},orient
++    return pose,len(frames)-1
++
++def direction(p):
++    across=add(sub(p['RightUpLeg'],p['LeftUpLeg']),sub(p['RightArm'],p['LeftArm']))
++    return (-across[2],0,across[0])
++
++def extract(name,cut):
++    take,start,end,mode=cut
++    pose,count=load(take)
++    if end>=count or end<=start:raise ValueError((take,start,end,count))
++    reference,rest=pose(0)
++    if direction(reference)[2]<.1:raise ValueError('Bad T pose '+take)
++    selection=list(range(start+1,end+2,4))
++    poses=[pose(frame) for frame in selection]
++    facing=avg([direction(p) for p,q in poses])
++    if norm(facing)<.06:raise ValueError('Inconsistent headings '+take)
++    theta=math.atan2(facing[0],facing[2])
++    base=yaw(-theta)
++    centre=[turn(base,sub(p['Hips'],poses[0][0]['Hips'])) for p,q in poses]
++    root=[]
++    for i,v in enumerate(centre):
++        # Preserve high-frequency weight shifts at the hip, rather than
++        # forcing the collider to sway at every planted contact.
++        window=centre[max(0,i-5):i+6]
++        r=avg(window)
++        if mode in ('still','seat'):r=(0,0,0)
++        root.append(r)
++    packets=[]
++    height0=reference['Hips'][1]-min(reference[s+'ToeBase'][1] for s in ['Left','Right'])
++    for i,(p,ori) in enumerate(poses):
++        delta=sub(root[i],root[0])
++        drift=sub(centre[i],root[i])
++        if mode in ('still','seat'):
++            # Clip off only the long trajectory of a second participant.
++            # The weight shift and authentic height variation stay intact.
++            drift=mul(drift,min(1,.11/max(.0001,norm(drift))))
++        feet=min(min(p[side+'ToeBase'][1],p[side+'Foot'][1]-.046) for side in ['Left','Right'])
++        hip=(p['Hips'][1]-feet)/height0
++        if mode in ('up','down'):
++            hip-=max(-.16,min(.16,centre[i][1]-root[i][1]))
++        data=[delta[0],delta[2],drift[0],drift[2],hip]
++        for bone in BONES:
++            q=product(product(base,ori[bone]),conjugate(rest[bone]))
++            if q[3]<0:q=mul(q,-1)
++            data.extend(q)
++        if not all(math.isfinite(t) and abs(t)<50 for t in data):raise ValueError('Invalid pose '+name)
++        packets.append(data)
++    return packets
++
++def build():
++    TARGET.mkdir(parents=True,exist_ok=True)
++    rows=[]
++    for name,cut in CUTS.items():
++        frames=extract(name,cut)
++        path=TARGET/(name+'.bytes')
++        data=bytearray(struct.pack('<4siii',b'ECM1',len(frames),30,len(BONES)))
++        for frame in frames:
++            data.extend(struct.pack('<5f80h',*frame[:5],*[round(x*32767) for x in frame[5:]]))
++        if path.exists():
++            if path.read_bytes()!=data:raise FileExistsError(path)
++        else:
++            with path.open('xb') as f:f.write(data)
++        x,z=frames[-1][:2];length=sum(norm(sub(a[:2],b[:2])) for a,b in zip(frames,frames[1:]))
++        name,mode,take=name,cut[3],cut[0]
++        row=dict(name=name,role=mode,take=take,start=cut[1],end=cut[1]+4*(len(frames)-1),frames=len(frames),
++                 length_m_at_082=round(length*.82,3),x=round(x*.82,3),z=round(z*.82,3),lowest=round(min(f[4] for f in frames),3),
++                 sha256=hashlib.sha256(data).hexdigest())
++        print(name,take,len(frames),row['length_m_at_082'],row['x'],row['z'],row['lowest'])
++        rows.append(row)
++    text=json.dumps(rows,indent=2)+'\n'
++    path=HERE/'captures.json'
++    if not path.exists():path.write_text(text)
++    elif path.read_text()!=text:raise FileExistsError(path)
++
++if __name__=='__main__':build()
+diff --git a/Tools/PatrolMotion/recordings.json b/Tools/PatrolMotion/recordings.json
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolMotion/recordings.json
+@@ -0,0 +1,200 @@
++{
++  "139_02": {
++    "name": "139_02 Shifting Weight",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/139/139_02.bvh",
++    "sha256": "d6eef8f4ab182bef1bb5db0c46cbec0261b81a63ce1720b8a19777b7e79887a9"
++  },
++  "139_01": {
++    "name": "139_01 Looking Around",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/139/139_01.bvh",
++    "sha256": "12ac3c51f3c5d3411c7a31c1f53789579723a843c00679541521d07a8be85949"
++  },
++  "139_09": {
++    "name": "139_09 Ducking",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/139/139_09.bvh",
++    "sha256": "6e71a29196ca8de2260287b6e5c815bcc8800235afa85ee2fed42e7ed8fdfca3"
++  },
++  "23_03": {
++    "name": "23_03 A sits, holds face in hands; B kneels, comforts A (2 subjects - subject B)",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/23/23_03.bvh",
++    "sha256": "eaa0a560e6023beaf33de4c629d198ceb93f3faf02e65f7d4a2c34e7a3cc6dec"
++  },
++  "139_14": {
++    "name": "139_14 Sneak Sideways",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/139/139_14.bvh",
++    "sha256": "52edb8ed5e6e51d7eda5df39caadca0e316001e7c5d6b261cecf96466eac11ee"
++  },
++  "139_19": {
++    "name": "139_19 Walk Wounded Leg",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/139/139_19.bvh",
++    "sha256": "a207c66613bbd1651ed23c0a6d21788d0a43a1f716f53da94016d7d2a3826470"
++  },
++  "104_13": {
++    "name": "104_13 StumbleWalk",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/104/104_13.bvh",
++    "sha256": "05b4bd8bbe394c1e5a04bce761e7069dc2066d1eb5ac0a472d3415df42321b37"
++  },
++  "136_09": {
++    "name": "136_09 Walk Crouched",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/136/136_09.bvh",
++    "sha256": "f958ad4cfc516b025da94eb1085b7ded2f34e0fad2c0520fb554a29794b28c33"
++  },
++  "136_11": {
++    "name": "136_11 Walk Backwards Crouched",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/136/136_11.bvh",
++    "sha256": "8c8880998ff96a272e0b90e849fa2343d327cc5165efc7fbbf3388136e7c6706"
++  },
++  "136_25": {
++    "name": "136_25 Normal Walk Backwards",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/136/136_25.bvh",
++    "sha256": "19a2857ef6f7301069a4c425811186c2f2e777bf84d1398d38161b40bf54fb1b"
++  },
++  "133_01": {
++    "name": "133_01 Walk Crawl",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/133/133_01.bvh",
++    "sha256": "e5274f03ebb0871aaa6f17ac67850e85bbc3ad565b6e8fb40f78739826b1b320"
++  },
++  "111_03": {
++    "name": "111_03 Crawling",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/111/111_03.bvh",
++    "sha256": "9f084cc4cf1203ba6a1c0a24e86205af3400a169ff6bad161ed343570a783482"
++  },
++  "113_19": {
++    "name": "113_19 Walking up and down stairs",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/113/113_19.bvh",
++    "sha256": "b9905657508c47d62242e7736024e274a80ced75be680304c220c4d0b0eb7764"
++  },
++  "113_22": {
++    "name": "113_22 Step over",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/113/113_22.bvh",
++    "sha256": "2adfe5c7105561c2647e88ddf87a4b7bfdff73c5ecbaba193ee470874780b887"
++  },
++  "113_15": {
++    "name": "113_15 Sit in chair and get up",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/113/113_15.bvh",
++    "sha256": "a7d1294ee85122f8c4c8e0ec4420f8804b847974940a581970ec83b69142000c"
++  },
++  "139_16": {
++    "name": "139_16 Get Up From Ground",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/139/139_16.bvh",
++    "sha256": "ed3b10df446bc12caa2666f625f1fdb190f63b12c0caae9daaddfa7748fb135e"
++  },
++  "139_29": {
++    "name": "139_29 Sneaking",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/139/139_29.bvh",
++    "sha256": "cc9890bed61e690fc80e4d6663d049037ce7526f9200079415de04834fe6a10f"
++  },
++  "02_03": {
++    "name": "02_03 run/jog",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/02/02_03.bvh",
++    "sha256": "6f4d38b92b041221030de2e1058903e0f7a8fa08f9c6c9efabf7df9a128011ac"
++  },
++  "16_57": {
++    "name": "16_57 run/jog, sudden stop",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/16/16_57.bvh",
++    "sha256": "b400e99a6acc63ccf04434a678c82673ad58f93f87bdaac87303c2dc2f775afc"
++  },
++  "16_33": {
++    "name": "16_33 slow walk, stop",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/16/16_33.bvh",
++    "sha256": "e4600cd3ab9bc61ce24d15fd40d07bcd1e8782c0bccc5899a4e8bdc12c97d240"
++  },
++  "07_04": {
++    "name": "07_04 slow walk",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/07/07_04.bvh",
++    "sha256": "320fceb9f8269b8d44f5142385e98e236eccc24cee3728d8227a4933abb82564"
++  },
++  "08_01": {
++    "name": "08_01 walk",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/08/08_01.bvh",
++    "sha256": "4e6cc1e0aa8b6b112be25b6aab5db8f176094181280b2c8ebcf903ede66e6e98"
++  },
++  "127_29": {
++    "name": "127_29 Run Duck Underneath",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/127/127_29.bvh",
++    "sha256": "7dcc60fd474937d05c1fc153aedbd62ecd2b65c75d7c2226721dc0be666ccd13"
++  },
++  "127_05": {
++    "name": "127_05 Run to Quick Stop",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/127/127_05.bvh",
++    "sha256": "302c1681bb27966fd389b567c4403ec2cbae874b5d5017ff0116a7a4955a89ea"
++  },
++  "111_28": {
++    "name": "111_28 Standing still",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/111/111_28.bvh",
++    "sha256": "b44410be23d5895756b97960e0e40e78365f71a00ca4400edec6ea806d1a085d"
++  },
++  "22_12": {
++    "name": "22_12 A stumbles into B (2 subjects - subject A)",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "09_Combat_Animations/CMU/22/22_12.bvh",
++    "sha256": "5a0106657cd39d31b3104239d485a8674d1ed99a52df1b3c2eeec0aeb91bc7de"
++  },
++  "16_17": {
++    "name": "16_17 walk, 90-degree left turn",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/16/16_17.bvh",
++    "sha256": "91f57b476b9c678239b1d1353bb752acbfc91fa9e564082ccd57b5ab40124619"
++  },
++  "09_01": {
++    "name": "09_01 run",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/09/09_01.bvh",
++    "sha256": "90641ccca814b9d8d59f63576a548bb5612477364462d142a9f741268fbe3b78"
++  },
++  "104_56": {
++    "name": "104_56 RunStop",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/104/104_56.bvh",
++    "sha256": "a6ce9a6c822da5a1a767481718ca3f18e571ca44692d99ed4331b3e31471d848"
++  },
++  "127_03": {
++    "name": "127_03 Run",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/127/127_03.bvh",
++    "sha256": "345910174422668dfc6785a43f233b7aa4db9ad78ea277eaa53ca7855c3c80c6"
++  },
++  "07_01": {
++    "name": "07_01 walk",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/07/07_01.bvh",
++    "sha256": "f8d82ea6ed1aab0cb7d9ee680f476b65471e2322e1da84add8a8527a2cb0b9a2"
++  },
++  "16_35": {
++    "name": "16_35 run/jog",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/16/16_35.bvh",
++    "sha256": "d20d54a9ccebd7aaf4aa6c4d7662c4905d47009401895de216a914edecf287be"
++  },
++  "139_10": {
++    "name": "139_10 Run",
++    "source": "https://mocap.cs.cmu.edu/",
++    "file": "08_Motion_Capture/CMU/139/139_10.bvh",
++    "sha256": "6662bd2269da1e8416d5df1852a3b30146229db4afc4fb38110c8d61629aed05"
++  }
++}
+diff --git a/Tools/PatrolMotion/captures.json b/Tools/PatrolMotion/captures.json
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolMotion/captures.json
+@@ -0,0 +1,366 @@
++[
++  {
++    "name": "shift",
++    "role": "still",
++    "take": "139_02",
++    "start": 41,
++    "end": 517,
++    "frames": 120,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.962,
++    "sha256": "232ce0287bab5fef3e9e35e457532af5bc9565eb0f8c97ec3ed6fbb045bc1ca7"
++  },
++  {
++    "name": "scan",
++    "role": "still",
++    "take": "139_01",
++    "start": 604,
++    "end": 968,
++    "frames": 92,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.827,
++    "sha256": "4b3128cd21df93a969818d4d046b98f8d33e55cf32d7fe7eef120b8f31a48bae"
++  },
++  {
++    "name": "quiet",
++    "role": "still",
++    "take": "111_28",
++    "start": 232,
++    "end": 620,
++    "frames": 98,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.985,
++    "sha256": "d9b878d0075ab0da77d68c6faa735ea8a264f2f7c900debf7eb3893f7bfe5b12"
++  },
++  {
++    "name": "duck",
++    "role": "still",
++    "take": "139_09",
++    "start": 93,
++    "end": 505,
++    "frames": 104,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.492,
++    "sha256": "10e59106c095f34689b4efdf929e340db3d163b6c4a233c45cd1d09fbebf7faa"
++  },
++  {
++    "name": "kneel",
++    "role": "still",
++    "take": "23_03",
++    "start": 17,
++    "end": 661,
++    "frames": 162,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.528,
++    "sha256": "f62144056fef12d44ea88c139bd610d754abac6917549e2474f5db55562d481d"
++  },
++  {
++    "name": "sidestep",
++    "role": "side",
++    "take": "139_14",
++    "start": 221,
++    "end": 405,
++    "frames": 47,
++    "length_m_at_082": 1.798,
++    "x": 1.525,
++    "z": 0.808,
++    "lowest": 0.851,
++    "sha256": "49d77ef9f4e9b16934b365aa218f85ab3ed41c494d1964df6f9de7b66fd3f4a0"
++  },
++  {
++    "name": "otherstep",
++    "role": "side",
++    "take": "139_14",
++    "start": 622,
++    "end": 834,
++    "frames": 54,
++    "length_m_at_082": 1.767,
++    "x": -1.387,
++    "z": 0.887,
++    "lowest": 0.85,
++    "sha256": "a4462f229c2885218f42e601776a485226cf8327c2a93a8c2df2c3aced93044f"
++  },
++  {
++    "name": "stumble",
++    "role": "advance",
++    "take": "104_13",
++    "start": 180,
++    "end": 420,
++    "frames": 61,
++    "length_m_at_082": 2.34,
++    "x": -2.314,
++    "z": -0.04,
++    "lowest": 0.851,
++    "sha256": "ec783cd14fe78c1ee59942bf45ded1379d767f1ab035cbedff9121229bb09244"
++  },
++  {
++    "name": "limp",
++    "role": "advance",
++    "take": "139_19",
++    "start": 181,
++    "end": 405,
++    "frames": 57,
++    "length_m_at_082": 1.266,
++    "x": -0.179,
++    "z": 1.058,
++    "lowest": 0.766,
++    "sha256": "9c2c5fda611e154fa6e3005406c5ebcfcca27efb263777ed56e2e00f52f6b863"
++  },
++  {
++    "name": "careful",
++    "role": "advance",
++    "take": "139_29",
++    "start": 484,
++    "end": 680,
++    "frames": 50,
++    "length_m_at_082": 1.064,
++    "x": -0.144,
++    "z": 0.868,
++    "lowest": 0.897,
++    "sha256": "f4f7ffc1ede9abc61b109817945d4ce2643bb66f4ab7ca34f3f2ac9cd94c8b98"
++  },
++  {
++    "name": "crouch",
++    "role": "advance",
++    "take": "136_09",
++    "start": 356,
++    "end": 652,
++    "frames": 75,
++    "length_m_at_082": 1.912,
++    "x": 0.063,
++    "z": 1.888,
++    "lowest": 0.785,
++    "sha256": "be10a11dc7d3004ddcfe421b3fcbf9ad6ce985678d974f3eaf54bc8412f6ef21"
++  },
++  {
++    "name": "crouchBack",
++    "role": "retreat",
++    "take": "136_11",
++    "start": 378,
++    "end": 606,
++    "frames": 58,
++    "length_m_at_082": 1.161,
++    "x": 0.068,
++    "z": -1.141,
++    "lowest": 0.795,
++    "sha256": "7be41b26024bc3d1f24c1fc1b250f14ae14846f73bff20fa9d6d67c74371bfae"
++  },
++  {
++    "name": "back",
++    "role": "retreat",
++    "take": "136_25",
++    "start": 318,
++    "end": 518,
++    "frames": 51,
++    "length_m_at_082": 0.829,
++    "x": 0.069,
++    "z": -0.821,
++    "lowest": 0.949,
++    "sha256": "2b15cddb4012aafb239e923e74f564a1187b8bc44bf91ec9b430fda070454263"
++  },
++  {
++    "name": "crawl",
++    "role": "hands",
++    "take": "133_01",
++    "start": 309,
++    "end": 1089,
++    "frames": 196,
++    "length_m_at_082": 2.619,
++    "x": 0.036,
++    "z": 2.274,
++    "lowest": 0.367,
++    "sha256": "96f3659f7da032b324207f9c32a77b2a27310dc5e849c1db3f84a652edb3a0f3"
++  },
++  {
++    "name": "rise",
++    "role": "recover",
++    "take": "139_16",
++    "start": 176,
++    "end": 520,
++    "frames": 87,
++    "length_m_at_082": 1.64,
++    "x": -0.125,
++    "z": -0.649,
++    "lowest": 0.021,
++    "sha256": "94d193dbf4356b13804323c030c89363e34789f9eec0592137ac2d9b838721dd"
++  },
++  {
++    "name": "step",
++    "role": "advance",
++    "take": "113_22",
++    "start": 178,
++    "end": 430,
++    "frames": 64,
++    "length_m_at_082": 1.389,
++    "x": -0.103,
++    "z": 1.379,
++    "lowest": 0.937,
++    "sha256": "de3a250e4bd099652c224a873c249c25525cad4cae885dd6f0096fd36b74015d"
++  },
++  {
++    "name": "uphill",
++    "role": "up",
++    "take": "113_19",
++    "start": 106,
++    "end": 302,
++    "frames": 50,
++    "length_m_at_082": 0.799,
++    "x": -0.114,
++    "z": 0.788,
++    "lowest": 0.937,
++    "sha256": "f69035da79dc59a1535085a3413707e27c06189a08e22d30b4e6aa5ae6b98cc3"
++  },
++  {
++    "name": "downhill",
++    "role": "down",
++    "take": "113_19",
++    "start": 452,
++    "end": 624,
++    "frames": 44,
++    "length_m_at_082": 0.764,
++    "x": -0.102,
++    "z": 0.752,
++    "lowest": 0.934,
++    "sha256": "c1c5da6b6e8f5768c3ec881c82775d4767bb593d1b912341d72380ccfa76842e"
++  },
++  {
++    "name": "sit",
++    "role": "seat",
++    "take": "113_15",
++    "start": 142,
++    "end": 762,
++    "frames": 156,
++    "length_m_at_082": 0.0,
++    "x": 0.0,
++    "z": 0.0,
++    "lowest": 0.539,
++    "sha256": "e14195611201b802c96e20344ee86c890bee3984861577867efd23ed01e743e9"
++  },
++  {
++    "name": "under",
++    "role": "advance",
++    "take": "127_29",
++    "start": 32,
++    "end": 164,
++    "frames": 34,
++    "length_m_at_082": 2.709,
++    "x": 2.278,
++    "z": 1.455,
++    "lowest": 0.688,
++    "sha256": "9936d5d77ba084d65bc06c8a90afa2280294eb9a01cb7b1383efbda23c62e935"
++  },
++  {
++    "name": "jog",
++    "role": "advance",
++    "take": "02_03",
++    "start": 21,
++    "end": 113,
++    "frames": 24,
++    "length_m_at_082": 1.553,
++    "x": -0.165,
++    "z": 1.545,
++    "lowest": 0.913,
++    "sha256": "797b579fc18be95431dd7b88974611c3c5e5819cfa5a8183b3aae1168ff2045f"
++  },
++  {
++    "name": "slow",
++    "role": "advance",
++    "take": "07_04",
++    "start": 22,
++    "end": 190,
++    "frames": 43,
++    "length_m_at_082": 1.177,
++    "x": -0.015,
++    "z": 1.167,
++    "lowest": 0.941,
++    "sha256": "2de5168ef180dcb3b838841b21fd0bcce218a5dfae17f6558a0f0f198c1097d0"
++  },
++  {
++    "name": "fast",
++    "role": "advance",
++    "take": "08_01",
++    "start": 52,
++    "end": 176,
++    "frames": 32,
++    "length_m_at_082": 1.443,
++    "x": 0.041,
++    "z": 1.442,
++    "lowest": 0.921,
++    "sha256": "e02660d8505ae6021c556aee84ba8152f9e39895ff3a0dd225b63051e2499178"
++  },
++  {
++    "name": "run",
++    "role": "advance",
++    "take": "09_01",
++    "start": 49,
++    "end": 137,
++    "frames": 23,
++    "length_m_at_082": 1.958,
++    "x": -0.08,
++    "z": 1.956,
++    "lowest": 0.924,
++    "sha256": "e97e8e3d37a6a7b7f3d079e5f5355fab06bb43b176011632f156c368eb16fe2b"
++  },
++  {
++    "name": "start",
++    "role": "advance",
++    "take": "127_03",
++    "start": 129,
++    "end": 273,
++    "frames": 37,
++    "length_m_at_082": 1.78,
++    "x": 0.049,
++    "z": 1.777,
++    "lowest": 0.829,
++    "sha256": "acb5bac06afe1a923b262953ffb50d0a7202c041566b130f0ea47ad2bf610857"
++  },
++  {
++    "name": "stop",
++    "role": "advance",
++    "take": "16_33",
++    "start": 94,
++    "end": 270,
++    "frames": 45,
++    "length_m_at_082": 0.682,
++    "x": 0.055,
++    "z": 0.676,
++    "lowest": 0.954,
++    "sha256": "129d1b5898dccdefe8524b8791c1bb00c07c7dd70fb1d20d976a195ae571f4db"
++  },
++  {
++    "name": "brake",
++    "role": "advance",
++    "take": "16_57",
++    "start": 99,
++    "end": 243,
++    "frames": 37,
++    "length_m_at_082": 0.679,
++    "x": 0.085,
++    "z": 0.671,
++    "lowest": 0.888,
++    "sha256": "a71fb0fd54a70b9e79694ac8ec8cb5dcd4d281bba2cc65556f6e985e2b955da4"
++  },
++  {
++    "name": "rush",
++    "role": "advance",
++    "take": "139_10",
++    "start": 260,
++    "end": 312,
++    "frames": 14,
++    "length_m_at_082": 1.104,
++    "x": 0.091,
++    "z": 1.1,
++    "lowest": 0.868,
++    "sha256": "38ee81530fc20d0a1de0c0e66058cf2c64db4c93ebfbcd3df6bc7276b2bcb3b2"
++  }
++]
+diff --git a/Tools/PatrolReview/Soles.py b/Tools/PatrolReview/Soles.py
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolReview/Soles.py
+@@ -0,0 +1,53 @@
++"""Summarize meter-based Unity trace in millimetres. No model edits."""
++import csv,math,pathlib,statistics,sys
++from collections import defaultdict
++
++def pct(items,f):
++    values=sorted(items)
++    return values[min(len(values)-1,max(0,math.ceil(f*len(values))-1))] if values else None
++
++def rows(label,ident=1):
++    path=pathlib.Path('Trial/Checks')/label/('soles-'+str(ident)+'.csv')
++    with path.open() as f:
++        return [{k:(x if k=='state' else float(x)) for k,x in p.items()} for p in csv.DictReader(f)]
++
++def summarize(r):
++    smooth=[i for i in r if i["pairs"]>=3]
++    near=[i for i in r if abs(i["pairs"])>=3]
++    planted=[i for i in r if i['planted'] and i['plantWeight']>.84]
++    together={i['frame'] for i in r}
++    def val(A,k):
++        return [i[k] for i in A]
++    def mean(A,k):
++        return statistics.mean(val(A,k)) if A else None
++    def lo(A,k):
++        return min(val(A,k)) if A else None
++    def hi(A,k):
++        return max(val(A,k)) if A else None
++    return dict(N=len(r),P=len(planted),min=lo(r,'gapMm'),Pmin=lo(planted,'gapMm'),Pmax=hi(planted,'gapMm'),
++        driftN=len(smooth),mean=mean(smooth,'driftMm'),p95=pct(val(smooth,'driftMm'),.95),peak=hi(smooth,'driftMm'),
++        free95=pct(val(near,'driftMm'),.95),hipMax=hi(r,'hipDeltaMm'),ankleMax=hi(r,'ankleDeltaMm'),kneeMin=lo(r,'kneeDegrees'),
++        kneeMax=hi(r,'kneeDegrees'),slope=hi(r,'groundDegrees'))
++
++def report(label,actor=1):
++    record=rows(label,actor)
++    if not record:raise ValueError("No samples")
++    groups=defaultdict(list)
++    for r in record:groups[r['state']].append(r)
++    groups['total']=record
++    table=[(name,summarize(values)) for name,values in groups.items()]
++    keys=list(table[0][1])
++    with (pathlib.Path('Trial/Checks')/label/('summary-'+str(actor)+'.csv')).open('w',newline='') as f:
++        writer=csv.writer(f);writer.writerow(['motion']+keys)
++        for name,summary in table:writer.writerow([name]+[round(summary[k],3) if summary[k]!=None else '' for k in keys])
++    print(label,actor,record[-1]['seconds'],'s')
++    print('motion',*keys)
++    for name,v in table:print(name,*[(round(s,2) if s is not None else '-') for s in v.values()])
++    def peak(k):
++        a=max(record,key=lambda row:row[k])
++        print(k,a['frame'],a['state'],a['side'],round(a[k],2))
++    for key in ('driftMm','ankleDeltaMm','hipDeltaMm'):peak(key)
++
++if __name__=='__main__':
++    for item in sys.argv[1:]:
++        a=item.split(':');report(a[0],int(a[1]) if len(a)>1 else 1)
+diff --git a/Tools/PatrolReview/PlayForest.ps1 b/Tools/PatrolReview/PlayForest.ps1
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolReview/PlayForest.ps1
+@@ -0,0 +1,14 @@
++param(
++ [Parameter(Mandatory=$true)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Label,
++ [string]$Mode="group",[int]$Hz=30,[int]$Seconds=48,[string]$Images="off",
++ [string]$Extra="",[string]$Project="Trial"
++)
++$ErrorActionPreference="Stop"
++$projectPath=(Resolve-Path $Project).Path
++if($projectPath -match " "){throw "A path without spaces is required by this harness"}
++$target=Join-Path $projectPath "Checks\$Label"
++if(Test-Path "$projectPath\Temp\UnityLockfile"){throw 'Unity project still in use'}
++if(Test-Path "$target\editor.log"){throw 'Choose a new run name to keep the evidence'}
++New-Item -ItemType Directory -Path $target -Force | Out-Null
++$proc=Start-Process 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe' -WindowStyle Hidden -ArgumentList "-batchmode -force-d3d11 -projectPath $projectPath -executeMethod EchoPatrolReview.Run -logFile $target\editor.log -reviewName $Label -reviewMode $Mode -reviewHz $Hz -reviewSeconds $Seconds -reviewImages $Images $Extra" -PassThru
++$proc.Id
+diff --git a/Tools/PatrolReview/QAPlayer.ps1 b/Tools/PatrolReview/QAPlayer.ps1
+new file mode 100644
+--- /dev/null
++++ b/Tools/PatrolReview/QAPlayer.ps1
+@@ -0,0 +1,37 @@
++param([Parameter(Mandatory=$true)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Build,[ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Run,[switch]$Existing,[string]$Project='Trial')
++$ErrorActionPreference='Stop'
++$root=(Resolve-Path $Project).Path
++if(!$Run){$Run=$Build}
++$evidence=Join-Path $PWD "Tests\$Run"
++if(Test-Path $evidence){throw 'Existing test data'}
++if(!$Existing){
++    if(Test-Path "$root\Temp\UnityLockfile"){throw 'Editor busy'}
++    $buildLog="$root\Checks\$Build.log"
++    if(Test-Path $buildLog){throw 'Build log already exists'}
++    $ed=Start-Process 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe' -WindowStyle Hidden -ArgumentList "-batchmode -quit -force-d3d11 -projectPath $root -executeMethod EchoPatrolBuild.Windows -patrolBuild $Build -logFile $buildLog" -PassThru
++    Write-Output "Unity Editor $($ed.Id)"
++    $ed.WaitForExit()
++    $e=Select-String $buildLog -Pattern '^ECHO PATROL BUILD |error CS|^Exception:|^Error building|^Failed to'|ForEach-Object Line
++    $e|Select-Object -Last 12
++    if(($ed.ExitCode -ne 0) -or !($e -match '^ECHO PATROL BUILD .* Succeeded .* errors=0')){throw 'Unity build failed'}
++}
++if(Get-Process 'ECHO-Forest' -ErrorAction SilentlyContinue){throw 'Player in use'}
++New-Item -ItemType Directory -Path $evidence | Out-Null
++$player=Resolve-Path "$root\Builds\$Build\ECHO-Forest.exe"
++$log="$evidence\player.log"
++$app=Start-Process -FilePath $player -WindowStyle Hidden -ArgumentList "-batchmode -echoPatrolCheck -echoOffscreen -force-d3d11 -screen-width 1280 -screen-height 720 -logFile $log" -PassThru
++Write-Output "Game $($app.Id)"
++$app.WaitForExit()
++$messages=Select-String -Path $log -Pattern "^PATROL |^ECHO PROFILER|Exception:|^FOREST ENCOUNTER ready|^FOREST PLAYABLE ready"|ForEach-Object Line
++$messages|Select-Object -Last 15
++$i=0
++foreach($m in $messages){
++    if($m -match '^PATROL capture (.+\.png)$'){
++        $png=$Matches[1]
++        if((Split-Path $png -Leaf) -notmatch '^ECHO-\d{8}-\d{6}-\d{3}-[0-2]\.png$'){throw "Unexpected capture name"}
++        Copy-Item -LiteralPath $png -Destination "$evidence\frame-$i.png"
++        $i++
++    }
++}
++if(($app.ExitCode -ne 0) -or ($messages -match 'Exception:') -or !($messages -match '^PATROL finish active=3 .*errors=0') -or $i -ne 3){throw 'Could not verify player'}
++Write-Output 'Captured 3 frames of real Unity player using URP render requests.'

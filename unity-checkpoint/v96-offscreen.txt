@@ -1,0 +1,15 @@
+Windows standalone. Medium. Direct3D11. Camera rendered to a 1280x720 texture. No swap-chain presentation. No reliable GPU timestamp on this machine.
+FOREST ENCOUNTER ready, original sound cues 27
+FOREST PLAYABLE ready: 3 independently animated NPCs
+PATROL resources rain=Universal Render Pipeline/Unlit cues=27
+PATROL start ForestPlayable graphics=Intel(R) UHD Graphics 620 resolution=1280x720 age=0.74
+ECHO PROFILER Medium FPS 45.1 frame p95 672.19 ms cpu 17.84 render -1.00 gpu 0.00 memory 361 MB draw 742 battery 0.97 Charging
+ECHO PROFILER Medium FPS 58.6 frame p95 20.48 ms cpu 16.71 render -1.00 gpu 0.00 memory 366 MB draw 742 battery 0.97 Charging
+ECHO PROFILER Medium FPS 57.1 frame p95 22.32 ms cpu 16.66 render -1.00 gpu 0.00 memory 366 MB draw 785 battery 0.97 Charging
+ECHO PROFILER Medium FPS 57.1 frame p95 20.19 ms cpu 16.67 render -1.00 gpu 0.00 memory 367 MB draw 735 battery 0.97 Charging
+PATROL URP offscreen 1280x720 requests=1694 verifiedEvents=1694 nonblankChecks=3 cpuSamples=1690 gpuSamples=0
+PATROL rendered=1694 paused=0 rainCycle=True
+PATROL npc=0 changes=22 distance=16.654 visits=3 state=Move eyeRig=True
+PATROL npc=1 changes=26 distance=18.646 visits=2 state=Searching eyeRig=True
+PATROL npc=2 changes=27 distance=13.498 visits=2 state=Move eyeRig=True
+PATROL finish active=3 frames=1693 ms50=17.26 ms95=22.21 cpuMs=21.28 gpuMs=-1.00 allocMB=360 managedMB=6 errors=0
