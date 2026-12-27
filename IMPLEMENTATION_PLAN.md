@@ -41,3 +41,9 @@ The public project source excludes the pre-existing reference radio WAV. Restore
 3. Retarget angular release, cadence, toe rocker and transfer height. Recheck consecutive contacts, front-to-back tracking, knee velocity and head stability. Match a neutral rifle load, preserve the original shooting, reload and aim paths.
 4. Use a frozen release package under `/forest/` for field and save tests. Validate offline assets, controls, scripted replay, natural patrol and falls. Compare the unprompted walk from the existing player spawn. Record isolated software render and simulation timings.
 5. Preserve versioned Git commits. Publish the review only when these gates pass. Verify anonymous HTTP responses, send the exact playback link and record owner acceptance separately. Keep all other episode work on hold.
+
+### Review status · 27 December 2026
+
+The V89 package in `backup/forest-v89-84baaa7` passed the functional, gait, save and rendering checks and is live on the [existing review route](https://echo-dawn.pro-chatgpt-1330.chatgpt.site/forest/?forest=1&v=89). The stable branch and Site root remain untouched. The V88 source and [V87 reference](https://github.com/aliaa0975-bit/echo-black-winter/tree/backup/forest-v87-runtime) remain available for rollback. The version query is a cache hint on the review route. It does not pin an older deployment.
+
+Acceptance still requires real hardware checks on iOS, Android and Windows and the owner's appraisal of the gait. Track remaining observations in [PROGRESS.md](PROGRESS.md). A follow-up on the foot rolling off the ground must compare both knees, both identities, several update rates, head motion, flat and sloped contact, interruptions and actual unprompted patrol before it can be considered for the public route. Do not change the review build while testing speculative changes.
