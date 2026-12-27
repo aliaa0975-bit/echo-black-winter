@@ -140,3 +140,16 @@ python3 -B tools/npc/contacts.py "${field[@]}" --out "$work/boots" --ids well-0 
 ```
 
 The first runner records both stance flags and independent world coordinates of the lowest of the two boots. The second compares the same material point of the same boot across successive support samples. It follows the point with the smallest combined ground clearance. The measurement includes rolling, which is deliberately absent from the former flat-ankle test. The clocks describe simulated movement, never device FPS.
+
+### Comparing the run and rolling contact
+
+For each revision use one output folder. To isolate the controller, begin with two identical copies of the verified base forest. In the second copy replace only `human/feet.js`, `human/locomotion.js`, `game.js` and `dawn/traces.js` in dist. Keep the same base HTML, scene and simulation seed in this comparison. Measure the full release separately on its own route because new cover changes where the guards run.
+
+```sh
+node tools/npc/running.cjs "$work/run" "$root" 20,30,60,100,120
+node tools/npc/roll.cjs "$work/roll.json" "$root" 20,30,60,120 .89,.96,1.03,1.15,1.27,1.46,1.64
+python3 -B tools/npc/cover-run.py --mesa --level 1 --width 640 --height 360 --root "$root" --route '/?forest=1&v=89' --out "$work/cover"
+python3 -B tools/npc/compare-run.py --before "$a/run" "$a/roll.json" "$a/cover/track.json" --after "$b/run" "$b/roll.json" "$b/cover/track.json" --out "$work/comparison.json"
+```
+
+The two control folders are comparison inputs only. They must never be published as packages. The tool checks the movement traces at each sample and refuses to pair unlike routes.

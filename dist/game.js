@@ -4790,6 +4790,8 @@ function footfall(a,l,dist){
  }
  if(expedition?.soundscape){
   const pos=new V(v.x,a.position.y+.07,v.z)
+  // The same contact drives the sound and the tread on the ground.
+  if(expedition.trial&&a.human)pos.footYaw=v.yaw
   expedition.soundscape.step(pos,expedition.world.surface(pos),l.j,v.drive,true)
   if(a.characterRig&&typeof DawnCharacterRig!=='undefined'){
    const cue=DawnCharacterRig.contact(a.characterRig,clock,v.run,dist)

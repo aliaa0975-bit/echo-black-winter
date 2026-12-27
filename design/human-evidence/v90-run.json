@@ -1,0 +1,3991 @@
+{
+  "experiment": "The two well sentries, fixed-speed strips and one independently acting patrol. Coordinates are measured on the body rig.",
+  "units": {
+    "hz": "simulation updates per second, independent of device output",
+    "speed": "m/s",
+    "steps": "steps per minute",
+    "airMs": "mean of complete intervals with neither boot on support, in ms per trial",
+    "clear5Ms": "same time measure with the closest skinned sole more than 5 mm above level ground",
+    "liftFloor": "largest distance of the nearer boot above the ground in mm, per trial",
+    "minimum": "least gap in mm",
+    "headSpan": "vertical range in mm",
+    "hipSpan": "vertical range in mm",
+    "kneeResidual": "angle RMS relative to retargeted capture in degrees",
+    "kneeVelocity": "peak absolute degrees/s",
+    "headVelocity": "peak absolute m/s",
+    "hipVelocity": "peak absolute m/s",
+    "kneeAcceleration": "RMS degrees/s²",
+    "headAcceleration": "RMS m/s²",
+    "hipAcceleration": "RMS m/s²",
+    "bootAcceleration": "longitudinal RMS m/s²",
+    "flaggedPercent": "share of samples without support",
+    "supportPath": "cumulative nearest tread motion over one complete stance, mm",
+    "sample": "horizontal motion of the same nearest tread vertex across adjacent supports, mm"
+  },
+  "strip": "5 s commanded gait, report 1.37 < t < 4.97. 7 speeds at or above 2.61 m/s for run, 3 blend speeds below. Each test contributes once.",
+  "patrol": "Unchanged V89 forest, original well-1. Observe from -31,676. Fire cue at 1.65 s. Simulate at 60 Hz. Compare 4.25 <= t < 7.8 s, HP held for recording. No guard steering. See cover-run.py.",
+  "limits": "Sampled rates, flat ground for strips, not proof of absence of visual slip on a device. The packaged forest has additional scenery and can produce different patrol decisions.",
+  "V89": {
+    "run": {
+      "paths": 70,
+      "frames": 16618,
+      "airMs": {
+        "mean": 140.15091,
+        "min": 115.38462,
+        "p95": 157.77778,
+        "max": 161.11111
+      },
+      "clear5Ms": {
+        "mean": 106.48914,
+        "min": 84.61538,
+        "p95": 118.51852,
+        "max": 122.22222
+      },
+      "stanceMs": {
+        "mean": 197.33977,
+        "min": 155.55556,
+        "p95": 230.0,
+        "max": 233.33333
+      },
+      "speed": {
+        "mean": 3.31285,
+        "min": 2.60992,
+        "p95": 4.12,
+        "max": 4.12
+      },
+      "steps": {
+        "mean": 179.84921,
+        "min": 161.19222,
+        "p95": 216.27328,
+        "max": 216.27365
+      },
+      "flaggedPercent": {
+        "mean": 41.65748,
+        "min": 37.96296,
+        "p95": 43.05556,
+        "max": 44.44444
+      },
+      "liftFloor": {
+        "mean": 44.9743,
+        "min": 34.789,
+        "p95": 50.838,
+        "max": 51.421
+      },
+      "minimum": {
+        "mean": 1.2,
+        "min": 1.2,
+        "p95": 1.2,
+        "max": 1.2
+      },
+      "headSpan": {
+        "mean": 59.69029,
+        "min": 45.87,
+        "p95": 80.19,
+        "max": 81.6
+      },
+      "hipSpan": {
+        "mean": 45.03357,
+        "min": 37.63,
+        "p95": 54.05,
+        "max": 56.78
+      },
+      "headVelocity": {
+        "mean": 0.9713,
+        "min": 0.535,
+        "p95": 1.362,
+        "max": 1.5096
+      },
+      "hipVelocity": {
+        "mean": 0.57032,
+        "min": 0.4578,
+        "p95": 0.694,
+        "max": 0.7146
+      },
+      "headAcceleration": {
+        "mean": 16.21431,
+        "min": 5.39159,
+        "p95": 29.03729,
+        "max": 35.32025
+      },
+      "hipAcceleration": {
+        "mean": 6.53926,
+        "min": 4.29763,
+        "p95": 8.9682,
+        "max": 10.44397
+      },
+      "kneeVelocity": {
+        "mean": 1048.79648,
+        "min": 649.3854,
+        "p95": 1404.6888,
+        "max": 1593.7824
+      },
+      "kneeResidual": {
+        "mean": 18.67508,
+        "min": 14.98669,
+        "p95": 22.47172,
+        "max": 23.0132
+      },
+      "kneeAcceleration": {
+        "mean": 14110.00861,
+        "min": 6469.27454,
+        "p95": 24797.6146,
+        "max": 29505.89787
+      },
+      "bootAcceleration": {
+        "mean": 53.01044,
+        "min": 27.82289,
+        "p95": 87.06637,
+        "max": 99.11082
+      }
+    },
+    "blend": {
+      "paths": 30,
+      "frames": 7122,
+      "airMs": {
+        "mean": 64.69753,
+        "min": 8.33333,
+        "p95": 109.25926,
+        "max": 118.75
+      },
+      "clear5Ms": {
+        "mean": 34.8071,
+        "min": 0,
+        "p95": 73.14815,
+        "max": 79.16667
+      },
+      "stanceMs": {
+        "mean": 420.09843,
+        "min": 0,
+        "p95": 883.33333,
+        "max": 1900.0
+      },
+      "speed": {
+        "mean": 2.10678,
+        "min": 1.83943,
+        "p95": 2.3602,
+        "max": 2.36037
+      },
+      "steps": {
+        "mean": 152.3256,
+        "min": 147.93213,
+        "p95": 155.30009,
+        "max": 155.30438
+      },
+      "flaggedPercent": {
+        "mean": 15.32644,
+        "min": 0.92593,
+        "p95": 29.24791,
+        "max": 31.94444
+      },
+      "liftFloor": {
+        "mean": 13.706,
+        "min": 1.335,
+        "p95": 29.676,
+        "max": 30.122
+      },
+      "minimum": {
+        "mean": 1.2,
+        "min": 1.2,
+        "p95": 1.2,
+        "max": 1.2
+      },
+      "headSpan": {
+        "mean": 39.45667,
+        "min": 19.38,
+        "p95": 59.17,
+        "max": 60.76
+      },
+      "hipSpan": {
+        "mean": 25.20033,
+        "min": 6.25,
+        "p95": 35.49,
+        "max": 40.0
+      },
+      "headVelocity": {
+        "mean": 0.39349,
+        "min": 0.1316,
+        "p95": 0.5784,
+        "max": 0.6924
+      },
+      "hipVelocity": {
+        "mean": 0.27363,
+        "min": 0.0864,
+        "p95": 0.3801,
+        "max": 0.3918
+      },
+      "headAcceleration": {
+        "mean": 6.55621,
+        "min": 1.59149,
+        "p95": 13.39923,
+        "max": 16.78429
+      },
+      "hipAcceleration": {
+        "mean": 3.13722,
+        "min": 1.26888,
+        "p95": 4.48203,
+        "max": 4.77867
+      },
+      "kneeVelocity": {
+        "mean": 652.20196,
+        "min": 424.2532,
+        "p95": 792.385,
+        "max": 808.0524
+      },
+      "kneeResidual": {
+        "mean": 11.83439,
+        "min": 9.72567,
+        "p95": 14.19117,
+        "max": 14.92719
+      },
+      "kneeAcceleration": {
+        "mean": 7513.9444,
+        "min": 3449.98595,
+        "p95": 11328.69748,
+        "max": 12689.40032
+      },
+      "bootAcceleration": {
+        "mean": 34.39674,
+        "min": 18.65799,
+        "p95": 51.10265,
+        "max": 56.37717
+      }
+    },
+    "byRate": {
+      "20": {
+        "paths": 14,
+        "frames": 1008,
+        "airMs": {
+          "mean": 142.03505,
+          "min": 115.38462,
+          "p95": 161.11111,
+          "max": 161.11111
+        },
+        "clear5Ms": {
+          "mean": 106.39222,
+          "min": 84.61538,
+          "p95": 122.22222,
+          "max": 122.22222
+        },
+        "stanceMs": {
+          "mean": 194.46789,
+          "min": 158.33333,
+          "p95": 227.77778,
+          "max": 227.77778
+        },
+        "speed": {
+          "mean": 3.31285,
+          "min": 2.60993,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 179.8495,
+          "min": 161.19232,
+          "p95": 216.2731,
+          "max": 216.27328
+        },
+        "flaggedPercent": {
+          "mean": 42.06349,
+          "min": 38.88889,
+          "p95": 43.05556,
+          "max": 44.44444
+        },
+        "liftFloor": {
+          "mean": 43.85057,
+          "min": 36.082,
+          "p95": 49.81,
+          "max": 50.838
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 59.38714,
+          "min": 45.87,
+          "p95": 75.29,
+          "max": 78.58
+        },
+        "hipSpan": {
+          "mean": 47.26214,
+          "min": 40.77,
+          "p95": 56.55,
+          "max": 56.78
+        },
+        "headVelocity": {
+          "mean": 0.69314,
+          "min": 0.535,
+          "p95": 0.8594,
+          "max": 0.9134
+        },
+        "hipVelocity": {
+          "mean": 0.56171,
+          "min": 0.4584,
+          "p95": 0.656,
+          "max": 0.689
+        },
+        "headAcceleration": {
+          "mean": 7.08694,
+          "min": 5.39159,
+          "p95": 8.38947,
+          "max": 8.84793
+        },
+        "hipAcceleration": {
+          "mean": 5.53871,
+          "min": 4.29763,
+          "p95": 6.98209,
+          "max": 7.26755
+        },
+        "kneeVelocity": {
+          "mean": 855.811,
+          "min": 649.3854,
+          "p95": 980.2886,
+          "max": 995.946
+        },
+        "kneeResidual": {
+          "mean": 19.37197,
+          "min": 15.75512,
+          "p95": 22.74462,
+          "max": 23.0132
+        },
+        "kneeAcceleration": {
+          "mean": 7901.58735,
+          "min": 6469.27454,
+          "p95": 10644.58586,
+          "max": 10922.95597
+        },
+        "bootAcceleration": {
+          "mean": 34.86735,
+          "min": 27.82289,
+          "p95": 46.55882,
+          "max": 48.08372
+        }
+      },
+      "30": {
+        "paths": 14,
+        "frames": 1512,
+        "airMs": {
+          "mean": 139.55859,
+          "min": 117.94872,
+          "p95": 155.55556,
+          "max": 155.55556
+        },
+        "clear5Ms": {
+          "mean": 107.25617,
+          "min": 87.17949,
+          "p95": 118.51852,
+          "max": 118.51852
+        },
+        "stanceMs": {
+          "mean": 197.97379,
+          "min": 155.55556,
+          "p95": 229.62963,
+          "max": 229.62963
+        },
+        "speed": {
+          "mean": 3.31285,
+          "min": 2.60992,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 179.84917,
+          "min": 161.19222,
+          "p95": 216.27313,
+          "max": 216.27336
+        },
+        "flaggedPercent": {
+          "mean": 41.33598,
+          "min": 37.96296,
+          "p95": 43.51852,
+          "max": 44.44444
+        },
+        "liftFloor": {
+          "mean": 44.78171,
+          "min": 34.789,
+          "p95": 49.946,
+          "max": 50.275
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 59.18643,
+          "min": 46.31,
+          "p95": 78.29,
+          "max": 78.97
+        },
+        "hipSpan": {
+          "mean": 45.39286,
+          "min": 39.2,
+          "p95": 54.4,
+          "max": 55.73
+        },
+        "headVelocity": {
+          "mean": 0.74614,
+          "min": 0.6015,
+          "p95": 0.9096,
+          "max": 0.9198
+        },
+        "hipVelocity": {
+          "mean": 0.56683,
+          "min": 0.4578,
+          "p95": 0.6819,
+          "max": 0.6981
+        },
+        "headAcceleration": {
+          "mean": 8.54407,
+          "min": 6.68814,
+          "p95": 10.43781,
+          "max": 11.27635
+        },
+        "hipAcceleration": {
+          "mean": 5.89171,
+          "min": 4.55449,
+          "p95": 7.65601,
+          "max": 7.94369
+        },
+        "kneeVelocity": {
+          "mean": 893.71768,
+          "min": 693.0543,
+          "p95": 1019.907,
+          "max": 1031.3421
+        },
+        "kneeResidual": {
+          "mean": 18.88582,
+          "min": 15.54088,
+          "p95": 22.27083,
+          "max": 22.47172
+        },
+        "kneeAcceleration": {
+          "mean": 9696.15807,
+          "min": 7918.43631,
+          "p95": 12967.4611,
+          "max": 13416.62974
+        },
+        "bootAcceleration": {
+          "mean": 40.49169,
+          "min": 32.4803,
+          "p95": 53.89041,
+          "max": 55.72431
+        }
+      },
+      "60": {
+        "paths": 14,
+        "frames": 3024,
+        "airMs": {
+          "mean": 139.09933,
+          "min": 116.66667,
+          "p95": 153.7037,
+          "max": 155.55556
+        },
+        "clear5Ms": {
+          "mean": 106.01297,
+          "min": 88.46154,
+          "p95": 118.51852,
+          "max": 118.51852
+        },
+        "stanceMs": {
+          "mean": 198.72535,
+          "min": 161.11111,
+          "p95": 233.33333,
+          "max": 233.33333
+        },
+        "speed": {
+          "mean": 3.31285,
+          "min": 2.60992,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 179.84907,
+          "min": 161.19234,
+          "p95": 216.27321,
+          "max": 216.27353
+        },
+        "flaggedPercent": {
+          "mean": 41.36905,
+          "min": 37.96296,
+          "p95": 42.59259,
+          "max": 43.05556
+        },
+        "liftFloor": {
+          "mean": 45.38079,
+          "min": 37.453,
+          "p95": 50.757,
+          "max": 51.421
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 59.63643,
+          "min": 46.72,
+          "p95": 79.16,
+          "max": 80.2
+        },
+        "hipSpan": {
+          "mean": 44.43143,
+          "min": 37.85,
+          "p95": 54.03,
+          "max": 54.05
+        },
+        "headVelocity": {
+          "mean": 0.9138,
+          "min": 0.765,
+          "p95": 1.044,
+          "max": 1.056
+        },
+        "hipVelocity": {
+          "mean": 0.5691,
+          "min": 0.48,
+          "p95": 0.6924,
+          "max": 0.7146
+        },
+        "headAcceleration": {
+          "mean": 13.76477,
+          "min": 11.58388,
+          "p95": 16.04738,
+          "max": 17.69411
+        },
+        "hipAcceleration": {
+          "mean": 6.53751,
+          "min": 5.17369,
+          "p95": 8.65955,
+          "max": 8.9682
+        },
+        "kneeVelocity": {
+          "mean": 1030.27337,
+          "min": 859.866,
+          "p95": 1187.3286,
+          "max": 1190.097
+        },
+        "kneeResidual": {
+          "mean": 18.44405,
+          "min": 15.15287,
+          "p95": 21.7906,
+          "max": 22.01591
+        },
+        "kneeAcceleration": {
+          "mean": 14031.56629,
+          "min": 10781.59844,
+          "p95": 18843.16079,
+          "max": 19457.00194
+        },
+        "bootAcceleration": {
+          "mean": 52.93921,
+          "min": 43.02302,
+          "p95": 70.93342,
+          "max": 73.36424
+        }
+      },
+      "100": {
+        "paths": 14,
+        "frames": 5026,
+        "airMs": {
+          "mean": 140.21603,
+          "min": 116.92308,
+          "p95": 157.77778,
+          "max": 160.0
+        },
+        "clear5Ms": {
+          "mean": 106.6965,
+          "min": 89.23077,
+          "p95": 120.0,
+          "max": 121.11111
+        },
+        "stanceMs": {
+          "mean": 197.58478,
+          "min": 160.0,
+          "p95": 230.0,
+          "max": 230.0
+        },
+        "speed": {
+          "mean": 3.31285,
+          "min": 2.60992,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 179.84919,
+          "min": 161.19237,
+          "p95": 216.27324,
+          "max": 216.27361
+        },
+        "flaggedPercent": {
+          "mean": 41.80263,
+          "min": 38.99721,
+          "p95": 42.89694,
+          "max": 43.45404
+        },
+        "liftFloor": {
+          "mean": 45.15471,
+          "min": 38.485,
+          "p95": 49.907,
+          "max": 50.602
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 60.09071,
+          "min": 47.8,
+          "p95": 80.19,
+          "max": 81.01
+        },
+        "hipSpan": {
+          "mean": 44.03214,
+          "min": 37.76,
+          "p95": 53.55,
+          "max": 53.72
+        },
+        "headVelocity": {
+          "mean": 1.18179,
+          "min": 1.023,
+          "p95": 1.34,
+          "max": 1.36
+        },
+        "hipVelocity": {
+          "mean": 0.57643,
+          "min": 0.492,
+          "p95": 0.694,
+          "max": 0.702
+        },
+        "headAcceleration": {
+          "mean": 23.1247,
+          "min": 20.23244,
+          "p95": 26.55363,
+          "max": 28.83309
+        },
+        "hipAcceleration": {
+          "mean": 7.2285,
+          "min": 5.89651,
+          "p95": 9.59604,
+          "max": 10.00049
+        },
+        "kneeVelocity": {
+          "mean": 1193.24364,
+          "min": 867.387,
+          "p95": 1362.839,
+          "max": 1447.067
+        },
+        "kneeResidual": {
+          "mean": 18.34477,
+          "min": 15.05704,
+          "p95": 21.57622,
+          "max": 21.83837
+        },
+        "kneeAcceleration": {
+          "mean": 18428.76928,
+          "min": 12651.89485,
+          "p95": 24797.6146,
+          "max": 25610.14422
+        },
+        "bootAcceleration": {
+          "mean": 65.40363,
+          "min": 52.50332,
+          "p95": 87.06637,
+          "max": 90.9071
+        }
+      },
+      "120": {
+        "paths": 14,
+        "frames": 6048,
+        "airMs": {
+          "mean": 139.84557,
+          "min": 116.66667,
+          "p95": 155.55556,
+          "max": 155.55556
+        },
+        "clear5Ms": {
+          "mean": 106.08782,
+          "min": 88.46154,
+          "p95": 118.51852,
+          "max": 118.51852
+        },
+        "stanceMs": {
+          "mean": 197.94703,
+          "min": 160.41667,
+          "p95": 230.55556,
+          "max": 230.55556
+        },
+        "speed": {
+          "mean": 3.31285,
+          "min": 2.60992,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 179.84912,
+          "min": 161.19239,
+          "p95": 216.27326,
+          "max": 216.27365
+        },
+        "flaggedPercent": {
+          "mean": 41.71627,
+          "min": 38.88889,
+          "p95": 43.05556,
+          "max": 43.05556
+        },
+        "liftFloor": {
+          "mean": 45.70371,
+          "min": 38.785,
+          "p95": 50.889,
+          "max": 51.005
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 60.15071,
+          "min": 47.85,
+          "p95": 80.78,
+          "max": 81.6
+        },
+        "hipSpan": {
+          "mean": 44.04929,
+          "min": 37.63,
+          "p95": 53.69,
+          "max": 53.91
+        },
+        "headVelocity": {
+          "mean": 1.32163,
+          "min": 1.1592,
+          "p95": 1.4712,
+          "max": 1.5096
+        },
+        "hipVelocity": {
+          "mean": 0.57754,
+          "min": 0.4944,
+          "p95": 0.6828,
+          "max": 0.6984
+        },
+        "headAcceleration": {
+          "mean": 28.55108,
+          "min": 24.60126,
+          "p95": 32.75269,
+          "max": 35.32025
+        },
+        "hipAcceleration": {
+          "mean": 7.49985,
+          "min": 5.90261,
+          "p95": 10.05096,
+          "max": 10.44397
+        },
+        "kneeVelocity": {
+          "mean": 1270.93671,
+          "min": 866.3196,
+          "p95": 1525.0404,
+          "max": 1593.7824
+        },
+        "kneeResidual": {
+          "mean": 18.32878,
+          "min": 14.98669,
+          "p95": 21.58322,
+          "max": 21.80897
+        },
+        "kneeAcceleration": {
+          "mean": 20491.96206,
+          "min": 13718.41033,
+          "p95": 28178.36092,
+          "max": 29505.89787
+        },
+        "bootAcceleration": {
+          "mean": 71.35034,
+          "min": 57.62239,
+          "p95": 95.05309,
+          "max": 99.11082
+        }
+      }
+    },
+    "bySpeed": {
+      "1.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 23.66667,
+          "min": 8.33333,
+          "p95": 50.0,
+          "max": 50.0
+        },
+        "clear5Ms": {
+          "mean": 0.0,
+          "min": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "stanceMs": {
+          "mean": 634.00595,
+          "min": 0,
+          "p95": 950.0,
+          "max": 1900.0
+        },
+        "speed": {
+          "mean": 1.84014,
+          "min": 1.83943,
+          "p95": 1.84059,
+          "max": 1.84083
+        },
+        "steps": {
+          "mean": 155.29233,
+          "min": 155.28002,
+          "p95": 155.30121,
+          "max": 155.30438
+        },
+        "flaggedPercent": {
+          "mean": 1.49638,
+          "min": 0.92593,
+          "p95": 1.85185,
+          "max": 2.22841
+        },
+        "liftFloor": {
+          "mean": 1.5827,
+          "min": 1.335,
+          "p95": 1.711,
+          "max": 1.72
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 36.981,
+          "min": 31.64,
+          "p95": 43.15,
+          "max": 45.17
+        },
+        "hipSpan": {
+          "mean": 32.891,
+          "min": 28.38,
+          "p95": 38.11,
+          "max": 40.0
+        },
+        "headVelocity": {
+          "mean": 0.44516,
+          "min": 0.3412,
+          "p95": 0.528,
+          "max": 0.5712
+        },
+        "hipVelocity": {
+          "mean": 0.37294,
+          "min": 0.3558,
+          "p95": 0.3801,
+          "max": 0.3918
+        },
+        "headAcceleration": {
+          "mean": 6.43319,
+          "min": 4.02711,
+          "p95": 8.93613,
+          "max": 10.19562
+        },
+        "hipAcceleration": {
+          "mean": 4.12783,
+          "min": 3.63236,
+          "p95": 4.59507,
+          "max": 4.77867
+        },
+        "kneeVelocity": {
+          "mean": 496.29669,
+          "min": 424.2532,
+          "p95": 566.2284,
+          "max": 621.3768
+        },
+        "kneeResidual": {
+          "mean": 10.87926,
+          "min": 9.72567,
+          "p95": 12.20518,
+          "max": 12.6611
+        },
+        "kneeAcceleration": {
+          "mean": 6138.30611,
+          "min": 3449.98595,
+          "p95": 8076.72816,
+          "max": 8568.56696
+        },
+        "bootAcceleration": {
+          "mean": 29.58848,
+          "min": 18.65799,
+          "p95": 40.04965,
+          "max": 41.20863
+        }
+      },
+      "2.12": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 61.31481,
+          "min": 55.55556,
+          "p95": 62.96296,
+          "max": 66.66667
+        },
+        "clear5Ms": {
+          "mean": 32.14815,
+          "min": 25.55556,
+          "p95": 50.0,
+          "max": 50.0
+        },
+        "stanceMs": {
+          "mean": 344.60417,
+          "min": 337.5,
+          "p95": 350.0,
+          "max": 350.0
+        },
+        "speed": {
+          "mean": 2.12019,
+          "min": 2.11962,
+          "p95": 2.12063,
+          "max": 2.12089
+        },
+        "steps": {
+          "mean": 147.98994,
+          "min": 147.93213,
+          "p95": 148.04195,
+          "max": 148.04386
+        },
+        "flaggedPercent": {
+          "mean": 15.33729,
+          "min": 13.88889,
+          "p95": 15.74074,
+          "max": 16.66667
+        },
+        "liftFloor": {
+          "mean": 10.9674,
+          "min": 9.346,
+          "p95": 12.037,
+          "max": 12.053
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 24.137,
+          "min": 19.38,
+          "p95": 28.37,
+          "max": 28.38
+        },
+        "hipSpan": {
+          "mean": 9.656,
+          "min": 6.25,
+          "p95": 14.58,
+          "max": 16.33
+        },
+        "headVelocity": {
+          "mean": 0.2069,
+          "min": 0.1316,
+          "p95": 0.3072,
+          "max": 0.33
+        },
+        "hipVelocity": {
+          "mean": 0.11513,
+          "min": 0.0864,
+          "p95": 0.1294,
+          "max": 0.1536
+        },
+        "headAcceleration": {
+          "mean": 4.34862,
+          "min": 1.59149,
+          "p95": 8.11396,
+          "max": 9.10774
+        },
+        "hipAcceleration": {
+          "mean": 1.72354,
+          "min": 1.26888,
+          "p95": 2.19815,
+          "max": 2.50987
+        },
+        "kneeVelocity": {
+          "mean": 695.29604,
+          "min": 646.4776,
+          "p95": 730.785,
+          "max": 734.1876
+        },
+        "kneeResidual": {
+          "mean": 10.67239,
+          "min": 9.874,
+          "p95": 11.92819,
+          "max": 12.12712
+        },
+        "kneeAcceleration": {
+          "mean": 7441.63958,
+          "min": 4736.74033,
+          "p95": 9418.71653,
+          "max": 10029.43795
+        },
+        "bootAcceleration": {
+          "mean": 33.61963,
+          "min": 19.80554,
+          "p95": 45.71746,
+          "max": 47.64066
+        }
+      },
+      "2.36": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 109.11111,
+          "min": 106.25,
+          "p95": 110.0,
+          "max": 118.75
+        },
+        "clear5Ms": {
+          "mean": 72.27315,
+          "min": 66.66667,
+          "p95": 77.77778,
+          "max": 79.16667
+        },
+        "stanceMs": {
+          "mean": 281.68519,
+          "min": 272.22222,
+          "p95": 285.18519,
+          "max": 285.18519
+        },
+        "speed": {
+          "mean": 2.36,
+          "min": 2.35972,
+          "p95": 2.36034,
+          "max": 2.36037
+        },
+        "steps": {
+          "mean": 153.69455,
+          "min": 153.32256,
+          "p95": 154.06023,
+          "max": 154.06292
+        },
+        "flaggedPercent": {
+          "mean": 29.14565,
+          "min": 27.77778,
+          "p95": 29.62963,
+          "max": 31.94444
+        },
+        "liftFloor": {
+          "mean": 28.5679,
+          "min": 26.241,
+          "p95": 29.785,
+          "max": 30.122
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 57.252,
+          "min": 53.08,
+          "p95": 60.32,
+          "max": 60.76
+        },
+        "hipSpan": {
+          "mean": 33.054,
+          "min": 32.14,
+          "p95": 34.04,
+          "max": 34.94
+        },
+        "headVelocity": {
+          "mean": 0.5284,
+          "min": 0.4362,
+          "p95": 0.637,
+          "max": 0.6924
+        },
+        "hipVelocity": {
+          "mean": 0.33281,
+          "min": 0.318,
+          "p95": 0.3562,
+          "max": 0.381
+        },
+        "headAcceleration": {
+          "mean": 8.88683,
+          "min": 4.18318,
+          "p95": 14.10678,
+          "max": 16.78429
+        },
+        "hipAcceleration": {
+          "mean": 3.56029,
+          "min": 3.21465,
+          "p95": 3.78181,
+          "max": 3.92378
+        },
+        "kneeVelocity": {
+          "mean": 765.01314,
+          "min": 725.1054,
+          "p95": 793.2072,
+          "max": 808.0524
+        },
+        "kneeResidual": {
+          "mean": 13.95152,
+          "min": 13.54371,
+          "p95": 14.60412,
+          "max": 14.92719
+        },
+        "kneeAcceleration": {
+          "mean": 8961.88753,
+          "min": 5630.73394,
+          "p95": 11642.06402,
+          "max": 12689.40032
+        },
+        "bootAcceleration": {
+          "mean": 39.98211,
+          "min": 25.75375,
+          "p95": 53.55157,
+          "max": 56.37717
+        }
+      },
+      "2.61": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 141.59259,
+          "min": 138.88889,
+          "p95": 144.44444,
+          "max": 144.44444
+        },
+        "clear5Ms": {
+          "mean": 102.17593,
+          "min": 94.44444,
+          "p95": 107.40741,
+          "max": 111.11111
+        },
+        "stanceMs": {
+          "mean": 230.25926,
+          "min": 227.77778,
+          "p95": 233.33333,
+          "max": 233.33333
+        },
+        "speed": {
+          "mean": 2.60996,
+          "min": 2.60992,
+          "p95": 2.61,
+          "max": 2.61001
+        },
+        "steps": {
+          "mean": 161.19371,
+          "min": 161.19222,
+          "p95": 161.19512,
+          "max": 161.20005
+        },
+        "flaggedPercent": {
+          "mean": 38.54018,
+          "min": 37.96296,
+          "p95": 38.99721,
+          "max": 38.99721
+        },
+        "liftFloor": {
+          "mean": 38.0239,
+          "min": 34.789,
+          "p95": 39.625,
+          "max": 39.833
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 79.407,
+          "min": 75.29,
+          "p95": 81.01,
+          "max": 81.6
+        },
+        "hipSpan": {
+          "mean": 54.641,
+          "min": 53.55,
+          "p95": 56.55,
+          "max": 56.78
+        },
+        "headVelocity": {
+          "mean": 1.1066,
+          "min": 0.8594,
+          "p95": 1.35,
+          "max": 1.4712
+        },
+        "hipVelocity": {
+          "mean": 0.61485,
+          "min": 0.5892,
+          "p95": 0.6368,
+          "max": 0.6429
+        },
+        "headAcceleration": {
+          "mean": 15.67018,
+          "min": 7.64621,
+          "p95": 24.73864,
+          "max": 28.27078
+        },
+        "hipAcceleration": {
+          "mean": 6.68552,
+          "min": 5.77985,
+          "p95": 7.43952,
+          "max": 7.50706
+        },
+        "kneeVelocity": {
+          "mean": 805.62826,
+          "min": 649.3854,
+          "p95": 892.271,
+          "max": 899.6778
+        },
+        "kneeResidual": {
+          "mean": 15.71008,
+          "min": 15.34116,
+          "p95": 16.11251,
+          "max": 16.34958
+        },
+        "kneeAcceleration": {
+          "mean": 10488.55924,
+          "min": 6469.27454,
+          "p95": 13718.41033,
+          "max": 14173.59123
+        },
+        "bootAcceleration": {
+          "mean": 44.09979,
+          "min": 27.82289,
+          "p95": 57.62239,
+          "max": 61.36769
+        }
+      },
+      "2.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 154.33333,
+          "min": 150.0,
+          "p95": 157.77778,
+          "max": 157.77778
+        },
+        "clear5Ms": {
+          "mean": 117.07407,
+          "min": 111.11111,
+          "p95": 118.51852,
+          "max": 122.22222
+        },
+        "stanceMs": {
+          "mean": 214.85185,
+          "min": 211.11111,
+          "p95": 218.51852,
+          "max": 218.51852
+        },
+        "speed": {
+          "mean": 2.84,
+          "min": 2.84,
+          "p95": 2.84,
+          "max": 2.84
+        },
+        "steps": {
+          "mean": 162.35251,
+          "min": 162.33662,
+          "p95": 162.3684,
+          "max": 162.3684
+        },
+        "flaggedPercent": {
+          "mean": 41.72754,
+          "min": 40.27778,
+          "p95": 42.89694,
+          "max": 42.89694
+        },
+        "liftFloor": {
+          "mean": 44.2026,
+          "min": 41.115,
+          "p95": 45.505,
+          "max": 45.571
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 69.8,
+          "min": 68.34,
+          "p95": 70.7,
+          "max": 71.2
+        },
+        "hipSpan": {
+          "mean": 48.283,
+          "min": 46.87,
+          "p95": 50.59,
+          "max": 51.09
+        },
+        "headVelocity": {
+          "mean": 1.09233,
+          "min": 0.7998,
+          "p95": 1.3848,
+          "max": 1.5096
+        },
+        "hipVelocity": {
+          "mean": 0.59608,
+          "min": 0.5868,
+          "p95": 0.6024,
+          "max": 0.6057
+        },
+        "headAcceleration": {
+          "mean": 15.60857,
+          "min": 7.36654,
+          "p95": 25.07513,
+          "max": 28.88105
+        },
+        "hipAcceleration": {
+          "mean": 6.30744,
+          "min": 5.61637,
+          "p95": 6.92496,
+          "max": 7.06157
+        },
+        "kneeVelocity": {
+          "mean": 896.18617,
+          "min": 691.7796,
+          "p95": 1100.232,
+          "max": 1141.6728
+        },
+        "kneeResidual": {
+          "mean": 18.20007,
+          "min": 17.80439,
+          "p95": 18.49056,
+          "max": 19.06665
+        },
+        "kneeAcceleration": {
+          "mean": 11276.98446,
+          "min": 6535.12599,
+          "p95": 16093.29805,
+          "max": 16317.17673
+        },
+        "bootAcceleration": {
+          "mean": 44.39683,
+          "min": 28.27775,
+          "p95": 58.90451,
+          "max": 61.09614
+        }
+      },
+      "3.02": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 156.37037,
+          "min": 150.0,
+          "p95": 161.11111,
+          "max": 161.11111
+        },
+        "clear5Ms": {
+          "mean": 119.11111,
+          "min": 116.66667,
+          "p95": 121.11111,
+          "max": 122.22222
+        },
+        "stanceMs": {
+          "mean": 213.18519,
+          "min": 205.55556,
+          "p95": 216.66667,
+          "max": 220.0
+        },
+        "speed": {
+          "mean": 3.02,
+          "min": 3.02,
+          "p95": 3.02,
+          "max": 3.02
+        },
+        "steps": {
+          "mean": 162.0687,
+          "min": 162.0684,
+          "p95": 162.069,
+          "max": 162.069
+        },
+        "flaggedPercent": {
+          "mean": 42.23641,
+          "min": 40.94708,
+          "p95": 43.05556,
+          "max": 43.45404
+        },
+        "liftFloor": {
+          "mean": 47.4815,
+          "min": 45.188,
+          "p95": 48.805,
+          "max": 48.939
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 56.389,
+          "min": 54.52,
+          "p95": 57.21,
+          "max": 57.58
+        },
+        "hipSpan": {
+          "mean": 42.337,
+          "min": 40.78,
+          "p95": 44.84,
+          "max": 45.42
+        },
+        "headVelocity": {
+          "mean": 0.95559,
+          "min": 0.651,
+          "p95": 1.2564,
+          "max": 1.4112
+        },
+        "hipVelocity": {
+          "mean": 0.51139,
+          "min": 0.5025,
+          "p95": 0.52,
+          "max": 0.5256
+        },
+        "headAcceleration": {
+          "mean": 15.26283,
+          "min": 6.29765,
+          "p95": 25.24358,
+          "max": 29.03729
+        },
+        "hipAcceleration": {
+          "mean": 5.80214,
+          "min": 4.82531,
+          "p95": 6.56535,
+          "max": 6.76259
+        },
+        "kneeVelocity": {
+          "mean": 1006.5434,
+          "min": 818.7062,
+          "p95": 1184.1588,
+          "max": 1274.088
+        },
+        "kneeResidual": {
+          "mean": 19.75418,
+          "min": 19.1003,
+          "p95": 20.27956,
+          "max": 20.93511
+        },
+        "kneeAcceleration": {
+          "mean": 12243.21233,
+          "min": 6515.4652,
+          "p95": 17656.82181,
+          "max": 18277.71286
+        },
+        "bootAcceleration": {
+          "mean": 44.35253,
+          "min": 28.75174,
+          "p95": 58.30632,
+          "max": 60.1442
+        }
+      },
+      "3.22": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 149.44444,
+          "min": 144.44444,
+          "p95": 150.0,
+          "max": 151.85185
+        },
+        "clear5Ms": {
+          "mean": 116.33333,
+          "min": 114.44444,
+          "p95": 117.59259,
+          "max": 118.51852
+        },
+        "stanceMs": {
+          "mean": 205.5,
+          "min": 203.33333,
+          "p95": 206.66667,
+          "max": 210.0
+        },
+        "speed": {
+          "mean": 3.22,
+          "min": 3.22,
+          "p95": 3.22,
+          "max": 3.22
+        },
+        "steps": {
+          "mean": 169.02927,
+          "min": 169.02907,
+          "p95": 169.02949,
+          "max": 169.02953
+        },
+        "flaggedPercent": {
+          "mean": 42.88494,
+          "min": 41.66667,
+          "p95": 43.05556,
+          "max": 43.51852
+        },
+        "liftFloor": {
+          "mean": 49.6805,
+          "min": 46.954,
+          "p95": 50.889,
+          "max": 51.421
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 48.194,
+          "min": 46.61,
+          "p95": 48.91,
+          "max": 50.87
+        },
+        "hipSpan": {
+          "mean": 39.901,
+          "min": 38.29,
+          "p95": 42.02,
+          "max": 43.01
+        },
+        "headVelocity": {
+          "mean": 0.8585,
+          "min": 0.535,
+          "p95": 1.1808,
+          "max": 1.314
+        },
+        "hipVelocity": {
+          "mean": 0.48004,
+          "min": 0.4578,
+          "p95": 0.5016,
+          "max": 0.506
+        },
+        "headAcceleration": {
+          "mean": 14.57456,
+          "min": 5.39159,
+          "p95": 24.60126,
+          "max": 28.37277
+        },
+        "hipAcceleration": {
+          "mean": 5.2648,
+          "min": 4.29763,
+          "p95": 6.16121,
+          "max": 6.20049
+        },
+        "kneeVelocity": {
+          "mean": 1087.37787,
+          "min": 904.493,
+          "p95": 1295.028,
+          "max": 1302.9636
+        },
+        "kneeResidual": {
+          "mean": 22.09677,
+          "min": 21.56501,
+          "p95": 22.68332,
+          "max": 23.0132
+        },
+        "kneeAcceleration": {
+          "mean": 13305.72403,
+          "min": 6985.26666,
+          "p95": 19492.92483,
+          "max": 19545.72221
+        },
+        "bootAcceleration": {
+          "mean": 47.26102,
+          "min": 30.86667,
+          "p95": 62.43126,
+          "max": 64.2534
+        }
+      },
+      "3.54": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 136.78788,
+          "min": 134.84848,
+          "p95": 139.39394,
+          "max": 140.90909
+        },
+        "clear5Ms": {
+          "mean": 106.31818,
+          "min": 103.78788,
+          "p95": 109.09091,
+          "max": 109.09091
+        },
+        "stanceMs": {
+          "mean": 186.19697,
+          "min": 183.33333,
+          "p95": 187.87879,
+          "max": 187.87879
+        },
+        "speed": {
+          "mean": 3.54,
+          "min": 3.54,
+          "p95": 3.54,
+          "max": 3.54
+        },
+        "steps": {
+          "mean": 185.82693,
+          "min": 185.82672,
+          "p95": 185.82718,
+          "max": 185.82723
+        },
+        "flaggedPercent": {
+          "mean": 41.96766,
+          "min": 41.66667,
+          "p95": 42.59259,
+          "max": 43.05556
+        },
+        "liftFloor": {
+          "mean": 49.2939,
+          "min": 43.944,
+          "p95": 50.708,
+          "max": 51.005
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 47.981,
+          "min": 45.87,
+          "p95": 49.31,
+          "max": 50.64
+        },
+        "hipSpan": {
+          "mean": 38.815,
+          "min": 37.63,
+          "p95": 40.77,
+          "max": 41.36
+        },
+        "headVelocity": {
+          "mean": 0.86959,
+          "min": 0.5426,
+          "p95": 1.1592,
+          "max": 1.308
+        },
+        "hipVelocity": {
+          "mean": 0.49488,
+          "min": 0.4666,
+          "p95": 0.527,
+          "max": 0.534
+        },
+        "headAcceleration": {
+          "mean": 15.70376,
+          "min": 6.11953,
+          "p95": 26.68462,
+          "max": 31.5046
+        },
+        "hipAcceleration": {
+          "mean": 5.72885,
+          "min": 4.84391,
+          "p95": 6.49281,
+          "max": 7.03324
+        },
+        "kneeVelocity": {
+          "mean": 1149.40392,
+          "min": 911.2222,
+          "p95": 1343.894,
+          "max": 1375.0308
+        },
+        "kneeResidual": {
+          "mean": 21.86422,
+          "min": 21.23012,
+          "p95": 22.67499,
+          "max": 22.74462
+        },
+        "kneeAcceleration": {
+          "mean": 14886.47239,
+          "min": 8061.82425,
+          "p95": 20862.87265,
+          "max": 23050.84223
+        },
+        "bootAcceleration": {
+          "mean": 54.58663,
+          "min": 36.48583,
+          "p95": 73.11885,
+          "max": 73.55486
+        }
+      },
+      "3.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 125.02778,
+          "min": 119.44444,
+          "p95": 129.16667,
+          "max": 133.33333
+        },
+        "clear5Ms": {
+          "mean": 95.84722,
+          "min": 94.44444,
+          "p95": 96.66667,
+          "max": 97.22222
+        },
+        "stanceMs": {
+          "mean": 171.45455,
+          "min": 159.09091,
+          "p95": 174.24242,
+          "max": 175.75758
+        },
+        "speed": {
+          "mean": 3.84,
+          "min": 3.84,
+          "p95": 3.84,
+          "max": 3.84
+        },
+        "steps": {
+          "mean": 202.2,
+          "min": 202.2,
+          "p95": 202.20001,
+          "max": 202.20001
+        },
+        "flaggedPercent": {
+          "mean": 41.69891,
+          "min": 39.81481,
+          "p95": 43.05556,
+          "max": 44.44444
+        },
+        "liftFloor": {
+          "mean": 44.8894,
+          "min": 42.419,
+          "p95": 46.011,
+          "max": 46.22
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 55.441,
+          "min": 54.0,
+          "p95": 57.16,
+          "max": 57.39
+        },
+        "hipSpan": {
+          "mean": 41.711,
+          "min": 40.76,
+          "p95": 42.69,
+          "max": 44.62
+        },
+        "headVelocity": {
+          "mean": 0.92665,
+          "min": 0.645,
+          "p95": 1.2096,
+          "max": 1.3308
+        },
+        "hipVelocity": {
+          "mean": 0.6041,
+          "min": 0.5792,
+          "p95": 0.622,
+          "max": 0.6312
+        },
+        "headAcceleration": {
+          "mean": 17.3861,
+          "min": 7.49165,
+          "p95": 28.45392,
+          "max": 32.75269
+        },
+        "hipAcceleration": {
+          "mean": 7.2292,
+          "min": 6.02013,
+          "p95": 8.24045,
+          "max": 8.58769
+        },
+        "kneeVelocity": {
+          "mean": 1174.24899,
+          "min": 946.7564,
+          "p95": 1404.6888,
+          "max": 1525.0404
+        },
+        "kneeResidual": {
+          "mean": 17.59629,
+          "min": 16.91999,
+          "p95": 18.31315,
+          "max": 18.77736
+        },
+        "kneeAcceleration": {
+          "mean": 17134.7265,
+          "min": 9394.95412,
+          "p95": 24659.17464,
+          "max": 25354.66241
+        },
+        "bootAcceleration": {
+          "mean": 64.30707,
+          "min": 41.5701,
+          "p95": 84.7528,
+          "max": 89.18843
+        }
+      },
+      "4.12": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 117.5,
+          "min": 115.38462,
+          "p95": 117.94872,
+          "max": 123.07692
+        },
+        "clear5Ms": {
+          "mean": 88.5641,
+          "min": 84.61538,
+          "p95": 89.74359,
+          "max": 90.0
+        },
+        "stanceMs": {
+          "mean": 159.93056,
+          "min": 155.55556,
+          "p95": 161.11111,
+          "max": 162.5
+        },
+        "speed": {
+          "mean": 4.12,
+          "min": 4.12,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 216.27334,
+          "min": 216.2731,
+          "p95": 216.27361,
+          "max": 216.27365
+        },
+        "flaggedPercent": {
+          "mean": 42.54675,
+          "min": 41.66667,
+          "p95": 43.05556,
+          "max": 44.44444
+        },
+        "liftFloor": {
+          "mean": 41.2483,
+          "min": 40.182,
+          "p95": 41.745,
+          "max": 41.754
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 60.62,
+          "min": 57.98,
+          "p95": 62.37,
+          "max": 62.67
+        },
+        "hipSpan": {
+          "mean": 49.547,
+          "min": 48.77,
+          "p95": 50.35,
+          "max": 51.62
+        },
+        "headVelocity": {
+          "mean": 0.98984,
+          "min": 0.7028,
+          "p95": 1.2552,
+          "max": 1.362
+        },
+        "hipVelocity": {
+          "mean": 0.69092,
+          "min": 0.656,
+          "p95": 0.702,
+          "max": 0.7146
+        },
+        "headAcceleration": {
+          "mean": 19.29418,
+          "min": 8.38947,
+          "p95": 30.77854,
+          "max": 35.32025
+        },
+        "hipAcceleration": {
+          "mean": 8.75685,
+          "min": 6.98209,
+          "p95": 10.05096,
+          "max": 10.44397
+        },
+        "kneeVelocity": {
+          "mean": 1222.18676,
+          "min": 947.2268,
+          "p95": 1518.7488,
+          "max": 1593.7824
+        },
+        "kneeResidual": {
+          "mean": 15.50396,
+          "min": 14.98669,
+          "p95": 16.05331,
+          "max": 16.38631
+        },
+        "kneeAcceleration": {
+          "mean": 19434.3813,
+          "min": 10644.58586,
+          "p95": 28178.36092,
+          "max": 29505.89787
+        },
+        "bootAcceleration": {
+          "mean": 72.06923,
+          "min": 46.55882,
+          "p95": 95.05309,
+          "max": 99.11082
+        }
+      }
+    },
+    "walking": {
+      "tests": 112,
+      "speeds": [
+        0.89,
+        0.96,
+        1.03,
+        1.15,
+        1.27,
+        1.46,
+        1.64
+      ],
+      "rates": [
+        20,
+        30,
+        60,
+        120
+      ],
+      "supportPath": {
+        "n": 367,
+        "meanMm": 18.22651,
+        "maxMm": 21.89314
+      },
+      "sample": {
+        "n": 14108,
+        "meanMm": 0.55274,
+        "maxMm": 6.10722
+      },
+      "flat": {
+        "n": 8069,
+        "meanMm": 0.11088,
+        "maxMm": 2.55534
+      },
+      "heel": {
+        "n": 1976,
+        "meanMm": 1.51153,
+        "maxMm": 5.23529
+      },
+      "toe": {
+        "n": 4063,
+        "meanMm": 0.96397,
+        "maxMm": 6.10722
+      }
+    },
+    "patrol": {
+      "samples": 213,
+      "speed": 2.85201,
+      "airMs": {
+        "mean": 156.66667,
+        "min": 150.0,
+        "p95": 166.66667,
+        "max": 166.66667
+      },
+      "completeFlightIntervals": 10,
+      "headSpan": 100.14,
+      "hipSpan": 47.66,
+      "headVelocity": 1.2816,
+      "hipVelocity": 0.5922,
+      "kneeVelocity": [
+        956.919,
+        916.5048
+      ],
+      "jumps": 0,
+      "clips": [
+        "jog",
+        "scan",
+        "shift"
+      ],
+      "states": [
+        "cover"
+      ]
+    }
+  },
+  "V90": {
+    "run": {
+      "paths": 70,
+      "frames": 16618,
+      "airMs": {
+        "mean": 78.72906,
+        "min": 50.0,
+        "p95": 94.44444,
+        "max": 98.88889
+      },
+      "clear5Ms": {
+        "mean": 54.32194,
+        "min": 40.47619,
+        "p95": 65.55556,
+        "max": 72.22222
+      },
+      "stanceMs": {
+        "mean": 243.61617,
+        "min": 194.61538,
+        "p95": 300.0,
+        "max": 303.7037
+      },
+      "speed": {
+        "mean": 3.31286,
+        "min": 2.61,
+        "p95": 4.12,
+        "max": 4.12
+      },
+      "steps": {
+        "mean": 189.22123,
+        "min": 161.193,
+        "p95": 225.6,
+        "max": 225.6
+      },
+      "flaggedPercent": {
+        "mean": 24.43124,
+        "min": 13.88889,
+        "p95": 27.29805,
+        "max": 29.16667
+      },
+      "liftFloor": {
+        "mean": 24.6423,
+        "min": 14.269,
+        "p95": 28.209,
+        "max": 28.943
+      },
+      "minimum": {
+        "mean": 1.2,
+        "min": 1.2,
+        "p95": 1.2,
+        "max": 1.2
+      },
+      "headSpan": {
+        "mean": 50.66857,
+        "min": 36.38,
+        "p95": 68.5,
+        "max": 69.9
+      },
+      "hipSpan": {
+        "mean": 41.98557,
+        "min": 34.64,
+        "p95": 46.37,
+        "max": 48.11
+      },
+      "headVelocity": {
+        "mean": 0.44944,
+        "min": 0.3476,
+        "p95": 0.5388,
+        "max": 0.552
+      },
+      "hipVelocity": {
+        "mean": 0.35164,
+        "min": 0.3024,
+        "p95": 0.432,
+        "max": 0.436
+      },
+      "headAcceleration": {
+        "mean": 6.34268,
+        "min": 4.48844,
+        "p95": 8.49074,
+        "max": 9.18157
+      },
+      "hipAcceleration": {
+        "mean": 4.68766,
+        "min": 3.50836,
+        "p95": 6.50606,
+        "max": 6.62089
+      },
+      "kneeVelocity": {
+        "mean": 829.74322,
+        "min": 540.5304,
+        "p95": 1048.0848,
+        "max": 1169.6568
+      },
+      "kneeResidual": {
+        "mean": 8.6108,
+        "min": 4.66985,
+        "p95": 13.80002,
+        "max": 15.01741
+      },
+      "kneeAcceleration": {
+        "mean": 11784.0937,
+        "min": 5368.9083,
+        "p95": 18226.91626,
+        "max": 21136.35015
+      },
+      "bootAcceleration": {
+        "mean": 49.9002,
+        "min": 22.92592,
+        "p95": 78.26592,
+        "max": 82.95588
+      }
+    },
+    "blend": {
+      "paths": 30,
+      "frames": 7122,
+      "airMs": {
+        "mean": 36.00926,
+        "min": 0,
+        "p95": 70.0,
+        "max": 70.37037
+      },
+      "clear5Ms": {
+        "mean": 19.76389,
+        "min": 0,
+        "p95": 50.0,
+        "max": 50.0
+      },
+      "stanceMs": {
+        "mean": 244.38272,
+        "min": 0,
+        "p95": 391.66667,
+        "max": 550.0
+      },
+      "speed": {
+        "mean": 2.10641,
+        "min": 1.83794,
+        "p95": 2.36,
+        "max": 2.36
+      },
+      "steps": {
+        "mean": 148.41811,
+        "min": 140.08914,
+        "p95": 154.0866,
+        "max": 154.0866
+      },
+      "flaggedPercent": {
+        "mean": 9.31542,
+        "min": 0.0,
+        "p95": 19.22006,
+        "max": 19.44444
+      },
+      "liftFloor": {
+        "mean": 8.1557,
+        "min": 1.2,
+        "p95": 17.364,
+        "max": 17.742
+      },
+      "minimum": {
+        "mean": 1.2,
+        "min": 1.2,
+        "p95": 1.2,
+        "max": 1.2
+      },
+      "headSpan": {
+        "mean": 47.77767,
+        "min": 27.55,
+        "p95": 70.48,
+        "max": 72.83
+      },
+      "hipSpan": {
+        "mean": 34.82567,
+        "min": 22.63,
+        "p95": 48.68,
+        "max": 49.12
+      },
+      "headVelocity": {
+        "mean": 0.39781,
+        "min": 0.2472,
+        "p95": 0.5376,
+        "max": 0.546
+      },
+      "hipVelocity": {
+        "mean": 0.29816,
+        "min": 0.2124,
+        "p95": 0.3648,
+        "max": 0.387
+      },
+      "headAcceleration": {
+        "mean": 5.30258,
+        "min": 3.12659,
+        "p95": 7.67051,
+        "max": 8.73029
+      },
+      "hipAcceleration": {
+        "mean": 3.6188,
+        "min": 2.45015,
+        "p95": 4.7982,
+        "max": 5.16475
+      },
+      "kneeVelocity": {
+        "mean": 630.52859,
+        "min": 440.2586,
+        "p95": 759.691,
+        "max": 840.531
+      },
+      "kneeResidual": {
+        "mean": 6.39545,
+        "min": 4.66759,
+        "p95": 8.7279,
+        "max": 11.15263
+      },
+      "kneeAcceleration": {
+        "mean": 7137.87618,
+        "min": 3257.05694,
+        "p95": 10344.11116,
+        "max": 11267.42132
+      },
+      "bootAcceleration": {
+        "mean": 28.70454,
+        "min": 17.83626,
+        "p95": 45.26977,
+        "max": 48.33887
+      }
+    },
+    "byRate": {
+      "20": {
+        "paths": 14,
+        "frames": 1008,
+        "airMs": {
+          "mean": 75.41653,
+          "min": 50.0,
+          "p95": 94.44444,
+          "max": 94.44444
+        },
+        "clear5Ms": {
+          "mean": 54.67172,
+          "min": 50.0,
+          "p95": 66.66667,
+          "max": 72.22222
+        },
+        "stanceMs": {
+          "mean": 247.17657,
+          "min": 196.15385,
+          "p95": 300.0,
+          "max": 300.0
+        },
+        "speed": {
+          "mean": 3.31286,
+          "min": 2.61,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 189.22117,
+          "min": 161.193,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 23.11508,
+          "min": 13.88889,
+          "p95": 26.38889,
+          "max": 29.16667
+        },
+        "liftFloor": {
+          "mean": 22.78307,
+          "min": 14.269,
+          "p95": 26.44,
+          "max": 27.176
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 47.46643,
+          "min": 36.38,
+          "p95": 61.78,
+          "max": 64.47
+        },
+        "hipSpan": {
+          "mean": 41.09429,
+          "min": 34.64,
+          "p95": 45.51,
+          "max": 48.11
+        },
+        "headVelocity": {
+          "mean": 0.40566,
+          "min": 0.3476,
+          "p95": 0.4764,
+          "max": 0.4852
+        },
+        "hipVelocity": {
+          "mean": 0.34357,
+          "min": 0.3024,
+          "p95": 0.4162,
+          "max": 0.425
+        },
+        "headAcceleration": {
+          "mean": 5.15223,
+          "min": 4.48844,
+          "p95": 6.30985,
+          "max": 6.44099
+        },
+        "hipAcceleration": {
+          "mean": 4.19306,
+          "min": 3.50836,
+          "p95": 5.64112,
+          "max": 5.71443
+        },
+        "kneeVelocity": {
+          "mean": 690.24639,
+          "min": 540.5304,
+          "p95": 770.4066,
+          "max": 805.106
+        },
+        "kneeResidual": {
+          "mean": 9.82685,
+          "min": 5.38366,
+          "p95": 14.90577,
+          "max": 15.01741
+        },
+        "kneeAcceleration": {
+          "mean": 7298.43758,
+          "min": 5368.9083,
+          "p95": 9299.86793,
+          "max": 9583.57931
+        },
+        "bootAcceleration": {
+          "mean": 30.61131,
+          "min": 22.92592,
+          "p95": 40.61605,
+          "max": 40.67577
+        }
+      },
+      "30": {
+        "paths": 14,
+        "frames": 1512,
+        "airMs": {
+          "mean": 78.70037,
+          "min": 66.66667,
+          "p95": 88.88889,
+          "max": 96.2963
+        },
+        "clear5Ms": {
+          "mean": 52.82539,
+          "min": 40.47619,
+          "p95": 62.96296,
+          "max": 66.66667
+        },
+        "stanceMs": {
+          "mean": 243.40835,
+          "min": 194.87179,
+          "p95": 292.59259,
+          "max": 303.7037
+        },
+        "speed": {
+          "mean": 3.31286,
+          "min": 2.61,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 189.22119,
+          "min": 161.19301,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 24.40476,
+          "min": 17.59259,
+          "p95": 26.85185,
+          "max": 27.77778
+        },
+        "liftFloor": {
+          "mean": 24.15586,
+          "min": 19.127,
+          "p95": 26.701,
+          "max": 27.477
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 49.45286,
+          "min": 40.97,
+          "p95": 66.42,
+          "max": 66.96
+        },
+        "hipSpan": {
+          "mean": 41.86571,
+          "min": 38.25,
+          "p95": 45.11,
+          "max": 46.37
+        },
+        "headVelocity": {
+          "mean": 0.42049,
+          "min": 0.3612,
+          "p95": 0.4926,
+          "max": 0.51
+        },
+        "hipVelocity": {
+          "mean": 0.34554,
+          "min": 0.3093,
+          "p95": 0.4092,
+          "max": 0.4302
+        },
+        "headAcceleration": {
+          "mean": 5.85296,
+          "min": 4.94798,
+          "p95": 7.3417,
+          "max": 7.49432
+        },
+        "hipAcceleration": {
+          "mean": 4.49908,
+          "min": 3.677,
+          "p95": 6.07639,
+          "max": 6.27503
+        },
+        "kneeVelocity": {
+          "mean": 747.93909,
+          "min": 573.159,
+          "p95": 835.9779,
+          "max": 910.7424
+        },
+        "kneeResidual": {
+          "mean": 9.11189,
+          "min": 4.80279,
+          "p95": 13.61624,
+          "max": 13.90769
+        },
+        "kneeAcceleration": {
+          "mean": 9348.64597,
+          "min": 6560.26587,
+          "p95": 11929.68777,
+          "max": 11972.96501
+        },
+        "bootAcceleration": {
+          "mean": 38.24529,
+          "min": 28.2685,
+          "p95": 46.59754,
+          "max": 49.12274
+        }
+      },
+      "60": {
+        "paths": 14,
+        "frames": 3024,
+        "airMs": {
+          "mean": 79.24706,
+          "min": 66.66667,
+          "p95": 90.74074,
+          "max": 98.14815
+        },
+        "clear5Ms": {
+          "mean": 54.36676,
+          "min": 44.44444,
+          "p95": 63.33333,
+          "max": 64.81481
+        },
+        "stanceMs": {
+          "mean": 243.40692,
+          "min": 197.4359,
+          "p95": 294.44444,
+          "max": 301.85185
+        },
+        "speed": {
+          "mean": 3.31286,
+          "min": 2.61,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 189.22124,
+          "min": 161.19301,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 24.57011,
+          "min": 18.51852,
+          "p95": 26.38889,
+          "max": 26.85185
+        },
+        "liftFloor": {
+          "mean": 24.88143,
+          "min": 18.308,
+          "p95": 26.957,
+          "max": 28.798
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 51.38071,
+          "min": 41.72,
+          "p95": 67.58,
+          "max": 68.89
+        },
+        "hipSpan": {
+          "mean": 42.19857,
+          "min": 38.52,
+          "p95": 46.17,
+          "max": 47.62
+        },
+        "headVelocity": {
+          "mean": 0.46089,
+          "min": 0.3846,
+          "p95": 0.5388,
+          "max": 0.5388
+        },
+        "hipVelocity": {
+          "mean": 0.35383,
+          "min": 0.315,
+          "p95": 0.432,
+          "max": 0.4344
+        },
+        "headAcceleration": {
+          "mean": 6.64334,
+          "min": 5.55163,
+          "p95": 8.30537,
+          "max": 8.49074
+        },
+        "hipAcceleration": {
+          "mean": 4.83792,
+          "min": 3.94163,
+          "p95": 6.41773,
+          "max": 6.53516
+        },
+        "kneeVelocity": {
+          "mean": 863.93906,
+          "min": 656.9208,
+          "p95": 963.9516,
+          "max": 1019.0982
+        },
+        "kneeResidual": {
+          "mean": 8.2006,
+          "min": 4.69079,
+          "p95": 12.17362,
+          "max": 12.59518
+        },
+        "kneeAcceleration": {
+          "mean": 12633.35209,
+          "min": 8813.53988,
+          "p95": 15367.13245,
+          "max": 16558.1823
+        },
+        "bootAcceleration": {
+          "mean": 53.47978,
+          "min": 38.30252,
+          "p95": 64.83906,
+          "max": 66.90008
+        }
+      },
+      "100": {
+        "paths": 14,
+        "frames": 5026,
+        "airMs": {
+          "mean": 80.16452,
+          "min": 68.46154,
+          "p95": 93.0,
+          "max": 98.88889
+        },
+        "clear5Ms": {
+          "mean": 54.79116,
+          "min": 42.22222,
+          "p95": 64.0,
+          "max": 65.55556
+        },
+        "stanceMs": {
+          "mean": 241.87879,
+          "min": 194.61538,
+          "p95": 291.11111,
+          "max": 301.11111
+        },
+        "speed": {
+          "mean": 3.31286,
+          "min": 2.61,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 189.22126,
+          "min": 161.19301,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 25.04974,
+          "min": 18.9415,
+          "p95": 27.29805,
+          "max": 27.5766
+        },
+        "liftFloor": {
+          "mean": 25.43264,
+          "min": 19.253,
+          "p95": 28.199,
+          "max": 28.327
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 52.45214,
+          "min": 43.32,
+          "p95": 68.5,
+          "max": 69.52
+        },
+        "hipSpan": {
+          "mean": 42.35786,
+          "min": 38.72,
+          "p95": 46.24,
+          "max": 47.92
+        },
+        "headVelocity": {
+          "mean": 0.47786,
+          "min": 0.403,
+          "p95": 0.546,
+          "max": 0.551
+        },
+        "hipVelocity": {
+          "mean": 0.35636,
+          "min": 0.315,
+          "p95": 0.434,
+          "max": 0.436
+        },
+        "headAcceleration": {
+          "mean": 6.97465,
+          "min": 5.72026,
+          "p95": 8.79613,
+          "max": 8.97524
+        },
+        "hipAcceleration": {
+          "mean": 4.94169,
+          "min": 3.98645,
+          "p95": 6.50606,
+          "max": 6.61073
+        },
+        "kneeVelocity": {
+          "mean": 910.95979,
+          "min": 686.813,
+          "p95": 1054.864,
+          "max": 1114.585
+        },
+        "kneeResidual": {
+          "mean": 7.97992,
+          "min": 4.67226,
+          "p95": 11.66497,
+          "max": 12.09371
+        },
+        "kneeAcceleration": {
+          "mean": 14514.42268,
+          "min": 9629.80637,
+          "p95": 17821.15183,
+          "max": 19917.06867
+        },
+        "bootAcceleration": {
+          "mean": 62.26864,
+          "min": 43.43715,
+          "p95": 76.86267,
+          "max": 79.80558
+        }
+      },
+      "120": {
+        "paths": 14,
+        "frames": 6048,
+        "airMs": {
+          "mean": 80.1168,
+          "min": 68.58974,
+          "p95": 92.5,
+          "max": 97.22222
+        },
+        "clear5Ms": {
+          "mean": 54.95466,
+          "min": 42.59259,
+          "p95": 65.0,
+          "max": 67.59259
+        },
+        "stanceMs": {
+          "mean": 242.2102,
+          "min": 195.51282,
+          "p95": 291.66667,
+          "max": 300.92593
+        },
+        "speed": {
+          "mean": 3.31286,
+          "min": 2.61,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 189.22127,
+          "min": 161.19301,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 25.01653,
+          "min": 19.21296,
+          "p95": 27.08333,
+          "max": 27.5463
+        },
+        "liftFloor": {
+          "mean": 25.9585,
+          "min": 19.979,
+          "p95": 28.425,
+          "max": 28.943
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 52.59071,
+          "min": 43.9,
+          "p95": 69.02,
+          "max": 69.9
+        },
+        "hipSpan": {
+          "mean": 42.41143,
+          "min": 38.57,
+          "p95": 46.22,
+          "max": 47.91
+        },
+        "headVelocity": {
+          "mean": 0.48231,
+          "min": 0.4092,
+          "p95": 0.546,
+          "max": 0.552
+        },
+        "hipVelocity": {
+          "mean": 0.35889,
+          "min": 0.3156,
+          "p95": 0.432,
+          "max": 0.4344
+        },
+        "headAcceleration": {
+          "mean": 7.09023,
+          "min": 5.80992,
+          "p95": 8.88642,
+          "max": 9.18157
+        },
+        "hipAcceleration": {
+          "mean": 4.96656,
+          "min": 4.03748,
+          "p95": 6.52078,
+          "max": 6.62089
+        },
+        "kneeVelocity": {
+          "mean": 935.63177,
+          "min": 705.6492,
+          "p95": 1085.1972,
+          "max": 1169.6568
+        },
+        "kneeResidual": {
+          "mean": 7.93474,
+          "min": 4.66985,
+          "p95": 11.59374,
+          "max": 12.05345
+        },
+        "kneeAcceleration": {
+          "mean": 15125.61017,
+          "min": 9867.6683,
+          "p95": 18908.14314,
+          "max": 21136.35015
+        },
+        "bootAcceleration": {
+          "mean": 64.89596,
+          "min": 44.86235,
+          "p95": 80.46906,
+          "max": 82.95588
+        }
+      }
+    },
+    "bySpeed": {
+      "1.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 0.0,
+          "min": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "clear5Ms": {
+          "mean": 0.0,
+          "min": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "stanceMs": {
+          "mean": 0.0,
+          "min": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "speed": {
+          "mean": 1.83892,
+          "min": 1.83794,
+          "p95": 1.83975,
+          "max": 1.84004
+        },
+        "steps": {
+          "mean": 150.88599,
+          "min": 150.85245,
+          "p95": 150.89554,
+          "max": 150.89633
+        },
+        "flaggedPercent": {
+          "mean": 0.0,
+          "min": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "liftFloor": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 32.473,
+          "min": 27.55,
+          "p95": 39.98,
+          "max": 42.03
+        },
+        "hipSpan": {
+          "mean": 26.854,
+          "min": 22.63,
+          "p95": 33.6,
+          "max": 35.44
+        },
+        "headVelocity": {
+          "mean": 0.35734,
+          "min": 0.3003,
+          "p95": 0.408,
+          "max": 0.415
+        },
+        "hipVelocity": {
+          "mean": 0.27525,
+          "min": 0.2124,
+          "p95": 0.3256,
+          "max": 0.3434
+        },
+        "headAcceleration": {
+          "mean": 4.74383,
+          "min": 3.12659,
+          "p95": 6.28928,
+          "max": 7.25323
+        },
+        "hipAcceleration": {
+          "mean": 2.98037,
+          "min": 2.6013,
+          "p95": 3.15834,
+          "max": 3.16164
+        },
+        "kneeVelocity": {
+          "mean": 506.82864,
+          "min": 440.2586,
+          "p95": 552.722,
+          "max": 564.5196
+        },
+        "kneeResidual": {
+          "mean": 8.38601,
+          "min": 7.11292,
+          "p95": 10.62737,
+          "max": 11.15263
+        },
+        "kneeAcceleration": {
+          "mean": 5948.89631,
+          "min": 3257.05694,
+          "p95": 8035.23641,
+          "max": 8097.42376
+        },
+        "bootAcceleration": {
+          "mean": 24.35892,
+          "min": 18.5902,
+          "p95": 29.84931,
+          "max": 31.2669
+        }
+      },
+      "2.12": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 42.50926,
+          "min": 37.03704,
+          "p95": 50.0,
+          "max": 50.0
+        },
+        "clear5Ms": {
+          "mean": 19.24537,
+          "min": 0,
+          "p95": 33.33333,
+          "max": 50.0
+        },
+        "stanceMs": {
+          "mean": 408.83333,
+          "min": 379.16667,
+          "p95": 450.0,
+          "max": 550.0
+        },
+        "speed": {
+          "mean": 2.12031,
+          "min": 2.11981,
+          "p95": 2.12078,
+          "max": 2.12086
+        },
+        "steps": {
+          "mean": 140.64535,
+          "min": 140.08914,
+          "p95": 141.20001,
+          "max": 141.20585
+        },
+        "flaggedPercent": {
+          "mean": 9.97324,
+          "min": 8.33333,
+          "p95": 10.64815,
+          "max": 11.34259
+        },
+        "liftFloor": {
+          "mean": 6.6472,
+          "min": 4.835,
+          "p95": 7.885,
+          "max": 8.177
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 42.492,
+          "min": 36.45,
+          "p95": 44.89,
+          "max": 45.92
+        },
+        "hipSpan": {
+          "mean": 29.794,
+          "min": 27.27,
+          "p95": 30.72,
+          "max": 30.9
+        },
+        "headVelocity": {
+          "mean": 0.32107,
+          "min": 0.2472,
+          "p95": 0.359,
+          "max": 0.3948
+        },
+        "hipVelocity": {
+          "mean": 0.25676,
+          "min": 0.2148,
+          "p95": 0.28,
+          "max": 0.3108
+        },
+        "headAcceleration": {
+          "mean": 5.57089,
+          "min": 3.21054,
+          "p95": 7.83484,
+          "max": 8.73029
+        },
+        "hipAcceleration": {
+          "mean": 3.67813,
+          "min": 2.45015,
+          "p95": 4.88939,
+          "max": 5.16475
+        },
+        "kneeVelocity": {
+          "mean": 705.02384,
+          "min": 598.918,
+          "p95": 759.691,
+          "max": 762.966
+        },
+        "kneeResidual": {
+          "mean": 5.52492,
+          "min": 5.14491,
+          "p95": 5.99134,
+          "max": 6.40253
+        },
+        "kneeAcceleration": {
+          "mean": 7378.11918,
+          "min": 4486.9461,
+          "p95": 9309.84687,
+          "max": 9519.64091
+        },
+        "bootAcceleration": {
+          "mean": 25.42717,
+          "min": 17.83626,
+          "p95": 30.65845,
+          "max": 31.22592
+        }
+      },
+      "2.36": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 65.51852,
+          "min": 59.25926,
+          "p95": 70.0,
+          "max": 70.37037
+        },
+        "clear5Ms": {
+          "mean": 40.0463,
+          "min": 31.11111,
+          "p95": 50.0,
+          "max": 50.0
+        },
+        "stanceMs": {
+          "mean": 324.31481,
+          "min": 318.51852,
+          "p95": 331.48148,
+          "max": 331.48148
+        },
+        "speed": {
+          "mean": 2.36,
+          "min": 2.36,
+          "p95": 2.36,
+          "max": 2.36
+        },
+        "steps": {
+          "mean": 153.723,
+          "min": 153.3594,
+          "p95": 154.0866,
+          "max": 154.0866
+        },
+        "flaggedPercent": {
+          "mean": 17.97302,
+          "min": 16.2037,
+          "p95": 19.44444,
+          "max": 19.44444
+        },
+        "liftFloor": {
+          "mean": 16.6199,
+          "min": 14.933,
+          "p95": 17.605,
+          "max": 17.742
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 68.368,
+          "min": 63.39,
+          "p95": 71.2,
+          "max": 72.83
+        },
+        "hipSpan": {
+          "mean": 47.829,
+          "min": 45.22,
+          "p95": 49.06,
+          "max": 49.12
+        },
+        "headVelocity": {
+          "mean": 0.51502,
+          "min": 0.4838,
+          "p95": 0.543,
+          "max": 0.546
+        },
+        "hipVelocity": {
+          "mean": 0.36246,
+          "min": 0.3406,
+          "p95": 0.3804,
+          "max": 0.387
+        },
+        "headAcceleration": {
+          "mean": 5.59303,
+          "min": 4.76202,
+          "p95": 6.11156,
+          "max": 6.26826
+        },
+        "hipAcceleration": {
+          "mean": 4.19789,
+          "min": 3.73242,
+          "p95": 4.5673,
+          "max": 4.57011
+        },
+        "kneeVelocity": {
+          "mean": 679.73328,
+          "min": 578.6838,
+          "p95": 756.1764,
+          "max": 840.531
+        },
+        "kneeResidual": {
+          "mean": 5.27541,
+          "min": 4.66759,
+          "p95": 6.00482,
+          "max": 6.42468
+        },
+        "kneeAcceleration": {
+          "mean": 8086.61306,
+          "min": 4892.45549,
+          "p95": 10515.38934,
+          "max": 11267.42132
+        },
+        "bootAcceleration": {
+          "mean": 36.32752,
+          "min": 21.66814,
+          "p95": 46.87139,
+          "max": 48.33887
+        }
+      },
+      "2.61": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 75.11111,
+          "min": 66.66667,
+          "p95": 81.11111,
+          "max": 83.33333
+        },
+        "clear5Ms": {
+          "mean": 47.25926,
+          "min": 40.74074,
+          "p95": 51.85185,
+          "max": 51.85185
+        },
+        "stanceMs": {
+          "mean": 296.49074,
+          "min": 287.5,
+          "p95": 301.85185,
+          "max": 303.7037
+        },
+        "speed": {
+          "mean": 2.61,
+          "min": 2.61,
+          "p95": 2.61,
+          "max": 2.61
+        },
+        "steps": {
+          "mean": 161.2632,
+          "min": 161.193,
+          "p95": 161.3334,
+          "max": 161.3334
+        },
+        "flaggedPercent": {
+          "mean": 19.83545,
+          "min": 17.59259,
+          "p95": 21.99074,
+          "max": 22.00557
+        },
+        "liftFloor": {
+          "mean": 19.9721,
+          "min": 18.123,
+          "p95": 21.947,
+          "max": 23.306
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 67.304,
+          "min": 61.78,
+          "p95": 69.52,
+          "max": 69.9
+        },
+        "hipSpan": {
+          "mean": 46.569,
+          "min": 44.38,
+          "p95": 47.92,
+          "max": 48.11
+        },
+        "headVelocity": {
+          "mean": 0.52368,
+          "min": 0.4764,
+          "p95": 0.551,
+          "max": 0.552
+        },
+        "hipVelocity": {
+          "mean": 0.35892,
+          "min": 0.338,
+          "p95": 0.3756,
+          "max": 0.376
+        },
+        "headAcceleration": {
+          "mean": 5.90806,
+          "min": 4.98932,
+          "p95": 6.47619,
+          "max": 6.53324
+        },
+        "hipAcceleration": {
+          "mean": 4.35368,
+          "min": 3.86219,
+          "p95": 4.74277,
+          "max": 4.75827
+        },
+        "kneeVelocity": {
+          "mean": 675.73221,
+          "min": 540.5304,
+          "p95": 737.33,
+          "max": 755.9352
+        },
+        "kneeResidual": {
+          "mean": 5.52923,
+          "min": 4.66985,
+          "p95": 6.39423,
+          "max": 7.21684
+        },
+        "kneeAcceleration": {
+          "mean": 8328.51434,
+          "min": 5368.9083,
+          "p95": 10655.05806,
+          "max": 10969.13739
+        },
+        "bootAcceleration": {
+          "mean": 35.76565,
+          "min": 22.92592,
+          "p95": 44.86235,
+          "max": 45.21235
+        }
+      },
+      "2.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 94.09259,
+          "min": 88.88889,
+          "p95": 98.14815,
+          "max": 98.88889
+        },
+        "clear5Ms": {
+          "mean": 65.11111,
+          "min": 59.25926,
+          "p95": 67.59259,
+          "max": 72.22222
+        },
+        "stanceMs": {
+          "mean": 275.61111,
+          "min": 270.0,
+          "p95": 279.62963,
+          "max": 281.48148
+        },
+        "speed": {
+          "mean": 2.84,
+          "min": 2.84,
+          "p95": 2.84,
+          "max": 2.84
+        },
+        "steps": {
+          "mean": 162.35252,
+          "min": 162.33663,
+          "p95": 162.3684,
+          "max": 162.3684
+        },
+        "flaggedPercent": {
+          "mean": 24.68083,
+          "min": 23.14815,
+          "p95": 26.15741,
+          "max": 26.4624
+        },
+        "liftFloor": {
+          "mean": 25.4477,
+          "min": 23.327,
+          "p95": 26.408,
+          "max": 28.425
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 58.373,
+          "min": 54.82,
+          "p95": 60.39,
+          "max": 60.79
+        },
+        "hipSpan": {
+          "mean": 42.555,
+          "min": 41.68,
+          "p95": 43.44,
+          "max": 43.76
+        },
+        "headVelocity": {
+          "mean": 0.42232,
+          "min": 0.399,
+          "p95": 0.4356,
+          "max": 0.436
+        },
+        "hipVelocity": {
+          "mean": 0.32797,
+          "min": 0.318,
+          "p95": 0.336,
+          "max": 0.3372
+        },
+        "headAcceleration": {
+          "mean": 5.35081,
+          "min": 4.49404,
+          "p95": 5.87072,
+          "max": 5.95668
+        },
+        "hipAcceleration": {
+          "mean": 3.88636,
+          "min": 3.50836,
+          "p95": 4.12359,
+          "max": 4.13921
+        },
+        "kneeVelocity": {
+          "mean": 648.71868,
+          "min": 568.568,
+          "p95": 705.6492,
+          "max": 706.6116
+        },
+        "kneeResidual": {
+          "mean": 7.48882,
+          "min": 6.19512,
+          "p95": 8.46079,
+          "max": 9.39454
+        },
+        "kneeAcceleration": {
+          "mean": 9029.37228,
+          "min": 5889.56159,
+          "p95": 11300.19016,
+          "max": 11372.73605
+        },
+        "bootAcceleration": {
+          "mean": 36.81615,
+          "min": 23.47364,
+          "p95": 45.88246,
+          "max": 46.42842
+        }
+      },
+      "3.02": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 81.83333,
+          "min": 50.0,
+          "p95": 92.5,
+          "max": 93.0
+        },
+        "clear5Ms": {
+          "mean": 59.08333,
+          "min": 50.0,
+          "p95": 64.0,
+          "max": 65.0
+        },
+        "stanceMs": {
+          "mean": 267.52222,
+          "min": 256.0,
+          "p95": 283.33333,
+          "max": 300.0
+        },
+        "speed": {
+          "mean": 3.02,
+          "min": 3.02,
+          "p95": 3.02,
+          "max": 3.02
+        },
+        "steps": {
+          "mean": 171.91696,
+          "min": 171.91684,
+          "p95": 171.9171,
+          "max": 171.91713
+        },
+        "flaggedPercent": {
+          "mean": 22.89371,
+          "min": 13.88889,
+          "p95": 26.15741,
+          "max": 26.18384
+        },
+        "liftFloor": {
+          "mean": 25.9638,
+          "min": 22.822,
+          "p95": 28.199,
+          "max": 28.209
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 49.903,
+          "min": 45.87,
+          "p95": 52.19,
+          "max": 52.54
+        },
+        "hipSpan": {
+          "mean": 40.842,
+          "min": 39.97,
+          "p95": 41.78,
+          "max": 41.96
+        },
+        "headVelocity": {
+          "mean": 0.39074,
+          "min": 0.3594,
+          "p95": 0.4092,
+          "max": 0.4188
+        },
+        "hipVelocity": {
+          "mean": 0.31932,
+          "min": 0.312,
+          "p95": 0.326,
+          "max": 0.3264
+        },
+        "headAcceleration": {
+          "mean": 5.49537,
+          "min": 4.66629,
+          "p95": 5.99246,
+          "max": 6.14128
+        },
+        "hipAcceleration": {
+          "mean": 3.96115,
+          "min": 3.54161,
+          "p95": 4.17579,
+          "max": 4.20275
+        },
+        "kneeVelocity": {
+          "mean": 863.39947,
+          "min": 744.8595,
+          "p95": 946.74,
+          "max": 950.6448
+        },
+        "kneeResidual": {
+          "mean": 9.47604,
+          "min": 8.30056,
+          "p95": 10.87447,
+          "max": 11.22696
+        },
+        "kneeAcceleration": {
+          "mean": 10628.80921,
+          "min": 6705.27224,
+          "p95": 13317.03308,
+          "max": 13758.71145
+        },
+        "bootAcceleration": {
+          "mean": 44.95762,
+          "min": 25.5058,
+          "p95": 58.84323,
+          "max": 59.0117
+        }
+      },
+      "3.22": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 84.15152,
+          "min": 81.81818,
+          "p95": 86.36364,
+          "max": 87.87879
+        },
+        "clear5Ms": {
+          "mean": 59.25758,
+          "min": 54.54545,
+          "p95": 61.36364,
+          "max": 63.63636
+        },
+        "stanceMs": {
+          "mean": 244.46667,
+          "min": 240.0,
+          "p95": 246.66667,
+          "max": 250.0
+        },
+        "speed": {
+          "mean": 3.22,
+          "min": 3.22,
+          "p95": 3.22,
+          "max": 3.22
+        },
+        "steps": {
+          "mean": 183.30199,
+          "min": 183.30186,
+          "p95": 183.30214,
+          "max": 183.30217
+        },
+        "flaggedPercent": {
+          "mean": 25.7272,
+          "min": 25.0,
+          "p95": 26.38889,
+          "max": 26.85185
+        },
+        "liftFloor": {
+          "mean": 27.4813,
+          "min": 26.045,
+          "p95": 28.798,
+          "max": 28.943
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 43.842,
+          "min": 39.77,
+          "p95": 45.4,
+          "max": 45.79
+        },
+        "hipSpan": {
+          "mean": 39.685,
+          "min": 38.47,
+          "p95": 40.71,
+          "max": 40.76
+        },
+        "headVelocity": {
+          "mean": 0.40829,
+          "min": 0.3476,
+          "p95": 0.447,
+          "max": 0.456
+        },
+        "hipVelocity": {
+          "mean": 0.31623,
+          "min": 0.3024,
+          "p95": 0.326,
+          "max": 0.33
+        },
+        "headAcceleration": {
+          "mean": 5.85601,
+          "min": 4.48844,
+          "p95": 6.59334,
+          "max": 6.655
+        },
+        "hipAcceleration": {
+          "mean": 4.17718,
+          "min": 3.60222,
+          "p95": 4.47173,
+          "max": 4.49398
+        },
+        "kneeVelocity": {
+          "mean": 864.3554,
+          "min": 682.6442,
+          "p95": 965.1924,
+          "max": 970.859
+        },
+        "kneeResidual": {
+          "mean": 12.63498,
+          "min": 11.13927,
+          "p95": 13.90769,
+          "max": 15.01741
+        },
+        "kneeAcceleration": {
+          "mean": 11762.12081,
+          "min": 7027.44214,
+          "p95": 14927.91962,
+          "max": 15308.32015
+        },
+        "bootAcceleration": {
+          "mean": 52.97825,
+          "min": 28.76587,
+          "p95": 71.07121,
+          "max": 71.10014
+        }
+      },
+      "3.54": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 77.66667,
+          "min": 74.16667,
+          "p95": 80.55556,
+          "max": 87.5
+        },
+        "clear5Ms": {
+          "mean": 53.51389,
+          "min": 50.0,
+          "p95": 55.55556,
+          "max": 56.25
+        },
+        "stanceMs": {
+          "mean": 219.51515,
+          "min": 209.09091,
+          "p95": 223.48485,
+          "max": 223.63636
+        },
+        "speed": {
+          "mean": 3.54,
+          "min": 3.54,
+          "p95": 3.54,
+          "max": 3.54
+        },
+        "steps": {
+          "mean": 201.51805,
+          "min": 201.5179,
+          "p95": 201.51822,
+          "max": 201.51825
+        },
+        "flaggedPercent": {
+          "mean": 25.90297,
+          "min": 24.76852,
+          "p95": 26.85185,
+          "max": 29.16667
+        },
+        "liftFloor": {
+          "mean": 25.3373,
+          "min": 17.246,
+          "p95": 27.31,
+          "max": 28.327
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 41.866,
+          "min": 37.65,
+          "p95": 43.96,
+          "max": 44.27
+        },
+        "hipSpan": {
+          "mean": 39.007,
+          "min": 38.25,
+          "p95": 39.89,
+          "max": 39.93
+        },
+        "headVelocity": {
+          "mean": 0.44036,
+          "min": 0.368,
+          "p95": 0.485,
+          "max": 0.4992
+        },
+        "hipVelocity": {
+          "mean": 0.33395,
+          "min": 0.3234,
+          "p95": 0.344,
+          "max": 0.348
+        },
+        "headAcceleration": {
+          "mean": 6.51077,
+          "min": 4.79786,
+          "p95": 7.36116,
+          "max": 7.4531
+        },
+        "hipAcceleration": {
+          "mean": 4.65621,
+          "min": 3.91338,
+          "p95": 5.03084,
+          "max": 5.06097
+        },
+        "kneeVelocity": {
+          "mean": 939.54124,
+          "min": 755.6108,
+          "p95": 1041.3756,
+          "max": 1054.864
+        },
+        "kneeResidual": {
+          "mean": 12.57648,
+          "min": 11.28244,
+          "p95": 14.41234,
+          "max": 14.90577
+        },
+        "kneeAcceleration": {
+          "mean": 13295.50942,
+          "min": 7846.86273,
+          "p95": 16833.07413,
+          "max": 17432.28738
+        },
+        "bootAcceleration": {
+          "mean": 60.52376,
+          "min": 33.20924,
+          "p95": 80.46906,
+          "max": 82.95588
+        }
+      },
+      "3.84": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 68.86538,
+          "min": 54.16667,
+          "p95": 73.07692,
+          "max": 73.07692
+        },
+        "clear5Ms": {
+          "mean": 48.62821,
+          "min": 46.15385,
+          "p95": 50.64103,
+          "max": 50.76923
+        },
+        "stanceMs": {
+          "mean": 204.69444,
+          "min": 200.0,
+          "p95": 205.83333,
+          "max": 216.66667
+        },
+        "speed": {
+          "mean": 3.84,
+          "min": 3.84,
+          "p95": 3.84,
+          "max": 3.84
+        },
+        "steps": {
+          "mean": 218.59587,
+          "min": 218.59571,
+          "p95": 218.59605,
+          "max": 218.59608
+        },
+        "flaggedPercent": {
+          "mean": 25.1022,
+          "min": 20.83333,
+          "p95": 26.38889,
+          "max": 26.4624
+        },
+        "liftFloor": {
+          "mean": 23.1426,
+          "min": 14.269,
+          "p95": 25.57,
+          "max": 25.749
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 44.746,
+          "min": 36.38,
+          "p95": 47.18,
+          "max": 48.29
+        },
+        "hipSpan": {
+          "mean": 39.604,
+          "min": 34.64,
+          "p95": 40.91,
+          "max": 41.05
+        },
+        "headVelocity": {
+          "mean": 0.46452,
+          "min": 0.412,
+          "p95": 0.51,
+          "max": 0.5136
+        },
+        "hipVelocity": {
+          "mean": 0.37672,
+          "min": 0.362,
+          "p95": 0.384,
+          "max": 0.384
+        },
+        "headAcceleration": {
+          "mean": 7.25553,
+          "min": 5.64916,
+          "p95": 8.11675,
+          "max": 8.27858
+        },
+        "hipAcceleration": {
+          "mean": 5.48723,
+          "min": 4.94352,
+          "p95": 5.78387,
+          "max": 5.80606
+        },
+        "kneeVelocity": {
+          "mean": 910.29907,
+          "min": 714.5098,
+          "p95": 1048.0848,
+          "max": 1085.1972
+        },
+        "kneeResidual": {
+          "mean": 7.44793,
+          "min": 6.67979,
+          "p95": 8.27911,
+          "max": 8.75183
+        },
+        "kneeAcceleration": {
+          "mean": 14275.63049,
+          "min": 8375.30787,
+          "p95": 18226.91626,
+          "max": 18861.33907
+        },
+        "bootAcceleration": {
+          "mean": 60.4934,
+          "min": 38.13278,
+          "p95": 78.26592,
+          "max": 80.38539
+        }
+      },
+      "4.12": {
+        "paths": 10,
+        "frames": 2374,
+        "airMs": {
+          "mean": 69.38278,
+          "min": 66.66667,
+          "p95": 70.83333,
+          "max": 71.79487
+        },
+        "clear5Ms": {
+          "mean": 47.40018,
+          "min": 40.47619,
+          "p95": 50.0,
+          "max": 50.0
+        },
+        "stanceMs": {
+          "mean": 197.01282,
+          "min": 194.61538,
+          "p95": 200.0,
+          "max": 200.0
+        },
+        "speed": {
+          "mean": 4.12,
+          "min": 4.12,
+          "p95": 4.12,
+          "max": 4.12
+        },
+        "steps": {
+          "mean": 225.6,
+          "min": 225.6,
+          "p95": 225.6,
+          "max": 225.6
+        },
+        "flaggedPercent": {
+          "mean": 26.87635,
+          "min": 25.92593,
+          "p95": 27.5766,
+          "max": 27.77778
+        },
+        "liftFloor": {
+          "mean": 25.1513,
+          "min": 19.972,
+          "p95": 26.66,
+          "max": 26.667
+        },
+        "minimum": {
+          "mean": 1.2,
+          "min": 1.2,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "headSpan": {
+          "mean": 48.646,
+          "min": 45.4,
+          "p95": 50.9,
+          "max": 51.98
+        },
+        "hipSpan": {
+          "mean": 45.637,
+          "min": 44.9,
+          "p95": 46.22,
+          "max": 46.24
+        },
+        "headVelocity": {
+          "mean": 0.49618,
+          "min": 0.4374,
+          "p95": 0.532,
+          "max": 0.5376
+        },
+        "hipVelocity": {
+          "mean": 0.42834,
+          "min": 0.4092,
+          "p95": 0.4344,
+          "max": 0.436
+        },
+        "headAcceleration": {
+          "mean": 8.02223,
+          "min": 6.30985,
+          "p95": 8.97524,
+          "max": 9.18157
+        },
+        "hipAcceleration": {
+          "mean": 6.29183,
+          "min": 5.64112,
+          "p95": 6.61073,
+          "max": 6.62089
+        },
+        "kneeVelocity": {
+          "mean": 906.15645,
+          "min": 735.3962,
+          "p95": 1114.585,
+          "max": 1169.6568
+        },
+        "kneeResidual": {
+          "mean": 5.1221,
+          "min": 4.73369,
+          "p95": 5.41386,
+          "max": 5.64909
+        },
+        "kneeAcceleration": {
+          "mean": 15168.69934,
+          "min": 9299.86793,
+          "p95": 19917.06867,
+          "max": 21136.35015
+        },
+        "bootAcceleration": {
+          "mean": 57.76653,
+          "min": 40.61605,
+          "p95": 70.57634,
+          "max": 73.47901
+        }
+      }
+    },
+    "walking": {
+      "tests": 112,
+      "speeds": [
+        0.89,
+        0.96,
+        1.03,
+        1.15,
+        1.27,
+        1.46,
+        1.64
+      ],
+      "rates": [
+        20,
+        30,
+        60,
+        120
+      ],
+      "supportPath": {
+        "n": 367,
+        "meanMm": 0.04872,
+        "maxMm": 0.24146
+      },
+      "sample": {
+        "n": 14148,
+        "meanMm": 0.00148,
+        "maxMm": 0.1624
+      },
+      "flat": {
+        "n": 7964,
+        "meanMm": 0.0,
+        "maxMm": 0
+      },
+      "heel": {
+        "n": 2223,
+        "meanMm": 0.00154,
+        "maxMm": 0.02351
+      },
+      "toe": {
+        "n": 3961,
+        "meanMm": 0.00443,
+        "maxMm": 0.1624
+      }
+    },
+    "patrol": {
+      "samples": 213,
+      "speed": 2.85201,
+      "airMs": {
+        "mean": 95.0,
+        "min": 66.66667,
+        "p95": 100.0,
+        "max": 100.0
+      },
+      "completeFlightIntervals": 10,
+      "headSpan": 88.45,
+      "hipSpan": 47.66,
+      "headVelocity": 0.675,
+      "hipVelocity": 0.6888,
+      "kneeVelocity": [
+        831.3792,
+        680.4102
+      ],
+      "jumps": 0,
+      "clips": [
+        "jog",
+        "scan",
+        "shift"
+      ],
+      "states": [
+        "cover"
+      ]
+    }
+  },
+  "identicalPatrolXZ": true
+}

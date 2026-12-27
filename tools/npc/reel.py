@@ -7,7 +7,7 @@ from field import game,options,HERE
 cli=options()
 cli.add_argument('--step',type=int,default=1)
 cli.add_argument('--frames',type=int,default=336)
-cli.add_argument('--shot',choices=['event','patrol','rifle','pair','rotation'],default='event')
+cli.add_argument('--shot',choices=['event','patrol','rifle','pair','rotation','coverRun'],default='event')
 cli.add_argument('--skip',type=int,default=0)
 cli.add_argument('--fps',type=int,default=24)
 cli.add_argument('--period',type=int,default=3)

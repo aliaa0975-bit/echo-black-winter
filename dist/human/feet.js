@@ -21,7 +21,7 @@ function echoContacts(G,performance){
   }
   for(const leg of a.legs){
    const j=leg.j,x=j*f.width*a.scale.x,z=-j*.048
-   const q=leg.step={j,x:p.x+cos(yaw)*x+sin(yaw)*z,z:p.z+cos(yaw)*z-sin(yaw)*x,
+   const q=leg.step={j,profile:treadProfile(h.soles),x:p.x+cos(yaw)*x+sin(yaw)*z,z:p.z+cos(yaw)*z-sin(yaw)*x,
     yaw:yaw+j*.075,at:-10,span:1,phase:1,swing:false,roll:0,tilt:0,weight:1,drive:0,
     rise:0,angle:j*.075,ground:0,landing:0,lastRoll:0,pressure:0,pitch:0,bank:0,
     floorKey:false,cached:false,grip:true,anchor:null,rollBy:0,plantTime:clock,
@@ -106,7 +106,7 @@ function echoContacts(G,performance){
   q.unload=0
   if(!finish&&!f.stop&&q.rollEnd>0&&q.tilt>.01&&f.track>.24){
    q.fromRoll=mix(q.tilt,q.rollEnd,fade(q.tilt,0,.093))
-   q.unload=f.track*(1-f.dash)
+   q.unload=f.track*(1+.46*f.dash)
   }
   q.rollEnd=0
   q.toX=q.x;q.toZ=q.z;q.toYaw=q.yaw
@@ -115,8 +115,13 @@ function echoContacts(G,performance){
   // At take-off the measured speed may be low although the next
   // touchdown will already be a run. Predict its support time.
   const nextSpeed=clamp(f.requestSpeed,f.speed-2.1,f.speed+2.42)
-  const flight=fade(nextSpeed,1.49,2.86)
-  q.span=finish?.73:mix(.78,.917,travel)+.504*mix(f.dash,flight,.91)
+  const flight=fade(nextSpeed,1.62,2.41)
+  // A leg repeats every two steps. Give the other leg time to take
+  // the load before releasing this one. A longer stride needs more
+  // flight to stay within the measured length of this character's legs.
+  const length=f.speed/(f.rate*a.scale.x)
+  const air=.239+.109*fade(length,.89,1.104)
+  q.span=finish?.73:mix(.78,.917,travel)+air*mix(f.dash,flight,.91)
   if(at===0&&!finish)q.span=.93+.086*flight
   q.trackY=q.g0=q.supportY??floor(q.x,q.z,a.position.y)
   q.drive=finish?.24:max(.16,min(1,f.speed/1.8+.09))
@@ -145,7 +150,8 @@ function echoContacts(G,performance){
  function predict(a,f,q,dt,u){
   const p=a.position,j=q.j
   const seconds=max(0,(q.span*(1-u))/f.rate)
-  const anticipate=(.479-.219*f.dash)/f.rate
+  // Keep the leading ankle underneath the arriving body at speed.
+  const anticipate=(.479-.266*f.dash)/f.rate
   const left=clamp(seconds+anticipate,.02,.79)
   const progress=f.stop||q.finish?0:1
   const forward=f.forward,side=f.side
@@ -253,7 +259,7 @@ function echoContacts(G,performance){
   // threshold after weight transfer. Keep the current supporting side.
   const t=f.turning||moving||f.prep>0||(f.intent&&f.moving&&f.tick<.48)
   f.move=mix(f.move,t?min(1,max(s/.74,abs(f.turn)/2.55)):0,curve)
-  f.dash=mix(f.dash,fade(s,1.69,2.71)*(1-.29*max(0,-f.forward)),curve)
+  f.dash=mix(f.dash,fade(s,1.69,2.36)*(1-.29*max(0,-f.forward)),curve)
   f.width=mix(f.width,.129-.044*f.move-.021*f.dash+.087*abs(f.side)*f.move+.031*f.knee,curve)
   const ahead=floor(p.x+vx*.206,p.z+vz*.206,p.y)
   f.slope=mix(f.slope,clamp((ahead-p.y)/max(.115,.206*s),-.55,.55),curve)
@@ -269,7 +275,8 @@ function echoContacts(G,performance){
   const native=2/m.duration
   const desired=.51*native+.49*s/stride
   const rate=clamp(desired,1.32+.53*fade(s,.85,1.36),2.22+1.15*fade(s,1.1,2.81))
-  const guarded=max(rate,s/(.683+.46*f.dash))
+  // Cap distance per step, not the AI speed or collision displacement.
+  const guarded=max(rate,s/(.683+.371*f.dash))
   const turnRate=min(3.36,1.81+.53*abs(f.turn))
   const pickup=t&&f.tick<1.91?2.36+.875*fade(f.requestSpeed,.5,2.8):0
   const cadence=max(guarded,f.turning?turnRate:0,pickup)
@@ -316,7 +323,9 @@ function echoContacts(G,performance){
     f.next++
    }
    f.beat=f.tick%1
-   f.phase=((f.tick+f.first)*.5+.266-.071*f.dash)%1
+   // Select the captured knee and shoulder sample at toe-off. The
+   // interval to the next heel is shorter in a jog than in a walk.
+   f.phase=((f.tick+f.first)*.5+.266-.048*f.dash)%1
   }
   a.stride=(f.tick+f.first)*Math.PI
   return performance.play(h,a,dt)
@@ -350,9 +359,9 @@ function echoContacts(G,performance){
    // A guard driving off low support lands flatter than one braking
    // in a walk. Anticipate the next half beat of forward acceleration.
    const coming=fade(f.speed+.13*max(0,f.forward*(f.ax*sin(f.yaw)+f.az*cos(f.yaw))),1.58,2.64)
-   const heel=clamp(-(.079+.102*scale)*f.forward,-.198,.065)*f.move*(1-max(run,coming))
+   const heel=clamp(-(.079+.102*scale)*f.forward,-.198,.065)*f.move*(1-max(run,coming)*(1-.17*scale))
    q.tilt+=heel*fade(u,.74,.97)
-   const roll=scale*(1-run)
+   const roll=scale*(1-run*.14)
    if(roll>.001){
     // Continue the angular velocity of the toe rocker into swing.
     // A flat derivative here locks a straight knee for one frame.
@@ -369,8 +378,8 @@ function echoContacts(G,performance){
     const sn=sin(q.yaw),cs=cos(q.yaw),home=a.position
     const z=(q.x-home.x)*sn+(q.z-home.z)*cs
     const measure=pose[side+2]*a.scale.x*f.length
-    const advance=measure-z-rocker(q,a.scale.x)
-    const track=scale*fade(u,0,.29)*(1-fade(u,.66,.994))
+    const advance=measure-z-rocker(q,a.scale.x)-.011*run*fade(u,.64,.91)+.01*run*(1-fade(u,.04,.43))
+    const track=scale*fade(u,0,.29-.067*run)*(1-fade(u,.66+.18*run,.994))
     const correction=track*clamp(advance,-.19,.19)
     q.x+=correction*sn;q.z+=correction*cs
    }
@@ -381,8 +390,8 @@ function echoContacts(G,performance){
    // The sole-to-ankle lever already lifts the heel during toe-off.
    // Record desired ankle height, not an additional vertical offset.
    q.follow=scale
-   q.airY=lift*a.scale.y*(.91-.07*run)
-   q.heightGain=fade(u,0,.22)*(1-fade(u,.69,1))
+   q.airY=lift*a.scale.y*(.91-.128*run)*(1-.112*run*fade(u,.46,.77))
+   q.heightGain=fade(u,0,.22-.018*run)*(1-fade(u,.69,1))
    q.minRise=(.016+.011*run)*air
    q.extraRise=swell*(q.highest+.54*abs(q.landing)+f.stepUp)
    q.weight=0;q.grip=false
@@ -392,7 +401,7 @@ function echoContacts(G,performance){
     const overlap=clamp((f.tick-q.at-q.span)/f.rate,0,dt)
     q.x=q.toX;q.z=q.toZ;q.yaw=q.toYaw
     q.rise=0;q.follow=0;q.plantTime=clock-overlap;q.swing=false;q.grip=true
-    q.tilt=heel*(1-fade(overlap,0,.061+.038*f.track*(1-run)))
+    q.tilt=heel*(1-fade(overlap,0,.061+.05*f.track*(1-run)))
     q.landing=heel;q.weight=1;q.lastRoll=1;q.rollBy=1
     f.load=min(1,f.load+.32+.65*run)
     f.land=q.j;f.footfalls++
@@ -401,15 +410,25 @@ function echoContacts(G,performance){
   }else{
    const remain=q.at+2-f.tick
    const peel=f.track*(1-run)*clamp(f.forward,0,1)
-   const time=.253+.107*peel-.013*run
+   const time=.253+.107*peel+.189*run+.011*peel*fade(f.speed,1.13,1.43)
    const u=f.moving&&q.at>=-1&&!q.finish?clamp(1-remain/time,0,1):0
-   const force=u*u*(3-2*u-peel*1.31*(1-u))
-   q.tilt=(q.landing||0)*(1-fade(clock-q.plantTime,0,.061+.038*f.track*(1-run)))
-   q.rollEnd=(.393+.39*run+.096*peel)*clamp(f.forward,-.61,1)
+   const force=u*u*(3-2*u-(peel*1.31+1.34*run)*(1-u))
+   q.tilt=(q.landing||0)*(1-fade(clock-q.plantTime,0,.061+.05*f.track*(1-run)))
+   q.rollEnd=(.393+.414*run+.096*peel)*clamp(f.forward,-.61,1)
    q.tilt+=force*q.rollEnd
    q.rollBy=q.lastRoll=1
    q.weight=1-.69*force
    q.rise=0;q.grip=true
+  }
+  // Ease off the generic rocker on gentle walks when the captured
+  // heel is still low. Follow each side of the take independently.
+  if(f.track>.01&&q.tilt>0&&(!q.swing||q.phase<.235)&&!q.finish){
+   const gait=f.track*(1-run)*fade(f.speed,.43,.85)*(1-fade(f.speed,1.07,1.42))
+   const level=(1-fade(abs(f.slope),.035,.18))*(1-fade(abs(f.turn),.24,1.13))
+   const phase=q.swing?1-fade(q.phase,.045,.235):1
+   const heel=(max(0,pose[side+3]-.376)*.89+.021)*fade(q.tilt,0,.17)
+   const weight=.44*gait*level*phase*fade(f.tick,1.76,3.6)
+   q.tilt+=weight*(min(q.tilt,heel)-q.tilt)
   }
  }
  const angles=new T.Euler(),basis=new T.Matrix4(),point=new V()
@@ -459,11 +478,47 @@ function echoContacts(G,performance){
   q.supportY=level;q.floorY=base;q.bottom=low+.0012
  }
  const thigh=.365,calf=hypot(.407,.01),span=thigh+calf,offset=atan2(.01,.407)
- // Pitch and bank around the *world* imprint. On stairs do not rotate a
- // boot to the impossible normal of two adjacent treads.
+ // Arc length is the integral of the distance from the ankle to the
+ // ground. As a shoe rolls, the supporting vertex moves from heel to
+ // metatarsal to toe. Use its real profile instead of one fixed lever.
+ // The two mirrored hulls have the same profile along the shoe.
+ const profileBySole=new WeakMap()
+ const footTurn=new T.Matrix4(),cant=new T.Quaternion(),hingeAxis=new V(1,0,0)
+ function treadProfile(soles){
+  if(profileBySole.has(soles))return profileBySole.get(soles)
+  const height=new Float32Array(165),arc=new Float32Array(165)
+  for(let k=0;k<height.length;k++){
+   const turn=(k-59)*.01,s=sin(turn),c=cos(turn)
+   let radius=0
+   for(const p of soles[0])radius=max(radius,(p[2]-.01)*s-(p[1]-.128)*c)
+   height[k]=radius
+   if(k)arc[k]=arc[k-1]+.005*(height[k]+height[k-1])
+  }
+  const curve={height,arc}
+  profileBySole.set(soles,curve)
+  return curve
+ }
+ // Use one eased turn for both orientation and displacement. A settled
+ // foot must not scrub back and forth when the raw tilt crosses zero.
+ function footAngle(q){
+  const raw=clamp(q.tilt,-.57,1.034)
+  const x=abs(raw)
+  if(q.rollBy<=0)return raw
+  const u=.02/max(x,.02)
+  const k=1-u*u
+  const rotation=x*k*sqrt(k)
+  return mix(raw,raw<0?-rotation:rotation,q.rollBy)
+ }
  function rocker(q,sx){
-  const edge=q.tilt>0?.164:-.09
-  return (.128*sin(q.tilt)+edge*(1-cos(q.tilt)))*q.rollBy*sx*fade(abs(q.tilt),.021,.104)
+  if(!q.rollBy){q.across=0;return 0}
+  const angle=footAngle(q),u=angle*100+59,i=Math.floor(u),t=u-i
+  const {arc,height}=q.profile
+  const advance=mix(arc[i],arc[i+1],t)-arc[59]
+  const climb=mix(height[i],height[i+1],t)-height[59]
+  // First rotate about the shoe's local axis, then resolve the
+  // displacement along and across the bank of the ground.
+  q.across=-sin(q.bank)*climb*q.rollBy*sx
+  return (cos(q.pitch)*advance+sin(q.pitch)*cos(q.bank)*climb)*q.rollBy*sx
  }
  function align(a,f,q,i,adjustedX,adjustedZ){
   const sx=a.scale.x,sy=a.scale.y,j=q.j,home=a.position
@@ -484,25 +539,34 @@ function echoContacts(G,performance){
    q.pitch=pitch;q.bank=roll
    // A rolling foot pivots on the heel or metatarsals instead of rotating
    // through the floor about the ankle. The anchor itself never moves.
-   // At a riser a free heel roll can lever the shoe up an entire
-   // stair by bringing the tip through its vertical face. Keep that
-   // support flat until the foot departs and lifts over the edge.
+   // A tread ending under the toe cannot carry a full push. Compare
+   // each sample against the local plane. A continuous incline still
+   // permits a roll, a curved patch less so, a step edge none at all.
    if(q.grip&&abs(q.tilt)>.00001){
     const centre=floor(x,z,home.y)
-    if(floor(x+.236*sn,z+.236*cs,home.y)-centre>.093||
-       floor(x-.14*sn,z-.14*cs,home.y)-centre>.093)q.tilt=0
+    const front=floor(x+.236*sn,z+.236*cs,home.y)-centre
+    const rear=floor(x-.14*sn,z-.14*cs,home.y)-centre
+    const side=.088
+    const inner=floor(x+side*cs,z-side*sn,home.y)-centre
+    const outer=floor(x-side*cs,z+side*sn,home.y)-centre
+    const curl=max(abs(front-.236*rise/(2*len)),abs(rear+.14*rise/(2*len)),abs(inner+outer))
+    const edge=front>.093||rear>.093||q.tilt>0&&front<-.093||q.tilt<0&&rear<-.093
+    const unload=edge?0:1-.94*fade(curl,.001,.012)
+    q.tilt*=unload
+    if(q.rollEnd)q.rollEnd*=unload
    }
    const pivot=rocker(q,sx)
-   if(!correction){x+=sn*pivot;z+=cs*pivot}
+   if(!correction){x+=sn*pivot+cs*q.across;z+=cs*pivot-sn*q.across}
    const swing=sin(q.phase*Math.PI)
-   const turn=clamp(q.tilt,-.57,1.034)
+   const turn=footAngle(q)
    const vert=roll*(1-.43*swing)
    const slope=pitch*(1-.42*swing)
-   const Y=slope+turn
-   const r=basis.makeRotationFromEuler(angles.set(Y,facing,vert,'YXZ')).elements
+   const r=basis.makeRotationFromEuler(angles.set(slope,facing,vert,'YXZ')).elements
+   if(turn)basis.multiply(footTurn.makeRotationX(turn))
+   q.inclined=slope;q.turn=turn
    const far=home.distanceToSquared(c.position)>900
    support(a,q,i,x,z,r,sx,sy,sn,cs,rise,bank,len,far)
-   q.angleX=Y;q.angleZ=vert;q.cached=locked
+   q.angleX=slope+turn;q.angleZ=vert;q.cached=locked
    q.sampleX=x;q.sampleZ=z;q.footYaw=facing
   }else{x=q.sampleX;z=q.sampleZ}
   q.ground=q.floorY-home.y
@@ -510,7 +574,8 @@ function echoContacts(G,performance){
   const cy=cos(a.rotation.y),ss=sin(a.rotation.y)
   q.localX=(cy*dx-ss*dz)/sx;q.localZ=(ss*dx+cy*dz)/sx
   q.angle=angle(q.yaw-a.rotation.y)
-  q.Q.setFromEuler(angles.set(q.angleX,q.angle,q.angleZ,'YXZ'))
+  q.Q.setFromEuler(angles.set(q.inclined,q.angle,q.angleZ,'YXZ'))
+  if(q.turn)q.Q.multiply(cant.setFromAxisAngle(hingeAxis,q.turn))
   q.incline=-q.pitch
   // Interpolate the foot's travel over a riser. Adding an already
   // elevated swing path on top of a newly sampled stair produces a pop.
@@ -694,17 +759,25 @@ function echoContacts(G,performance){
     // longer step otherwise hold a straight knee until the ankle clears
     // the rear of the body, then force the knee to pop forward.
     const spare=span-.005-.025*sin(Math.PI*q.phase)**2
-    const angleOffset=q.bias*(1-fade(q.phase,0,.31))
+    const angleOffset=q.bias*(1-fade(q.phase,0,.242+.068*f.dash))
     const knee=clamp(h.motion.cycle[21+12*i]+angleOffset,.19,1.91)
     const recorded=sqrt(thigh*thigh+calf*calf+2*thigh*calf*cos(knee))
-    const match=q.follow*fade(q.phase,0,.048+.11*f.dash)*(1-fade(q.phase,.58,.89))
+    const blendKnee=q.follow*(1-f.dash)*(1-fade(q.phase,.08,.31))
+    const match=q.follow*fade(q.phase,0,.067+.11*f.dash)*(1-fade(q.phase,.58+.257*f.dash,.89+.109*f.dash))
     const requested=min(spare,pt.distanceTo(hip))
     // Ease from the joint configuration actually reached. Easing
     // from a fully straight leg creates a second, late take-off.
-    const reach=match>.0001&&recorded<requested?mix(requested,recorded,match):spare
+    const connection=match>.0001&&recorded<requested?mix(requested,recorded,match):spare
+    const reach=mix(connection,recorded,blendKnee)
     const x=pt.x-hip.x,z=pt.z-hip.z
-    const stop=sqrt(max(.03,reach**2-(pt.y-hip.y)**2))
-    const d=hypot(x,z)
+    // Project the free ankle toward the hip. Near mid-swing the
+    // available horizontal component can approach zero. Share the
+    // correction smoothly with vertical lift instead of snapping
+    // sideways when the ankle passes below the knee.
+    const d=hypot(x,z),extra=max(0,d*d+(pt.y-hip.y)**2-reach*reach)
+    const width=.19
+    const scale=sqrt(max(.2,1-extra/(d*d+width*width+.7*extra)))
+    const stop=min(reach-.001,d*scale)
     if(d>stop){
      const back=min(1,stop/d)
      const u=hip.x+back*x,v=hip.z+back*z

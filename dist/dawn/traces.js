@@ -57,6 +57,7 @@ function dawnTraces(G){
   const x=q.x,z=q.z,y=level(x,z,q.y)
   if(!Number.isFinite(y))return
   const snow=surface==='snow',pale=surface==='sand'
+  const boot=G.trial&&npc&&Number.isFinite(q.footYaw)
   const wet=surface==='water'||surface==='mud'&&w.ground>.38
   const dry=surface==='ash'||pale
   const lifetime=snow?32+25*(1-w.snow):pale?14-w.wind*2:24-14*w.rain
@@ -64,13 +65,14 @@ function dawnTraces(G){
    const rx=level(x-.12,z,y)-level(x+.12,z,y),rz=level(x,z-.12,y)-level(x,z+.12,y)
    normal.set(rx,.24,rz).normalize()
    basis.position.set(x,y+.016,z)
-   basis.quaternion.setFromUnitVectors(up,normal);basis.rotateY((npc?0:yaw)+side*.15)
+   basis.quaternion.setFromUnitVectors(up,normal);basis.rotateY(boot?q.footYaw+Math.PI:(npc?0:yaw)+side*.15)
    basis.scale.set(.17,1,.338);basis.updateMatrix()
    const color=snow?0x7893a6:pale?0x875b37:0x25180f
    add(dots,max,{matrix:basis.matrix.clone(),color,born:clock,life:lifetime,x,z})
   }
   if(wet){
-   add(waves,12,{x,y:surface==='water'?G.world.waterAt?.(q)??y+.025:y+.023,z,born:clock})
+   add(waves,12,{x,y:surface==='water'?G.world.waterAt?.(q)??y+.025:y+.023,z,born:clock,
+    mud:boot&&surface==='mud',angle:q.footYaw})
   }
   if((dry||snow||wet)&&effort>.39){
    vectors.set(x,y+.05,z)
@@ -128,11 +130,15 @@ function dawnTraces(G){
   }
   for(let a of waves){
    const age=clock-a.born
-   if(age>=.87||age<0)continue
-   const size=.16+age*1.4
-   basis.rotation.set(0,0,0);basis.position.set(a.x,a.y,a.z);basis.scale.set(size,1,size*.93);basis.updateMatrix()
+   if(age>=(a.mud?.34:.87)||age<0)continue
+   // Wet earth squeezes out a small crescent along the sole. Preserve
+   // the wider wake in the stream, where there is actual free water.
+   const size=a.mud?.108+age*.37:.16+age*1.4
+   basis.rotation.set(0,a.mud?a.angle:0,0);basis.position.set(a.x,a.y,a.z)
+   basis.scale.set(size,1,a.mud?size*1.54:size*.93);basis.updateMatrix()
    const k=rings.count++
-   rings.setMatrixAt(k,basis.matrix);rings.setColorAt(k,dust.setScalar(.29+.57*(1-age)))
+   rings.setMatrixAt(k,basis.matrix);rings.setColorAt(k,a.mud?
+    dust.setHex(0x765d41).multiplyScalar(.76-.65*age/.34):dust.setScalar(.29+.57*(1-age)))
   }
   for(const m of [marks,rings]){
    m.visible=!!m.count;m.instanceMatrix.needsUpdate=true

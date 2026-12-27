@@ -152,7 +152,10 @@ function echoLocomotion(G,performance,contact){
   const lean=clamp(.012*side+.012*f.turn*(.64+move),-.16,.16)
   const breathe=sin(clock*(2.01+.24*h.seed)+4.71*h.seed+2.43*h.fatigue)
   const breath=breathe*(1-.68*aim)*(1+.66*h.fatigue+.37*h.mind.breath)
-  const load=f.load*(.92+.15*h.load)
+  // Keep foot contacts exact. The chest and equipment take time to
+  // absorb the impulse. Do not pitch the head on the contact frame.
+  f.impact=respond(f.impact??0,f.load,dt,18)
+  const load=(f.load+(f.impact-f.load)*dash)*(.92+.15*h.load)
   firePosture(a)
   const idle=1-s
   const tilt=f.bearing
@@ -162,8 +165,8 @@ function echoLocomotion(G,performance,contact){
   const seated=h.environment.seat
   if(seated){h.seatPosition=seated.z;h.seatHeight=seated.y}
   const fore=clamp(-.011*forward,-.042,.046)+(h.seatPosition??-.034)*seat-.053*crouch-.078*crawl
-  const base=.862-.023*dash-.011*move-.009*h.load
-  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)
+  const base=.862-.017*dash-.011*move-.009*h.load
+  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move-.299*dash)
   let y=base+rise-.014*load-.411*crouch+((h.seatHeight??.499)-base)*seat-.547*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))
@@ -174,7 +177,7 @@ function echoLocomotion(G,performance,contact){
   const bend=clamp(mocap[5]*.86+k*x[5]*.53,-.148,.226)
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
   const rider=(.47+.53*weight)*(1-.14*h.load*stroll)
-  const chestTilt=.076+.032*h.load+.034*stroll+.157*run+.056*travelZ+.201*crouch+.103*seat+1.11*crawl
+  const chestTilt=.076+.032*h.load+.034*stroll+.11*run+.056*travelZ+.201*crouch+.103*seat+1.11*crawl
   chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide+stroll*clamp(mocap[12]*1.45,-.036,.036),'YXZ')
