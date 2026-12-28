@@ -27,12 +27,26 @@ function echoPerformance(bank){
  function choose(h,a){
   const f=h.feet,s=f.speed*1.0/(a.scale.y||1),r=h.variant
   const lateral=Math.abs(f.side),back=f.forward<-.24
+  const pilot=h.pilotGait
+  const lateralRun=f.side>=0?'sideRunLeft':'sideRunRight'
+  const injuredRun=h.limpSide>0?'limpRunLeft':'limpRunRight'
   let near,far,blend=0
   if(f.crawl>.22){near='crawl'}
   else if(f.adjusting||s<.31&&f.turning){near='turn'}
   else if(f.slope>.19&&s<2.1){near='climb'}
   else if(f.slope<-.19&&s<2.1){near='descend'}
-  else if(h.limp>.22&&s<1.67&&!back&&lateral<.6){near='favour'}
+  else if(pilot&&clips.crouchedRun&&f.knee>.26&&s>1.35&&!back&&lateral<.64){
+   near='crouchedRun';far='stalk';blend=.24*(1-fade(s,1.35,1.9))
+  }else if(pilot&&clips[injuredRun]&&h.limp>.24&&s>1.35&&!back&&lateral<.54){
+   near=s>2.25&&clips.runAccad?'runAccad':'favour';far=injuredRun;blend=.94*fade(h.limp,.24,.79)
+  }else if(pilot&&clips[lateralRun]&&lateral>.64&&s>1.35){
+   near=h.caution>.55?'edge':'shuffle';far=lateralRun;blend=fade(s,1.25,2.2)*.91
+  }else if(pilot&&clips[lateralRun]&&clips.runAccad&&lateral>.27&&s>1.9){
+   near=back&&clips.backRun?'backRun':'runAccad';far=lateralRun
+   blend=fade(lateral,.27,.66)*.63
+  }else if(pilot&&clips.bentRun&&clips.runAccad&&h.fatigue>.56&&s>1.8&&!back){
+   near='runAccad';far='bentRun';blend=.7*fade(h.fatigue,.56,.94)
+  }else if(h.limp>.22&&s<1.67&&!back&&lateral<.6){near='favour'}
   else if(lateral>.66&&Math.abs(f.forward)<.76){
    near=h.caution>.55?'edge':'shuffle';far=back?'back':'jog';blend=fade(s,1.36,3.1)*.57
   }else if(back && h.pilotGait && clips.backRun && lateral<.56){
@@ -48,16 +62,16 @@ function echoPerformance(bank){
   }else if(s<2.57){
    near='stride';far=r===1?'lope':'jog';blend=fade(s,1.69,2.36)
   }else if(s<3.36){
-   near=r===1?'lope':'jog';far='run';blend=fade(s,2.49,3.3)
+   near=r===1?'lope':'jog';far=h.pilotGait&&clips.runAccad?'runAccad':'run';blend=fade(s,2.49,3.3)
   }else{
-   near='run';far='rush';blend=fade(s,3.36,4.12)*.67
+   near=h.pilotGait&&clips.runAccad?'runAccad':'run';far='rush';blend=fade(s,3.36,4.12)*.67
   }
   const m=h.motion
   m.a=near;m.b=far;m.mix=blend
   const first=clips[near],second=clips[far]||first
   m.metres=first.metres+(second.metres-first.metres)*blend
   m.duration=first.duration+(second.duration-first.duration)*blend
-  m.direction=near==='back'?-1:1
+  m.direction=near==='back'||near==='backRun'?-1:1
   m.side=near==='shuffle'||near==='edge'
   return m
  }
@@ -120,7 +134,7 @@ function echoPerformance(bank){
   // A wounded runner still covers distance with the underlying run.
   // Blend the measured weight transfer above the hips without retiming
   // the swing legs or moving the anchor of a planted shoe.
-  if(h.limp>.01&&f.speed>=1.6&&f.forward>.36&&f.knee<.52&&f.crawl<.2){
+  if(!(m.b==='limpRunLeft'||m.b==='limpRunRight')&&h.limp>.01&&f.speed>=1.6&&f.forward>.36&&f.knee<.52&&f.crawl<.2){
    sample('favour',f.phase,m.blend)
    const amount=.39*h.limp*fade(f.speed,1.6,2.08)
    for(let i=0;i<11;i++)m.cycle[i]+=(m.blend[i]-m.cycle[i])*amount

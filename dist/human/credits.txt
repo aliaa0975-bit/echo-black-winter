@@ -46,3 +46,9 @@ Running turns C11 and C14, ACCAD/The Ohio State University Motion Capture Lab.
 CC BY 3.0 Unported. Retargeted and trimmed to torso, shoulders and head.
 https://accad.osu.edu/research/motion-lab/mocap-system-and-data
 https://creativecommons.org/licenses/by/3.0/
+Forward running and transitions C1–C5, C26, C27, ACCAD/The Ohio State University.
+CC BY 3.0. Retargeted to ECHO, with selected transition channels sampled and trimmed.
+Sideways, crouched, limping and bent-forward locomotion adapted from The 100STYLE Dataset — Ian Mason.
+CC BY 4.0. Trimmed, phase-aligned and retargeted.
+https://www.ianxmason.com/100style/
+https://creativecommons.org/licenses/by/4.0/

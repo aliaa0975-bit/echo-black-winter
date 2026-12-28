@@ -60,7 +60,7 @@
   Object.assign(prev,{flat,support:!swing,x:m[12],z:m[14]})
   const knee=l.knee.getWorldPosition(n).clone().sub(p)
   return {swing,flat,tilt:step.tilt,phase:step.phase,ankle,gap,slide:stable?slide:null,
-   roll:pair<9?rollSlip:null,knee:knee.toArray(),heel:[m[12]-p.x,m[13]-p.y,m[14]-p.z]}
+   roll:pair<9?rollSlip:null,kneeBend:l.knee.rotation.x,knee:knee.toArray(),heel:[m[12]-p.x,m[13]-p.y,m[14]-p.z]}
  }
  let last=-Math.round(hz*.6)
  const originalTime=clock,frames=[]

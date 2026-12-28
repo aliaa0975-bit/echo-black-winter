@@ -3,7 +3,7 @@
 const EchoPeople=(()=>{
  const banks={}
  async function get(key){
-  const res=await fetch('human/'+key+'.bin?v='+(key==='motion'?102:66))
+  const res=await fetch('human/'+key+'.bin?v='+(key==='motion'?103:66))
   if(!res.ok)throw Error('NPC '+key+' '+res.status)
   const buffer=await res.arrayBuffer()
   const size=new DataView(buffer).getUint32(0,true)
@@ -43,7 +43,7 @@ const EchoPeople=(()=>{
    const index=a.watch>>>0
    const seed=EchoGround.hash(post&65535,index+1,(post>>>16)+774)
    const identity=(post+5*index)%12
-   const h=a.human={seed,identity,pilotGait:a.guardId==='well-0'}
+   const h=a.human={seed,identity,pilotGait:a.guardId==='well-0'||a.guardId==='well-1'}
    appearance.dress(a,h)
    kit.dress(a,h)
    gait.init(a)

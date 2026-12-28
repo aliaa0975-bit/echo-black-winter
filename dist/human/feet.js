@@ -46,12 +46,22 @@ function echoContacts(G,performance){
   if(request&&!f.intent){
    if(f.speed<.19&&f.settled){
     f.prep=.075+.042*h.load
-    performance.event(h,'launch',1,2.06,.73)
+    const recorded=h.pilotGait&&want>2.24&&performance.clips.runFromIdle
+    performance.event(h,recorded?'runFromIdle':'launch',1,recorded?1.85:2.06,recorded?.52:.73)
    }else f.prep=0
   }
   if(f.intent&&!request){
    f.prep=0
-   if(f.speed>.49)performance.event(h,f.speed>2.25?'brake':'stop',1,1.89,.91)
+   if(f.speed>.49){
+    const recorded=h.pilotGait&&f.speed>2.25&&performance.clips.runToIdle
+    performance.event(h,recorded?'runToIdle':f.speed>2.25?'brake':'stop',1,1.89,recorded?.58:.91)
+   }
+  }
+  if(h.pilotGait&&request&&f.intent&&!duck&&f.forward>.58){
+   const previous=f.requestSpeed??0
+   const transition=previous<1.95&&want>2.45&&f.speed>.65&&f.speed<2.3?'walkToRun':
+    previous>2.45&&want>.85&&want<1.95&&f.speed>2.35?'runToWalk':null
+   if(transition&&performance.clips[transition])performance.event(h,transition,1,2.05,.56)
   }
   f.intent=request;f.stop=!request
   f.requestSpeed=want;f.requestSide=x*cos(a.rotation.y)-z*sin(a.rotation.y)
@@ -86,7 +96,8 @@ function echoContacts(G,performance){
   const flight=fade(nextSpeed,1.49,2.86)
   // Steps begin one beat apart. Limit swing overlap so a run keeps its
   // brief flight without suspending both boots for most of the stride.
-  q.span=finish?.87:mix(.78,.917,travel)+.34*mix(f.dash,flight,.91)
+  const flightShare=a.human.pilotGait&&f.forward>-.27?.22:.34
+  q.span=finish?.87:mix(.78,.917,travel)+flightShare*mix(f.dash,flight,.91)
   if(at===0&&!finish)q.span=.93+.086*flight
   q.g0=floor(q.x,q.z,a.position.y)
   q.drive=finish?.24:max(.16,min(1,f.speed/1.8+.09))
@@ -276,7 +287,9 @@ function echoContacts(G,performance){
     // that contribution before using the captured height for clearance.
     const toeLever=q.tilt>0?.195:.101
     const pivotLift=.128*(cos(q.tilt)-1)+toeLever*abs(sin(q.tilt))
-    const clearance=mix(.139,.286,run)
+    // Give normal runs a tighter swing envelope than an all-out sprint.
+    const sprint=fade(f.speed,3.3,4.32)
+    const clearance=mix(.139,mix(.184,.243,sprint),run)
     const recorded=clearance*Math.tanh(max(0,lift-pivotLift)/clearance)
     const lip=max(q.highest,f.stepUp,max(0,abs(q.landing)-.103)*.3)
     q.rise=air*(mix(.026,.036,run)+recorded)*(.56+.44*f.move)+swell*lip
@@ -494,6 +507,20 @@ function echoContacts(G,performance){
     const hip=legOffsets[i].add(p),pt=q.ankle
     const reach=span-.005-.025*sin(Math.PI*q.phase)**2
     const x=pt.x-hip.x,z=pt.z-hip.z
+    if(h.pilotGait&&f.forward>.36&&f.speed>1.7&&f.knee<.24&&f.crawl<.1){
+     // Keep the lifted heel out of an exaggerated tuck. The threshold
+     // is computed from the same two bone lengths used by the IK solve.
+     const bend=2.19+.18*fade(f.speed,3.2,4.28)
+     const minimum=thigh**2+calf**2+2*thigh*calf*cos(bend)
+     const drop=sqrt(max(0,minimum-x*x-z*z))
+     const ground=(q.bottom-a.position.y)/a.scale.y
+     // Terrain wins when an obstacle really requires the clearance.
+     const allowed=max(ground+min(q.rise,.02+q.highest)/a.scale.y,hip.y-drop)
+     if(pt.y>allowed){
+      pt.y=q.high=allowed
+      q.rise=max(0,(pt.y-ground)*a.scale.y)
+     }
+    }
     const stop=sqrt(max(.03,reach**2-(pt.y-hip.y)**2))
     const d=hypot(x,z)
     if(d>stop){

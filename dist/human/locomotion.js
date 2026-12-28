@@ -54,7 +54,7 @@ function echoLocomotion(G,performance,contact){
     h.kickVelocity=clamp(h.kickVelocity+weight*(leg?2.7:hit&&a.zone==='abdomen'?3.1:-2.25),-4.8,4.8)
     h.rollVelocity=clamp(h.rollVelocity-side*weight*(hit&&a.zone==='shoulder'?3.4:2.4),-4,4)
     h.stress=min(1,h.stress+.62*force)
-    if(leg)h.limp=1
+    if(leg){h.limp=1;h.limpSide=side}
     const moving=f.speed>.85&&a.duck<.48
     const alternate=(h.identity+h.reactionNo++)%2
     const clip=leg&&moving?'stumble':hit?(alternate?'catch':moving?'stumble':'under'):blast&&moving?'catch':'under'
@@ -88,7 +88,9 @@ function echoLocomotion(G,performance,contact){
   const seat=desire==='sit'
   const crawl=desire==='crawl'
   if(knee!==f.down){
-   if(knee||f.down)performance.event(h,knee?'kneel':'rise',3,knee?2.32:2.19,.68)
+   const change=knee&&f.speed>1.9?'runToCrouch':!knee&&f.requestSpeed>2.35?'crouchToRun':null
+   const recorded=h.pilotGait&&change&&performance.clips[change]
+   performance.event(h,recorded?change:knee?'kneel':'rise',3,recorded?2.1:knee?2.32:2.19,.68)
    f.down=knee
   }
   if(seat!==f.sitting){
@@ -257,7 +259,16 @@ function echoLocomotion(G,performance,contact){
   const carrying=h.pilotGait?fade(f.speed,1.08,2.52)*(1-aim)*(1-a.duck):0
   h.travelTurn=respond(h.travelTurn,.66*tilt*carrying,dt,9)
   const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
-  chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight+h.kickLean+.024*h.fatigue*run,
+  let leanPitch=chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.024*h.fatigue*run
+  if(h.pilotGait){
+   // Transfer weight into the pelvis and ankles. Forward lean from the
+   // capture, the acceleration impulse and the rifle carry can otherwise
+   // all peak together, producing a visible nod on each step.
+   const runWeight=fade(f.speed,1.55,2.45)*(1-a.duck)
+   const pitchLimit=.30+.11*fade(f.speed,3.3,4.3)
+   leanPitch+=(clamp(leanPitch,-.12,pitchLimit)-leanPitch)*runWeight
+  }
+  chest.rotation.set(leanPitch+.055*h.startleWeight+h.kickLean,
    -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.travelTurn+capturedTwist,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll+capturedBank,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),

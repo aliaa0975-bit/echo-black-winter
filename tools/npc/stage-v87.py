@@ -25,7 +25,7 @@ HOOKS = {
 """),
     ],
     "dawn/patrol.js": [
-        ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0')G.human?.attach(a)\n"),
+        ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0'||a.guardId==='well-1')G.human?.attach(a)\n"),
     ],
     "dawn/performers.js": [
         (" const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')\n",
@@ -106,7 +106,7 @@ def main():
     ])
     changed = {p.as_posix() for p,sha in original.items() if hash_file(dist/p)!=sha}
     require(changed==set(HOOKS)|{"index.html"}, f"Unexpected original changes: {sorted(changed)}")
-    print(f"Pilot staged for well-0. {len(original)-len(changed)} original files unchanged.")
+    print(f"Pilot staged for both well guards. {len(original)-len(changed)} original files unchanged.")
 
 
 if __name__=="__main__":

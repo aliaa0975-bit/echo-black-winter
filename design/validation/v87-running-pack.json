@@ -1,0 +1,121 @@
+{
+  "baselineCommit": "01ae144",
+  "runtime": "Protected original V87, Chromium Linux software WebGL, 390 by 844 touch emulation",
+  "simulationHz": 60,
+  "runningWindowSeconds": [
+    2.55,
+    4.35
+  ],
+  "routes": {
+    "control": {
+      "guard": "well-0",
+      "soleVertices": [
+        592,
+        592
+      ],
+      "frames": 361,
+      "runningClips": {
+        "run": 108
+      },
+      "transitionClips": [
+        "brake",
+        "jog",
+        "launch",
+        "march",
+        "run",
+        "scan",
+        "stand",
+        "stride"
+      ],
+      "peakKneeFlexDegrees": 143.2,
+      "peakSwingSoleGapMm": 316.665,
+      "minimumStanceSoleGapMm": 1.19,
+      "longestDoubleFlightMs": 66.67,
+      "peakRollingSlipMm": 2.026,
+      "maxRunningPelvisWindowMm": 50.386,
+      "maxRunningHeadWindowMm": 39.436
+    },
+    "knees-well0": {
+      "guard": "well-0",
+      "soleVertices": [
+        592,
+        592
+      ],
+      "frames": 361,
+      "runningClips": {
+        "runAccad": 108
+      },
+      "transitionClips": [
+        "launch",
+        "march",
+        "runAccad",
+        "runToIdle",
+        "stand",
+        "stride",
+        "walkToRun"
+      ],
+      "peakKneeFlexDegrees": 126.885,
+      "peakSwingSoleGapMm": 250.353,
+      "minimumStanceSoleGapMm": 1.19,
+      "longestDoubleFlightMs": 33.33,
+      "peakRollingSlipMm": 2.026,
+      "maxRunningPelvisWindowMm": 46.638,
+      "maxRunningHeadWindowMm": 53.634
+    },
+    "knees-well1": {
+      "guard": "well-1",
+      "soleVertices": [
+        612,
+        612
+      ],
+      "frames": 361,
+      "runningClips": {
+        "runAccad": 108
+      },
+      "transitionClips": [
+        "jog",
+        "launch",
+        "rest",
+        "runAccad",
+        "runToIdle",
+        "shift",
+        "stride",
+        "walk",
+        "walkToRun"
+      ],
+      "peakKneeFlexDegrees": 126.885,
+      "peakSwingSoleGapMm": 247.277,
+      "minimumStanceSoleGapMm": 1.19,
+      "longestDoubleFlightMs": 33.33,
+      "peakRollingSlipMm": 3.644,
+      "maxRunningPelvisWindowMm": 49.391,
+      "maxRunningHeadWindowMm": 58.746
+    }
+  },
+  "approach": {
+    "note": "Touch input on the preceding tune, before the final airborne knee cap. Both original patrol decisions observed.",
+    "guards": {
+      "well-0": {
+        "peakSpeedMetersPerSecond": 2.556,
+        "states": [
+          "cover",
+          "duck",
+          "listen",
+          "notice",
+          "recognize",
+          "warm"
+        ]
+      },
+      "well-1": {
+        "peakSpeedMetersPerSecond": 2.917,
+        "states": [
+          "cover",
+          "listen",
+          "notice",
+          "patrol",
+          "recognize"
+        ]
+      }
+    }
+  }
+}

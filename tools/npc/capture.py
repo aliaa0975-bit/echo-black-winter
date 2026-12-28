@@ -20,7 +20,7 @@ SIDES = ['Right', 'Left']
 N = np.newaxis
 
 
-def read(path, *, skip_reference=True):
+def read(path, *, skip_reference=True, joint_names=None):
     raw = path.read_bytes()
     text = raw.decode('ascii').replace('\r', '')
     header, data = text.split('MOTION')
@@ -68,8 +68,16 @@ def read(path, *, skip_reference=True):
         else:
             pos[node] = pos[parent] + rot[parent].apply(offsets[node])
             rot[node] = rot[parent] * local
-    scale = LEG / (np.linalg.norm(offsets['LeftLeg']) + np.linalg.norm(offsets['LeftFoot']))
-    for v in pos.values():
+    if joint_names:
+        for canonical, captured in joint_names.items():
+            pos[canonical] = pos[captured]
+            rot[canonical] = rot[captured]
+        leg = joint_names.get('LeftLeg','LeftLeg')
+        foot = joint_names.get('LeftFoot','LeftFoot')
+    else:
+        leg, foot = 'LeftLeg', 'LeftFoot'
+    scale = LEG / (np.linalg.norm(offsets[leg]) + np.linalg.norm(offsets[foot]))
+    for v in {id(value):value for value in pos.values()}.values():
         v *= scale
     assert np.isfinite(scale) and len(names) >= 20
     return pos, rot, ft, scale, hashlib.sha256(raw).hexdigest()
@@ -94,9 +102,9 @@ def side_yaw(v):
 
 
 class Take:
-    def __init__(self, folder, key, *, skip_reference=True, ear_axis=(1,0,0)):
+    def __init__(self, folder, key, *, skip_reference=True, ear_axis=(1,0,0), joint_names=None):
         path = folder / (key + '.bvh')
-        p, rot, dt, scale, digest = read(path,skip_reference=skip_reference)
+        p, rot, dt, scale, digest = read(path,skip_reference=skip_reference,joint_names=joint_names)
         self.key, self.p, self.dt, self.scale, self.digest = key, p, dt, scale, digest
         self.fps = round(1/dt)
         self.frames = len(p['Hips'])

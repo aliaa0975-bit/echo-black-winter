@@ -115,3 +115,30 @@ for (const [key, source] of [
  }
  assert(bend > .10, 'Recorded turn has a measurable upper-body pose')
 }
+
+// Each movement context must pick its own measured source through the
+// runtime selector. Diagonals keep the forward/backward and side sources.
+for(const [label,speed,forward,side,knee,limp,limpSide,fatigue,expected] of [
+ ['forward',3.12,1,0,0,0,0,0,['runAccad']],
+ ['sprint',4.28,1,0,0,0,0,0,['rush']],
+ ['lateral left',2.42,.09,1,0,0,0,0,['sideRunLeft']],
+ ['lateral right',2.42,.09,-1,0,0,0,0,['sideRunRight']],
+ ['diagonal forward',2.85,.88,.47,0,0,0,0,['runAccad','sideRunLeft']],
+ ['diagonal back',2.85,-.88,-.47,0,0,0,0,['backRun','sideRunRight']],
+ ['crouched',1.75,1,0,.8,0,0,0,['crouchedRun']],
+ ['limping left',2.45,1,0,0,.85,1,0,['limpRunLeft']],
+ ['limping right',2.45,1,0,0,.85,-1,0,['limpRunRight']],
+ ['tired posture',2.6,1,0,0,0,0,.9,['bentRun']]
+]){
+ const guard=makeGuard(true)
+ Object.assign(guard,{limp,limpSide,fatigue})
+ Object.assign(guard.feet,{speed,forward,side,knee})
+ const chosen=performance.choose(guard,actor)
+ for(const clip of expected)assert(chosen.a===clip||chosen.b===clip,label+' selects '+clip)
+ assert(guard.pilotGait&&chosen.metres>0&&chosen.duration>0)
+}
+for(const name of ['runFromIdle','runToIdle','runToWalk','walkToRun','runToCrouch','crouchToRun']){
+ assert(table.clips[name].source.startsWith('Male2_')&&!table.clips[name].loop)
+ const sample=performance.sample(name,.48,new Float32Array(table.fields.length))
+ assert(sample.slice(16).every(v=>v===0),'transition cannot move a foot anchor')
+}

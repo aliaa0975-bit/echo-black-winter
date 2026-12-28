@@ -121,6 +121,8 @@ const runScenario=eval(require('./simulation.js')+'\n'+sources.map(k=>read(k+'.j
     if(leg.step.swing){
      const maxClearance=speed<2?.185:.325
      assert(leg.step.rise<=maxClearance,'swing clearance stays within the gait envelope')
+     if(speed>2&&runner.human.pilotGait)
+      assert(leg.knee.rotation.x<2.40,'straight loaded running avoids excessive knee flexion')
     }
     if(!leg.step.grip)continue
     runner.localToWorld(targetWorld.copy(leg.step.ankle))

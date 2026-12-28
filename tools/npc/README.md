@@ -100,3 +100,18 @@ python tools/npc/ridge.py --root /path/to/staged-v87 --out /path/to/right-result
 The importer checks the source fingerprints and recorded change of direction.
 The upper-body turn starts from resolved movement in the forest. Foot
 anchors, collision and movement keep their existing authority.
+
+### Running movement pack
+
+The ACCAD C1–C5, C26 and C27 raw captures come from the licensed Male2 BVH archive.
+The 100STYLE source files are `Neutral_SR.bvh`, `Crouched_FR.bvh`, `LimpLeft_FR.bvh`,
+`LimpRight_FR.bvh` and `BentForward_FR.bvh`. Download via the dataset page, preserve filenames
+and keep raw BVH files outside the repository. The importer pins their hashes and cut frames.
+
+```sh
+python tools/npc/bake-accad-run-pack.py /path/to/raw-captures /path/to/previous-motion.bin /path/to/new-motion.bin
+```
+
+The forward, side, crouch and injured cycles retain their measured pose channels.
+Transition recordings supply upper-body cues while the game resolves pelvis height and stance.
+Diagonal gaits blend forward or backward posture with the matching lateral capture.
