@@ -290,6 +290,7 @@ function echoContacts(G,performance){
   }
  }
  const angles=new T.Euler(),basis=new T.Matrix4(),point=new V()
+ const flatBasis=new T.Matrix4()
  const groundAxis=new V(),up=new V(),across=new V()
  const thigh=.365,calf=hypot(.407,.01),span=thigh+calf,offset=atan2(.01,.407)
  // Pitch and bank around the *world* imprint. On stairs do not rotate a
@@ -331,15 +332,31 @@ function echoContacts(G,performance){
    q.pitch=pitch;q.bank=roll
    // A rolling foot pivots on the heel or metatarsals instead of rotating
    // through the floor about the ankle. The anchor itself never moves.
-   const edge=q.tilt>0?.164:-.09
-   const pivot=(.128*sin(q.tilt)+edge*(1-cos(q.tilt)))*q.rollBy*sx*fade(abs(q.tilt),.062,.184)
-   x+=sn*pivot;z+=cs*pivot
    const swing=sin(q.phase*Math.PI)
    const turn=clamp(q.tilt,-.57,1.034)
    const vert=roll*(1-.43*swing)
    const slope=pitch*(1-.42*swing)
    const Y=slope+turn
    const r=basis.makeRotationFromEuler(angles.set(Y,facing,vert,'YXZ')).elements
+   if(a.human.pilotGait&&q.grip&&turn!==0){
+    // Keep the contact rim in place when the boot rolls. Use the
+    // actual sole and both rotations, including sideways slopes.
+    const flat=flatBasis.makeRotationFromEuler(angles.set(slope,facing,vert,'YXZ')).elements
+    let low=Infinity,dx=0,dz=0
+    for(const d of a.human.soles[i]){
+     const u=d[0]-.105*j,v=d[1]-.128,w=d[2]-.01
+     const height=v*cos(turn)-w*sin(turn)
+     if(height>=low)continue
+     low=height
+     dx=(flat[0]-r[0])*u+(flat[4]-r[4])*v+(flat[8]-r[8])*w
+     dz=(flat[2]-r[2])*u+(flat[6]-r[6])*v+(flat[10]-r[10])*w
+    }
+    x+=dx*sx;z+=dz*sx
+   }else{
+    const edge=q.tilt>0?.164:-.09
+    const pivot=(.128*sin(q.tilt)+edge*(1-cos(q.tilt)))*q.rollBy*sx*fade(abs(q.tilt),.062,.184)
+    x+=sn*pivot;z+=cs*pivot
+   }
    const low=soleHeight(a,q,i,x,z,y,r)
    q.angleX=Y;q.angleZ=vert
    q.floorY=y;q.bottom=low+.0012;q.cached=locked&&home.distanceToSquared(c.position)<=400
