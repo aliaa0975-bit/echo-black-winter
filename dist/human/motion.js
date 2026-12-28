@@ -176,7 +176,9 @@ function echoPerformance(bank){
    a:'walk',b:null,mix:0,age:0,clock:h.seed*2.9,shift:0,
    last:'',prior:'',priorB:null,priorMix:0,cross:1,interrupted:false,idleAt:0,idleNo:0,
    idleName:['stand','rest','shift','scan'][h.variant],action:null,
-   reactionBlend:h.pilotGait?{source:N(),strength:0}:null}
+   reactionBlend:h.pilotGait?{source:N(),strength:0}:null,
+   torso:h.pilotGait?{phase:0,prior:N(),from:N(),speed:new Float32Array(13),offset:new Float32Array(13),
+    drift:new Float32Array(13)}:null}
   h.clip=h.motion.idleName
  }
  function pair(m,out,a,b,blend,t){
@@ -199,20 +201,49 @@ function echoPerformance(bank){
   // back to neutral before a different idle is selected.
   const idleMask=fade(q,0,.16)*(1-fade(q,.79,1))
   for(let i=0;i<13;i++)m.idle[i]*=idleMask
-  const displacedBlend=h.pilotGait&&m.lastB&&m.b&&m.lastB!==m.b&&Math.min(m.lastMix,m.mix)>.24
-  if(m.last!==m.a||displacedBlend){
-   m.interrupted=h.pilotGait&&m.cross<1
-   // The last displayed blend is the outgoing pose when a second change
-   // interrupts it. Replaying the unfinished clip here snaps the limbs.
+  const torso=m.torso
+  const displacedBlend=torso&&m.lastB&&m.b&&m.lastB!==m.b&&Math.min(m.lastMix,m.mix)>.24
+  const changed=m.last!==m.a||displacedBlend
+  if(changed){
+   m.interrupted=!!(torso&&m.cross<1)
+   // Explicit starts, stops and reactions own their momentum.
+   if(torso)torso.carry=m.interrupted&&!m.action
    if(m.interrupted)m.old.set(m.cycle)
    m.cross=m.last?0:1;m.prior=m.last;m.priorB=m.lastB;m.priorMix=m.lastMix
   }
   m.last=m.a;m.lastB=m.b;m.lastMix=m.mix
   pair(m,m.cycle,m.a,m.b,m.mix,f.phase)
+  const duration=.19
+  if(changed&&torso?.carry){
+   pair(m,torso.from,m.a,m.b,m.mix,dt>0?torso.phase:f.phase)
+   for(let i=0;i<torso.offset.length;i++){
+    torso.offset[i]=m.old[i]-torso.from[i]
+    const incoming=dt>0?(m.cycle[i]-torso.from[i])/dt:0
+    // Prevent a long frame or a noisy capture channel from adding a spike.
+    const limit=i<2||i>10?.65:6
+    torso.drift[i]=clamp(torso.speed[i]-incoming,-limit,limit)
+   }
+  }
   if(m.cross<1){
-   m.cross=Math.min(1,m.cross+dt/.19)
+   m.cross=Math.min(1,m.cross+dt/duration)
    if(!m.interrupted)pair(m,m.old,m.prior,m.priorB,m.priorMix,f.phase)
-   mix(m.cycle,m.old,1-fade(m.cross,0,1))
+   const u=m.cross,decay=1-fade(u,0,1)
+   if(torso?.carry){
+    // Preserve outgoing torso momentum across the interruption. The
+    // correction and its velocity vanish at the end of the crossfade.
+    const carry=duration*u*(1-u)**2
+    for(let i=0;i<torso.offset.length;i++)
+     m.cycle[i]+=decay*torso.offset[i]+carry*torso.drift[i]
+    for(let i=torso.offset.length;i<count;i++)m.cycle[i]+=(m.old[i]-m.cycle[i])*decay
+   }else mix(m.cycle,m.old,decay)
+  }
+  if(torso){
+   if(dt>0){
+    for(let i=0;i<torso.speed.length;i++)
+     torso.speed[i]=(m.cycle[i]-torso.prior[i])/dt
+   }
+   torso.phase=f.phase
+   torso.prior.set(m.cycle)
   }
   // A wounded runner still covers distance with the underlying run.
   // Blend the measured weight transfer above the hips without retiming

@@ -200,3 +200,37 @@ for (const name of ['jog','runAccad','rush','backRun','sideRunLeft','sideRunRigh
   assert(peak>.01,name+' supplies a measured swing for leg '+leg)
  }
 }
+
+// Interrupt a live blend after the torso has gained some angular velocity.
+// At the boundary the new curve should keep moving at almost the same speed.
+{
+ const dt=1/600
+ const guard=makeGuard(true)
+ let phase=.15
+ const playStep=(speed,forward)=>play(guard,speed,forward,phase+=dt*1.25,dt)
+ for(let i=0;i<16;i++)playStep(1.2,1)
+ for(let i=0;i<60;i++)playStep(3.2,1)
+ const before=guard.motion.cycle.slice()
+ const velocity=guard.motion.torso.speed.slice()
+ const after=playStep(1.2,-1)
+ assert(after.interrupted)
+ const measured=[];
+ for(let i=2;i<=10;i++)measured.push(Math.abs((after.cycle[i]-before[i])/dt-velocity[i]))
+ const error=Math.max(...measured)
+ assert(Math.max(...velocity.slice(2,11).map(Math.abs))>.2)
+ assert(error<.35,'interrupted torso must keep its outgoing velocity')
+ for(let i=0;i<120;i++)playStep(1.2,-1)
+ const expected=performance.sample('back',phase,new Float32Array(table.fields.length))
+ assert(displacement(expected,guard.motion.cycle)<.00001)
+ console.log(JSON.stringify({interruptedTorsoVelocityErrorRadPerSecond:error}))
+
+ // An explicit stop is responsible for its own recovery, including when
+ // navigation changes clips several times before speed reaches zero.
+ playStep(3.2,1)
+ for(let i=0;i<20;i++)playStep(3.2,1)
+ assert(performance.event(guard,'runToIdle',3))
+ const stopping=playStep(1.2,-1)
+ assert(stopping.interrupted)
+ assert.equal(stopping.torso.carry,false)
+ assert.equal(stopping.action.key,'runToIdle')
+}
