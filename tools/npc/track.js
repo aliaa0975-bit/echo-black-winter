@@ -1,7 +1,7 @@
 // Loaded by ridge.py only. Sample actual skinning weights. Footstep scheduling,
 // terrain, leg IK, the guard mesh, the rifle and collision all belong to ECHO.
 // Only the movement request and the measuring camera follow a repeatable path.
-({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false})=>{
+({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false,turn=false})=>{
  G.travel(-31,680)
  G.patrolTick(.016);clock+=.5;G.patrolTick(.016)
  const a=bots.find(b=>b.guardId===id)
@@ -36,7 +36,7 @@
  }
  if(!points.every(a=>a.length>3))throw Error('Missing skinned soles')
  const prior=points.map(()=>({flat:false,support:false,points:[]}))
- const v=new V(),n=new V()
+ const v=new V(),n=new V(),orientation=new V()
  function contact(l,j){
   const step=l.step,prev=prior[j],swing=step.swing
   const flat=!swing&&Math.abs(step.tilt)<.02
@@ -68,7 +68,12 @@
   while(last<=end){
    const t=last/hz
    const target=t<0?0:t<1.95?1.41:t<4.35?3.12:0
-   a.vector=[0,backward?-target:target]
+   if(turn){
+    const arc=T.MathUtils.smoothstep(t,2.42,3.3)-T.MathUtils.smoothstep(t,3.39,4.27)
+    const heading=1.02*arc
+    a.rotation.y=.22*arc
+    a.vector=[target*Math.sin(heading),target*Math.cos(heading)]
+   }else a.vector=[0,backward?-target:target]
    clock=originalTime+(last+Math.round(hz*.6)+1)*dt
    setCamera(angle)
    walk(a,dt);G.afterGuard(a,dt)
@@ -77,8 +82,12 @@
    a.updateMatrixWorld(true)
    if(skin.geometry!==geometry)throw Error('LOD changed under the contact tracker')
    const relative=obj=>obj.getWorldPosition(n).clone().sub(p).toArray()
+   const yaw=part=>{
+    part.getWorldDirection(orientation)
+    return Math.atan2(orientation.x,orientation.z)
+   }
    if(last>=0)frames.push({t,p:p.toArray(),target,speed:h.feet.speed,clip:h.clip,root:relative(a.root),
-    head:relative(a.head),grip:relative(a.rifle),feet:a.legs.map(contact),steps:h.feet.step,
+    head:relative(a.head),yaw:{body:a.rotation.y,pelvis:yaw(a.root),chest:yaw(a.chest),head:yaw(a.head)},ready:a.ready,grip:relative(a.rifle),feet:a.legs.map(contact),steps:h.feet.step,
     standing:h.feet.settled,clear:G.world.clear(p.x,p.z,p.y,.32)})
    last++
   }

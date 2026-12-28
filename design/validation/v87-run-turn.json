@@ -1,0 +1,93 @@
+{
+  "source": "532e42e V87 staged; same files except human/locomotion.js",
+  "commits": [
+    "1e6c239",
+    "834592c"
+  ],
+  "profile": "Chromium Linux software WebGL, 390x844 touch emulation; scripted NPC route; 60 simulation steps/s",
+  "same_world_path": true,
+  "variants": {
+    "control": {
+      "count": 72,
+      "duration_s": 6,
+      "start_xz": [
+        -52,
+        689.5
+      ],
+      "end_xyz": [
+        -49.246680569940025,
+        1.575253507485713,
+        698.6083382415401
+      ],
+      "mean_chest_head_error_deg": [
+        38.644,
+        51.744
+      ],
+      "min_run_sole_gap_mm": 1.19,
+      "max_run_rolling_slip_mm": 1.748,
+      "max_run_flat_slip_mm": 1.05,
+      "run_hip_span_mm": 56.184,
+      "settled": true
+    },
+    "candidate": {
+      "count": 72,
+      "duration_s": 6,
+      "start_xz": [
+        -52,
+        689.5
+      ],
+      "end_xyz": [
+        -49.246680569940025,
+        1.575253507485713,
+        698.6083382415401
+      ],
+      "mean_chest_head_error_deg": [
+        20.023,
+        42.603
+      ],
+      "min_run_sole_gap_mm": 1.19,
+      "max_run_rolling_slip_mm": 1.748,
+      "max_run_flat_slip_mm": 1.05,
+      "run_hip_span_mm": 56.184,
+      "settled": true
+    }
+  },
+  "touch_approach": {
+    "input": "Chromium touch events on original joystick; game simulated in 50ms steps; no NPC overrides",
+    "player_start_xyz": [
+      -31,
+      1.6775143024325372,
+      684
+    ],
+    "player_final_xyz": [
+      -31,
+      1.6199999999999997,
+      666.7252924031214
+    ],
+    "guards": {
+      "well-0": {
+        "pilot": true,
+        "peak_speed_m_s": 2.556,
+        "states": [
+          "cover",
+          "duck",
+          "listen",
+          "notice",
+          "recognize",
+          "warm"
+        ]
+      },
+      "well-1": {
+        "pilot": false,
+        "peak_speed_m_s": 2.886,
+        "states": [
+          "cover",
+          "listen",
+          "notice",
+          "patrol",
+          "recognize"
+        ]
+      }
+    }
+  }
+}
