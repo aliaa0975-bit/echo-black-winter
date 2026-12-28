@@ -21,6 +21,50 @@ function echoPerformance(bank){
   }
   return out
  }
+ // The capture cycles are aligned on alternating contacts. Find each
+ // leg's own unsupported interval; do not read its lift off the body clock.
+ const swings={}
+ const samplePose=N()
+ const footHeight=(pose,k)=>pose[13]+pose[k+1]-.147*Math.sin(pose[k+3])
+ for(const [name,clip] of Object.entries(clips)){
+  if(!clip.loop)continue
+  swings[name]=[0,1].map(i=>{
+   const k=16+12*i, n=clip.count, half=i===0?0:n/2
+   const supported=j=>raw[clip.offset+count*(j%n)+k+7]>table.scale*.5
+   let start=half
+   while(start<half+n&&supported(start))start++
+   let end=start
+   while(end<half+n&&!supported(end))end++
+   if(start===half||end-start<n*.2||end===half+n)return null
+   sample(name,start/n,samplePose)
+   const lift=footHeight(samplePose,k), toe=samplePose[k+3]
+   sample(name,end/n,samplePose)
+   return {start:start/n,end:end/n,lift,land:footHeight(samplePose,k),toe,heel:samplePose[k+3]}
+  })
+ }
+ function swing(name,i,u,out){
+  const cut=swings[name]?.[i]
+  if(!cut){out[0]=out[1]=0;return}
+  const k=16+12*i
+  sample(name,cut.start+(cut.end-cut.start)*u,samplePose)
+  out[0]=Math.max(0,footHeight(samplePose,k)-(cut.lift+(cut.land-cut.lift)*u))
+  out[1]=samplePose[k+3]-(cut.toe+(cut.heel-cut.toe)*u)
+ }
+ function swingPose(m,i,u,out){
+  swing(m.a,i,u,out)
+  if(m.b&&m.mix>.001){
+   swing(m.b,i,u,m.swing)
+   mix(out,m.swing,m.mix)
+  }
+  if(m.cross<1&&m.prior){
+   swing(m.prior,i,u,m.swing)
+   if(m.priorB&&m.priorMix>.001){
+    swing(m.priorB,i,u,m.swingBlend)
+    mix(m.swing,m.swingBlend,m.priorMix)
+   }
+   mix(out,m.swing,1-fade(m.cross,0,1))
+  }
+ }
  function mix(dst,source,k){
   for(let i=0;i<count;i++)dst[i]+=(source[i]-dst[i])*k
  }
@@ -91,6 +135,7 @@ function echoPerformance(bank){
  }
  function init(h){
   h.motion={idle:N(),cycle:N(),blend:N(),overlay:N(),body:N(),old:N(),
+   swing:new Float32Array(2),swingBlend:new Float32Array(2),
    a:'walk',b:null,mix:0,age:0,clock:h.seed*2.9,shift:0,
    last:'',prior:'',priorB:null,priorMix:0,cross:1,interrupted:false,idleAt:0,idleNo:0,
    idleName:['stand','rest','shift','scan'][h.variant],action:null,
@@ -163,5 +208,5 @@ function echoPerformance(bank){
   }
   return m
  }
- return {init,event,choose,play,sample,clips,IX}
+ return {init,event,choose,play,sample,swingPose,clips,IX}
 }

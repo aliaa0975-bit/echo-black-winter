@@ -1,0 +1,306 @@
+{
+  "baselineCommit": "989194e6842508e8cd05cd74a7d65af357dc4ee3",
+  "siteSourceCommit": "a8d0e7dae9a0bd14a2897ad7a841ad6dfa178d08",
+  "environment": "Linux Chromium, portrait 390 by 844, mobile touch emulation, scripted 60 simulation updates per second on V87. Not a frame rate measurement. Both-sole height uses an 8 mm threshold.",
+  "forward": {
+    "prior": {
+      "accelerate": {
+        "peakSwingClearanceMm": 244.848,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 126.885,
+        "bothOffGroundPercent": 2.78,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.528,
+        "hipSpanMm": 123.613,
+        "headSpanMm": 169.021
+      },
+      "run": {
+        "peakSwingClearanceMm": 250.353,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 126.885,
+        "bothOffGroundPercent": 10.19,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 2.026,
+        "hipSpanMm": 46.638,
+        "headSpanMm": 53.634
+      },
+      "brake": {
+        "peakSwingClearanceMm": 183.021,
+        "peakSwingKneeDeg": 78.074,
+        "p95SwingKneeDeg": 77.486,
+        "bothOffGroundPercent": 0.0,
+        "maxBothOffGroundMs": 0.0,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.509,
+        "hipSpanMm": 61.153,
+        "headSpanMm": 104.725
+      }
+    },
+    "candidate": {
+      "accelerate": {
+        "peakSwingClearanceMm": 197.142,
+        "peakSwingKneeDeg": 126.24,
+        "p95SwingKneeDeg": 116.439,
+        "bothOffGroundPercent": 2.78,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.919,
+        "hipSpanMm": 86.656,
+        "headSpanMm": 143.642
+      },
+      "run": {
+        "peakSwingClearanceMm": 202.969,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 124.396,
+        "bothOffGroundPercent": 6.48,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 2.026,
+        "hipSpanMm": 46.638,
+        "headSpanMm": 53.634
+      },
+      "brake": {
+        "peakSwingClearanceMm": 164.014,
+        "peakSwingKneeDeg": 75.112,
+        "p95SwingKneeDeg": 74.504,
+        "bothOffGroundPercent": 0.0,
+        "maxBothOffGroundMs": 0.0,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.509,
+        "hipSpanMm": 61.153,
+        "headSpanMm": 104.725
+      }
+    }
+  },
+  "leftTurn": {
+    "prior": {
+      "accelerate": {
+        "peakSwingClearanceMm": 249.919,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 126.885,
+        "bothOffGroundPercent": 5.56,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.725,
+        "hipSpanMm": 126.716,
+        "headSpanMm": 172.343
+      },
+      "run": {
+        "peakSwingClearanceMm": 254.587,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 124.578,
+        "bothOffGroundPercent": 8.33,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.821,
+        "hipSpanMm": 63.885,
+        "headSpanMm": 82.442
+      },
+      "brake": {
+        "peakSwingClearanceMm": 242.574,
+        "peakSwingKneeDeg": 123.815,
+        "p95SwingKneeDeg": 119.884,
+        "bothOffGroundPercent": 1.96,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.279,
+        "hipSpanMm": 79.366,
+        "headSpanMm": 141.568
+      }
+    },
+    "candidate": {
+      "accelerate": {
+        "peakSwingClearanceMm": 202.379,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 119.013,
+        "bothOffGroundPercent": 2.78,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 2.05,
+        "hipSpanMm": 88.842,
+        "headSpanMm": 145.886
+      },
+      "run": {
+        "peakSwingClearanceMm": 207.477,
+        "peakSwingKneeDeg": 125.695,
+        "p95SwingKneeDeg": 117.434,
+        "bothOffGroundPercent": 4.63,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.821,
+        "hipSpanMm": 63.885,
+        "headSpanMm": 82.442
+      },
+      "brake": {
+        "peakSwingClearanceMm": 196.106,
+        "peakSwingKneeDeg": 114.096,
+        "p95SwingKneeDeg": 111.281,
+        "bothOffGroundPercent": 0.0,
+        "maxBothOffGroundMs": 0.0,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 1.279,
+        "hipSpanMm": 79.366,
+        "headSpanMm": 141.568
+      }
+    }
+  },
+  "secondGuardForward": {
+    "prior": {
+      "accelerate": {
+        "peakSwingClearanceMm": 239.108,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 126.885,
+        "bothOffGroundPercent": 2.78,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 3.545,
+        "hipSpanMm": 125.279,
+        "headSpanMm": 188.355
+      },
+      "run": {
+        "peakSwingClearanceMm": 247.277,
+        "peakSwingKneeDeg": 126.885,
+        "p95SwingKneeDeg": 126.885,
+        "bothOffGroundPercent": 9.26,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 3.644,
+        "hipSpanMm": 49.391,
+        "headSpanMm": 58.746
+      },
+      "brake": {
+        "peakSwingClearanceMm": 175.967,
+        "peakSwingKneeDeg": 76.435,
+        "p95SwingKneeDeg": 75.764,
+        "bothOffGroundPercent": 0.0,
+        "maxBothOffGroundMs": 0.0,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 0.354,
+        "hipSpanMm": 65.774,
+        "headSpanMm": 111.284
+      }
+    },
+    "candidate": {
+      "accelerate": {
+        "peakSwingClearanceMm": 195.773,
+        "peakSwingKneeDeg": 124.174,
+        "p95SwingKneeDeg": 117.848,
+        "bothOffGroundPercent": 2.78,
+        "maxBothOffGroundMs": 16.67,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 3.55,
+        "hipSpanMm": 87.215,
+        "headSpanMm": 160.325
+      },
+      "run": {
+        "peakSwingClearanceMm": 202.371,
+        "peakSwingKneeDeg": 126.501,
+        "p95SwingKneeDeg": 123.211,
+        "bothOffGroundPercent": 7.41,
+        "maxBothOffGroundMs": 33.33,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 3.687,
+        "hipSpanMm": 49.391,
+        "headSpanMm": 58.746
+      },
+      "brake": {
+        "peakSwingClearanceMm": 162.422,
+        "peakSwingKneeDeg": 73.626,
+        "p95SwingKneeDeg": 72.933,
+        "bothOffGroundPercent": 0.0,
+        "maxBothOffGroundMs": 0.0,
+        "minSupportClearanceMm": 1.19,
+        "peakRollingSlipMm": 0.354,
+        "hipSpanMm": 65.774,
+        "headSpanMm": 111.284
+      }
+    }
+  },
+  "barrelApproach": {
+    "notes": "Unforced guard decisions on the same touch input. Lateral cutoff is 1.7 m/s with a sideways component above 0.64. Target clearance is the unskinned swing displacement in the foot solver, not measured sole height.",
+    "prior": {
+      "start": [
+        -31,
+        1.6757878386942777,
+        683.9165582703585
+      ],
+      "end": [
+        -31,
+        1.6199999999999941,
+        666.7259904446717
+      ],
+      "guards": {
+        "well-0": {
+          "peakSpeedMps": 2.556,
+          "states": [
+            "cover",
+            "duck",
+            "listen",
+            "notice",
+            "recognize",
+            "warm"
+          ],
+          "lateralSamples": 54,
+          "peakLateralSwingTargetMm": 102.416,
+          "peakLateralSwingKneeDeg": 124.073
+        },
+        "well-1": {
+          "peakSpeedMps": 2.917,
+          "states": [
+            "cover",
+            "listen",
+            "patrol",
+            "recognize",
+            "search"
+          ],
+          "lateralSamples": 0,
+          "peakLateralSwingTargetMm": null,
+          "peakLateralSwingKneeDeg": null
+        }
+      }
+    },
+    "candidate": {
+      "start": [
+        -31,
+        1.6757878386942777,
+        683.9165582703585
+      ],
+      "end": [
+        -31,
+        1.6199999999999941,
+        666.7259904446717
+      ],
+      "guards": {
+        "well-0": {
+          "peakSpeedMps": 2.556,
+          "states": [
+            "cover",
+            "duck",
+            "listen",
+            "notice",
+            "recognize",
+            "warm"
+          ],
+          "lateralSamples": 54,
+          "peakLateralSwingTargetMm": 68.949,
+          "peakLateralSwingKneeDeg": 123.417
+        },
+        "well-1": {
+          "peakSpeedMps": 2.917,
+          "states": [
+            "cover",
+            "listen",
+            "patrol",
+            "recognize",
+            "search"
+          ],
+          "lateralSamples": 0,
+          "peakLateralSwingTargetMm": null,
+          "peakLateralSwingKneeDeg": null
+        }
+      }
+    }
+  }
+}

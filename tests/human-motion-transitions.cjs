@@ -142,3 +142,23 @@ for(const name of ['runFromIdle','runToIdle','runToWalk','walkToRun','runToCrouc
  const sample=performance.sample(name,.48,new Float32Array(table.fields.length))
  assert(sample.slice(16).every(v=>v===0),'transition cannot move a foot anchor')
 }
+
+// A foot must use its own captured swing, even when the upper body changes
+// clip timing independently. Both ends meet the planted boot without a jump.
+for (const name of ['jog','runAccad','rush','backRun','sideRunLeft','sideRunRight',
+ 'crouchedRun','limpRunLeft','limpRunRight','bentRun']) {
+ const guard=makeGuard(true)
+ const m=guard.motion
+ Object.assign(m,{a:name,b:null})
+ const output=new Float32Array(2)
+ for(let leg=0;leg<2;leg++){
+  let peak=0
+  for(let i=0;i<=20;i++){
+   performance.swingPose(m,leg,i/20,output)
+   assert(output.every(Number.isFinite))
+   if(i===0||i===20)assert(Math.abs(output[0])+Math.abs(output[1])<.00001,name+' joins the contact pose')
+   peak=Math.max(peak,output[0])
+  }
+  assert(peak>.01,name+' supplies a measured swing for leg '+leg)
+ }
+}

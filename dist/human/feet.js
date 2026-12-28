@@ -250,6 +250,7 @@ function echoContacts(G,performance){
   a.stride=(f.tick+f.first)*Math.PI
   return performance.play(h,a,dt)
  }
+ const swingPose=new Float32Array(2)
  function transfer(a,m,q,dt,i,dist){
   const h=a.human,f=h.feet,side=16+12*i,pose=m.cycle
   const run=f.dash
@@ -282,17 +283,20 @@ function echoContacts(G,performance){
    q.rise+=swell*(.016+q.highest+.54*abs(q.landing))
    q.rise+=swell*f.stepUp
    if(h.pilotGait){
-    // A captured ankle already rises as the boot pivots. align() also
-    // lifts the ankle to keep its angled sole above the ground. Subtract
-    // that contribution before using the captured height for clearance.
-    const toeLever=q.tilt>0?.195:.101
-    const pivotLift=.128*(cos(q.tilt)-1)+toeLever*abs(sin(q.tilt))
-    // Give normal runs a tighter swing envelope than an all-out sprint.
+    // Retimed recorded sole clearance already excludes the ankle's
+    // rotation around the toe. Terrain and foot roll are solved separately.
+    performance.swingPose(m,i,u,swingPose)
+    const weight=fade(f.speed,1.25,2.2)
     const sprint=fade(f.speed,3.3,4.32)
-    const clearance=mix(.139,mix(.184,.243,sprint),run)
-    const recorded=clearance*Math.tanh(max(0,lift-pivotLift)/clearance)
+    const clearance=mix(.137,.21,sprint)
+    const recorded=clearance*Math.tanh(swingPose[0]/clearance)
     const lip=max(q.highest,f.stepUp,max(0,abs(q.landing)-.103)*.3)
-    q.rise=air*(mix(.026,.036,run)+recorded)*(.56+.44*f.move)+swell*lip
+    const gripTransfer=q.fromRoll*(1-fade(u,0,.33))+heel*fade(u,.74,.97)
+    const capturedTilt=gripTransfer+clamp(swingPose[1],-.49,.52)*f.move
+    q.tilt=mix(q.tilt,capturedTilt,weight)
+    const runRise=air*.027+recorded
+    const walkRise=air*(.026+max(0,lift-.12*abs(sin(q.tilt)))*.64)
+    q.rise=mix(walkRise,runRise,weight)*(.56+.44*f.move)+swell*lip
    }
    q.weight=0;q.grip=false
    if(u>=1){
@@ -305,7 +309,18 @@ function echoContacts(G,performance){
    }
   }else{
    const remain=q.at+2-f.tick
-   const force=f.moving&&q.at>=-1&&!q.finish?1-fade(remain,0,.235+.12*run):0
+   const releasing=f.moving&&q.at>=-1&&!q.finish
+   let force=releasing?1-fade(remain,0,.235+.12*run):0
+   if(h.pilotGait&&releasing){
+    // When acceleration takes the hips past the stance ankle before the
+    // scheduled release, roll onto the toe instead of dropping the hips.
+    // The forefoot still owns its world contact through toe-off.
+    const back=((a.position.x-q.x)*f.vx+(a.position.z-q.z)*f.vz)/max(.15,f.speed)
+    const reach=fade(back,.29,.51)*fade(f.speed,1.45,2.55)
+    const opposite=a.legs[1-i].step
+    const progress=clamp((f.tick-opposite.at)/opposite.span,0,1)
+    force=max(force,reach*fade(progress,.38,.65)*max(0,f.forward))
+   }
    q.tilt=(q.landing||0)*(1-fade(clock-q.plantTime,0,.061))
    q.tilt+=force*(.393+.39*run)*clamp(f.forward,-.61,1)
    q.rollBy=q.lastRoll=1
