@@ -33,10 +33,13 @@ def bake(source, bank, output):
         raise ValueError("Unsupported motion bank")
     body=data[4+size:]
     if "backRun" in table["clips"]:
-        existing=table["clips"].pop("backRun")
-        if existing!={**info,"offset":existing["offset"]} or body[existing["offset"]*2:]!=samples:
+        existing=table["clips"]["backRun"]
+        start=existing["offset"]*2
+        if existing!={**info,"offset":existing["offset"]} or body[start:start+len(samples)]!=samples:
             raise ValueError("Existing ACCAD motion differs")
-        body=body[:existing["offset"]*2]
+        output.write_bytes(data)
+        print(json.dumps(existing,sort_keys=True))
+        return
     table["clips"]["backRun"]={**info,"offset":len(body)//2}
     head=json.dumps(table,separators=(",",":")).encode()
     head+=b" "*(-len(head)%4)

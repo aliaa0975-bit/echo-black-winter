@@ -11,6 +11,7 @@ function echoLocomotion(G,performance,contact){
   h.fatigue=0;h.limp=0;h.caution=.29+.55*h.seed
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0
   h.travelTurn=0
+  h.runningTurn={heading:null,rate:0,armed:true,key:null,time:0,duration:1,strength:0,pose:null}
   h.stress=h.kickLean=h.kickRoll=h.kickVelocity=h.rollVelocity=0
   h.latency=.058+.088*h.caution
   h.lastWound=h.lastShock=h.lastDodge=-1;h.recoveryAt=-1;h.reactionNo=0
@@ -106,6 +107,42 @@ function echoLocomotion(G,performance,contact){
    performance.event(h,'bank',1,2.12,.55)
   }
  }
+ function runningTurn(a,h,f,dt,aim){
+  if(!h.pilotGait||dt<=0)return
+  const turn=h.runningTurn
+  turn.strength=0
+  if(f.speed<1.85||f.forward<.24){
+   turn.heading=null;turn.rate=0;turn.armed=true
+  }else{
+   const heading=Math.atan2(f.vx,f.vz)
+   const change=turn.heading===null?0:heading-turn.heading
+   turn.heading=heading
+   const rate=Math.atan2(sin(change),cos(change))/dt
+   turn.rate=respond(turn.rate,clamp(rate,-6,6),dt,13)
+   if(abs(turn.rate)<.32)turn.armed=true
+   if(turn.armed&&abs(turn.rate)>=.86&&aim<.35&&a.duck<.22&&a.flinch<=.2){
+    const clip=turn.rate>0?'runTurnLeft':'runTurnRight'
+    if(performance.clips[clip]){
+     turn.key=clip
+     turn.pose??=new Float32Array(h.motion.body.length)
+     turn.duration=performance.clips[clip].duration/clamp(abs(turn.rate)*.69,1.25,2.5)
+     turn.time=0
+     turn.armed=false
+    }
+   }
+  }
+  if(!turn.key)return
+  turn.time+=dt
+  const phase=turn.time/turn.duration
+  if(phase>=1){turn.key=null;return}
+  const speedLoss=-(f.vx*f.ax+f.vz*f.az)/max(.1,f.speed)
+  // A separate orientation layer lets the original braking and reaction
+  // clips start on time. Suppress the extra turn when those clips take over.
+  const actionWeight=1-fade(h.motion.strength,.1,.42)
+  turn.strength=.53*fade(phase,0,.13)*(1-fade(phase,.69,1))*fade(f.speed,1.65,2.65)*
+   (1-fade(speedLoss,1,5))*(1-aim)*(1-a.duck)*actionWeight
+  if(turn.strength>.001)performance.sample(turn.key,phase,turn.pose)
+ }
  function suspension(h,f,x,y,dt){
   // Damped torsion at the backpack attachment. Fixed substeps avoid
   // excess energy when WebKit drops frames or returns from a pause.
@@ -173,6 +210,11 @@ function echoLocomotion(G,performance,contact){
   a.ready=respond(a.ready,liftGun?1:0,dt,liftGun?10:6)
   attention(a,h,dt)
   const aim=a.ready,weight=1-.81*aim
+  runningTurn(a,h,f,dt,aim)
+  const captured=h.runningTurn
+  const capturedTwist=captured.strength*clamp(captured.pose?.[6]||0,-.29,.29)
+  const capturedBank=captured.strength*clamp(captured.pose?.[7]||0,-.23,.23)
+  const capturedLook=captured.strength*clamp(captured.pose?.[9]||0,-.26,.26)
   a.runBlend=respond(a.runBlend,dash*weight*(1-a.duck),dt,dash>a.runBlend?8:14)
   const run=a.runBlend
   const yaw=a.rotation.y
@@ -216,10 +258,10 @@ function echoLocomotion(G,performance,contact){
   h.travelTurn=respond(h.travelTurn,.66*tilt*carrying,dt,9)
   const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
   chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight+h.kickLean+.024*h.fatigue*run,
-   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.travelTurn,
-   shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll,'YXZ')
+   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.travelTurn+capturedTwist,
+   shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll+capturedBank,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
-   .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient-.54*h.travelTurn+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
+   .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient-.54*h.travelTurn+capturedLook+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
   const firePoint=a.visibleTarget?c.position:a.memory
   if(a.visibleTarget&&firePoint)head.rotation.x-=.46*Math.atan2(firePoint.y-p.y-1.56,dist)

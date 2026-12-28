@@ -93,3 +93,25 @@ const pilotReactionJump = reactionJump(true)
 console.log(JSON.stringify({priorReactionJump, pilotReactionJump}))
 assert(priorReactionJump > .08, 'control reproduces the reaction interruption')
 assert(pilotReactionJump < .00001, 'reaction interruption preserves the effective additive pose')
+
+// Captured turns may bend the upper body. They must never displace an
+// anchor or inject a world-space rotation into the existing controller.
+const turnChannels = new Set(['lean','spine','shoulderRoll','chin','look','ear'])
+for (const [key, source] of [
+ ['runTurnLeft','Male2_C11_RunTurnLeft90'],
+ ['runTurnRight','Male2_C14_RunTurnRight90']
+]) {
+ const clip = table.clips[key]
+ assert.equal(clip.source, source)
+ assert.equal(clip.loop, false)
+ const sample = new Float32Array(table.fields.length)
+ let bend = 0
+ for (let i = 0; i <= 30; i++) {
+  performance.sample(key, i / 30, sample)
+  sample.forEach((value, index) => {
+   if (turnChannels.has(table.fields[index])) bend = Math.max(bend, Math.abs(value))
+   else assert.equal(value, 0)
+  })
+ }
+ assert(bend > .10, 'Recorded turn has a measurable upper-body pose')
+}

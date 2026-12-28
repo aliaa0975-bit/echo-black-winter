@@ -52,13 +52,17 @@ if __name__=='__main__':
     cli.add_argument('--reference-backward',action='store_true',
                      help='Use backward path and verify the original clip remains selected')
     cli.add_argument('--turn',action='store_true',help='Bend the running path and straighten before braking')
+    cli.add_argument('--turn-right',action='store_true',help='Mirror the forward bend and test the other direction')
     args=cli.parse_args()
-    if args.turn and (args.backward or args.reference_backward):
+    turn=-1 if args.turn_right else 1 if args.turn else 0
+    if args.turn and args.turn_right:
+        cli.error('Choose one running turn direction per run')
+    if turn and (args.backward or args.reference_backward):
         cli.error('--turn covers a forward running path')
     args.backward=args.backward or args.reference_backward
     with game(args) as g:
         cfg=dict(x=-52 if args.turn else -48,z=699.5 if args.backward else 689.5,side=1,hz=args.hz,id=args.guard,
-                 range=args.range,backward=args.backward,turn=args.turn)
+                 range=args.range,backward=args.backward,turn=turn)
         print(g.eval((HERE/'track.js').read_text(),cfg),flush=True)
         for k in sorted(set(round(t*args.hz) for t in args.times)):
             for view in args.views:
@@ -78,8 +82,8 @@ if __name__=='__main__':
             assert data['frames'][-1]['p'][2]<691.0
             chosen={f['clip'] for f in data['frames'] if f['speed']>2.54}
             assert ('back' in chosen and 'backRun' not in chosen) if args.reference_backward else 'backRun' in chosen
-        elif args.turn:
-            assert data['frames'][-1]['p'][0]>data['x']+2
+        elif turn:
+            assert turn*(data['frames'][-1]['p'][0]-data['x'])>2
             assert all(f['speed']>2 for f in data['frames'] if 2.6<=f['t']<=4.2)
             assert data['frames'][-1]['p'][2]>data['z']+6
         else:

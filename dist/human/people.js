@@ -3,7 +3,7 @@
 const EchoPeople=(()=>{
  const banks={}
  async function get(key){
-  const res=await fetch('human/'+key+'.bin?v='+(key==='motion'?100:66))
+  const res=await fetch('human/'+key+'.bin?v='+(key==='motion'?102:66))
   if(!res.ok)throw Error('NPC '+key+' '+res.status)
   const buffer=await res.arrayBuffer()
   const size=new DataView(buffer).getUint32(0,true)

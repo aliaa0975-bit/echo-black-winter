@@ -42,3 +42,7 @@ Male2_C7_RunBackwards.bvh, Creative Commons Attribution 3.0.
 https://accad.osu.edu/research/motion-lab/mocap-system-and-data
 https://creativecommons.org/licenses/by/3.0/
 Adapted to ECHO's rig as a compact, support-aligned cycle. No original BVH distributed.
+Running turns C11 and C14, ACCAD/The Ohio State University Motion Capture Lab.
+CC BY 3.0 Unported. Retargeted and trimmed to torso, shoulders and head.
+https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+https://creativecommons.org/licenses/by/3.0/

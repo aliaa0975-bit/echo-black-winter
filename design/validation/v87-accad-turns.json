@@ -1,0 +1,58 @@
+{
+  "reference": "bab320b torso correction; protected V87 staged",
+  "probe": "Chromium Linux; 390x844 touch emulation; scripted motion on original forest ground; 60 simulation ticks/s",
+  "left": {
+    "start": [
+      -52,
+      689.5
+    ],
+    "samples": 361,
+    "recordedTurnFrames": 44,
+    "turnStartSeconds": 2.6666666666666665,
+    "sameWorldPath": true,
+    "minimumRunSoleGapMm": 1.19,
+    "maxRunRollingSlipMm": 1.748,
+    "maxRunFlatSlipMm": 1.05,
+    "brakeHeadSpanMm": {
+      "before": 106.955,
+      "after": 113.344
+    },
+    "before": {
+      "samples": 39,
+      "meanChestErrorDeg": 24.801,
+      "meanHeadErrorDeg": 40.075
+    },
+    "after": {
+      "samples": 39,
+      "meanChestErrorDeg": 25.994,
+      "meanHeadErrorDeg": 41.619
+    }
+  },
+  "right": {
+    "start": [
+      -48,
+      689.5
+    ],
+    "samples": 361,
+    "recordedTurnFrames": 44,
+    "turnStartSeconds": 2.6666666666666665,
+    "sameWorldPath": true,
+    "minimumRunSoleGapMm": 1.19,
+    "maxRunRollingSlipMm": 1.561,
+    "maxRunFlatSlipMm": 0.636,
+    "brakeHeadSpanMm": {
+      "before": 130.202,
+      "after": 130.202
+    },
+    "before": {
+      "samples": 39,
+      "meanChestErrorDeg": 9.45,
+      "meanHeadErrorDeg": 14.485
+    },
+    "after": {
+      "samples": 39,
+      "meanChestErrorDeg": 7.166,
+      "meanHeadErrorDeg": 7.983
+    }
+  }
+}

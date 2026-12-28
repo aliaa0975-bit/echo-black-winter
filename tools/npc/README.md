@@ -85,3 +85,18 @@ python3 tools/npc/ridge.py --root /path/to/new-v87-stage --out /path/to/backward
 For the single-variable control, copy the stage and supply the original
 `dist/human/motion.bin` from `a6abe83` to the copy. Use `--reference-backward`
 on that copy. The 18-case matrix and the evidence report retain untested cases.
+
+### Recorded running turns
+
+Extract `Male2_C11_RunTurnLeft90.bvh` and `Male2_C14_RunTurnRight90.bvh` from
+the same licensed ACCAD archive. Keep raw captures outside tracked game assets.
+
+```sh
+python tools/npc/bake-accad-run-turns.py /path/to/accad /path/to/previous-motion.bin /path/to/new-motion.bin
+python tools/npc/ridge.py --root /path/to/staged-v87 --out /path/to/left-results --turn --times
+python tools/npc/ridge.py --root /path/to/staged-v87 --out /path/to/right-results --turn-right --times
+```
+
+The importer checks the source fingerprints and recorded change of direction.
+The upper-body turn starts from resolved movement in the forest. Foot
+anchors, collision and movement keep their existing authority.
