@@ -32,6 +32,7 @@
     "sameHorizontalTrajectoryAllRates": true,
     "allRunsClearAndSettled": true,
     "browserErrors": 0,
+    "touchMovement": {"engine":"Chromium","emulatedViewport":"844x390","distanceMeters":1.6794,"browserErrors":0,"physicalDevice":false},
     "measurements": [
       {"hz":20,"accelerationHipSpanMm":81.820,"runHipSpanMm":30.060,"runHeadSpanMm":20.851,"brakingHipSpanMm":33.379,"runRollSlipMaxMm":0.533},
       {"hz":30,"accelerationHipSpanMm":80.743,"runHipSpanMm":30.424,"runHeadSpanMm":30.229,"brakingHipSpanMm":44.653,"runRollSlipMaxMm":0.352},
