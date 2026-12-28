@@ -13,3 +13,5 @@
 *.mp4 binary
 PROJECT_REQUIREMENTS.md text eol=lf
 *.patch text eol=lf
+
+design/reference/enemy-npc-owner-spec.txt -text
