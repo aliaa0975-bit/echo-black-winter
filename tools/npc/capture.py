@@ -20,7 +20,7 @@ SIDES = ['Right', 'Left']
 N = np.newaxis
 
 
-def read(path):
+def read(path, *, skip_reference=True):
     raw = path.read_bytes()
     text = raw.decode('ascii').replace('\r', '')
     header, data = text.split('MOTION')
@@ -50,7 +50,7 @@ def read(path):
     ft = float(re.search(r'Frame Time:\s*([\d.]+)', data)[1])
     table = np.fromstring(re.split(r'Frame Time:\s*[\d.]+', data)[1], sep=' ')
     assert table.size == count * total and np.isfinite(table).all()
-    table = table.reshape(count, total)[1:]  # author-supplied T pose
+    table = table.reshape(count,total)[int(skip_reference):]
     rot, pos = {}, {}
     cursor = 0
     for node in names:
@@ -71,7 +71,7 @@ def read(path):
     scale = LEG / (np.linalg.norm(offsets['LeftLeg']) + np.linalg.norm(offsets['LeftFoot']))
     for v in pos.values():
         v *= scale
-    assert np.isfinite(scale) and len(names) >= 29
+    assert np.isfinite(scale) and len(names) >= 20
     return pos, rot, ft, scale, hashlib.sha256(raw).hexdigest()
 
 
@@ -94,9 +94,9 @@ def side_yaw(v):
 
 
 class Take:
-    def __init__(self, folder, key):
+    def __init__(self, folder, key, *, skip_reference=True, ear_axis=(1,0,0)):
         path = folder / (key + '.bvh')
-        p, rot, dt, scale, digest = read(path)
+        p, rot, dt, scale, digest = read(path,skip_reference=skip_reference)
         self.key, self.p, self.dt, self.scale, self.digest = key, p, dt, scale, digest
         self.fps = round(1/dt)
         self.frames = len(p['Hips'])
@@ -114,7 +114,7 @@ class Take:
         self.xyz = {}  # non-translation rotations kept for neck and shoulder cues
         for bone in ['Head','Neck','Spine1','RightArm','LeftArm','Hips']:
             self.xyz[bone] = rot[bone].apply([0,0,1])
-        self.xyz['ears'] = rot['Head'].apply([1,0,0])
+        self.xyz['ears'] = rot['Head'].apply(ear_axis)
         self.contact = []
         for i in range(2):
             ankle = self.feet[i]

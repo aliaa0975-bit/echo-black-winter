@@ -37,3 +37,8 @@ CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Both clothed human bodies have been re-proportioned, retargeted, reweighted,
 texture-atlased, and adapted to the ECHO hands, face, boots and field kit.
 Neither contributor endorses the adaptation. Original animation not used.
+Backward running: ACCAD Motion Capture Lab, The Ohio State University.
+Male2_C7_RunBackwards.bvh, Creative Commons Attribution 3.0.
+https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+https://creativecommons.org/licenses/by/3.0/
+Adapted to ECHO's rig as a compact, support-aligned cycle. No original BVH distributed.

@@ -48,9 +48,11 @@ if __name__=='__main__':
     cli.add_argument('--times',type=float,nargs='*',default=[1.05,1.28,2.15,2.6,2.73,2.87,3.02,4.6,5.5])
     cli.add_argument('--guard',default='well-0')
     cli.add_argument('--range',type=float,default=3.45)
+    cli.add_argument('--backward',action='store_true',help='Walk backward, run backward, then settle')
     args=cli.parse_args()
     with game(args) as g:
-        cfg=dict(x=-48,z=689.5,side=1,hz=args.hz,id=args.guard,range=args.range)
+        cfg=dict(x=-48,z=699.5 if args.backward else 689.5,side=1,hz=args.hz,id=args.guard,
+                 range=args.range,backward=args.backward)
         print(g.eval((HERE/'track.js').read_text(),cfg),flush=True)
         for k in sorted(set(round(t*args.hz) for t in args.times)):
             for view in args.views:
@@ -66,5 +68,9 @@ if __name__=='__main__':
             print(group,[o[k] for k in ('hipSpan','headSpan','inAirPct','unsupportedMs','slide','roll')],flush=True)
         assert all(f['clear'] for f in data['frames'])
         assert data['frames'][-1]['standing']
-        assert data['frames'][-1]['p'][2]>698.0
+        if args.backward:
+            assert data['frames'][-1]['p'][2]<691.0
+            assert any(f['clip']=='backRun' for f in data['frames'])
+        else:
+            assert data['frames'][-1]['p'][2]>698.0
         assert not g.errors,g.errors[:2]

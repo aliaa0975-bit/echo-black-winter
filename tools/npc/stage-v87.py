@@ -1,0 +1,108 @@
+"""Build an isolated forest pilot from the verified original browser package."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = "532e42e7c93346292e5f7c370d0ccde1ee20fc7d"
+HOOKS = {
+    "game.js": [
+        (" for(const sample of soleSamples[i]){", " for(const sample of a.human?.soles[i]||soleSamples[i]){"),
+        (" mountRifle(a,gun,breath,load,loadMag)\n", " mountRifle(a,gun,breath,load,loadMag)\n if(a.human)expedition.human.mount(a,gun,loadMag)\n"),
+        (" if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){\n  // The desired velocity", " if(a.human&&!a.jump&&!a.high)expedition.human.velocity(a,dt,vx,vz,hiding)\n else if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){\n  // The desired velocity"),
+        (" const step=paceInfantry(a,dt,travel,speed,forward,dist)\n", """ if(a.human){
+  a.motionDt=dt
+  if(!a.jump&&!a.high){expedition.human.walk(a,dt,travel,dist,hiding);return}
+  if(!a.human.feet.air)startGait(a)
+  a.human.feet.air=true
+ }
+ const step=paceInfantry(a,dt,travel,speed,forward,dist)
+"""),
+    ],
+    "dawn/patrol.js": [
+        ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0')G.human?.attach(a)\n"),
+    ],
+    "dawn/main.js": [
+        (" G.world.init()\n", " if(G.trial)globalThis.EchoPilot?.install(G)\n G.world.init()\n"),
+        ("if(fieldOnly)EchoGrove.prepare().then(dawnEpisode).catch(e=>{",
+         "if(fieldOnly)Promise.all([EchoGrove.prepare(),EchoGrove.requested&&globalThis.EchoPilot?.load()]).then(dawnEpisode).catch(e=>{"),
+    ],
+}
+SCRIPTS = ("appearance", "uniform", "kit", "motion", "feet", "locomotion", "people")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def hash_file(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def edit(path, pairs):
+    text = path.read_bytes().decode("utf-8")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    for old, new in pairs:
+        old, new = old.replace("\n", nl), new.replace("\n", nl)
+        require(text.count(old) == 1, f"Unexpected hook in {path}: {old[:80]}")
+        text = text.replace(old,new,1)
+    path.write_bytes(text.encode("utf-8"))
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("output", type=Path, help="New directory outside the source checkout")
+    cli.add_argument("--baseline", action="store_true", help="Export the original without the pilot")
+    cli.add_argument("--original-radio", type=Path, required=True,
+                     help="Unchanged radio-squelch80.wav from the owner's V87 publication")
+    args = cli.parse_args()
+    out = args.output.resolve()
+    require(not out.is_relative_to(ROOT), "Use an isolated output directory")
+    out.mkdir()
+    with subprocess.Popen(["git","archive",BASE,"dist"],cwd=ROOT,stdout=subprocess.PIPE) as git:
+        with tarfile.open(fileobj=git.stdout,mode="r|") as source:
+            source.extractall(out,filter="data")
+        require(git.wait()==0,"Could not export the protected V87")
+    dist = out/"dist"
+    manifest = json.loads((ROOT/"design/validation/v87-published-scripts.json").read_text())
+    require(len(manifest)==73,"Expected entry and 72 published scripts")
+    for url,status,digest in manifest:
+        require(status=="exact" and hash_file(dist/urlsplit(url).path)==digest,f"V87 mismatch: {url}")
+    print("Verified V87 entry and all 72 published scripts")
+    radio = args.original_radio
+    require(hash_file(radio)=="aae1ef3ef3f72ce2d4a5a3bad35330f1b6e3ba8e2223582518433ce60426e7ed",
+            "Original V87 radio audio does not match the publication")
+    destination = dist/"audio/radio-squelch80.wav"
+    if not destination.exists():
+        shutil.copyfile(radio,destination)
+    require(hash_file(destination)==hash_file(radio),"Unexpected archived radio audio")
+    if args.baseline:
+        return
+
+    original = {p.relative_to(dist): hash_file(p) for p in dist.rglob("*") if p.is_file()}
+    pilot = dist/"human"
+    require(not pilot.exists(),"Unexpected original character package")
+    shutil.copytree(ROOT/"dist/human",pilot)
+    edit(pilot/"people.js", [("const EchoPeople=(()=>{", "globalThis.EchoPilot=(()=>{")])
+    for name,pairs in HOOKS.items():
+        edit(dist/name,pairs)
+    version = hashlib.sha256(b"".join((pilot/f"{name}.js").read_bytes() for name in SCRIPTS)).hexdigest()[:12]
+    scripts = "".join(f'<script src="human/{name}.js?v={version}"></script>\n' for name in SCRIPTS)
+    edit(dist/"index.html", [
+        ('<script src="game.js?v=87"></script>', f'<script src="game.js?v=87-npc-{version}"></script>'),
+        ('<script src="dawn/patrol.js?v=87"></script>', f'<script src="dawn/patrol.js?v=87-npc-{version}"></script>'),
+        ('<script src="dawn/main.js?v=87"></script>', scripts + f'<script src="dawn/main.js?v=87-npc-{version}"></script>'),
+    ])
+    changed = {p.as_posix() for p,sha in original.items() if hash_file(dist/p)!=sha}
+    require(changed==set(HOOKS)|{"index.html"}, f"Unexpected original changes: {sorted(changed)}")
+    print(f"Pilot staged for well-0. {len(original)-len(changed)} original files unchanged.")
+
+
+if __name__=="__main__":
+    main()

@@ -1,4 +1,4 @@
-// The CMU samples drive all layers. Periodic motion uses a common support
+// Recorded human samples drive all layers. Periodic motion uses a common support
 // phase, not elapsed animation time. Transients retain measured timing and
 // blend with the base pose independently of foot placement and aim.
 function echoPerformance(bank){
@@ -35,6 +35,8 @@ function echoPerformance(bank){
   else if(h.limp>.22&&s<1.67&&!back&&lateral<.6){near='favour'}
   else if(lateral>.66&&Math.abs(f.forward)<.76){
    near=h.caution>.55?'edge':'shuffle';far=back?'back':'jog';blend=fade(s,1.36,3.1)*.57
+  }else if(back && h.pilotGait && clips.backRun && lateral<.56){
+   near='back';far='backRun';blend=fade(s,1.58,2.54)
   }else if(back){
    near='back';far='edge';blend=fade(lateral,.31,.8)*.86
   }else if(s<.99){

@@ -19,6 +19,24 @@ const makeGuard = pilotGait => {
  return human
 }
 const actor = {scale: {y: 1}, alert: false}
+const backwardRun = table.clips.backRun
+assert.equal(backwardRun.source, 'Male2_C7_RunBackwards')
+assert.deepEqual(backwardRun.frames,[35,45,56])
+assert(backwardRun.loop && backwardRun.metres/backwardRun.duration>2.5)
+for(const hz of [20,30,60,120]){
+ const dt=1/hz
+ for(const pilot of [false,true]){
+  const guard=makeGuard(pilot)
+  for(let i=0;i<2*hz;i++){
+   const speed=i<hz/2?1.35:i<1.5*hz?2.9:1.35
+   play(guard,speed,-1,i/(hz*backwardRun.duration),dt)
+   const selected=guard.motion.b==='backRun' && guard.motion.mix>.52
+   assert.equal(selected,pilot && speed>2.54)
+   assert.equal(guard.motion.direction,-1)
+   assert(guard.motion.cycle.every(Number.isFinite),'Backward pose must remain finite')
+  }
+ }
+}
 function play(human, speed, forward, phase, dt) {
  Object.assign(human.feet, {speed, forward, phase})
  performance.choose(human, actor)
