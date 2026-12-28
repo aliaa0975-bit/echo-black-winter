@@ -10,6 +10,7 @@ function echoLocomotion(G,performance,contact){
   h.mass=68+15*h.seed+15*h.load
   h.fatigue=0;h.limp=0;h.caution=.29+.55*h.seed
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0
+  h.travelTurn=0
   h.stress=h.kickLean=h.kickRoll=h.kickVelocity=h.rollVelocity=0
   h.latency=.058+.088*h.caution
   h.lastWound=h.lastShock=h.lastDodge=-1;h.recoveryAt=-1;h.reactionNo=0
@@ -208,12 +209,17 @@ function echoLocomotion(G,performance,contact){
   const bend=clamp(mocap[5]*.86+k*x[5]*.53,-.148,.226)
   const shoulder=clamp(mocap[7]+x[7]*k*.53,-.174,.174)
   const rider=.47+.53*weight
+  // When sprinting to a new position, the pelvis has already followed the
+  // resolved path. Let the loaded chest follow it through the turn. At
+  // firing speed the original counter-twist keeps the rifle on target.
+  const carrying=h.pilotGait?fade(f.speed,1.08,2.52)*(1-aim)*(1-a.duck):0
+  h.travelTurn=respond(h.travelTurn,.66*tilt*carrying,dt,9)
   const chestTilt=.076+.032*h.load+.157*run+.056*travelZ+.201*crouch+.103*seat+.948*crawl
   chest.rotation.set(chestTilt+bend+accel+.009*breath+.029*load-.035*aim+.055*h.startleWeight+h.kickLean+.024*h.fatigue*run,
-   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead,
+   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.travelTurn,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
-   .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
+   .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient-.54*h.travelTurn+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
    -.48*chest.rotation.z-.29*roll+clamp(mocap[10]*.55,-.12,.12)+.069*aim,'YXZ')
   const firePoint=a.visibleTarget?c.position:a.memory
   if(a.visibleTarget&&firePoint)head.rotation.x-=.46*Math.atan2(firePoint.y-p.y-1.56,dist)
