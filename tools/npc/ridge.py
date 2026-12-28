@@ -54,6 +54,8 @@ if __name__=='__main__':
     cli.add_argument('--turn',action='store_true',help='Bend the running path and straighten before braking')
     cli.add_argument('--turn-right',action='store_true',help='Mirror the forward bend and test the other direction')
     cli.add_argument('--cut',action='store_true',help='Run lateral, diagonal and then cut to the other side')
+    cli.add_argument('--pace',type=float,default=3.12,help='Requested running speed in metres per second')
+    cli.add_argument('--start-running',action='store_true',help='Run directly from rest at the start of the measured acceleration')
     args=cli.parse_args()
     turn=-1 if args.turn_right else 1 if args.turn else 0
     if args.turn and args.turn_right:
@@ -63,7 +65,7 @@ if __name__=='__main__':
     args.backward=args.backward or args.reference_backward
     with game(args) as g:
         cfg=dict(x=-52 if args.turn or args.cut else -48,z=699.5 if args.backward else 689.5,side=1,hz=args.hz,id=args.guard,
-                 range=args.range,backward=args.backward,turn=turn,cut=args.cut)
+                 range=args.range,backward=args.backward,turn=turn,cut=args.cut,pace=args.pace,startRunning=args.start_running)
         print(g.eval((HERE/'track.js').read_text(),cfg),flush=True)
         for k in sorted(set(round(t*args.hz) for t in args.times)):
             for view in args.views:
@@ -80,12 +82,15 @@ if __name__=='__main__':
         assert all(f['clear'] for f in data['frames'])
         assert data['frames'][-1]['standing']
         if args.backward:
-            assert data['frames'][-1]['p'][2]<691.0
+            assert args.start_running or data['frames'][-1]['p'][2]<691.0
             chosen={f['clip'] for f in data['frames'] if f['speed']>2.54}
-            assert ('back' in chosen and 'backRun' not in chosen) if args.reference_backward else 'backRun' in chosen
+            captures={'backRun','backRunOpen'}
+            assert ('back' in chosen and not captures & chosen) if args.reference_backward else captures & chosen
         elif args.cut:
             running=[f for f in data['frames'] if 2.5<=f['t']<=4.25]
-            assert {'sideRunLeft','sideRunRight','runAccad'} <= {f['clip'] for f in running}
+            clips={f['clip'] for f in running}
+            assert {'sideRunLeft','sideRunRight'} <= clips
+            assert {'runAccad','runOpen','jogNeutral','jogLoaded'} & clips
             assert min(f['speed'] for f in running)>2
             assert data['frames'][-1]['p'][2]>data['z']+6
         elif turn:
@@ -93,5 +98,5 @@ if __name__=='__main__':
             assert all(f['speed']>2 for f in data['frames'] if 2.6<=f['t']<=4.2)
             assert data['frames'][-1]['p'][2]>data['z']+6
         else:
-            assert data['frames'][-1]['p'][2]>698.0
+            assert args.start_running or data['frames'][-1]['p'][2]>698.0
         assert not g.errors,g.errors[:2]

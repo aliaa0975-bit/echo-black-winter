@@ -1,7 +1,7 @@
 // Loaded by ridge.py only. Sample actual skinning weights. Footstep scheduling,
 // terrain, leg IK, the guard mesh, the rifle and collision all belong to ECHO.
 // Only the movement request and the measuring camera follow a repeatable path.
-({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false,turn=0,cut=false})=>{
+({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false,turn=0,cut=false,pace=3.12,startRunning=false})=>{
  G.travel(-31,680)
  G.patrolTick(.016);clock+=.5;G.patrolTick(.016)
  const a=bots.find(b=>b.guardId===id)
@@ -67,7 +67,7 @@
  window.ridgeTick=(end,view)=>{
   while(last<=end){
    const t=last/hz
-   const target=t<0?0:t<1.95?1.41:t<4.35?3.12:0
+   const target=t<0?0:t<1.95?(startRunning?0:1.41):t<4.35?pace:0
    if(cut){
     const fade=T.MathUtils.smoothstep
     const heading=1.53*(fade(t,2.12,2.35)-fade(t,2.63,2.91))+
@@ -92,7 +92,10 @@
     part.getWorldDirection(orientation)
     return Math.atan2(orientation.x,orientation.z)
    }
-   if(last>=0)frames.push({t,p:p.toArray(),target,speed:h.feet.speed,clip:h.clip,capturedTurn:h.runningTurn?.strength>.11?h.runningTurn.key:null,root:relative(a.root),
+   const {a:primary,b:secondary,mix,action,strength}=h.motion
+   if(last>=0)frames.push({t,p:p.toArray(),target,speed:h.feet.speed,clip:h.clip,
+    sources:{primary,secondary,mix,action:strength>.025?action?.key:null},
+    capturedTurn:h.runningTurn?.strength>.11?h.runningTurn.key:null,root:relative(a.root),
     head:relative(a.head),yaw:{body:a.rotation.y,pelvis:yaw(a.root),chest:yaw(a.chest),head:yaw(a.head)},ready:a.ready,grip:relative(a.rifle),feet:a.legs.map(contact),steps:h.feet.step,
     standing:h.feet.settled,clear:G.world.clear(p.x,p.z,p.y,.32)})
    last++

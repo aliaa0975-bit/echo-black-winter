@@ -39,7 +39,14 @@ function echoContacts(G,performance){
   const h=a.human
   let f=h.feet
   if(!f||f.air||a.paceState!==f||hypot(a.position.x-f.x,a.position.z-f.z)>.62)f=reset(a)
-  const want=hypot(x,z)
+  const requested=hypot(x,z),yaw=a.rotation.y
+  const backwards=x*sin(yaw)+z*cos(yaw)<-.55*requested
+  // Increase resolved travel for running requests. A slow patrol, stop,
+  // reload or crouch still receives the original movement request.
+  const boost=h.pilotGait&&!duck&&a.duck<.14&&clock>=a.magTime
+   ?1+(backwards?.08:.17)*fade(requested,1.92,2.75):1
+  const want=requested*boost
+  x*=boost;z*=boost
   const request=want>.105&&!a.high
   if(!request)x=z=0
   // Weight transfer starts before travel. A short phase is retained when
@@ -47,15 +54,17 @@ function echoContacts(G,performance){
   if(request&&!f.intent){
    if(f.speed<.19&&f.settled){
     f.prep=.075+.042*h.load
-    const recorded=h.pilotGait&&want>2.24&&performance.clips.runFromIdle
-    performance.event(h,recorded?'runFromIdle':'launch',1,recorded?1.85:2.06,recorded?.52:.73)
+    const clip=backwards?'backFromIdle':'runFromIdle'
+    const recorded=h.pilotGait&&want>2.24&&performance.clips[clip]
+    performance.event(h,recorded?clip:'launch',1,recorded?1.85:2.06,recorded?.52:.73)
    }else f.prep=0
   }
   if(f.intent&&!request){
    f.prep=0
    if(f.speed>.49){
-    const recorded=h.pilotGait&&f.speed>2.25&&performance.clips.runToIdle
-    performance.event(h,recorded?'runToIdle':f.speed>2.25?'brake':'stop',1,1.89,recorded?.58:.91)
+    const clip=f.back?'backToIdle':'runToIdle'
+    const recorded=h.pilotGait&&f.speed>2.25&&performance.clips[clip]
+    performance.event(h,recorded?clip:f.speed>2.25?'brake':'stop',1,1.89,recorded?.58:.91)
    }
   }
   if(h.pilotGait&&request&&f.intent&&!duck&&f.forward>.58){
@@ -76,7 +85,7 @@ function echoContacts(G,performance){
    f.prep-=dt
   }
   // Conserve momentum across turns and match the actor's individual load.
-  const maxSpeed=(f.crawl>.24?.51:duck&&want<1.8?.88:4.34)*(1-.105*h.fatigue)
+  const maxSpeed=(f.crawl>.24?.51:duck&&want<1.8?.88:h.pilotGait?4.63:4.34)*(1-.105*h.fatigue)
   if(want>maxSpeed){x*=maxSpeed/want;z*=maxSpeed/want}
   const dx=x-a.velocity,dz=z-a.advance,d=hypot(dx,dz)
   const t=min(1,limit*dt/max(.00001,d))
@@ -547,7 +556,8 @@ function echoContacts(G,performance){
     if(h.pilotGait&&!q.finish&&f.speed>1.7&&f.knee<.24&&f.crawl<.1){
      // Preserve the capture's knee silhouette as the resolver adapts the
      // ankle to new ground. Reserve room for retargeting and true obstacles.
-     const maximum=2.19+.18*fade(f.speed,3.2,4.28)
+     const turning=max(abs(f.side),max(0,-f.forward))
+     const maximum=2.035+.085*fade(f.speed,3.52,4.56)-.19*turning
      const flex=q.capture.flex
      const recorded=flex>0?clamp(flex+.42,1.37,maximum):maximum
      const influence=fade(q.phase,.08,.29)*(1-fade(q.phase,.78,1))*fade(f.speed,1.7,2.22)

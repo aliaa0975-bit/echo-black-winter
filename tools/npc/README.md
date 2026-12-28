@@ -104,6 +104,7 @@ anchors, collision and movement keep their existing authority.
 ### Running movement pack
 
 The ACCAD C1–C5, C26 and C27 raw captures come from the licensed Male2 BVH archive.
+For the eight V106 takes, retrieve Male 1 C03, C07, C22 and Male 2 C6, C8 from the respective BVH archives on the ACCAD page. Extract `ericrun.bvh` from its `sprint_BVH.ZIP` and download `Neutral_FR.bvh` and `Heavyset_FR.bvh` directly from the 100STYLE table. Place these eight BVHs in one untracked source directory. Run `bake-accad-run-pack.py <directory> <existing-motion.bin> <output-motion.bin> --fast-only` to append the takes or verify an already expanded bank against their checksums.
 The 100STYLE source files are `Neutral_SR.bvh`, `Crouched_FR.bvh`, `LimpLeft_FR.bvh`,
 `LimpRight_FR.bvh` and `BentForward_FR.bvh`. Download via the dataset page, preserve filenames
 and keep raw BVH files outside the repository. The importer pins their hashes and cut frames.

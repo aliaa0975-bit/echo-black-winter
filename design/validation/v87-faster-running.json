@@ -1,0 +1,132 @@
+{
+  "baseCommit": "1a20234",
+  "siteCommit": "caeeccd5ebfee5225031faca377844feb8f6e8cc",
+  "browser": "Chromium with 390×844 mobile touch emulation; V87 forest; 60 simulation steps per second on controlled routes",
+  "routes": {
+    "forward": {
+      "v105": {
+        "speedMps": 3.12,
+        "peakKneeFlexDeg": 126.885,
+        "peakSwingSoleHeightMm": 201.86,
+        "peakBothSolesOffGroundMs": 33.33,
+        "minPlantedClearanceMm": 1.19,
+        "rollingSlipMm": 2.026,
+        "settledAfterStopping": true,
+        "captureSamples": {}
+      },
+      "v106": {
+        "speedMps": 3.65,
+        "peakKneeFlexDeg": 118.215,
+        "peakSwingSoleHeightMm": 224.29,
+        "peakBothSolesOffGroundMs": 33.33,
+        "minPlantedClearanceMm": 1.19,
+        "rollingSlipMm": 2.062,
+        "settledAfterStopping": true,
+        "captureSamples": {
+          "runOpen": 142,
+          "sprintAccad": 129,
+          "jogNeutral": 19
+        }
+      }
+    },
+    "directionalCut": {
+      "v105": {
+        "speedMps": 2.887,
+        "peakKneeFlexDeg": 108.051,
+        "peakSwingSoleHeightMm": 182.133,
+        "peakBothSolesOffGroundMs": 33.33,
+        "minPlantedClearanceMm": 1.19,
+        "rollingSlipMm": 1.396,
+        "settledAfterStopping": true,
+        "captureSamples": {}
+      },
+      "v106": {
+        "speedMps": 3.273,
+        "peakKneeFlexDeg": 112.462,
+        "peakSwingSoleHeightMm": 191.742,
+        "peakBothSolesOffGroundMs": 33.33,
+        "minPlantedClearanceMm": 1.19,
+        "rollingSlipMm": 3.841,
+        "settledAfterStopping": true,
+        "captureSamples": {
+          "jogLoaded": 38
+        }
+      }
+    },
+    "backward": {
+      "v105": {
+        "speedMps": 3.12,
+        "peakKneeFlexDeg": 104.346,
+        "peakSwingSoleHeightMm": 124.681,
+        "peakBothSolesOffGroundMs": 50.0,
+        "minPlantedClearanceMm": 1.189,
+        "rollingSlipMm": 0.345,
+        "settledAfterStopping": true,
+        "captureSamples": {}
+      },
+      "v106": {
+        "speedMps": 3.37,
+        "peakKneeFlexDeg": 107.118,
+        "peakSwingSoleHeightMm": 152.758,
+        "peakBothSolesOffGroundMs": 50.0,
+        "minPlantedClearanceMm": 1.189,
+        "rollingSlipMm": 0.353,
+        "settledAfterStopping": true,
+        "captureSamples": {
+          "backRunOpen": 150,
+          "backToIdle": 60
+        }
+      }
+    },
+    "fromRestBackward": {
+      "v106": {
+        "speedMps": 3.37,
+        "peakKneeFlexDeg": 107.13,
+        "peakSwingSoleHeightMm": 154.686,
+        "peakBothSolesOffGroundMs": 50.0,
+        "minPlantedClearanceMm": 1.189,
+        "rollingSlipMm": 0.314,
+        "settledAfterStopping": true,
+        "captureSamples": {
+          "backRunOpen": 134,
+          "backFromIdle": 52,
+          "backToIdle": 60
+        }
+      }
+    },
+    "sprint": {
+      "v106": {
+        "speedMps": 4.388,
+        "peakKneeFlexDeg": 122.517,
+        "peakSwingSoleHeightMm": 258.239,
+        "peakBothSolesOffGroundMs": 33.33,
+        "minPlantedClearanceMm": 1.19,
+        "rollingSlipMm": 4.477,
+        "settledAfterStopping": true,
+        "captureSamples": {
+          "runLoaded": 133,
+          "sprintAccad": 130,
+          "jogLoaded": 23
+        }
+      }
+    }
+  },
+  "barrelTouchApproach": {
+    "v105b": {
+      "playerDistanceM": 17.135,
+      "glError": 0,
+      "guardPeakSpeedMps": {
+        "well-0": 2.556,
+        "well-1": 2.917
+      }
+    },
+    "v106-final": {
+      "playerDistanceM": 17.135,
+      "glError": 0,
+      "guardPeakSpeedMps": {
+        "well-0": 2.93,
+        "well-1": 3.413
+      }
+    }
+  }
+}

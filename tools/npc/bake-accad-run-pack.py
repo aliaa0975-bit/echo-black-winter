@@ -26,7 +26,18 @@ STYLE = {
     "limpRunRight": ("LimpRight_FR", (540, 560, 587), "c206f2a64ed8b2ee0cbc5402180703e4deb39b63192e01ff458504eb1ffca6d8"),
     "bentRun": ("BentForward_FR", (476, 499, 518), "41a0af3d005660c307eacbcd7ac957d2c294a255ab037064ea7e519d20ed4213"),
 }
+FAST_CAPTURES = {
+    "runOpen": ("Male1_C03_Run", (10, 20, 30), "90bec698aea33584e4792d581946c1452d7cad0a29a4ee2656df0e04613bb95a"),
+    "backRunOpen": ("Male1_C07_RunBack", (23, 32, 39), "2acfe7c5997985404b8b4cf43db08fdf253202361131f2a0a9fe1d0dd328df90"),
+    "runLoaded": ("Male1_C22_RunWithBox", (7, 15, 23), "6bf3509f59d9c89ecefd9219886f94fa4bae582b174156ea12d97b41493abeeb"),
+    "sprintAccad": ("ericrun", (94, 124, 155), "9e7a6f0af9b93a605b9c5197a4d1b19613fd024ffa6709f70bb19ccd420d499f"),
+    "jogNeutral": ("Neutral_FR", (478, 505, 529), "f46ca526027a3654c8939a0123413f6008906fb32125d5e885eafcaa830831cb"),
+    "jogLoaded": ("Heavyset_FR", (809, 838, 867), "767ed93875609d9dfe54cf55d42912b2be3d8f5df9cf9ec6c417a2cf18b2fd87"),
+    "backFromIdle": ("Male2_C6_StandToRunBackwards", (92, 143), "2949339a5714ace255c245a5749ea24d80cb23b54d31180b225d505c576d42c8"),
+    "backToIdle": ("Male2_C8_RunBackwardsToStand", (24, 83), "c7ca309daa8afc3b2e101d87c01512750d08b890c042bdf21bc51b2785f4e180"),
+}
 STYLE_JOINTS = {"Spine1":"Chest2"}
+SPRINT_JOINTS = {"Hips":"root", "Head":"head", "Neck":"neck", "Spine1":"upperback"}
 for side in ("Right", "Left"):
     STYLE_JOINTS.update({
         side + canonical: side + captured
@@ -35,10 +46,17 @@ for side in ("Right", "Left"):
             ("Hip", "Knee", "Ankle", "Toe", "Shoulder", "Elbow", "Wrist")
         )
     })
+    SPRINT_JOINTS.update({
+        side + canonical: side[0].lower() + captured
+        for canonical, captured in zip(
+            ("UpLeg", "Leg", "Foot", "ToeBase", "Arm", "ForeArm", "Hand"),
+            ("femur", "tibia", "foot", "toes", "humerus", "radius", "hand")
+        )
+    })
 
 
 
-def bake(folder, bank, output):
+def bake(folder, bank, output, fast_only=False):
     data = bank.read_bytes()
     size = int.from_bytes(data[:4], "little")
     table = json.loads(data[4:4 + size])
@@ -46,11 +64,13 @@ def bake(folder, bank, output):
     if table["schema"] != 1 or table["scale"] != 8192 or len(fields) != 40:
         raise ValueError("Unsupported ECHO bank")
     body = data[4 + size:]
-    for name, (source, frames, digest) in (CAPTURES | STYLE).items():
-        style = name in STYLE
+    selections = FAST_CAPTURES if fast_only else CAPTURES | STYLE
+    for name, (source, frames, digest) in selections.items():
+        style = name in STYLE or name in ("jogNeutral", "jogLoaded")
+        joints = SPRINT_JOINTS if name == "sprintAccad" else STYLE_JOINTS if style else None
         take = Take(folder, source, skip_reference=False,
-                    ear_axis=(1, 0, 0) if style else (0, -1, 0),
-                    joint_names=STYLE_JOINTS if style else None)
+                    ear_axis=(1, 0, 0) if joints else (0, -1, 0),
+                    joint_names=joints)
         if take.digest != digest:
             raise ValueError(f"Unexpected recording: {source}")
         across = take.p["LeftUpLeg"] - take.p["RightUpLeg"]
@@ -70,6 +90,11 @@ def bake(folder, bank, output):
             retained = {"lean", "spine", "shoulderRoll", "chin", "look", "ear"}
             samples[:, [i for i, field in enumerate(fields) if field not in retained]] = 0
             payload = samples.tobytes()
+        elif name == "runLoaded":
+            # Transfer the loaded gait while keeping the game's rifle grip.
+            samples = np.frombuffer(payload, dtype="<i2").reshape(-1, len(fields)).copy()
+            samples[:, [i for i, field in enumerate(fields) if "wrist" in field or "elbow" in field]] = 0
+            payload = samples.tobytes()
         existing = table["clips"].get(name)
         if existing:
             offset = existing["offset"]
@@ -88,4 +113,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("folder", "bank", "output"):
         parser.add_argument(argument, type=Path)
+    parser.add_argument("--fast-only", action="store_true")
     bake(**vars(parser.parse_args()))

@@ -49,6 +49,11 @@ https://creativecommons.org/licenses/by/3.0/
 Forward running and transitions C1–C5, C26, C27, ACCAD/The Ohio State University.
 CC BY 3.0. Retargeted to ECHO, with selected transition channels sampled and trimmed.
 Sideways, crouched, limping and bent-forward locomotion adapted from The 100STYLE Dataset — Ian Mason.
+Additional recorded forward, backward, loaded and sprint running adapted from ACCAD/The Ohio State University Open Motion Project. Male 1 C03, C07, C22, Male 2 C6, C8, and ericrun.bvh. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Source: https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+Neutral and Heavyset forward jog takes adapted from The 100STYLE Dataset — Ian Mason. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Source: https://www.ianxmason.com/100style/
+Takes are trimmed, retargeted and resampled. The original rifle grip is kept in the adapted loaded run.
 CC BY 4.0. Trimmed, phase-aligned and retargeted.
 https://www.ianxmason.com/100style/
 https://creativecommons.org/licenses/by/4.0/

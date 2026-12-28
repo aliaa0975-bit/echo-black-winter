@@ -30,12 +30,20 @@ function echoPerformance(bank){
   if(!clip.loop)continue
   swings[name]=[0,1].map(i=>{
    const k=16+12*i, n=clip.count, half=i===0?0:n/2
-   const supported=j=>raw[clip.offset+count*(j%n)+k+7]>table.scale*.5
-   let start=half
-   while(start<half+n&&supported(start))start++
+   const supported=j=>raw[clip.offset+count*((j+n)%n)+k+7]>table.scale*.5
+   let support=half
+   // Packed speed-based contact can begin a few samples either side of
+   // the source cut after resampling. Search around the expected stance.
+   for(let d=1;d<=n/6&&!supported(support);d++){
+    if(supported(half+d))support=half+d
+    else if(supported(half-d))support=half-d
+   }
+   if(!supported(support))return null
+   let start=support
+   while(start<support+n&&supported(start))start++
    let end=start
-   while(end<half+n&&!supported(end))end++
-   if(start===half||end-start<n*.2||end===half+n)return null
+   while(end<support+n&&!supported(end))end++
+   if(end-start<n*.2||!supported(end))return null
    sample(name,start/n,samplePose)
    const lift=footHeight(samplePose,k), toe=samplePose[k+3]
    const x=samplePose[k],z=samplePose[k+2]
@@ -96,6 +104,9 @@ function echoPerformance(bank){
   const f=h.feet,s=f.speed*1.0/(a.scale.y||1),r=h.variant
   const lateral=Math.abs(f.side),back=f.forward<-.24
   const pilot=h.pilotGait
+  const forwardRun=pilot&&(r%2&&clips.runOpen?'runOpen':clips.runAccad?'runAccad':null)||'run'
+  const backwardRun=pilot&&(r%2&&clips.backRunOpen?'backRunOpen':clips.backRun?'backRun':null)
+  const jog=pilot&&(r%2&&clips.jogNeutral?'jogNeutral':clips.jogLoaded?'jogLoaded':null)||'jog'
   const lateralRun=f.side>=0?'sideRunLeft':'sideRunRight'
   const injuredRun=h.limpSide>0?'limpRunLeft':'limpRunRight'
   let near,far,blend=0
@@ -110,15 +121,15 @@ function echoPerformance(bank){
   }else if(pilot&&clips[lateralRun]&&lateral>.64&&s>1.35){
    near=h.caution>.55?'edge':'shuffle';far=lateralRun;blend=fade(s,1.25,2.2)*.91
   }else if(pilot&&clips[lateralRun]&&clips.runAccad&&lateral>.27&&s>1.9){
-   near=back&&clips.backRun?'backRun':'runAccad';far=lateralRun
+   near=back&&backwardRun?backwardRun:forwardRun;far=lateralRun
    blend=fade(lateral,.27,.66)*.63
   }else if(pilot&&clips.bentRun&&clips.runAccad&&h.fatigue>.56&&s>1.8&&!back){
    near='runAccad';far='bentRun';blend=.7*fade(h.fatigue,.56,.94)
   }else if(h.limp>.22&&s<1.67&&!back&&lateral<.6){near='favour'}
   else if(lateral>.66&&Math.abs(f.forward)<.76){
    near=h.caution>.55?'edge':'shuffle';far=back?'back':'jog';blend=fade(s,1.36,3.1)*.57
-  }else if(back && h.pilotGait && clips.backRun && lateral<.56){
-   near='back';far='backRun';blend=fade(s,1.58,2.54)
+  }else if(back&&backwardRun&&lateral<.56){
+   near='back';far=backwardRun;blend=fade(s,1.58,2.54)
   }else if(back){
    near='back';far='edge';blend=fade(lateral,.31,.8)*.86
   }else if(s<.99){
@@ -128,18 +139,20 @@ function echoPerformance(bank){
    near=r===2?'hike':r===3&&!a.alert?'march':'walk'
    far='stride';blend=fade(s,1.22,1.72)
   }else if(s<2.57){
-   near='stride';far=r===1?'lope':'jog';blend=fade(s,1.69,2.36)
+   near='stride';far=r===1?'lope':jog;blend=pilot?fade(s,1.59,2.27):fade(s,1.69,2.36)
   }else if(s<3.36){
-   near=r===1?'lope':'jog';far=h.pilotGait&&clips.runAccad?'runAccad':'run';blend=fade(s,2.49,3.3)
+   near=r===1?'lope':jog;far=forwardRun;blend=pilot?fade(s,2.38,3.28):fade(s,2.49,3.3)
   }else{
-   near=h.pilotGait&&clips.runAccad?'runAccad':'run';far='rush';blend=fade(s,3.36,4.12)*.67
+   near=pilot&&r%2===0&&h.load>.32&&clips.runLoaded?'runLoaded':forwardRun
+   far=pilot&&clips.sprintAccad?'sprintAccad':'rush'
+   blend=pilot?fade(s,3.36,4.28)*.72:fade(s,3.36,4.12)*.67
   }
   const m=h.motion
   m.a=near;m.b=far;m.mix=blend
   const first=clips[near],second=clips[far]||first
   m.metres=first.metres+(second.metres-first.metres)*blend
   m.duration=first.duration+(second.duration-first.duration)*blend
-  m.direction=near==='back'||near==='backRun'?-1:1
+  m.direction=near==='back'||near===backwardRun?-1:1
   m.side=near==='shuffle'||near==='edge'
   return m
  }

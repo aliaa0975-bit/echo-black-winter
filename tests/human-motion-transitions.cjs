@@ -148,7 +148,7 @@ for (const [key, source] of [
 // runtime selector. Diagonals keep the forward/backward and side sources.
 for(const [label,speed,forward,side,knee,limp,limpSide,fatigue,expected] of [
  ['forward',3.12,1,0,0,0,0,0,['runAccad']],
- ['sprint',4.28,1,0,0,0,0,0,['rush']],
+ ['sprint',4.28,1,0,0,0,0,0,['sprintAccad','runLoaded']],
  ['lateral left',2.42,.09,1,0,0,0,0,['sideRunLeft']],
  ['lateral right',2.42,.09,-1,0,0,0,0,['sideRunRight']],
  ['diagonal forward',2.85,.88,.47,0,0,0,0,['runAccad','sideRunLeft']],
@@ -165,15 +165,25 @@ for(const [label,speed,forward,side,knee,limp,limpSide,fatigue,expected] of [
  for(const clip of expected)assert(chosen.a===clip||chosen.b===clip,label+' selects '+clip)
  assert(guard.pilotGait&&chosen.metres>0&&chosen.duration>0)
 }
-for(const name of ['runFromIdle','runToIdle','runToWalk','walkToRun','runToCrouch','crouchToRun']){
+for(const name of ['runFromIdle','runToIdle','runToWalk','walkToRun','runToCrouch','crouchToRun','backFromIdle','backToIdle']){
  assert(table.clips[name].source.startsWith('Male2_')&&!table.clips[name].loop)
  const sample=performance.sample(name,.48,new Float32Array(table.fields.length))
  assert(sample.slice(16).every(v=>v===0),'transition cannot move a foot anchor')
 }
+for(const [variant,speed,forward,expected] of [
+ [0,2.08,1,'jogLoaded'],[3,2.08,1,'jogNeutral'],
+ [3,3.6,1,'runOpen'],[3,2.85,-1,'backRunOpen']
+]){
+ const guard=makeGuard(true)
+ guard.variant=variant
+ Object.assign(guard.feet,{speed,forward})
+ const motion=performance.choose(guard,actor)
+ assert(motion.a===expected||motion.b===expected,expected+' is selected by a guard profile')
+}
 
 // A foot must use its own captured swing, even when the upper body changes
 // clip timing independently. Both ends meet the planted boot without a jump.
-for (const name of ['jog','runAccad','rush','backRun','sideRunLeft','sideRunRight',
+for (const name of ['jog','runAccad','rush','backRun','sideRunLeft','sideRunRight','runOpen','backRunOpen','runLoaded','sprintAccad','jogNeutral','jogLoaded',
  'crouchedRun','limpRunLeft','limpRunRight','bentRun']) {
  const guard=makeGuard(true)
  const m=guard.motion
