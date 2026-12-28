@@ -17,7 +17,7 @@ function echoContacts(G,performance){
    turning:false,turn:0,adjusting:false,speed:0,side:0,forward:0,back:false,
    slope:0,cross:0,rise:0,vx:0,vz:0,ax:0,az:0,lift:0,knee:0,seat:0,crawl:0,
    stop:true,intent:false,prep:0,reset:false,rest:0,lastStep:-5,carry:0,land:0,
-   lastAction:-5,footfalls:0,bodyY:.848,rebound:0,stepUp:0,air:false,clock:0
+   lastAction:-5,footfalls:0,bodyY:.848,rebound:0,stepUp:0,air:false,clock:0,backRunWeight:0
   }
   for(const leg of a.legs){
    const j=leg.j,x=j*f.width*a.scale.x,z=-j*.048

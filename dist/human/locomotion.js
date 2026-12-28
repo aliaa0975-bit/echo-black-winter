@@ -193,7 +193,11 @@ function echoLocomotion(G,performance,contact){
   const incline=fade(f.slope,.035,.20)
   const runCompression=h.pilotGait?.042+.027*incline:.061+.045*incline
   const base=.862-runCompression*dash-.011*move-.009*h.load
-  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)*(1-.39*dash)
+  // The capture's vertical pelvis cycle assumes its original stride.
+  // On backward support the in-game ankle reach already drives compression.
+  // Blend the raw vertical travel down as the new clip and that solve engage.
+  f.backRunWeight=respond(f.backRunWeight,m.b==='backRun'?m.mix:0,dt,12)
+  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)*(1-.39*dash)*(1-.62*f.backRunWeight)
   let y=base+rise-.014*load-.385*crouch-.363*seat-.484*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))

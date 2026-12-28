@@ -26,5 +26,17 @@
     "accelerationHipSpanMm": 60.762,
     "brakingHipSpanMm": 54.785
   },
-  "touchSmoke": {"emulatedDevice":"iPhone landscape","width":844,"height":390,"startup":true,"rendered":true,"browserErrors":0,"physicalDevice":false}
+  "touchSmoke": {"emulatedDevice":"iPhone landscape","width":844,"height":390,"startup":true,"rendered":true,"browserErrors":0,"physicalDevice":false},
+  "smoothedPelvis": {
+    "comparison": "Same forecast, route, speed and mesh as the candidate. Filtered vertical capture weight while the backward run is blended in.",
+    "sameHorizontalTrajectoryAllRates": true,
+    "allRunsClearAndSettled": true,
+    "browserErrors": 0,
+    "measurements": [
+      {"hz":20,"accelerationHipSpanMm":81.820,"runHipSpanMm":30.060,"runHeadSpanMm":20.851,"brakingHipSpanMm":33.379,"runRollSlipMaxMm":0.533},
+      {"hz":30,"accelerationHipSpanMm":80.743,"runHipSpanMm":30.424,"runHeadSpanMm":30.229,"brakingHipSpanMm":44.653,"runRollSlipMaxMm":0.352},
+      {"hz":60,"accelerationHipSpanMm":81.655,"runHipSpanMm":29.737,"runHeadSpanMm":29.545,"brakingHipSpanMm":56.312,"runRollSlipMaxMm":0.345},
+      {"hz":120,"accelerationHipSpanMm":82.449,"runHipSpanMm":28.045,"runHeadSpanMm":26.992,"brakingHipSpanMm":58.370,"runRollSlipMaxMm":0.337}
+    ]
+  }
 }
