@@ -65,6 +65,10 @@ function echoPerformance(bank){
   const m=h.motion,prev=m.action
   if(prev&&prev.priority>priority&&prev.u<.74)return false
   if(prev&&prev.key===key&&prev.u<.58)return false
+  if(m.reactionBlend){
+   m.reactionBlend.strength=prev?m.strength:0
+   if(m.reactionBlend.strength>0)m.reactionBlend.source.set(m.overlay)
+  }
   const duration=clips[key].duration/rate
   m.action={key,priority,t:0,duration,strength,u:0}
   return true
@@ -72,8 +76,9 @@ function echoPerformance(bank){
  function init(h){
   h.motion={idle:N(),cycle:N(),blend:N(),overlay:N(),body:N(),old:N(),
    a:'walk',b:null,mix:0,age:0,clock:h.seed*2.9,shift:0,
-   last:'',prior:'',priorB:null,priorMix:0,cross:1,idleAt:0,idleNo:0,
-   idleName:['stand','rest','shift','scan'][h.variant],action:null}
+   last:'',prior:'',priorB:null,priorMix:0,cross:1,interrupted:false,idleAt:0,idleNo:0,
+   idleName:['stand','rest','shift','scan'][h.variant],action:null,
+   reactionBlend:h.pilotGait?{source:N(),strength:0}:null}
   h.clip=h.motion.idleName
  }
  function pair(m,out,a,b,blend,t){
@@ -97,13 +102,17 @@ function echoPerformance(bank){
   const idleMask=fade(q,0,.16)*(1-fade(q,.79,1))
   for(let i=0;i<13;i++)m.idle[i]*=idleMask
   if(m.last!==m.a){
+   m.interrupted=h.pilotGait&&m.cross<1
+   // The last displayed blend is the outgoing pose when a second change
+   // interrupts it. Replaying the unfinished clip here snaps the limbs.
+   if(m.interrupted)m.old.set(m.cycle)
    m.cross=m.last?0:1;m.prior=m.last;m.priorB=m.lastB;m.priorMix=m.lastMix
   }
   m.last=m.a;m.lastB=m.b;m.lastMix=m.mix
   pair(m,m.cycle,m.a,m.b,m.mix,f.phase)
   if(m.cross<1){
    m.cross=Math.min(1,m.cross+dt/.19)
-   pair(m,m.old,m.prior,m.priorB,m.priorMix,f.phase)
+   if(!m.interrupted)pair(m,m.old,m.prior,m.priorB,m.priorMix,f.phase)
    mix(m.cycle,m.old,1-fade(m.cross,0,1))
   }
   // A wounded runner still covers distance with the underlying run.
@@ -124,6 +133,15 @@ function echoPerformance(bank){
    const u=x.u=Math.min(1,x.t/x.duration)
    sample(x.key,u,m.overlay)
    m.strength=x.strength*fade(u,0,.124)*(1-fade(u,.69,1))
+   const reaction=m.reactionBlend
+   if(reaction?.strength>0){
+    // Start the new event on time while fading the interrupted additive pose.
+    const outgoing=reaction.strength*(1-fade(x.t,0,Math.min(.095,x.duration*.4)))*(1-m.strength)
+    if(outgoing>0){
+     m.strength+=outgoing
+     mix(m.overlay,reaction.source,outgoing/m.strength)
+    }else reaction.strength=0
+   }
    if(m.strength>.11)h.clip=x.key
    if(u>=1)m.action=null
   }

@@ -1,0 +1,77 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const T = require('../dist/three.js')
+const dist = path.join(__dirname, '../dist')
+const bytes = fs.readFileSync(path.join(dist, 'human/motion.bin'))
+const headerLength = bytes.readUInt32LE()
+const dataStart = 4 + headerLength
+const table = JSON.parse(bytes.toString('utf8', 4, dataStart))
+const read = (Type, offset, length) => new Type(bytes.buffer, bytes.byteOffset + dataStart + offset, length)
+const createPerformance = new Function('T', 'clamp',
+ fs.readFileSync(path.join(dist, 'human/motion.js'), 'utf8') + ';return echoPerformance')(T, T.MathUtils.clamp)
+const performance = createPerformance({table, read, length: bytes.length - dataStart})
+
+const makeGuard = pilotGait => {
+ const human = {seed: .31, variant: 0, load: .4, caution: .4, limp: 0, pilotGait,
+  feet: {phase: 0, speed: 1.35, side: 0, forward: 1, move: 1}}
+ performance.init(human)
+ return human
+}
+const actor = {scale: {y: 1}, alert: false}
+function play(human, speed, forward, phase, dt) {
+ Object.assign(human.feet, {speed, forward, phase})
+ performance.choose(human, actor)
+ return performance.play(human, actor, dt)
+}
+function displacement(before, after) {
+ return Math.max(...[1, 16, 17, 18, 28, 29, 30].map(i => Math.abs(before[i] - after[i])))
+}
+
+let oldPeak = 0, newPeak = 0
+for (const hz of [20, 30, 60, 120]) {
+ for (let phaseIndex = 0; phaseIndex < 24; phaseIndex++) {
+  const dt = 1 / hz, phase = phaseIndex / 24
+  for (const pilotGait of [false, true]) {
+   const human = makeGuard(pilotGait)
+   play(human, 1.35, 1, phase, dt)
+   for (let i = 0; i < 2; i++) play(human, 3.12, 1, phase, dt)
+   const before = play(human, 3.12, 1, phase, 0).cycle.slice()
+   // Hold phase for this sample to isolate the jump from normal playback.
+   const after = play(human, 1.35, -1, phase, 0).cycle
+   const gap = displacement(before, after)
+   if (pilotGait) newPeak = Math.max(newPeak, gap)
+   else oldPeak = Math.max(oldPeak, gap)
+   for (let i = 0; i < hz; i++) play(human, 1.35, -1, phase, dt)
+   assert.equal(human.motion.cross, 1)
+   const expected = performance.sample('back', phase, new Float32Array(table.fields.length))
+   assert(displacement(expected, human.motion.cycle) < .00001, 'Recorded pose takes over after the blend')
+  }
+ }
+}
+console.log(JSON.stringify({oldPeakMm: oldPeak * 1000, pilotPeakMm: newPeak * 1000}))
+assert(oldPeak > .10, 'control reproduces the interrupted blend jump')
+assert(newPeak < .00001, 'interrupting a blend starts from the displayed pose')
+
+function reactionJump(pilotGait) {
+ const human = makeGuard(pilotGait)
+ performance.event(human, 'bank', 1, 1, .8)
+ play(human, 2.1, 1, .5, human.motion.action.duration * .4)
+ const motion = human.motion
+ const previous = motion.overlay.map(value => value * motion.strength)
+ assert(performance.event(human, 'stumble', 6, 1, .8))
+ play(human, 2.1, 1, .5, 0)
+ assert.equal(motion.action.key, 'stumble', 'higher-priority action starts immediately')
+ const current = motion.overlay.map(value => value * motion.strength)
+ const jump = Math.max(...previous.map((value, i) => Math.abs(value - current[i])))
+ for (let i = 0; i < 150; i++) play(human, 2.1, 1, .5, 1/60)
+ assert.equal(motion.action, null)
+ assert.equal(motion.strength, 0)
+ return jump
+}
+
+const priorReactionJump = reactionJump(false)
+const pilotReactionJump = reactionJump(true)
+console.log(JSON.stringify({priorReactionJump, pilotReactionJump}))
+assert(priorReactionJump > .08, 'control reproduces the reaction interruption')
+assert(pilotReactionJump < .00001, 'reaction interruption preserves the effective additive pose')

@@ -43,7 +43,7 @@ const EchoPeople=(()=>{
    const index=a.watch>>>0
    const seed=EchoGround.hash(post&65535,index+1,(post>>>16)+774)
    const identity=(post+5*index)%12
-   const h=a.human={seed,identity}
+   const h=a.human={seed,identity,pilotGait:a.guardId==='well-0'}
    appearance.dress(a,h)
    kit.dress(a,h)
    gait.init(a)
