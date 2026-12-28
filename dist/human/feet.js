@@ -84,7 +84,9 @@ function echoContacts(G,performance){
   // touchdown will already be a run. Predict its support time.
   const nextSpeed=clamp(f.requestSpeed,f.speed-2.1,f.speed+2.42)
   const flight=fade(nextSpeed,1.49,2.86)
-  q.span=finish?.87:mix(.78,.917,travel)+.504*mix(f.dash,flight,.91)
+  // Steps begin one beat apart. Limit swing overlap so a run keeps its
+  // brief flight without suspending both boots for most of the stride.
+  q.span=finish?.87:mix(.78,.917,travel)+.34*mix(f.dash,flight,.91)
   if(at===0&&!finish)q.span=.93+.086*flight
   q.g0=floor(q.x,q.z,a.position.y)
   q.drive=finish?.24:max(.16,min(1,f.speed/1.8+.09))
@@ -95,7 +97,7 @@ function echoContacts(G,performance){
  function predict(a,f,q,dt,u){
   const p=a.position,j=q.j
   const seconds=max(0,(q.span*(1-u))/f.rate)
-  const anticipate=(.479-.219*f.dash)/f.rate
+  const anticipate=(.479-.145*f.dash)/f.rate
   const left=clamp(seconds+anticipate,.02,.79)
   const progress=f.stop||q.finish?0:1
   const forward=f.forward,side=f.side
@@ -205,8 +207,9 @@ function echoContacts(G,performance){
   const guarded=max(rate,s/(.683+.46*f.dash))
   const turnRate=min(3.36,1.81+.53*abs(f.turn))
   const pickup=t&&f.tick<1.91?2.36+.875*fade(f.requestSpeed,.5,2.8):0
-  const cadence=max(guarded,f.turning?turnRate:0,pickup)
-  f.rate=clamp(mix(f.rate,cadence,1-Math.exp(-dt*15)),max(1.32,s/1.188),3.76)
+  const climb=fade(f.slope,.035,.20)
+  const cadence=max(guarded*(1+(.13+.12*climb)*f.dash),f.turning?turnRate:0,pickup)
+  f.rate=clamp(mix(f.rate,cadence,1-Math.exp(-dt*15)),max(1.32,s/1.188),4.08)
   f.flight=0;f.load*=Math.exp(-dt*16)
   if(f.settled&&t){
    f.first=abs(f.requestSide)>.31?(f.requestSide>0?1:0):f.turning?(f.turn>0?1:0):h.seed>.5?1:0
@@ -430,6 +433,12 @@ function echoContacts(G,performance){
    const planar=dx*dx+dz*dz
    const limit=sqrt(max(.038,(span-.004)**2-planar))
    if(q.grip)ceiling=min(ceiling,q.high-r.y+limit)
+   else if(q.phase>.62 && f.dash>0){
+    // Prepare the hips for the incoming step before the stance limit activates.
+    const landing=q.high-q.rise/a.scale.y-r.y+limit
+    const prepare=fade(q.phase,.62,1)*f.dash
+    ceiling=min(ceiling,mix(p.y,landing,prepare)+(1-prepare)*.035)
+   }
   }
   // Damped pelvis travel prevents a change of support from snapping the
   // spine upward. The lower contact always has authority over extension.

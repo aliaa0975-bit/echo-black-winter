@@ -94,6 +94,42 @@ const runScenario=eval(require('./simulation.js')+'\n'+sources.map(k=>read(k+'.j
   assert(h.limp===0&&Math.abs(h.kickRoll)<.001)
  }
  assert(steps>24&&footfalls>12)
+ // Reuse the shipped rig and contact solver to measure steady gait after acceleration.
+ const runner=squad[0],bootWorld=new V(),targetWorld=new V()
+ for(const hz of [20,30,60,120])for(const grade of [0,.125,-.125])for(const speed of [1.3,3.12]){
+  G.floor=p=>grade*p.z+.043*p.x
+  runner.position.set(0,0,0)
+  runner.rotation.y=0
+  runner.velocity=runner.advance=0
+  G.human.resetMotion(runner)
+  const dt=1/hz
+  let frames=0,unsupported=0,airTime=0,peakAirTime=0
+  for(let i=0;i<6*hz;i++){
+   clock+=dt
+   G.human.velocity(runner,dt,0,speed,false)
+   const dx=runner.velocity*dt,dz=runner.advance*dt
+   runner.position.x+=dx;runner.position.z+=dz
+   G.human.walk(runner,dt,Math.hypot(dx,dz),8,false)
+   if(i<2*hz)continue
+   frames++
+   const airborne=runner.legs.every(leg=>leg.step.swing)
+   if(airborne)unsupported++
+   airTime=airborne?airTime+dt:0
+   peakAirTime=Math.max(peakAirTime,airTime)
+   runner.updateMatrixWorld(true)
+   for(const leg of runner.legs){
+    if(!leg.step.grip)continue
+    runner.localToWorld(targetWorld.copy(leg.step.ankle))
+    assert(leg.boot.getWorldPosition(bootWorld).distanceTo(targetWorld)<.002,'loaded ankle reaches its target')
+   }
+  }
+  const label=hz+' Hz, grade '+grade+', speed '+speed
+  if(speed<2)assert.equal(unsupported,0,'continuous support in walk at '+label)
+  else{
+   assert(unsupported/frames>.1&&unsupported/frames<.32,'brief flight during running at '+label)
+   assert(peakAirTime<.102,'no extended unsupported interval at '+label)
+  }
+ }
  console.log(JSON.stringify({guards:squad.length,steps,footfalls,events:[...events],clips:[...clips],maxTilt}))
 })()`)
 runScenario.catch(error=>{console.error(error);process.exitCode=1})

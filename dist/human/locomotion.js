@@ -188,8 +188,11 @@ function echoLocomotion(G,performance,contact){
   const hip=clamp(mocap[1],-.061,.061)
   const shift=hip*.77+.013*travelSide+.011*k*clamp(x[1]*15,-1,1)+.014*idle*sin(clock*1.15+4.7*h.seed)
   const fore=clamp(-.011*forward,-.042,.046)-.034*seat-.053*crouch-.078*crawl
-  const base=.862-.023*dash-.011*move-.009*h.load
-  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)
+  // Keep running compression in the legs instead of lifting the torso
+  // through every airborne phase. Allow a little more flex uphill.
+  const incline=fade(f.slope,.035,.20)
+  const base=.862-(.061+.045*incline)*dash-.011*move-.009*h.load
+  const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)*(1-.39*dash)
   let y=base+rise-.014*load-.385*crouch-.363*seat-.484*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))
