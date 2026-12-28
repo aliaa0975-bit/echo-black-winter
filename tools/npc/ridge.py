@@ -49,7 +49,10 @@ if __name__=='__main__':
     cli.add_argument('--guard',default='well-0')
     cli.add_argument('--range',type=float,default=3.45)
     cli.add_argument('--backward',action='store_true',help='Walk backward, run backward, then settle')
+    cli.add_argument('--reference-backward',action='store_true',
+                     help='Use backward path and verify the original clip remains selected')
     args=cli.parse_args()
+    args.backward=args.backward or args.reference_backward
     with game(args) as g:
         cfg=dict(x=-48,z=699.5 if args.backward else 689.5,side=1,hz=args.hz,id=args.guard,
                  range=args.range,backward=args.backward)
@@ -70,7 +73,8 @@ if __name__=='__main__':
         assert data['frames'][-1]['standing']
         if args.backward:
             assert data['frames'][-1]['p'][2]<691.0
-            assert any(f['clip']=='backRun' for f in data['frames'])
+            chosen={f['clip'] for f in data['frames'] if f['speed']>2.54}
+            assert ('back' in chosen and 'backRun' not in chosen) if args.reference_backward else 'backRun' in chosen
         else:
             assert data['frames'][-1]['p'][2]>698.0
         assert not g.errors,g.errors[:2]

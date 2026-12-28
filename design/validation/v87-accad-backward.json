@@ -1,0 +1,30 @@
+{
+  "base": "532e42e7c93346292e5f7c370d0ccde1ee20fc7d",
+  "npcSource": "974d3d5",
+  "guard": "well-0",
+  "renderer": "Chromium desktop, ANGLE SwiftShader",
+  "scenario": "Original forest. Requested backward walk, run, stop, then stand. Same path, actual collision and 592 skin-weighted outsole vertices per foot.",
+  "steadyRequestedSpeedMetersPerSecond": 3.12,
+  "candidate": [
+    {"hz":20,"samples":121,"backRunSamples":47,"flatSlipMaxMm":0.861,"rollSlipMaxMm":0.533,"runHipSpanMm":34.226,"runFlightMaxMs":50},
+    {"hz":30,"samples":181,"backRunSamples":70,"flatSlipMaxMm":0.708,"rollSlipMaxMm":0.352,"runHipSpanMm":38.576,"runFlightMaxMs":66.67},
+    {"hz":60,"samples":361,"backRunSamples":141,"flatSlipMaxMm":1.333,"rollSlipMaxMm":0.345,"runHipSpanMm":36.356,"runFlightMaxMs":50},
+    {"hz":120,"samples":721,"backRunSamples":282,"flatSlipMaxMm":1.184,"rollSlipMaxMm":0.337,"runHipSpanMm":34.719,"runFlightMaxMs":58.33}
+  ],
+  "allCandidateRunsClearAndSettled": true,
+  "allCandidateRunsBrowserErrors": 0,
+  "candidate60MinimumRunningStanceClearanceMm": 1.1893,
+  "candidate60AccelerationHipSpanMm": 83.181,
+  "candidate60BrakingHipSpanMm": 59.575,
+  "prior60": {
+    "control": "Same staged V87 hooks, character, renderer, and scripted travel, with the original motion bank from a6abe83",
+    "largestHorizontalTrajectoryDifferenceMeters": 0,
+    "flatSlipMaxMm": 1.350,
+    "rollSlipMaxMm": 0.349,
+    "runHipSpanMm": 23.839,
+    "runFlightMaxMs": 50,
+    "accelerationHipSpanMm": 60.762,
+    "brakingHipSpanMm": 54.785
+  },
+  "touchSmoke": {"emulatedDevice":"iPhone landscape","width":844,"height":390,"startup":true,"rendered":true,"browserErrors":0,"physicalDevice":false}
+}

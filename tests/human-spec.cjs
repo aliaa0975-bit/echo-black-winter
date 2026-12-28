@@ -25,3 +25,10 @@ assert(brief.includes('develop/echo-realism'))
 const steps=brief.split('24. Mandatory Actual Implementation Workflow')[1].split('25. Final Delivery')[0]
 assert.deepEqual([...steps.matchAll(/^(\d+)\. /gm)].map(m=>Number(m[1])),Array.from({length:34},(_,i)=>i+1))
 console.log('Owner browser brief, 34 ordered steps and sequential workflow retained')
+
+const current=text.split('## تكليف المالك الأحدث · حماية V87 وحالات الركض الـ18\n\n')[1]?.trim()
+assert.ok(current,'Latest V87 mandate must be retained in full')
+assert.equal(crypto.createHash('sha256').update(current).digest('hex'),
+ '15050da58322a78daf3fe65d30037a3ec3b9295e4dc5b6c69586a6190aa37fcc')
+const running=current.split('حالات الركض البشرية الإلزامية الـ18')[1].split('شروط تنفيذ حالات الركض')[0]
+assert.deepEqual([...running.matchAll(/^(\d+)\. /gm)].map(m=>Number(m[1])),Array.from({length:18},(_,i)=>i+1))

@@ -76,12 +76,16 @@ class Scene:
         page.on('response',lambda r:self.errors.append([r.status,r.url]) if r.status>=400 else None)
         page.on('crash',lambda _:self.errors.append('renderer crashed'))
     def ready(self, button='campaign'):
-        self.page.wait_for_function('expedition?.film && !document.documentElement.hasAttribute("data-dawn-loading")')
+        self.page.wait_for_function('''() => {
+          const loading=document.documentElement.getAttribute("data-dawn-loading");
+          return loading==="failed" || (typeof expedition!=="undefined" && expedition?.film && loading===null);
+        }''',timeout=90000)
+        assert self.page.locator("html").get_attribute("data-dawn-loading")!="failed",self.errors[:3]
         self.page.wait_for_load_state('networkidle')
         self.eval('window.G=expedition;true')
         if button:
             self.page.locator('#'+button).click()
-            self.page.wait_for_function('run && G.started && !G.film.active')
+            self.page.wait_for_function('run && G.started && !G.film.active',timeout=60000)
             self.eval('simulate(.016);true')
     def save(self,name,data):
         (self.out/name).write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')

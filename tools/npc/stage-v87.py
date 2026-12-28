@@ -27,6 +27,10 @@ HOOKS = {
     "dawn/patrol.js": [
         ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0')G.human?.attach(a)\n"),
     ],
+    "dawn/performers.js": [
+        (" const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')\n",
+         " const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')\n if(G.trial)G.skinMaps={pigment,relief}\n"),
+    ],
     "dawn/main.js": [
         (" G.world.init()\n", " if(G.trial)globalThis.EchoPilot?.install(G)\n G.world.init()\n"),
         ("if(fieldOnly)EchoGrove.prepare().then(dawnEpisode).catch(e=>{",
@@ -97,6 +101,7 @@ def main():
     edit(dist/"index.html", [
         ('<script src="game.js?v=87"></script>', f'<script src="game.js?v=87-npc-{version}"></script>'),
         ('<script src="dawn/patrol.js?v=87"></script>', f'<script src="dawn/patrol.js?v=87-npc-{version}"></script>'),
+        ('<script src="dawn/performers.js?v=87"></script>', f'<script src="dawn/performers.js?v=87-npc-{version}"></script>'),
         ('<script src="dawn/main.js?v=87"></script>', scripts + f'<script src="dawn/main.js?v=87-npc-{version}"></script>'),
     ])
     changed = {p.as_posix() for p,sha in original.items() if hash_file(dist/p)!=sha}
