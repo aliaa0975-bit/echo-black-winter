@@ -270,6 +270,17 @@ function echoContacts(G,performance){
    q.rise*=.56+.44*f.move
    q.rise+=swell*(.016+q.highest+.54*abs(q.landing))
    q.rise+=swell*f.stepUp
+   if(h.pilotGait){
+    // A captured ankle already rises as the boot pivots. align() also
+    // lifts the ankle to keep its angled sole above the ground. Subtract
+    // that contribution before using the captured height for clearance.
+    const toeLever=q.tilt>0?.195:.101
+    const pivotLift=.128*(cos(q.tilt)-1)+toeLever*abs(sin(q.tilt))
+    const clearance=mix(.139,.286,run)
+    const recorded=clearance*Math.tanh(max(0,lift-pivotLift)/clearance)
+    const lip=max(q.highest,f.stepUp,max(0,abs(q.landing)-.103)*.3)
+    q.rise=air*(mix(.026,.036,run)+recorded)*(.56+.44*f.move)+swell*lip
+   }
    q.weight=0;q.grip=false
    if(u>=1){
     q.x=q.toX;q.z=q.toZ;q.yaw=q.toYaw
@@ -431,7 +442,7 @@ function echoContacts(G,performance){
  function fit(a,dt){
   const h=a.human,f=h.feet,root=a.root
   const p=root.position
-  let ceiling=.97
+  let ceiling=.97,anticipated=.97
   for(let i=0;i<2;i++){
    const l=a.legs[i],q=l.step
    const r=legOffsets[i].copy(l.hip.position).applyQuaternion(root.quaternion)
@@ -450,7 +461,18 @@ function echoContacts(G,performance){
    const planar=dx*dx+dz*dz
    const limit=sqrt(max(.038,(span-.004)**2-planar))
    if(q.grip)ceiling=min(ceiling,q.high-r.y+limit)
-   else if(q.phase>.62 && f.dash>0){
+   else if(h.pilotGait&&q.phase>.44){
+    // Estimate reach at touchdown from the planned world footprint,
+    // before the new support starts imposing a hard extension limit.
+    const remaining=(1-q.phase)*q.span/f.rate
+    const yaw=a.rotation.y,home=a.position
+    const worldX=q.toX-home.x-f.vx*remaining,worldZ=q.toZ-home.z-f.vz*remaining
+    const x=(cos(yaw)*worldX-sin(yaw)*worldZ)/a.scale.x-r.x-p.x
+    const z=(sin(yaw)*worldX+cos(yaw)*worldZ)/a.scale.z-r.z-p.z
+    const reach=sqrt(max(.038,(span-.011)**2-x*x-z*z))
+    const landing=(floor(q.toX,q.toZ,home.y)-home.y)/a.scale.y+.128-r.y+reach
+    anticipated=min(anticipated,mix(p.y,min(p.y,landing),fade(q.phase,.44,.91)))
+   }else if(q.phase>.62 && f.dash>0){
     // Prepare the hips for the incoming step before the stance limit activates.
     const landing=q.high-q.rise/a.scale.y-r.y+limit
     const prepare=fade(q.phase,.62,1)*f.dash
@@ -459,7 +481,7 @@ function echoContacts(G,performance){
   }
   // Damped pelvis travel prevents a change of support from snapping the
   // spine upward. The lower contact always has authority over extension.
-  const target=min(p.y,ceiling)
+  const target=min(p.y,ceiling,anticipated)
   const diff=target-f.bodyY
   const gain=1-Math.exp(-dt*(f.knee>.08||f.seat>.05?27:34))
   f.bodyY=min(ceiling,f.bodyY+clamp(diff*gain,-1.91*dt,1.64*dt))

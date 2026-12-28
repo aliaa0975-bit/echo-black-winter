@@ -191,7 +191,8 @@ function echoLocomotion(G,performance,contact){
   // Keep running compression in the legs instead of lifting the torso
   // through every airborne phase. Allow a little more flex uphill.
   const incline=fade(f.slope,.035,.20)
-  const base=.862-(.061+.045*incline)*dash-.011*move-.009*h.load
+  const runCompression=h.pilotGait?.042+.027*incline:.061+.045*incline
+  const base=.862-runCompression*dash-.011*move-.009*h.load
   const rise=clamp(mocap[0],-.061,.063)*(.53+.39*move)*(1-.39*dash)
   let y=base+rise-.014*load-.385*crouch-.363*seat-.484*crawl
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath

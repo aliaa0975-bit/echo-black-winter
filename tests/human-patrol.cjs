@@ -118,6 +118,10 @@ const runScenario=eval(require('./simulation.js')+'\n'+sources.map(k=>read(k+'.j
    peakAirTime=Math.max(peakAirTime,airTime)
    runner.updateMatrixWorld(true)
    for(const leg of runner.legs){
+    if(leg.step.swing){
+     const maxClearance=speed<2?.185:.325
+     assert(leg.step.rise<=maxClearance,'swing clearance stays within the gait envelope')
+    }
     if(!leg.step.grip)continue
     runner.localToWorld(targetWorld.copy(leg.step.ankle))
     assert(leg.boot.getWorldPosition(bootWorld).distanceTo(targetWorld)<.002,'loaded ankle reaches its target')
