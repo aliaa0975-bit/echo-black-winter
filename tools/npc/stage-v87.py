@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "532e42e7c93346292e5f7c370d0ccde1ee20fc7d"
 HOOKS = {
     "game.js": [
+        (" const level=EchoForestAudio.level(G.weather,G.natural(),sheltered,G.prefs.fx,recovery,G.map.sealed)",
+         " const level=G.forestEmergency?0:EchoForestAudio.level(G.weather,G.natural(),sheltered,G.prefs.fx,recovery,G.map.sealed)"),
         (" for(const sample of soleSamples[i]){", " for(const sample of a.human?.soles[i]||soleSamples[i]){"),
         (" mountRifle(a,gun,breath,load,loadMag)\n", " mountRifle(a,gun,breath,load,loadMag)\n if(a.human)expedition.human.mount(a,gun,loadMag)\n"),
         (" if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){\n  // The desired velocity", " if(a.human&&!a.jump&&!a.high)expedition.human.velocity(a,dt,vx,vz,hiding)\n else if(expedition?.dawn&&a.station&&a.characterRig&&!a.jump){\n  // The desired velocity"),
@@ -26,6 +28,11 @@ HOOKS = {
     ],
     "dawn/patrol.js": [
         ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0'||a.guardId==='well-1')G.human?.attach(a)\n"),
+        (" G.noise=noise\n", """ G.noise=noise
+ G.forestEmergencyCall=where=>{
+  for(const guard of bots)if(guard.station?.id==='well')inform(guard,where,'alarm',45)
+ }
+"""),
     ],
     "dawn/performers.js": [
         (" const pigment=loader.load('dawn/materials/skin-color.jpg'),relief=loader.load('dawn/materials/skin-relief.jpg')\n",
@@ -33,8 +40,24 @@ HOOKS = {
     ],
     "dawn/main.js": [
         (" G.world.init()\n", " if(G.trial)globalThis.EchoPilot?.install(G)\n G.world.init()\n"),
+        (" if(G.trial)G.forestMenu()\n", " if(G.trial){dawnForestEmergency(G);G.forestMenu()}\n"),
+        (" G.touchInput.reset();G.controls?.reset();G.soundscape.stop()\n",
+         " G.touchInput.reset();G.controls?.reset();G.soundscape.stop();G.forestEmergency?.stop()\n"),
+        ("  G.film.camp(dt)\n", "  G.film.camp(dt);G.forestEmergency?.update(dt)\n"),
+        ("  if(G.overlay)return true\n", "  if(G.overlay){G.forestEmergency?.stop();return true}\n"),
         ("if(fieldOnly)EchoGrove.prepare().then(dawnEpisode).catch(e=>{",
          "if(fieldOnly)Promise.all([EchoGrove.prepare(),EchoGrove.requested&&globalThis.EchoPilot?.load()]).then(dawnEpisode).catch(e=>{"),
+    ],
+    "dawn/route.js": [
+        ("  if(d.follower&&byId[d.follower]?.kind!=='rescue')return false\n",
+         "  if(d.forestEmergency!==undefined&&!EchoForestEmergency.valid(d.forestEmergency))return false\n"
+         "  if(d.follower&&byId[d.follower]?.kind!=='rescue')return false\n"),
+    ],
+    "dawn/campaign.js": [
+        ("['score',0,1,.42],['speech',0,1,1]", "['score',0,1,.42],['speech',0,1,1],['siren',0,1,.65]"),
+    ],
+    "dawn/library.js": [
+        ("${range('speech','النداءات',0,1)}", "${range('speech','النداءات',0,1)}${G.trial?range('siren','الإنذار العسكري',0,1):''}"),
     ],
 }
 SCRIPTS = ("appearance", "uniform", "kit", "motion", "feet", "locomotion", "people")
@@ -93,15 +116,22 @@ def main():
     pilot = dist/"human"
     require(not pilot.exists(),"Unexpected original character package")
     shutil.copytree(ROOT/"dist/human",pilot)
+    emergency = dist/"dawn/forest-emergency.js"
+    shutil.copyfile(ROOT/"dist/dawn/forest-emergency.js",emergency)
     edit(pilot/"people.js", [("const EchoPeople=(()=>{", "globalThis.EchoPilot=(()=>{")])
     for name,pairs in HOOKS.items():
         edit(dist/name,pairs)
-    version = hashlib.sha256(b"".join((pilot/f"{name}.js").read_bytes() for name in SCRIPTS)).hexdigest()[:12]
+    scripts_for_hash = [pilot/f"{name}.js" for name in SCRIPTS] + [emergency]
+    version = hashlib.sha256(b"".join(path.read_bytes() for path in scripts_for_hash)
+                             + json.dumps(HOOKS,sort_keys=True).encode()).hexdigest()[:12]
     scripts = "".join(f'<script src="human/{name}.js?v={version}"></script>\n' for name in SCRIPTS)
     edit(dist/"index.html", [
         ('<script src="game.js?v=87"></script>', f'<script src="game.js?v=87-npc-{version}"></script>'),
         ('<script src="dawn/patrol.js?v=87"></script>', f'<script src="dawn/patrol.js?v=87-npc-{version}"></script>'),
         ('<script src="dawn/performers.js?v=87"></script>', f'<script src="dawn/performers.js?v=87-npc-{version}"></script>'),
+        *[(f'<script src="dawn/{name}.js?v=87"></script>', f'<script src="dawn/{name}.js?v=87-{version}"></script>')
+          for name in ("campaign","library","route")],
+        ('<script src="dawn/main.js?v=87"></script>', f'<script src="dawn/forest-emergency.js?v={version}"></script>\n<script src="dawn/main.js?v=87"></script>'),
         ('<script src="dawn/main.js?v=87"></script>', scripts + f'<script src="dawn/main.js?v=87-npc-{version}"></script>'),
     ])
     changed = {p.as_posix() for p,sha in original.items() if hash_file(dist/p)!=sha}
