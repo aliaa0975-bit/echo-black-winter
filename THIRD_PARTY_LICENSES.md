@@ -83,3 +83,7 @@ Other existing uses and notices remain unchanged. Do not infer interchangeabilit
 تسجيلات [Carnegie Mellon University](https://mocap.cs.cmu.edu/) وتحويل BVH بواسطة Bruce Hahne / CGspeed. النسخة معرفة ببصمة SHA-256 لكل ملف ومدى العينات في Tools/PatrolMotion/recordings.json وcaptures.json. [تعليمات المصدر وإعادة الاستخدام](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt#L169-L184) تسمح بتكييف البيانات واستعمالها في الألعاب التجارية، بما فيها Unity. لا تباع البيانات الخام ولا توزّع المكتبة منفردة في مستودع الشفرة. تُعاد معايرة هيكل 20 مفصلاً واستخراج مقاطع ثنائية قصيرة بمعدل 30 هرتز. موضعها المحلي Resources/EchoTakes، وسجل استعمالها داخل الاختبار منفصل عن المقاطع التي يستدعيها الذكاء الاصطناعي.
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+## Browser validation tooling · 28 December
+
+Python Playwright 1.62.0 by Microsoft, [project and licence](https://github.com/microsoft/playwright-python/blob/main/LICENSE), Apache-2.0. Commercial use, adaptation and local testing permitted. The client and system browser are installed QA dependencies only. No third-party binaries or source are distributed by the game, and no client, tracking service or account is added to the web build. Retain the copyright, licence, changed-file notices and applicable NOTICE terms if redistributing the tooling. Used in `tools/npc/field.py` by the offline tests.

@@ -1,0 +1,261 @@
+{
+  "units": "Distances in mm except metres and world coordinates (m). Time in ms. See tools/npc/README.md.",
+  "path": {
+    "id": "well-0",
+    "hz": 60,
+    "x": -48,
+    "z": 689.5,
+    "side": 1,
+    "lens": 39,
+    "range": 3.45,
+    "width": 768,
+    "height": 448,
+    "quality": 1,
+    "engine": "chromium",
+    "touchEmulation": false,
+    "views": [
+      "side-0063",
+      "front-0063",
+      "side-0077",
+      "front-0077",
+      "side-0129",
+      "front-0129",
+      "side-0156",
+      "front-0156",
+      "side-0164",
+      "front-0164",
+      "side-0172",
+      "front-0172",
+      "side-0181",
+      "front-0181",
+      "side-0276",
+      "front-0276",
+      "side-0330",
+      "front-0330"
+    ]
+  },
+  "e5b897f": {
+    "treadVertices": [
+      552,
+      552
+    ],
+    "boot": "fieldboot",
+    "scale": [
+      1.017982922302559,
+      0.9679865157119929,
+      1.017982922302559
+    ],
+    "metres": 10.239,
+    "walk": {
+      "clips": [
+        "march"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.21,
+      "highestSwing": 207.446,
+      "hipSpan": 63.096,
+      "headSpan": 67.843,
+      "hipStep": 11.359,
+      "headStep": 12.247,
+      "freeMs": 0.0,
+      "freePct": 0.0,
+      "flatPairs": 58,
+      "flatPeak": 0.921,
+      "rollPairs": 84,
+      "rollP95": 4.429,
+      "rollPeak": 12.41
+    },
+    "accelerate": {
+      "clips": [
+        "jog",
+        "run",
+        "stride"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.214,
+      "highestSwing": 462.162,
+      "hipSpan": 138.383,
+      "headSpan": 150.16,
+      "hipStep": 32.889,
+      "headStep": 34.876,
+      "freeMs": 50.0,
+      "freePct": 8.33,
+      "flatPairs": 18,
+      "flatPeak": 1.768,
+      "rollPairs": 31,
+      "rollP95": 4.273,
+      "rollPeak": 11.517
+    },
+    "run": {
+      "clips": [
+        "run"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.214,
+      "highestSwing": 525.195,
+      "hipSpan": 43.28,
+      "headSpan": 40.944,
+      "hipStep": 7.168,
+      "headStep": 12.125,
+      "freeMs": 66.67,
+      "freePct": 21.3,
+      "flatPairs": 39,
+      "flatPeak": 1.763,
+      "rollPairs": 75,
+      "rollP95": 11.414,
+      "rollPeak": 14.366
+    },
+    "brake": {
+      "clips": [
+        "brake",
+        "run",
+        "stand"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.2,
+      "highestSwing": 304.745,
+      "hipSpan": 80.643,
+      "headSpan": 99.187,
+      "hipStep": 14.701,
+      "headStep": 17.625,
+      "freeMs": 16.67,
+      "freePct": 1.96,
+      "flatPairs": 71,
+      "flatPeak": 0.922,
+      "rollPairs": 75,
+      "rollP95": 0.878,
+      "rollPeak": 5.707
+    },
+    "rest": {
+      "clips": [
+        "stand"
+      ],
+      "lowestStance": 1.2,
+      "highestStance": 1.2,
+      "highestSwing": null,
+      "hipSpan": 1.497,
+      "headSpan": 3.259,
+      "hipStep": 0.162,
+      "headStep": 0.264,
+      "freeMs": 0.0,
+      "freePct": 0.0,
+      "flatPairs": 96,
+      "flatPeak": 0.0,
+      "rollPairs": 96,
+      "rollP95": 0.0,
+      "rollPeak": 0.0
+    }
+  },
+  "a17716b": {
+    "treadVertices": [
+      552,
+      552
+    ],
+    "boot": "fieldboot",
+    "scale": [
+      1.017982922302559,
+      0.9679865157119929,
+      1.017982922302559
+    ],
+    "metres": 10.239,
+    "walk": {
+      "clips": [
+        "march"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.21,
+      "highestSwing": 207.446,
+      "hipSpan": 63.096,
+      "headSpan": 67.843,
+      "hipStep": 11.359,
+      "headStep": 12.247,
+      "freeMs": 0.0,
+      "freePct": 0.0,
+      "flatPairs": 58,
+      "flatPeak": 0.921,
+      "rollPairs": 84,
+      "rollP95": 4.429,
+      "rollPeak": 12.41
+    },
+    "accelerate": {
+      "clips": [
+        "jog",
+        "run",
+        "stride"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.214,
+      "highestSwing": 462.162,
+      "hipSpan": 138.383,
+      "headSpan": 150.16,
+      "hipStep": 32.716,
+      "headStep": 34.703,
+      "freeMs": 50.0,
+      "freePct": 8.33,
+      "flatPairs": 18,
+      "flatPeak": 1.768,
+      "rollPairs": 31,
+      "rollP95": 4.273,
+      "rollPeak": 11.517
+    },
+    "run": {
+      "clips": [
+        "run"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.214,
+      "highestSwing": 525.195,
+      "hipSpan": 43.28,
+      "headSpan": 40.944,
+      "hipStep": 7.168,
+      "headStep": 12.125,
+      "freeMs": 66.67,
+      "freePct": 21.3,
+      "flatPairs": 39,
+      "flatPeak": 1.763,
+      "rollPairs": 75,
+      "rollP95": 11.414,
+      "rollPeak": 14.366
+    },
+    "brake": {
+      "clips": [
+        "brake",
+        "run",
+        "stand"
+      ],
+      "lowestStance": 1.19,
+      "highestStance": 1.2,
+      "highestSwing": 304.745,
+      "hipSpan": 80.629,
+      "headSpan": 97.813,
+      "hipStep": 8.69,
+      "headStep": 10.283,
+      "freeMs": 16.67,
+      "freePct": 1.96,
+      "flatPairs": 71,
+      "flatPeak": 0.922,
+      "rollPairs": 75,
+      "rollP95": 0.878,
+      "rollPeak": 5.707
+    },
+    "rest": {
+      "clips": [
+        "stand"
+      ],
+      "lowestStance": 1.2,
+      "highestStance": 1.2,
+      "highestSwing": null,
+      "hipSpan": 1.497,
+      "headSpan": 3.259,
+      "hipStep": 0.162,
+      "headStep": 0.264,
+      "freeMs": 0.0,
+      "freePct": 0.0,
+      "flatPairs": 96,
+      "flatPeak": 0.0,
+      "rollPairs": 96,
+      "rollP95": 0.0,
+      "rollPeak": 0.0
+    }
+  }
+}

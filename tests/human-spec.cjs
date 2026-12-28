@@ -11,3 +11,17 @@ for(let i=1;i<=27;i++){
 }
 for(const name of ['IMPLEMENTATION_PLAN','PROGRESS','THIRD_PARTY_LICENSES'])assert.ok(fs.statSync(path.resolve(__dirname,'../'+name+'.md')).size>180)
 console.log('Original specification preserved, 27 sections and tracking documents present')
+
+// The later browser brief is a second, independent source of requirements.
+// Neither its whole text nor any section can be replaced by a status table.
+const owner=fs.readFileSync(path.resolve(__dirname,'../design/reference/enemy-npc-owner-spec.txt'))
+const normalized=s=>s.replace(/\r\n/g,'\n')
+const brief=normalized(owner.toString('utf8')).trim()
+assert.equal(crypto.createHash('sha256').update(brief).digest('hex'),
+ '2f53fedf4ece4ad569570c3da3c55f18436c770aa35e0ee009f2d0a2b7350f08')
+assert(normalized(text).includes(brief),'Keep all 26 sections inside PROJECT_REQUIREMENTS.md')
+assert(brief.includes('Mandatory Sequential Multi-Agent Development & Handoff'))
+assert(brief.includes('develop/echo-realism'))
+const steps=brief.split('24. Mandatory Actual Implementation Workflow')[1].split('25. Final Delivery')[0]
+assert.deepEqual([...steps.matchAll(/^(\d+)\. /gm)].map(m=>Number(m[1])),Array.from({length:34},(_,i)=>i+1))
+console.log('Owner browser brief, 34 ordered steps and sequential workflow retained')
