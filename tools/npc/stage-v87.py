@@ -12,6 +12,18 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "532e42e7c93346292e5f7c370d0ccde1ee20fc7d"
 HOOKS = {
     "game.js": [
+        (" let target=((a.salvo||3)-1.8)*a.sweep", " let target=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*a.sweep"),
+        (" const r=a.report,index=a.salvo?3-a.salvo:0", " const r=a.report,index=a.human?.fire?.recoilIndex(a)??(a.salvo?3-a.salvo:0)"),
+        (" a.magTime=clock+1.94;a.wait=.52;a.salvo=0", " a.magTime=clock+1.94;a.wait=.52;a.salvo=0\n if(a.human?.fire)a.fieldRounds=a.human.fire.capacity"),
+        (" // Sweep a short burst across the last sighted position, allowing a dodge.\n if(!a.salvo){\n a.salvo=3;", " // Sweep across the last sighted position. Keep track of rounds if interrupted.\n const sustained=a.human?.fire\n if(!a.salvo){\n a.salvo=sustained?(a.fieldRounds??sustained.capacity):3;"),
+        (" let drift=(a.salvo-1.8)*spread*a.sweep", " let drift=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*spread*a.sweep"),
+        (" a.salvo--\n a.wait=a.salvo?(a.elite?.101:.114)", " a.salvo--\n if(sustained)a.fieldRounds=a.salvo\n a.wait=a.salvo?(sustained?sustained.interval:a.elite?.101:.114)"),
+        (" b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0;b.power=expedition?expedition.bulletPower(a,dist):a.elite?13:7", " b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0\n const power=expedition?expedition.bulletPower(a,dist):a.elite?13:7\n b.power=sustained?power*3/sustained.capacity:power"),
+        (" if(a.hp<=n)seeBuddyFall(a)", " if(a.hp<=n){a.human?.fire?.prepareFall(a);seeBuddyFall(a)}"),
+        (" const delay=f.intro?f.intro.hold:f.blast?.012:f.leap?.078:a.zone==='head'?.053:f.airway?.162:a.zone==='arm'?.046:.121", " const release=f.intro?f.intro.hold:f.blast?.012:f.leap?.078:a.zone==='head'?.053:f.airway?.162:a.zone==='arm'?.046:.121\n const delay=a.fallingFire&&!f.blast?Math.max(release,.045+a.fallingFire.left*a.human.fire.fallInterval):release"),
+        (" for(let a of fallen){fall(a);droppedGun(a,dt)}", " for(let a of fallen){fall(a);droppedGun(a,dt);a.human?.fire?.fall(a)}"),
+        (" if(a.bursts%4===0)refillGuard(a)", " if(a.fieldRounds===0||a.bursts%4===0)refillGuard(a)"),
+        (" if(a.cover&&rand()<.4)callout(a,'cover')", " if(a.cover&&(!a.human?.fire||!a.salvo)&&rand()<.4)callout(a,'cover')"),
         (" const level=EchoForestAudio.level(G.weather,G.natural(),sheltered,G.prefs.fx,recovery,G.map.sealed)",
          " const level=G.forestEmergency?0:EchoForestAudio.level(G.weather,G.natural(),sheltered,G.prefs.fx,recovery,G.map.sealed)"),
         (" for(const sample of soleSamples[i]){", " for(const sample of a.human?.soles[i]||soleSamples[i]){"),
@@ -60,7 +72,7 @@ HOOKS = {
         ("${range('speech','النداءات',0,1)}", "${range('speech','النداءات',0,1)}${G.trial?range('siren','الإنذار العسكري',0,1):''}"),
     ],
 }
-SCRIPTS = ("appearance", "uniform", "kit", "motion", "feet", "locomotion", "people")
+SCRIPTS = ("appearance", "uniform", "kit", "motion", "feet", "locomotion", "fire", "people")
 
 
 def require(condition, message):

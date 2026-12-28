@@ -1,0 +1,104 @@
+{
+  "approach": {
+    "start": [
+      -31,
+      1.6760714468201947,
+      683.9165582703585
+    ],
+    "phases": [
+      "normal",
+      "suspicious",
+      "normal",
+      "suspicious",
+      "alert",
+      "emergency"
+    ],
+    "observed": {
+      "confirmed": true,
+      "siren": true
+    },
+    "end": [
+      -31,
+      1.6199999999999006,
+      666.781788400662
+    ],
+    "distance": 17.13486161294005,
+    "remainingHealth": 100,
+    "guards": [
+      "well-0",
+      "well-1"
+    ]
+  },
+  "natural": {
+    "bursts": {},
+    "peakSpeed": {
+      "well-0": 3.3241014974669567,
+      "well-1": 3.8510580218814465
+    },
+    "health": 100,
+    "running": true
+  },
+  "liveLane": {
+    "count": 20,
+    "span": 1.750000000000087,
+    "reload": true,
+    "flash": true,
+    "salvo": 0,
+    "ready": 1
+  },
+  "full": {
+    "count": 20,
+    "span": 1.74800000000001,
+    "remaining": 0,
+    "damageBudget": 27.00000000000001,
+    "flash": true,
+    "cases": 40
+  },
+  "reload": true,
+  "fall": {
+    "count": 3,
+    "span": 0.19999999999998863,
+    "remaining": 3,
+    "health": 0,
+    "stopped": true,
+    "flashFrames": 9,
+    "tracers": 3,
+    "damaging": 0
+  },
+  "gl": 0,
+  "method": "Actual V87 original forest on Linux Chromium with portrait touch emulation. Live lane holds acquired target at a repeatable location while ordinary game shot checks, cooldown and reload execute. Death check uses normal wound, fall and dropped gun routines.",
+  "pace": {
+    "forwardWell0": {
+      "V108MeanSpeedMps": 3.65,
+      "V109": {
+        "peakSpeedMps": 4.118,
+        "meanSpeedMps": 4.118,
+        "peakSwingKneeDeg": 120.99,
+        "minSupportGapMm": 1.19,
+        "peakRollSlipMm": 1.935,
+        "headSpanMm": 78.517,
+        "longestFlightMs": 33.33
+      }
+    },
+    "cutWell1": {
+      "V108": {
+        "peakSpeedMps": 3.92,
+        "meanSpeedMps": 3.468,
+        "peakSwingKneeDeg": 115.4,
+        "minSupportGapMm": 1.19,
+        "peakRollSlipMm": 3.771,
+        "headSpanMm": 71.563,
+        "longestFlightMs": 33.33
+      },
+      "V109": {
+        "peakSpeedMps": 4.422,
+        "meanSpeedMps": 3.817,
+        "peakSwingKneeDeg": 117.58,
+        "minSupportGapMm": 1.19,
+        "peakRollSlipMm": 2.451,
+        "headSpanMm": 62.146,
+        "longestFlightMs": 33.33
+      }
+    }
+  }
+}

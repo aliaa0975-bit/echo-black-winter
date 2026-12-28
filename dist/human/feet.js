@@ -44,7 +44,7 @@ function echoContacts(G,performance){
   // Increase resolved travel for running requests. A slow patrol, stop,
   // reload or crouch still receives the original movement request.
   const boost=h.pilotGait&&!duck&&a.duck<.14&&clock>=a.magTime
-   ?1+(backwards?.08:.17)*fade(requested,1.92,2.75):1
+   ?1+(backwards?.15:.32)*fade(requested,1.74,2.7):1
   const want=requested*boost
   x*=boost;z*=boost
   const request=want>.105&&!a.high
@@ -85,7 +85,7 @@ function echoContacts(G,performance){
    f.prep-=dt
   }
   // Conserve momentum across turns and match the actor's individual load.
-  const maxSpeed=(f.crawl>.24?.51:duck&&want<1.8?.88:h.pilotGait?4.63:4.34)*(1-.105*h.fatigue)
+  const maxSpeed=(f.crawl>.24?.51:duck&&want<1.8?.88:h.pilotGait?5.05:4.34)*(1-.105*h.fatigue)
   if(want>maxSpeed){x*=maxSpeed/want;z*=maxSpeed/want}
   const dx=x-a.velocity,dz=z-a.advance,d=hypot(dx,dz)
   const t=min(1,limit*dt/max(.00001,d))

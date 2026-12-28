@@ -4560,6 +4560,7 @@ function shoulderGesture(a,dt){
 }
 function refillGuard(a){
  a.magTime=clock+1.94;a.wait=.52;a.salvo=0
+ if(a.human?.fire)a.fieldRounds=a.human.fire.capacity
  a.hideUntil=a.magTime+.13
  let p=a.position.clone().add(new V(0,1.12,0))
  callout(a,'reload')
@@ -4971,7 +4972,7 @@ function mountRifle(a,gun,breath,load,loadingMag){
  gun.quaternion.slerp(aimLocal,steady)
  }
  if(!a.salvo)a.sweep=((a.bursts+a.voice)%2===0?1:-1)
- let target=((a.salvo||3)-1.8)*a.sweep
+ let target=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*a.sweep
  let delay=Math.max(0,clock-r.at)
  let offset=target+(a.salvo?1-ease(delay,.019,.101):0)*a.sweep
  gun.rotateY(clamp(offset*(.82+.039*dist)/Math.max(2,dist),-.164,.164)*steady)
@@ -4983,7 +4984,7 @@ function mountRifle(a,gun,breath,load,loadingMag){
  gun.position.sub(spanAxis.set(0,-.04,-.39).applyQuaternion(gun.quaternion))
 }
 function enemyRound(a,origin,dist,lag){
- const r=a.report,index=a.salvo?3-a.salvo:0
+ const r=a.report,index=a.human?.fire?.recoilIndex(a)??(a.salvo?3-a.salvo:0)
  r.at=clock-lag
  let sign=Math.sin(a.home*1.16+clock*16+.871*index)
  r.shots.push({at:r.at,bias:sign,weight:(.94+.08*Math.cos(a.home+clock*5.4))*(1-.056*index)*(a.elite?1.19:1)})
@@ -8150,19 +8151,23 @@ function counterAttack(){
  callout(left,'flank')
 }
 function roundsIncoming(a,origin,dir,dist){
- // Sweep a short burst across the last sighted position, allowing a dodge.
+ // Sweep across the last sighted position. Keep track of rounds if interrupted.
+ const sustained=a.human?.fire
  if(!a.salvo){
- a.salvo=3;a.track=echoLayer()?.cast?.aimOf(a).clone()||c.position.clone()
+ a.salvo=sustained?(a.fieldRounds??sustained.capacity):3;a.track=echoLayer()?.cast?.aimOf(a).clone()||c.position.clone()
  }
  let spread=expedition?expedition.scatter(a,dist):.82+dist*.039
- let drift=(a.salvo-1.8)*spread*a.sweep
+ let drift=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*spread*a.sweep
  let target=a.track.clone().add(new V(dir.z*drift,rand()*.53-.36,-dir.x*drift))
  dir.subVectors(target,origin).normalize()
  a.salvo--
- a.wait=a.salvo?(a.elite?.101:.114):(a.elite?1.61:1.93)+rand()*.53
+ if(sustained)a.fieldRounds=a.salvo
+ a.wait=a.salvo?(sustained?sustained.interval:a.elite?.101:.114):(a.elite?1.61:1.93)+rand()*.53
  if(!a.salvo){a.hideUntil=clock+1.16;a.wait*=echoLayer()?.level?.delay??1}
  let b=mesh(oval,...origin.toArray(),.011,.011,.588,tracerMaterial)
- b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0;b.power=expedition?expedition.bulletPower(a,dist):a.elite?13:7
+ b.lookAt(target);b.v=dir.clone().multiplyScalar(39);b.shot=true;b.travel=0
+ const power=expedition?expedition.bulletPower(a,dist):a.elite?13:7
+ b.power=sustained?power*3/sustained.capacity:power
  bits.push(b)
 }
 function advanceShot(b,dt){
@@ -8294,7 +8299,8 @@ function releaseGun(a){
  a.boxMag.position.set(0,-.062,.091);a.boxMag.rotation.set(0,Math.PI,0)
  }
  gun.rotation.reorder('YXZ')
- const delay=f.intro?f.intro.hold:f.blast?.012:f.leap?.078:a.zone==='head'?.053:f.airway?.162:a.zone==='arm'?.046:.121
+ const release=f.intro?f.intro.hold:f.blast?.012:f.leap?.078:a.zone==='head'?.053:f.airway?.162:a.zone==='arm'?.046:.121
+ const delay=a.fallingFire&&!f.blast?Math.max(release,.045+a.fallingFire.left*a.human.fire.fallInterval):release
  a.drop={v,sign,handle,spin:sign*(2.41+rand()*2.34),hits:0,delay,solids:f,
  tilt:.19+rand()*.29,angle:gun.rotation.clone(),age:0}
 }
@@ -9260,7 +9266,7 @@ function wound(a,n,source=c.position,point=null,zone='',side=0){
  a.impulse.x+=clamp(offset*1.55,-.56,.56)
  a.impulse.normalize()
  a.force=a.zone==='blast'?.73:a.zone==='head'?.21:point?.33:.29
- if(a.hp<=n)seeBuddyFall(a)
+ if(a.hp<=n){a.human?.fire?.prepareFall(a);seeBuddyFall(a)}
  soldierStress(a,.56)
  a.under=clock+.91;a.actionAt=clock
  if(woods){
@@ -9414,13 +9420,13 @@ function updateBots(dt){
  let residual=a.salvo?clamp(-a.wait,0,dt):0
  enemyRound(a,origin,dist,residual)
  reportGun(a,origin)
- if(a.cover&&rand()<.4)callout(a,'cover')
+ if(a.cover&&(!a.human?.fire||!a.salvo)&&rand()<.4)callout(a,'cover')
  if(echoLayer()){echoLayer().lastEnemyShot=clock;echoLayer().direction?.(a.position,'shot')}
  roundsIncoming(a,origin,dir,dist)
  if(a.salvo)a.wait-=residual
  if(!a.salvo){
  a.bursts++
- if(a.bursts%4===0)refillGuard(a)
+ if(a.fieldRounds===0||a.bursts%4===0)refillGuard(a)
  else if(!heardFire&&clock-firedAt<1.48&&a.bursts>=2&&samples)heardFire=callout(a,'intercept')
  else if(woods&&a.watch===2&&a.bursts===2&&!a.high)callout(a,'rush')
  }
@@ -9631,7 +9637,7 @@ function simulate(dt){
 
  stepHandling();stepFrags()
  if(!run)return
- for(let a of fallen){fall(a);droppedGun(a,dt)}
+ for(let a of fallen){fall(a);droppedGun(a,dt);a.human?.fire?.fall(a)}
  gatherSupplies()
  pressure*=Math.exp(-4.8*dt);ordnance(dt);if(run)updateBots(dt);s.updateMatrixWorld()
  fireStep(dt)
