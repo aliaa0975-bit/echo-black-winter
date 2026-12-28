@@ -94,6 +94,34 @@ console.log(JSON.stringify({priorReactionJump, pilotReactionJump}))
 assert(priorReactionJump > .08, 'control reproduces the reaction interruption')
 assert(pilotReactionJump < .00001, 'reaction interruption preserves the effective additive pose')
 
+// A foot airborne during a direction change must continue its recorded
+// trajectory. The opposite take becomes available on the next lift-off.
+{
+ const guard=makeGuard(true),step={},m=guard.motion
+ guard.feet.side=.97
+ play(guard,3.12,.18,.19,1/60)
+ assert(performance.lockSwing(m,0,step)>0)
+ assert.equal(step.b,'sideRunLeft')
+ const before=new Float32Array(5),after=new Float32Array(5)
+ performance.lockedSwing(m,step,0,.51,before)
+ const body=m.cycle.slice()
+ guard.feet.side=-.97
+ play(guard,3.12,.18,.19,0)
+ assert.equal(m.b,'sideRunRight')
+ assert(displacement(body,m.cycle)<.00001,'opposite side blend must start without a pose jump')
+ performance.lockedSwing(m,step,0,.51,after)
+ assert.deepEqual(after,before)
+ assert(Math.hypot(after[2],after[3])>.01&&after[4]>0,'recording guides lateral path and knee flex')
+ performance.lockSwing(m,0,step)
+ assert.equal(step.b,'sideRunRight')
+ performance.lockedSwing(m,step,0,.51,after)
+ assert.notDeepEqual(after,before)
+ for (const phase of [0,1]) {
+  performance.lockedSwing(m,step,0,phase,after)
+  assert(after.slice(0,4).every(v=>Math.abs(v)<.00001))
+ }
+}
+
 // Captured turns may bend the upper body. They must never displace an
 // anchor or inject a world-space rotation into the existing controller.
 const turnChannels = new Set(['lean','spine','shoulderRoll','chin','look','ear'])

@@ -22,6 +22,7 @@ function echoContacts(G,performance){
   for(const leg of a.legs){
    const j=leg.j,x=j*f.width*a.scale.x,z=-j*.048
    const q=leg.step={j,x:p.x+cos(yaw)*x+sin(yaw)*z,z:p.z+cos(yaw)*z-sin(yaw)*x,
+    capture:{a:null,b:null,mix:0,yaw},
     yaw:yaw+j*.075,at:-10,span:1,phase:1,swing:false,roll:0,tilt:0,weight:1,drive:0,
     rise:0,angle:j*.075,ground:0,landing:0,lastRoll:0,pressure:0,pitch:0,bank:0,
     floorKey:false,cached:false,grip:true,anchor:null,rollBy:0,plantTime:clock,
@@ -99,6 +100,15 @@ function echoContacts(G,performance){
   const flightShare=a.human.pilotGait&&f.forward>-.27?.22:.34
   q.span=finish?.87:mix(.78,.917,travel)+flightShare*mix(f.dash,flight,.91)
   if(at===0&&!finish)q.span=.93+.086*flight
+  if(a.human.pilotGait&&!finish){
+   const duration=performance.lockSwing(a.human.motion,i,q.capture)
+   q.capture.yaw=a.rotation.y
+   if(duration&&at>0){
+    const shortest=flight>.6?1.02:.88
+    const longest=.98+.19*flight
+    q.span=mix(q.span,clamp(duration,shortest,longest),.68)
+   }
+  }
   q.g0=floor(q.x,q.z,a.position.y)
   q.drive=finish?.24:max(.16,min(1,f.speed/1.8+.09))
   q.run=f.dash;q.cached=false
@@ -250,7 +260,7 @@ function echoContacts(G,performance){
   a.stride=(f.tick+f.first)*Math.PI
   return performance.play(h,a,dt)
  }
- const swingPose=new Float32Array(2)
+ const swingPose=new Float32Array(2),lockedPose=new Float32Array(5)
  function transfer(a,m,q,dt,i,dist){
   const h=a.human,f=h.feet,side=16+12*i,pose=m.cycle
   const run=f.dash
@@ -265,12 +275,23 @@ function echoContacts(G,performance){
    const progress=pose[side+2]*m.direction
    const timing=clamp((progress+.025)*.196,-.079,.05)
    const delta=timing*swell*(1-abs(f.side)*.89)*f.move
-   const warp=clamp(blend+delta,0,1)
+   const recorded=h.pilotGait&&!q.finish&&q.capture.a
+   const warp=recorded?blend:clamp(blend+delta,0,1)
    const v=pose[side]-q.j*.075
    const open=q.j*(.016+.052*abs(f.side))+.24*clamp(v,-.068,.068)
    q.yaw=mix(q.start,q.toYaw,blend)
    q.x=mix(q.fx,q.toX,warp)+swell*open*cos(q.yaw)
    q.z=mix(q.fz,q.toZ,warp)-swell*open*sin(q.yaw)
+   if(recorded){
+    performance.lockedSwing(m,q.capture,i,u,lockedPose)
+    q.capture.flex=lockedPose[4]
+    const envelope=fade(u,0,.15)*(1-fade(u,.82,1))
+    const x=clamp(lockedPose[2],-.104,.104)*envelope*.62
+    const z=clamp(lockedPose[3],-.22,.22)*envelope*.62
+    const yaw=q.capture.yaw
+    q.x=mix(q.fx,q.toX,warp)+a.scale.x*(cos(yaw)*x+sin(yaw)*z)
+    q.z=mix(q.fz,q.toZ,warp)+a.scale.z*(cos(yaw)*z-sin(yaw)*x)
+   }
    const lift=clamp(pose[side+1]+pose[13]-.067,0,.443)
    const curl=clamp(pose[side+3]-.376,-.64,1.25)
    const toe=(.46+.39*run)*curl*(.28+.72*abs(f.forward))*f.move
@@ -285,16 +306,17 @@ function echoContacts(G,performance){
    if(h.pilotGait){
     // Retimed recorded sole clearance already excludes the ankle's
     // rotation around the toe. Terrain and foot roll are solved separately.
-    performance.swingPose(m,i,u,swingPose)
+    if(!recorded)performance.swingPose(m,i,u,swingPose)
+    const source=recorded?lockedPose:swingPose
     const weight=fade(f.speed,1.25,2.2)
     const sprint=fade(f.speed,3.3,4.32)
     const clearance=mix(.137,.21,sprint)
-    const recorded=clearance*Math.tanh(swingPose[0]/clearance)
+    const rise=clearance*Math.tanh(source[0]/clearance)
     const lip=max(q.highest,f.stepUp,max(0,abs(q.landing)-.103)*.3)
     const gripTransfer=q.fromRoll*(1-fade(u,0,.33))+heel*fade(u,.74,.97)
-    const capturedTilt=gripTransfer+clamp(swingPose[1],-.49,.52)*f.move
+    const capturedTilt=gripTransfer+clamp(source[1],-.49,.52)*f.move
     q.tilt=mix(q.tilt,capturedTilt,weight)
-    const runRise=air*.027+recorded
+    const runRise=air*.027+rise
     const walkRise=air*(.026+max(0,lift-.12*abs(sin(q.tilt)))*.64)
     q.rise=mix(walkRise,runRise,weight)*(.56+.44*f.move)+swell*lip
    }
@@ -522,10 +544,14 @@ function echoContacts(G,performance){
     const hip=legOffsets[i].add(p),pt=q.ankle
     const reach=span-.005-.025*sin(Math.PI*q.phase)**2
     const x=pt.x-hip.x,z=pt.z-hip.z
-    if(h.pilotGait&&f.forward>.36&&f.speed>1.7&&f.knee<.24&&f.crawl<.1){
-     // Keep the lifted heel out of an exaggerated tuck. The threshold
-     // is computed from the same two bone lengths used by the IK solve.
-     const bend=2.19+.18*fade(f.speed,3.2,4.28)
+    if(h.pilotGait&&!q.finish&&f.speed>1.7&&f.knee<.24&&f.crawl<.1){
+     // Preserve the capture's knee silhouette as the resolver adapts the
+     // ankle to new ground. Reserve room for retargeting and true obstacles.
+     const maximum=2.19+.18*fade(f.speed,3.2,4.28)
+     const flex=q.capture.flex
+     const recorded=flex>0?clamp(flex+.42,1.37,maximum):maximum
+     const influence=fade(q.phase,.08,.29)*(1-fade(q.phase,.78,1))*fade(f.speed,1.7,2.22)
+     const bend=mix(maximum,recorded,influence)
      const minimum=thigh**2+calf**2+2*thigh*calf*cos(bend)
      const drop=sqrt(max(0,minimum-x*x-z*z))
      const ground=(q.bottom-a.position.y)/a.scale.y

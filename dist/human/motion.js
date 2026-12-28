@@ -38,17 +38,24 @@ function echoPerformance(bank){
    if(start===half||end-start<n*.2||end===half+n)return null
    sample(name,start/n,samplePose)
    const lift=footHeight(samplePose,k), toe=samplePose[k+3]
+   const x=samplePose[k],z=samplePose[k+2]
    sample(name,end/n,samplePose)
-   return {start:start/n,end:end/n,lift,land:footHeight(samplePose,k),toe,heel:samplePose[k+3]}
+   return {start:start/n,end:end/n,lift,land:footHeight(samplePose,k),toe,heel:samplePose[k+3],
+    x,z,endX:samplePose[k],endZ:samplePose[k+2]}
   })
  }
  function swing(name,i,u,out){
   const cut=swings[name]?.[i]
-  if(!cut){out[0]=out[1]=0;return}
+  if(!cut){out.fill(0);return}
   const k=16+12*i
   sample(name,cut.start+(cut.end-cut.start)*u,samplePose)
   out[0]=Math.max(0,footHeight(samplePose,k)-(cut.lift+(cut.land-cut.lift)*u))
   out[1]=samplePose[k+3]-(cut.toe+(cut.heel-cut.toe)*u)
+  if(out.length>2){
+   out[2]=samplePose[k]-(cut.x+(cut.endX-cut.x)*u)
+   out[3]=samplePose[k+2]-(cut.z+(cut.endZ-cut.z)*u)
+   out[4]=samplePose[k+5]
+  }
  }
  function swingPose(m,i,u,out){
   swing(m.a,i,u,out)
@@ -66,7 +73,24 @@ function echoPerformance(bank){
   }
  }
  function mix(dst,source,k){
-  for(let i=0;i<count;i++)dst[i]+=(source[i]-dst[i])*k
+  for(let i=0;i<dst.length;i++)dst[i]+=(source[i]-dst[i])*k
+ }
+ // The swing leg commits to a take at lift-off. A direction change may
+ // redirect its destination, but cannot replace its motion mid-stride.
+ function lockSwing(m,i,out){
+  out.a=m.a;out.b=m.b;out.mix=m.mix
+  const a=swings[m.a]?.[i],b=swings[m.b]?.[i]
+  if(!a&&!b)return 0
+  const first=a??b,second=b??first
+  const span=first.end-first.start,next=second.end-second.start
+  return 2*(span+(next-span)*m.mix)
+ }
+ function lockedSwing(m,step,i,u,out){
+  swing(step.a,i,u,out)
+  if(step.b&&step.mix>.001){
+   swing(step.b,i,u,m.locked)
+   mix(out,m.locked,step.mix)
+  }
  }
  function choose(h,a){
   const f=h.feet,s=f.speed*1.0/(a.scale.y||1),r=h.variant
@@ -135,7 +159,7 @@ function echoPerformance(bank){
  }
  function init(h){
   h.motion={idle:N(),cycle:N(),blend:N(),overlay:N(),body:N(),old:N(),
-   swing:new Float32Array(2),swingBlend:new Float32Array(2),
+   swing:new Float32Array(2),swingBlend:new Float32Array(2),locked:new Float32Array(5),
    a:'walk',b:null,mix:0,age:0,clock:h.seed*2.9,shift:0,
    last:'',prior:'',priorB:null,priorMix:0,cross:1,interrupted:false,idleAt:0,idleNo:0,
    idleName:['stand','rest','shift','scan'][h.variant],action:null,
@@ -162,7 +186,8 @@ function echoPerformance(bank){
   // back to neutral before a different idle is selected.
   const idleMask=fade(q,0,.16)*(1-fade(q,.79,1))
   for(let i=0;i<13;i++)m.idle[i]*=idleMask
-  if(m.last!==m.a){
+  const displacedBlend=h.pilotGait&&m.lastB&&m.b&&m.lastB!==m.b&&Math.min(m.lastMix,m.mix)>.24
+  if(m.last!==m.a||displacedBlend){
    m.interrupted=h.pilotGait&&m.cross<1
    // The last displayed blend is the outgoing pose when a second change
    // interrupts it. Replaying the unfinished clip here snaps the limbs.
@@ -208,5 +233,5 @@ function echoPerformance(bank){
   }
   return m
  }
- return {init,event,choose,play,sample,swingPose,clips,IX}
+ return {init,event,choose,play,sample,swingPose,lockSwing,lockedSwing,clips,IX}
 }

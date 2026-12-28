@@ -1,7 +1,7 @@
 // Loaded by ridge.py only. Sample actual skinning weights. Footstep scheduling,
 // terrain, leg IK, the guard mesh, the rifle and collision all belong to ECHO.
 // Only the movement request and the measuring camera follow a repeatable path.
-({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false,turn=0})=>{
+({x,z,side,id='well-0',hz=60,angle='side',lens=39,range=3.45,backward=false,turn=0,cut=false})=>{
  G.travel(-31,680)
  G.patrolTick(.016);clock+=.5;G.patrolTick(.016)
  const a=bots.find(b=>b.guardId===id)
@@ -68,7 +68,13 @@
   while(last<=end){
    const t=last/hz
    const target=t<0?0:t<1.95?1.41:t<4.35?3.12:0
-   if(turn){
+   if(cut){
+    const fade=T.MathUtils.smoothstep
+    const heading=1.53*(fade(t,2.12,2.35)-fade(t,2.63,2.91))+
+     .58*(fade(t,2.63,2.91)-fade(t,3.22,3.46))-
+     1.38*(fade(t,3.22,3.58)-fade(t,3.86,4.18))
+    a.vector=[target*Math.sin(heading),target*Math.cos(heading)]
+   }else if(turn){
     const arc=turn*(T.MathUtils.smoothstep(t,2.42,3.3)-T.MathUtils.smoothstep(t,3.39,4.27))
     const heading=1.02*arc
     a.rotation.y=.22*arc

@@ -1,0 +1,176 @@
+{
+  "base": "3b800ad",
+  "baselinePublication": "https://echo-v87-soldier-turns.pro-chatgpt-1330.chatgpt.site/?forest=1&v=104",
+  "reviewSiteSource": "8a6f0b32657b2cb0e4158784232aa9ae93b6251e",
+  "runtime": "V87 protected files + two well guards, Chromium portrait touch emulation 390×844, 60 simulation steps per second for the controlled routes",
+  "controlledRoutes": {
+    "well-0 directional cut": {
+      "identicalActorDisplacement": true,
+      "baseline": {
+        "maxSwingFlexDeg": 123.774,
+        "maxSoleHeightMm": 186.095,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.428,
+        "bothSolesOver8MmPercent": 5.556
+      },
+      "candidate": {
+        "maxSwingFlexDeg": 108.955,
+        "maxSoleHeightMm": 181.454,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.622,
+        "bothSolesOver8MmPercent": 4.63
+      },
+      "accelerationBaseline": {
+        "maxSwingFlexDeg": 116.713,
+        "maxSoleHeightMm": 191.621,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.556,
+        "bothSolesOver8MmPercent": 2.778
+      },
+      "accelerationCandidate": {
+        "maxSwingFlexDeg": 117.714,
+        "maxSoleHeightMm": 191.85,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.394,
+        "bothSolesOver8MmPercent": 5.556
+      }
+    },
+    "well-1 directional cut": {
+      "identicalActorDisplacement": true,
+      "baseline": {
+        "maxSwingFlexDeg": 120.452,
+        "maxSoleHeightMm": 187.643,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.402,
+        "bothSolesOver8MmPercent": 4.63
+      },
+      "candidate": {
+        "maxSwingFlexDeg": 108.051,
+        "maxSoleHeightMm": 182.133,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.396,
+        "bothSolesOver8MmPercent": 5.556
+      },
+      "accelerationBaseline": {
+        "maxSwingFlexDeg": 115.762,
+        "maxSoleHeightMm": 186.522,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.53,
+        "bothSolesOver8MmPercent": 2.778
+      },
+      "accelerationCandidate": {
+        "maxSwingFlexDeg": 116.822,
+        "maxSoleHeightMm": 189.345,
+        "minPlantedSoleClearanceMm": 1.19,
+        "maxRollingSlipMm": 1.522,
+        "bothSolesOver8MmPercent": 5.556
+      }
+    },
+    "well-0 backward": {
+      "identicalActorDisplacement": true,
+      "baseline": {
+        "maxSwingFlexDeg": 113.049,
+        "maxSoleHeightMm": 156.501,
+        "minPlantedSoleClearanceMm": 1.189,
+        "maxRollingSlipMm": 0.345,
+        "bothSolesOver8MmPercent": 16.667
+      },
+      "candidate": {
+        "maxSwingFlexDeg": 104.346,
+        "maxSoleHeightMm": 124.681,
+        "minPlantedSoleClearanceMm": 1.189,
+        "maxRollingSlipMm": 0.345,
+        "bothSolesOver8MmPercent": 12.037
+      },
+      "accelerationBaseline": {
+        "maxSwingFlexDeg": 118.198,
+        "maxSoleHeightMm": 165.728,
+        "minPlantedSoleClearanceMm": 1.189,
+        "maxRollingSlipMm": 0.453,
+        "bothSolesOver8MmPercent": 8.333
+      },
+      "accelerationCandidate": {
+        "maxSwingFlexDeg": 104.264,
+        "maxSoleHeightMm": 118.472,
+        "minPlantedSoleClearanceMm": 1.189,
+        "maxRollingSlipMm": 0.44,
+        "bothSolesOver8MmPercent": 5.556
+      }
+    }
+  },
+  "forwardCandidate": {
+    "maxSwingFlexDeg": 126.885,
+    "maxSoleHeightMm": 201.86,
+    "minPlantedSoleClearanceMm": 1.19,
+    "maxRollingSlipMm": 2.026,
+    "bothSolesOver8MmPercent": 6.481
+  },
+  "touchApproach": {
+    "baseline": {
+      "distanceMetres": 17.135,
+      "glError": 0,
+      "guards": {
+        "well-0": {
+          "states": [
+            "warm",
+            "listen",
+            "notice",
+            "recognize",
+            "cover",
+            "duck"
+          ],
+          "peakSpeedMps": 2.556,
+          "lateralSwingSamples": 18,
+          "lockedSwingSamples": 0,
+          "peakLateralKneeDeg": 75.023
+        },
+        "well-1": {
+          "states": [
+            "patrol",
+            "listen",
+            "notice",
+            "recognize",
+            "cover"
+          ],
+          "peakSpeedMps": 2.917,
+          "lateralSwingSamples": 11,
+          "lockedSwingSamples": 0,
+          "peakLateralKneeDeg": 76.96
+        }
+      }
+    },
+    "candidate": {
+      "distanceMetres": 17.135,
+      "glError": 0,
+      "guards": {
+        "well-0": {
+          "states": [
+            "warm",
+            "listen",
+            "notice",
+            "recognize",
+            "cover",
+            "duck"
+          ],
+          "peakSpeedMps": 2.556,
+          "lateralSwingSamples": 18,
+          "lockedSwingSamples": 18,
+          "peakLateralKneeDeg": 76.65
+        },
+        "well-1": {
+          "states": [
+            "patrol",
+            "listen",
+            "notice",
+            "recognize",
+            "cover"
+          ],
+          "peakSpeedMps": 2.917,
+          "lateralSwingSamples": 11,
+          "lockedSwingSamples": 11,
+          "peakLateralKneeDeg": 73.539
+        }
+      }
+    }
+  }
+}
