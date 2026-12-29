@@ -4567,8 +4567,11 @@ function refillGuard(a){
  if(samples)a.handling=[located('clipOut',p,.39,1,.36),located('clipSeat',p,.45,1,1.21),located('clipBolt',p,.37,1,1.51)]
 }
 function trackTarget(a,dt){
- let focus=a.face||c.position
- let target=Math.atan2(focus.x-a.position.x,focus.z-a.position.z)
+ // An unassigned human guard has no bearing on a hidden player.
+ const h=a.human
+ const focus=a.face||(h&&!a.visibleTarget?null:c.position)
+ const listening=h&&!a.visibleTarget&&!a.scanning&&focus===a.memory&&clock-h.cueAt<h.cueLag
+ const target=focus&&!listening?Math.atan2(focus.x-a.position.x,focus.z-a.position.z):a.rotation.y
  let offset=target-a.rotation.y
  let delta=Math.atan2(Math.sin(offset),Math.cos(offset))
  let rate=clamp(delta*8,-4.25,4.25)

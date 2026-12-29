@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "532e42e7c93346292e5f7c370d0ccde1ee20fc7d"
 HOOKS = {
     "game.js": [
+        (' let focus=a.face||c.position\n let target=Math.atan2(focus.x-a.position.x,focus.z-a.position.z)',
+         ' // An unassigned human guard has no bearing on a hidden player.\n const h=a.human\n const focus=a.face||(h&&!a.visibleTarget?null:c.position)\n const listening=h&&!a.visibleTarget&&!a.scanning&&focus===a.memory&&clock-h.cueAt<h.cueLag\n const target=focus&&!listening?Math.atan2(focus.x-a.position.x,focus.z-a.position.z):a.rotation.y'),
         (" let target=((a.salvo||3)-1.8)*a.sweep", " let target=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*a.sweep"),
         (" const r=a.report,index=a.salvo?3-a.salvo:0", " const r=a.report,index=a.human?.fire?.recoilIndex(a)??(a.salvo?3-a.salvo:0)"),
         (" a.magTime=clock+1.94;a.wait=.52;a.salvo=0", " a.magTime=clock+1.94;a.wait=.52;a.salvo=0\n if(a.human?.fire)a.fieldRounds=a.human.fire.capacity"),
@@ -39,6 +41,10 @@ HOOKS = {
 """),
     ],
     "dawn/patrol.js": [
+        ('  a.memory.set(q.x,q.y,q.z);a.heardKind=q.kind;a.lastReport=clock\n',
+         '  if(a.human)G.human.hear(a,q)\n  a.memory.set(q.x,q.y,q.z);a.heardKind=q.kind;a.lastReport=clock\n'),
+        ('  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead\n',
+         '  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead+.62*(a.human?.orient||0)+.58*(a.human?.cueShoulder||0)\n'),
         ("  initGuard(a)\n", "  initGuard(a)\n  if(a.guardId==='well-0'||a.guardId==='well-1')G.human?.attach(a)\n"),
         (" G.noise=noise\n", """ G.noise=noise
  G.forestEmergencyCall=where=>{

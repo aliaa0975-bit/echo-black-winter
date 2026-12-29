@@ -1,0 +1,132 @@
+{
+  "v109": {
+    "kind": "shot",
+    "records": [
+      {
+        "guard": "well-0",
+        "initial": -0.40971005031746843,
+        "visible": 0,
+        "peakBrace": 0,
+        "peakNeck": 0,
+        "peakShoulder": 0,
+        "drift": 0,
+        "final": 0,
+        "events": [
+          "listen",
+          "overwatch"
+        ],
+        "fired": 0,
+        "estimate": [
+          -24.17679626875149,
+          669.161455840682
+        ],
+        "scheduled": 0.1616979914973674,
+        "beforeTurn": -0.68146830256948,
+        "received": 0.16666666666666718,
+        "hips": 13
+      },
+      {
+        "guard": "well-1",
+        "initial": 2.9847381496459002,
+        "visible": 0,
+        "peakBrace": 0,
+        "peakNeck": 0,
+        "peakShoulder": 0,
+        "drift": 0,
+        "final": 0,
+        "events": [
+          "listen",
+          "search"
+        ],
+        "fired": 0,
+        "estimate": [
+          -25.62980153981895,
+          667.0422323386848
+        ],
+        "scheduled": 0.15478998058041593,
+        "beforeTurn": 2.8322689328856994,
+        "received": 0.16666666666666718,
+        "hips": 10
+      }
+    ],
+    "blindTurn": 1.1277054347115945,
+    "behind": {
+      "yaw": 0.7853981633974483,
+      "d": 9.5,
+      "x": -22.912485578727797,
+      "y": 1.7303892943821807e-05,
+      "z": 672.7475144212722,
+      "seen": 0,
+      "shots": 0
+    },
+    "gl": 0
+  },
+  "v110": {
+    "kind": "shot",
+    "records": [
+      {
+        "guard": "well-0",
+        "initial": -0.40971005031746843,
+        "visible": 0,
+        "peakBrace": 0.7404094908523062,
+        "peakNeck": 0.5126826228556095,
+        "peakShoulder": 0.06738485535057454,
+        "drift": 0,
+        "final": 2.051381259553417e-09,
+        "events": [
+          "listen",
+          "overwatch"
+        ],
+        "fired": 0,
+        "estimate": [
+          -24.17679626875149,
+          669.161455840682
+        ],
+        "scheduled": 0.1616979914973674,
+        "beforeTurn": -0.68146830256948,
+        "received": 0.16666666666666718,
+        "eyes": 10,
+        "neck": 13,
+        "shoulders": 18,
+        "hips": 18
+      },
+      {
+        "guard": "well-1",
+        "initial": 2.9847381496459002,
+        "visible": 0,
+        "peakBrace": 0.7404397502911059,
+        "peakNeck": 0.40124218743497225,
+        "peakShoulder": 0.036605705321329694,
+        "drift": 0,
+        "final": 2.3160661480109057e-06,
+        "events": [
+          "listen",
+          "search"
+        ],
+        "fired": 0,
+        "estimate": [
+          -25.62980153981895,
+          667.0422323386848
+        ],
+        "scheduled": 0.15478998058041593,
+        "beforeTurn": 2.8322689328856994,
+        "received": 0.16666666666666718,
+        "eyes": 10,
+        "neck": 13,
+        "hips": 17,
+        "shoulders": 18
+      }
+    ],
+    "blindTurn": 0,
+    "behind": {
+      "yaw": 0.7853981633974483,
+      "d": 9.5,
+      "x": -22.912485578727797,
+      "y": 1.7303892943821807e-05,
+      "z": 672.7475144212722,
+      "seen": 0,
+      "shots": 0
+    },
+    "gl": 0
+  }
+}

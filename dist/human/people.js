@@ -34,7 +34,7 @@ const EchoPeople=(()=>{
   const contact=echoContacts(G,performance)
   const gait=echoLocomotion(G,performance,contact)
   const suppress=G.suppressModel
-  G.human={performance,contact,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
+  G.human={performance,contact,hear:gait.hear,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
    if(!a.guardId||!a.station||a.team||a.civil||a.castRole||a.human)return
    // Streaming can respawn the same guard at a slightly different point.
    // A post and watch number keep his face, gait and equipment consistent.

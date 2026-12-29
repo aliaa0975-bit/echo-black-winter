@@ -17,18 +17,37 @@ function echoLocomotion(G,performance,contact){
   h.lastWound=h.lastShock=h.lastDodge=-1;h.recoveryAt=-1;h.reactionNo=0
   contact.reset(a)
  }
- // Attention follows the last audible estimate. Aim and injury retain priority.
+ // Receive exactly the delayed, uncertain estimate accepted by patrol.
+ // Repeated sounds can update search memory without restarting the flinch.
+ function hear(a,q){
+  const h=a.human
+  const strength=q.kind==='step'?.28:q.kind==='report'?.16:.84
+  if(clock-h.cueAt<.42&&strength<=h.surprise)return
+  h.cueX=q.x;h.cueZ=q.z;h.cueAt=clock;h.surprise=strength
+  const angle=Math.atan2(q.x-a.position.x,q.z-a.position.z)-a.rotation.y
+  h.cueSide=sin(angle)<0?-1:1
+  h.cueLag=h.latency+.042*h.fatigue
+ }
  function attention(a,h,dt){
-  const age=clock-h.cueAt
-  const listening=age>=0&&age<1.7&&!a.visibleTarget&&!a.scanning
-  const weight=listening?(1-fade(age,.52,1.7))*(1-a.ready):0
-  let target=0
-  if(weight>0){
-   const offset=Math.atan2(h.cueX-a.position.x,h.cueZ-a.position.z)-a.rotation.y-a.lookLead
-   target=clamp(Math.atan2(sin(offset),cos(offset)),-.57,.57)*weight
+  if(a.visibleTarget||a.scanning||a.flinch>.3||a.hp<=0)h.cueAt=-Infinity
+  const age=clock-h.cueAt,lag=h.cueLag||.08
+  const weight=age>=0&&age<1.5?(1-fade(age,.45,1.5))*(1-a.ready):0
+  let error=0
+  if(weight){
+   const dx=h.cueX-a.position.x,dz=h.cueZ-a.position.z
+   const yaw=Math.atan2(dx,dz)-a.rotation.y-(a.torsoLead||0)-(a.lookLead||0)
+   error=Math.atan2(sin(yaw),cos(yaw))
+   // Keep the chosen side near the rear-axis discontinuity.
+   if(abs(error)>2.92&&h.cueSide)error=h.cueSide*abs(error)
+   if(dx*dx+dz*dz<.12)error=0
   }
-  h.orient=respond(h.orient||0,target,dt,weight?12-3*h.fatigue:9)
-  const recoil=listening?h.surprise*fade(age,0,.1)*(1-fade(age,.1,.57))*weight:0
+  const shoulder=weight?clamp(error*.16,-.15,.15)*weight*fade(age,lag,lag+.12):0
+  h.cueShoulder=respond(h.cueShoulder||0,shoulder,dt,weight?10:16)
+  const neck=weight?clamp(error-h.cueShoulder,-.57,.57)*weight*fade(age,.32*lag,lag+.026):0
+  h.orient=respond(h.orient||0,neck,dt,weight?15-3*h.fatigue:14)
+  const gaze=clamp(error-h.cueShoulder-h.orient,-.27,.27)*weight
+  h.eyeCue=respond(h.eyeCue||0,gaze,dt,39)
+  const recoil=weight?h.surprise*fade(age,0,lag)*(1-fade(age,.12,.55))*weight:0
   h.startleWeight=respond(h.startleWeight||0,recoil,dt,17)
  }
  // Only the upper body responds here. Existing collision, damage, foot
@@ -269,7 +288,7 @@ function echoLocomotion(G,performance,contact){
    leanPitch+=(clamp(leanPitch,-.12,pitchLimit)-leanPitch)*runWeight
   }
   chest.rotation.set(leanPitch+.055*h.startleWeight+h.kickLean,
-   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.travelTurn+capturedTwist,
+   -.109-.83*tilt+spine*rider-pivot*.79+a.torsoLead+h.cueShoulder+h.travelTurn+capturedTwist,
    shoulder*rider-roll*.73-lean*.76-.024*travelSide+h.kickRoll+capturedBank,'YXZ')
   head.rotation.set(-.61*chestTilt-.73*bend-.56*accel+.04*aim+clamp(mocap[8]*.48+x[8]*k*.37,-.164,.17),
    .109-.17*tilt-spine*rider*.61+a.lookLead+h.orient-.54*h.travelTurn+capturedLook+clamp(mocap[9]*weight*.55+x[9]*k*.29,-.24,.24),
@@ -295,5 +314,5 @@ function echoLocomotion(G,performance,contact){
   a.body.scale.y=1.9-.75*crouch-.59*seat-.99*crawl
   a.body.position.y=.5*a.body.scale.y
  }
- return {init,walk,suspension,mount}
+ return {init,walk,suspension,mount,hear}
 }

@@ -220,7 +220,7 @@ function echoAppearance(G,head){
    f.y=(2*random(id,k+370)-1)*focus*.57
   }
   const k=1-Math.exp(-dt*42)
-  f.lookX=approach(f.lookX,clamp(f.x+(a.lookLead||0)*.4+.29*(h.orient||0),-.33,.33),k)
+  f.lookX=approach(f.lookX,clamp(f.x+(a.lookLead||0)*.4+(h.eyeCue||0),-.33,.33),k)
   f.lookY=approach(f.lookY,f.y+.06*tired,k)
   for(let i=0;i<2;i++){
    const eye=f.eyes[i]

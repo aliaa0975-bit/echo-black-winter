@@ -211,12 +211,7 @@ function dawnPatrol(G){
   if(a.investigate<clock&&!a.alert){
    callout(a,'heard');a.restAt=clock+.54+.12*a.voice
   }
-  if(a.human){
-   // Store the estimated sound origin once. Do not track the unseen player.
-   const h=a.human
-   h.cueX=q.x;h.cueZ=q.z;h.cueAt=clock
-   h.surprise=q.kind==='step'?.28:q.kind==='report'?.16:.84
-  }
+  if(a.human)G.human.hear(a,q)
   a.memory.set(q.x,q.y,q.z);a.heardKind=q.kind;a.lastReport=clock
   a.investigate=clock+(q.kind==='step'?7:11);a.nextSearch=0;a.searchIndex=0
   if(q.kind!=='step'){alert(a,.42);a.lastThreat=clock}
@@ -226,7 +221,7 @@ function dawnPatrol(G){
   const elapsed=Math.min(.21,clock-a.lastScan)
   const budget=a.alert||a.inbox||a.investigate>clock||a.scanning?0:d>52?.21:d>32?.067:0
   a.lastScan=clock;a.scanAt=clock+.105+.014*a.voice+budget
-  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead+(a.human?.orient||0)
+  const v=a.position,heading=a.rotation.y+.58*a.torsoLead+.62*a.lookLead+.62*(a.human?.orient||0)+.58*(a.human?.cueShoulder||0)
   const facing=((p.x-v.x)*Math.sin(heading)+(p.z-v.z)*Math.cos(heading))/Math.max(.01,d)
   const range=Tactics.visibleRange(facing,a.alert,crouched,pace)*G.weather.visibility
   const obscured=d<range?W.concealment(v,p):0
