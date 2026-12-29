@@ -59,7 +59,15 @@
       "seen": 0,
       "shots": 0
     },
-    "gl": 0
+    "gl": 0,
+    "witness": {
+      "rear": true,
+      "front": true,
+      "stress": 0,
+      "glanceDelay": 0.09100000000000019,
+      "memory": 0,
+      "drift": 0
+    }
   },
   "v110": {
     "kind": "shot",
@@ -127,6 +135,90 @@
       "seen": 0,
       "shots": 0
     },
-    "gl": 0
+    "gl": 0,
+    "witness": {
+      "rear": false,
+      "front": true,
+      "stress": 0.23657212131284178,
+      "glanceDelay": 0.09100000000000019,
+      "memory": 0,
+      "drift": 0
+    }
+  },
+  "v110Step": {
+    "kind": "step",
+    "records": [
+      {
+        "guard": "well-0",
+        "initial": -0.40971005031746843,
+        "visible": 0,
+        "peakBrace": 0.24680316361743543,
+        "peakNeck": 0.5126826228556095,
+        "peakShoulder": 0.06738485535057454,
+        "drift": 0,
+        "final": 2.051381259553417e-09,
+        "events": [
+          "listen",
+          "overwatch"
+        ],
+        "fired": 0,
+        "estimate": [
+          -24.17679626875149,
+          669.161455840682
+        ],
+        "scheduled": 0.1616979914973674,
+        "beforeTurn": -0.68146830256948,
+        "received": 0.16666666666666718,
+        "eyes": 10,
+        "neck": 13,
+        "shoulders": 18,
+        "hips": 18
+      },
+      {
+        "guard": "well-1",
+        "initial": 2.9847381496459002,
+        "visible": 0,
+        "peakBrace": 0.2468132500970353,
+        "peakNeck": 0.40124218743497225,
+        "peakShoulder": 0.0365805920942935,
+        "drift": 0,
+        "final": 2.1628630672228824e-06,
+        "events": [
+          "listen",
+          "search"
+        ],
+        "fired": 0,
+        "estimate": [
+          -25.62980153981895,
+          667.0422323386848
+        ],
+        "scheduled": 0.15478998058041593,
+        "beforeTurn": 2.8322689328856994,
+        "received": 0.16666666666666718,
+        "eyes": 10,
+        "neck": 13,
+        "hips": 17,
+        "shoulders": 18
+      }
+    ],
+    "blindTurn": 0,
+    "behind": {
+      "yaw": 0.7853981633974483,
+      "d": 9.5,
+      "x": -22.912485578727797,
+      "y": 1.7303892943821807e-05,
+      "z": 672.7475144212722,
+      "seen": 0,
+      "shots": 0
+    },
+    "gl": 0,
+    "witness": {
+      "rear": false,
+      "front": true,
+      "stress": 0.23657212131284178,
+      "glanceDelay": 0.09100000000000019,
+      "memory": 0,
+      "drift": 0
+    }
   }
 }

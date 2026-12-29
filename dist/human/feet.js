@@ -542,7 +542,10 @@ function echoContacts(G,performance){
   // spine upward. The lower contact always has authority over extension.
   const target=min(p.y,ceiling,anticipated)
   const diff=target-f.bodyY
-  const gain=1-Math.exp(-dt*(f.knee>.08||f.seat>.05?27:34))
+  // A loaded runner absorbs short vertical oscillations in the legs.
+  // Keep the geometric reach ceiling immediate, including on downhill steps.
+  const response=h.pilotGait?34-15*f.dash*(1-fade(abs(f.slope),.16,.32)):34
+  const gain=1-Math.exp(-dt*(f.knee>.08||f.seat>.05?27:response))
   f.bodyY=min(ceiling,f.bodyY+clamp(diff*gain,-1.91*dt,1.64*dt))
   p.y=max(.293,f.bodyY)
   inv.copy(root.quaternion).invert()

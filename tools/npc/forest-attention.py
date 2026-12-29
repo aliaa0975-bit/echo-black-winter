@@ -85,6 +85,31 @@ LISTEN = """kind=>{
  return {kind,records,blindTurn,behind,gl:r.getContext().getError()}
 }"""
 
+WITNESS = """()=>{
+ const [a,b]=['well-0','well-1'].map(id=>bots.find(v=>v.guardId===id))
+ a.position.set(-48,0,689.5);b.position.set(-48,0,693.5)
+ for(const guard of [a,b])guard.position.y=G.floor(guard.position)
+ const view=new V()
+ function face(direction){
+  a.head.getWorldDirection(view)
+  a.rotation.y+=direction-Math.atan2(view.x,view.z)
+  a.updateMatrixWorld(true);b.updateMatrixWorld(true)
+ }
+ const memory=a.memory.clone()
+ face(Math.PI)
+ seeBuddyFall(b)
+ const rear=b.witness===a
+ b.witness=null
+ face(0)
+ const previous=a.human.stress
+ seeBuddyFall(b)
+ const front=b.witness===a
+ const glance=a.glance?.clone()
+ b.position.x-=4
+ return {rear,front,stress:a.human.stress-previous,glanceDelay:a.glanceAt-clock,
+  memory:a.memory.distanceTo(memory),drift:glance?.distanceTo(a.glance)}
+}"""
+
 if __name__ == '__main__':
     cli=options()
     cli.add_argument('--baseline',action='store_true')
@@ -92,11 +117,15 @@ if __name__ == '__main__':
     args=cli.parse_args()
     with game(args) as g:
         result=g.eval(LISTEN,args.kind)
+        result['witness']=g.eval(WITNESS)
         print(result,flush=True)
         g.save('listening.json',result)
         if not args.baseline:
             assert result['blindTurn']==0 and result['gl']==0 and not g.errors
             assert result['behind'] and result['behind']['seen']==result['behind']['shots']==0
+            w=result['witness']
+            assert not w['rear'] and w['front'] and w['stress']>0 and w['glanceDelay']>0
+            assert w['drift']==w['memory']==0
             for r in result['records']:
                 assert r['received']>=r['scheduled'] and r['visible']==r['fired']==r['drift']==0
                 assert r['eyes']<r['neck']<r['hips'] and r['shoulders']>=r['neck']

@@ -33,8 +33,18 @@ const EchoPeople=(()=>{
   const performance=echoPerformance(banks.motion)
   const contact=echoContacts(G,performance)
   const gait=echoLocomotion(G,performance,contact)
+  const gaze=new V()
+  function witnesses(a,eye,point){
+   // Measured head direction and occlusion, independent of the player.
+   // Source and target are transient scratch vectors owned by the caller.
+   a.head.getWorldDirection(gaze)
+   const x=point.x-eye.x,z=point.z-eye.z
+   const planar=Math.hypot(x,z)*Math.hypot(gaze.x,gaze.z)
+   if(planar<.001||x*gaze.x+z*gaze.z<.08*planar)return false
+   return !G.world.occluded(eye,point)&&DawnTactics.terrainClear(eye,point,G.world.terrain.height)
+  }
   const suppress=G.suppressModel
-  G.human={performance,contact,hear:gait.hear,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
+  G.human={performance,contact,witnesses,hear:gait.hear,walk:gait.walk,mount:gait.mount,velocity:contact.velocity,resetMotion:contact.reset,attach(a){
    if(!a.guardId||!a.station||a.team||a.civil||a.castRole||a.human)return
    // Streaming can respawn the same guard at a slightly different point.
    // A post and watch number keep his face, gait and equipment consistent.

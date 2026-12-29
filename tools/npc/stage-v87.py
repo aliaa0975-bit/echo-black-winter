@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "532e42e7c93346292e5f7c370d0ccde1ee20fc7d"
 HOOKS = {
     "game.js": [
+        (' if(d>=near||screened(other.head.getWorldPosition(observerEye),aimRegion))continue\n',
+         ' if(d>=near||screened(other.head.getWorldPosition(observerEye),aimRegion))continue\n if(other.human?.pilotGait&&!expedition.human.witnesses(other,observerEye,aimRegion))continue\n'),
+        (' buddy.glanceAt=clock+.091+.081*buddy.voice\n',
+         ' buddy.glanceAt=clock+.091+.081*buddy.voice\n if(buddy.human?.pilotGait){\n  const h=buddy.human\n  h.stress=Math.min(1,h.stress+.18+.1*h.caution)\n  h.cueAt=-Infinity\n }\n'),
         (' let focus=a.face||c.position\n let target=Math.atan2(focus.x-a.position.x,focus.z-a.position.z)',
          ' // An unassigned human guard has no bearing on a hidden player.\n const h=a.human\n const focus=a.face||(h&&!a.visibleTarget?null:c.position)\n const listening=h&&!a.visibleTarget&&!a.scanning&&focus===a.memory&&clock-h.cueAt<h.cueLag\n const target=focus&&!listening?Math.atan2(focus.x-a.position.x,focus.z-a.position.z):a.rotation.y'),
         (" let target=((a.salvo||3)-1.8)*a.sweep", " let target=((a.human?.fire?.sweep(a)??(a.salvo||3))-1.8)*a.sweep"),

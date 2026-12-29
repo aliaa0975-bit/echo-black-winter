@@ -11,7 +11,7 @@ function echoLocomotion(G,performance,contact){
   h.fatigue=0;h.limp=0;h.caution=.29+.55*h.seed
   h.packRoll=h.packPitch=h.packVX=h.packVZ=0
   h.travelTurn=0
-  h.runningTurn={heading:null,rate:0,armed:true,key:null,time:0,duration:1,strength:0,pose:null}
+  h.runningTurn={heading:null,rate:0,armed:true,key:null,time:0,duration:1,strength:0,pose:null,twist:0,bank:0,look:0}
   h.stress=h.kickLean=h.kickRoll=h.kickVelocity=h.rollVelocity=0
   h.latency=.058+.088*h.caution
   h.lastWound=h.lastShock=h.lastDodge=-1;h.recoveryAt=-1;h.reactionNo=0
@@ -45,7 +45,13 @@ function echoLocomotion(G,performance,contact){
   h.cueShoulder=respond(h.cueShoulder||0,shoulder,dt,weight?10:16)
   const neck=weight?clamp(error-h.cueShoulder,-.57,.57)*weight*fade(age,.32*lag,lag+.026):0
   h.orient=respond(h.orient||0,neck,dt,weight?15-3*h.fatigue:14)
-  const gaze=clamp(error-h.cueShoulder-h.orient,-.27,.27)*weight
+  let gaze=clamp(error-h.cueShoulder-h.orient,-.27,.27)*weight
+  const glanceAge=clock-a.glanceAt
+  if(a.glance&&glanceAge>=0&&glanceAge<.42&&!a.visibleTarget&&a.flinch<.3){
+   // The original reflex owns the neck. Lead its glance with the eyes.
+   const angle=Math.atan2(a.glance.x-a.position.x,a.glance.z-a.position.z)-a.rotation.y-a.torsoLead-a.lookLead
+   gaze=clamp(Math.atan2(sin(angle),cos(angle)),-.23,.23)*(1-fade(glanceAge,.1,.42))
+  }
   h.eyeCue=respond(h.eyeCue||0,gaze,dt,39)
   const recoil=weight?h.surprise*fade(age,0,lag)*(1-fade(age,.12,.55))*weight:0
   h.startleWeight=respond(h.startleWeight||0,recoil,dt,17)
@@ -190,6 +196,18 @@ function echoLocomotion(G,performance,contact){
   const h=a.human
   const aim=fade(a.ready,.17,.91)*(1-mag)*(1-fade(a.flinch,.012,.51))*
     fade(clock-a.struckAt,.138,.51)*(1-(a.jump?.reach||0))
+  // Keep both wrists inside the reach of the actual shoulder chains. The
+  // stock can travel in chest space before the original elbow IK runs.
+  if(h.carryWeight>0&&!mag&&!a.gesture){
+   for(let i=1;i>=0;i--){
+    const e=a.elbows[i]
+    wrist.copy(a.hands[i].anchor).applyQuaternion(gun.quaternion)
+     .add(gun.position).sub(a.arms[i].position)
+    const reach=wrist.length()
+    const excess=reach-e.lowerLength-e.upperLength+.014
+    if(excess>0)gun.position.addScaledVector(wrist,-h.carryWeight*min(.075,excess)/reach)
+   }
+  }
   if(aim<.0002)return
   const head=a.head,drive=a.report.shoulder
   offset.set(.052,.116,-.267).applyQuaternion(gun.quaternion)
@@ -233,9 +251,12 @@ function echoLocomotion(G,performance,contact){
   const aim=a.ready,weight=1-.81*aim
   runningTurn(a,h,f,dt,aim)
   const captured=h.runningTurn
-  const capturedTwist=captured.strength*clamp(captured.pose?.[6]||0,-.29,.29)
-  const capturedBank=captured.strength*clamp(captured.pose?.[7]||0,-.23,.23)
-  const capturedLook=captured.strength*clamp(captured.pose?.[9]||0,-.26,.26)
+  // A reverse cut can start before the opposing turn ends. Blend the
+  // actual weighted offsets, including the tail of a cancelled turn.
+  const response=aim>.35||a.flinch>.2?40:22
+  const capturedTwist=captured.twist=respond(captured.twist,captured.strength*clamp(captured.pose?.[6]||0,-.29,.29),dt,response)
+  const capturedBank=captured.bank=respond(captured.bank,captured.strength*clamp(captured.pose?.[7]||0,-.23,.23),dt,response)
+  const capturedLook=captured.look=respond(captured.look,captured.strength*clamp(captured.pose?.[9]||0,-.26,.26),dt,response)
   a.runBlend=respond(a.runBlend,dash*weight*(1-a.duck),dt,dash>a.runBlend?8:14)
   const run=a.runBlend
   const yaw=a.rotation.y
@@ -266,7 +287,11 @@ function echoLocomotion(G,performance,contact){
   y+=clamp(x[0],-.09,.08)*k*.41+.0029*breath
   root.position.set(shift*cos(tilt)+fore*sin(tilt),y,fore*cos(tilt)-shift*sin(tilt))
   const roll=clamp(mocap[4]+x[4]*k,-.124,.124)
-  const pivot=clamp(mocap[3]+x[3]*k,-.158,.158)
+  // The recorded pelvis twist changes reference when forward locomotion
+  // hands over to a side step. Keep rotational inertia through that seam.
+  const yawTarget=clamp(mocap[3]+x[3]*k,-.158,.158)
+  f.hipTwist=respond(f.hipTwist??yawTarget,yawTarget,dt,32)
+  const pivot=h.pilotGait?mix(yawTarget,f.hipTwist,dash):yawTarget
   root.rotation.set(clamp(mocap[2]*.39,-.068,.068),tilt+pivot,roll*.74-.31*lean,'YXZ')
   const spine=clamp(mocap[6]+k*x[6]*.71,-.32,.32)
   const bend=clamp(mocap[5]*.86+k*x[5]*.53,-.148,.226)
@@ -300,7 +325,13 @@ function echoLocomotion(G,performance,contact){
   const lift=clamp(mocap[25]-mocap[37],-.29,.29)*s
   const carry=clamp(mocap[26]-mocap[38],-.62,.62)*s
   const low=1-aim
-  gun.rotation.set(.146*low+.197*move*low+.14*run+.094*crouch+breath*.017+lift*.145-.68*crawl,
+  // The torso already pitches into the run. Counter part of that rotation
+  // with the forearms so the loaded rifle stays across the chest. Give up
+  // the adjustment on aim, injury, low stances and reload.
+  h.carryWeight=h.pilotGait&&clock>=a.magTime?fade(f.speed,1.32,2.6)*
+   (1-fade(aim,0,.42))*(1-a.duck)*(1-fade(a.flinch,.02,.4)):0
+  const support=h.carryWeight*clamp(.135+.78*leanPitch,.12,.445)
+  gun.rotation.set(.146*low+.197*move*low+.14*run-support+.094*crouch+breath*.017+lift*.145-.68*crawl,
    .264*run-(chest.rotation.y+root.rotation.y)*(.62+.37*aim)+carry*.084*weight,
    -.28*run+carry*.169*weight+.059*spine-.066*travelSide+.009*breath,'YXZ')
   // Main game owns all action timing and projectile behaviour.

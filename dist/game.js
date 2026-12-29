@@ -4464,6 +4464,7 @@ function seeBuddyFall(victim){
  if(other===victim||other.hp<=0)continue
  let d=victim.position.distanceToSquared(other.position)
  if(d>=near||screened(other.head.getWorldPosition(observerEye),aimRegion))continue
+ if(other.human?.pilotGait&&!expedition.human.witnesses(other,observerEye,aimRegion))continue
  near=d;buddy=other
  }
  if(!buddy)return
@@ -4471,6 +4472,11 @@ function seeBuddyFall(victim){
  buddy.replyAt=clock+.48+(buddy.voice%3)*.097
  buddy.glance=victim.position.clone()
  buddy.glanceAt=clock+.091+.081*buddy.voice
+ if(buddy.human?.pilotGait){
+  const h=buddy.human
+  h.stress=Math.min(1,h.stress+.18+.1*h.caution)
+  h.cueAt=-Infinity
+ }
  if(near<6.25**2){
  buddy.under=Math.max(buddy.under,clock+.67)
  buddy.actionAt=clock+.185

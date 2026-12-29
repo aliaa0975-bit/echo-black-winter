@@ -234,3 +234,46 @@ for (const name of ['jog','runAccad','rush','backRun','sideRunLeft','sideRunRigh
  assert.equal(stopping.torso.carry,false)
  assert.equal(stopping.action.key,'runToIdle')
 }
+
+// A local search can change the incoming torso sample, never the leg clock.
+// Compare the same transition with the search disabled via the moving gate.
+{
+ let queries=0,changed=0
+ for(const hz of [20,30,60,120]){
+  const dt=1/hz
+  for(let frame=0;frame<48;frame++){
+   const a=makeGuard(true),b=makeGuard(true)
+   a.feet.moving=true
+   b.feet.moving=false
+   let t=frame/48
+   for(let i=0;i<6;i++){
+    for(const h of [a,b])play(h,3.1,1,t,dt)
+    t+=1.6*dt
+   }
+   a.feet.side=b.feet.side=frame%2?1:-1
+   for(let i=0;i<=Math.ceil(.2*hz);i++){
+    const m=play(a,3.3,0,t,dt)
+    const plain=play(b,3.3,0,t,dt)
+    assert.equal(a.feet.phase,t)
+    assert.deepEqual(m.cycle.slice(13),plain.cycle.slice(13))
+    const u=m.torso
+    assert.equal(u.searches,1)
+    assert(u.cost<=u.base&&Math.abs(u.entry)<=3/48)
+    if(!i){
+     queries++
+     if(u.entry)changed++
+     const pose=z=>{
+      const p=performance.sample(m.a,z,new Float32Array(40))
+      const q=performance.sample(m.b,z,new Float32Array(40))
+      return [23,35].map(k=>p[k]+(q[k]-p[k])*m.mix>.5)
+     }
+     assert.deepEqual(pose(t-1.6*dt),pose(t-1.6*dt+u.entry))
+    }
+    if(m.cross===1)assert.deepEqual(m.cycle,plain.cycle)
+    t+=1.6*dt
+   }
+  }
+ }
+ assert(changed>0&&changed<queries)
+ console.log(JSON.stringify({queries,changed}))
+}

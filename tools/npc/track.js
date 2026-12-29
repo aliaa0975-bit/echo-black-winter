@@ -95,6 +95,11 @@
    const {a:primary,b:secondary,mix,action,strength}=h.motion
    if(last>=0)frames.push({t,p:p.toArray(),target,speed:h.feet.speed,clip:h.clip,
     sources:{primary,secondary,mix,action:strength>.025?action?.key:null},
+    carry:{pitch:-Math.asin(clamp(a.rifle.getWorldDirection(orientation).y,-1,1)),
+     reach:a.arms.map((arm,i)=>arm.position.distanceTo(a.hands[i].position)-a.elbows[i].upperLength-a.elbows[i].lowerLength)},
+    transition:{offset:h.motion.torso?.entry||0,score:h.motion.torso?.cost,reference:h.motion.torso?.base,
+     index:h.motion.torso?.searches||0,action:strength,spine:h.motion.body[6],overlay:h.motion.overlay[6],
+     turn:h.runningTurn?.strength,turnYaw:h.runningTurn?.pose?.[6],chest:a.chest.rotation.y,root:a.root.rotation.y},
     capturedTurn:h.runningTurn?.strength>.11?h.runningTurn.key:null,root:relative(a.root),
     head:relative(a.head),yaw:{body:a.rotation.y,pelvis:yaw(a.root),chest:yaw(a.chest),head:yaw(a.head)},ready:a.ready,grip:relative(a.rifle),feet:a.legs.map(contact),steps:h.feet.step,
     standing:h.feet.settled,clear:G.world.clear(p.x,p.z,p.y,.32)})

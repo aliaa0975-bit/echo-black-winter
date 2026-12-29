@@ -4854,6 +4854,42 @@ Mandatory Sequential Multi-Agent Development & Handoff
 
 تبقى البنود الـ26 بكامل تفاصيلها وشروط القبول والأدلة والتراخيص والتسليم مرجعاً. الأولوية لجنود العدو في الغابة نفسها. يبقى طلب الممرات محفوظاً خارج هذا الدور وفق تخصيص المالك الأخير.
 
+## ECHO – Professional Game Source Code Research & Human NPC Improvement
+
+أريد منك دراسة الأكواد المصدرية المتاحة رسمياً للألعاب والمحركات الاحترافية، وعدم الاكتفاء بمشاهدة فيديوهات اللعب أو تجربة حلول عشوائية.
+
+اعتمد المصادر التالية كنقطة بداية:
+
+1. DOOM 3 – Source Code
+    https://github.com/id-Software/DOOM-3
+2. Unreal Engine – Game Animation Sample
+    https://dev.epicgames.com/documentation/unreal-engine/game-animation-sample-project-in-unreal-engine
+3. Daniel Holden – Motion Matching
+    https://github.com/orangeduck/Motion-Matching (https://github.com/orangeduck/Motion-Matching?utm_source=chatgpt.com)
+4. Three.js – Soldier Animation & Blending
+    https://github.com/mrdoob/three.js/blob/dev/examples/webgl_animation_skinning_blending.html (https://github.com/mrdoob/three.js/blob/dev/examples/webgl_animation_skinning_blending.html?utm_source=chatgpt.com)
+
+المطلوب إلزامياً:
+
+* البحث أيضاً عن مشاريع ألعاب واقعية مفتوحة المصدر ومكتبات احترافية حديثة.
+* قراءة الأكواد الفعلية وفهم كيفية بناء أنظمة الشخصيات، وليس الاكتفاء بقراءة وصف المشاريع.
+* دراسة Motion Capture وMotion Matching وRoot Motion وFoot Locking وFull Body IK والانتقالات الحركية.
+* دراسة حركة الجسم والوزن والتوازن وتنوع ردود الأفعال وسلوك الشخصيات الافتراضية والفيزياء والتفاعل مع البيئة.
+* مقارنة هذه الأنظمة بالكود الحالي للعبة صدى وتحديد أسباب ضعف الواقعية والحركة الروبوتية.
+* اختيار أفضل الحلول المتوافقة مع المحرك الحالي، وتكييفها ودمجها فعلياً داخل اللعبة الأصلية.
+* التحقق من تراخيص الأكواد والأصول والبيانات بصورة منفصلة، وعدم استخدام أكواد مسربة أو أصول غير مرخصة.
+* اختبار النتيجة داخل مرحلة الغابة ومقارنتها بالمراجع المرئية السابقة مثل BLACK وEscape from Tarkov.
+* الحفاظ على جميع وظائف اللعبة الأصلية، ودعم الهاتف والحاسبة، والالتزام بميزانية صفر دولار.
+* حفظ التعديلات ونتائج الاختبارات على GitHub حتى يستطيع المبرمج الثاني متابعة العمل من نفس النقطة.
+
+هذه التعليمات مكملة للكليشة الأساسية ذات الـ26 بنداً وليست بديلاً عنها. أريد الاستفادة من خبرات مطوري الألعاب الاحترافية للوصول إلى أفضل واقعية بشرية ممكنة داخل صدى، دون نسخ الألعاب الأخرى أو تغيير هوية لعبتي.
+
+https://drive.google.com/drive/folders/1pOYPOnEisWXS4oQBREVxG4DogvDdPNH3
+
+هذا رابط بكوكل درايف اذا ماكدرت تشوف المقاطع من روابطها
+
+اريد تنفيذ هل شي وهذا امر الك صارم لاتتوقف اذا ماتنفذ كل الي بهاي الكليشه
+
 ## تكليف المالك الأحدث · حماية V87 وحالات الركض الـ18
 
 ECHO – صدى
@@ -5482,39 +5518,3 @@ https://www.ianxmason.com/100style/ (https://www.ianxmason.com/100style/?utm_sou
 ابدآ بفحص اللعبة الأصلية وحماية النسخة المستقرة، ثم نفذا البنود الـ26 وجميع حالات الركض الـ18 بالتتابع. لا أريد تغيير اللعبة التي أحببتها. أريد نفس صدى، لكن بجنود بشريين واقعيين، يمتلكون وزناً وتوازناً، ويمشون ويركضون ويتفاعلون بطريقة طبيعية في جميع حالات اللعب، وأختبرهم بنفسي قبل الانتقال لأي تطوير آخر.
 
 تم التسليم الك كمل
-
-## ECHO – Professional Game Source Code Research & Human NPC Improvement
-
-أريد منك دراسة الأكواد المصدرية المتاحة رسمياً للألعاب والمحركات الاحترافية، وعدم الاكتفاء بمشاهدة فيديوهات اللعب أو تجربة حلول عشوائية.
-
-اعتمد المصادر التالية كنقطة بداية:
-
-1. DOOM 3 – Source Code
-    https://github.com/id-Software/DOOM-3
-2. Unreal Engine – Game Animation Sample
-    https://dev.epicgames.com/documentation/unreal-engine/game-animation-sample-project-in-unreal-engine
-3. Daniel Holden – Motion Matching
-    https://github.com/orangeduck/Motion-Matching (https://github.com/orangeduck/Motion-Matching?utm_source=chatgpt.com)
-4. Three.js – Soldier Animation & Blending
-    https://github.com/mrdoob/three.js/blob/dev/examples/webgl_animation_skinning_blending.html (https://github.com/mrdoob/three.js/blob/dev/examples/webgl_animation_skinning_blending.html?utm_source=chatgpt.com)
-
-المطلوب إلزامياً:
-
-* البحث أيضاً عن مشاريع ألعاب واقعية مفتوحة المصدر ومكتبات احترافية حديثة.
-* قراءة الأكواد الفعلية وفهم كيفية بناء أنظمة الشخصيات، وليس الاكتفاء بقراءة وصف المشاريع.
-* دراسة Motion Capture وMotion Matching وRoot Motion وFoot Locking وFull Body IK والانتقالات الحركية.
-* دراسة حركة الجسم والوزن والتوازن وتنوع ردود الأفعال وسلوك الشخصيات الافتراضية والفيزياء والتفاعل مع البيئة.
-* مقارنة هذه الأنظمة بالكود الحالي للعبة صدى وتحديد أسباب ضعف الواقعية والحركة الروبوتية.
-* اختيار أفضل الحلول المتوافقة مع المحرك الحالي، وتكييفها ودمجها فعلياً داخل اللعبة الأصلية.
-* التحقق من تراخيص الأكواد والأصول والبيانات بصورة منفصلة، وعدم استخدام أكواد مسربة أو أصول غير مرخصة.
-* اختبار النتيجة داخل مرحلة الغابة ومقارنتها بالمراجع المرئية السابقة مثل BLACK وEscape from Tarkov.
-* الحفاظ على جميع وظائف اللعبة الأصلية، ودعم الهاتف والحاسبة، والالتزام بميزانية صفر دولار.
-* حفظ التعديلات ونتائج الاختبارات على GitHub حتى يستطيع المبرمج الثاني متابعة العمل من نفس النقطة.
-
-هذه التعليمات مكملة للكليشة الأساسية ذات الـ26 بنداً وليست بديلاً عنها. أريد الاستفادة من خبرات مطوري الألعاب الاحترافية للوصول إلى أفضل واقعية بشرية ممكنة داخل صدى، دون نسخ الألعاب الأخرى أو تغيير هوية لعبتي.
-
-https://drive.google.com/drive/folders/1pOYPOnEisWXS4oQBREVxG4DogvDdPNH3
-
-هذا رابط بكوكل درايف اذا ماكدرت تشوف المقاطع من روابطها
-
-اريد تنفيذ هل شي وهذا امر الك صارم لاتتوقف اذا ماتنفذ كل الي بهاي الكليشه

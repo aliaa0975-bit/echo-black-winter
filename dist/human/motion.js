@@ -178,12 +178,49 @@ function echoPerformance(bank){
    idleName:['stand','rest','shift','scan'][h.variant],action:null,
    reactionBlend:h.pilotGait?{source:N(),strength:0}:null,
    torso:h.pilotGait?{phase:0,prior:N(),from:N(),speed:new Float32Array(13),offset:new Float32Array(13),
-    drift:new Float32Array(13)}:null}
+    drift:new Float32Array(13),entry:0,searches:0,cost:0,base:0,
+    candidate:N(),ahead:N(),reference:N(),weight:0}:null}
   h.clip=h.motion.idleName
  }
  function pair(m,out,a,b,blend,t){
   sample(a,t,out)
   if(b&&blend>.001){sample(b,t,m.blend);mix(out,m.blend,blend)}
+ }
+ // Keep the selected movement family, timing of each boot and root travel.
+ // Search only a small neighbourhood of the recorded entry for the trunk.
+ // All packed cycles have alternating contacts and 48 resampled poses.
+ function matchEntry(m,t,f,dt){
+  t.entry=0
+  if(!m.last||m.action||dt<=0||dt>.07||f.move<.72||f.speed<1.65||!f.moving)return
+  let phaseStep=f.phase-t.phase
+  if(phaseStep<-.5)phaseStep++
+  if(!(phaseStep>0&&phaseStep<=.16))return
+  const pose=t.candidate,next=t.ahead
+  const n=clips[m.a].count
+  pair(m,t.reference,m.a,m.b,m.mix,t.phase)
+  t.searches++
+  for(let j=0;j<=6;j++){
+   const frames=j%2?(j+1)/2:-j/2
+   const offset=frames/n
+   pair(m,pose,m.a,m.b,m.mix,t.phase+offset)
+   // A candidate may not swap the supporting foot or cross toe-off.
+   if((pose[23]>.5)!==(t.reference[23]>.5)||(pose[35]>.5)!==(t.reference[35]>.5))continue
+   pair(m,next,m.a,m.b,m.mix,t.phase+offset+phaseStep)
+   let cost=.037*frames*frames
+   for(let i=0;i<13;i++){
+    const scale=i<2||i>10?30:8
+    const error=(pose[i]-t.prior[i])*scale
+    const velocity=((next[i]-pose[i])/dt-t.speed[i])*.04*scale
+    cost+=error*error+velocity*velocity
+   }
+   // Use local ankle positions as a soft gait compatibility constraint.
+   for(let i=16;i<=18;i++){
+    const right=(pose[i]-t.prior[i])*3,left=(pose[i+12]-t.prior[i+12])*3
+    cost+=right*right+left*left
+   }
+   if(!j)t.base=t.cost=cost
+   else if(cost<t.cost){t.cost=cost;t.entry=offset}
+  }
  }
  function play(h,a,dt){
   const m=h.motion,f=h.feet
@@ -205,17 +242,31 @@ function echoPerformance(bank){
   const displacedBlend=torso&&m.lastB&&m.b&&m.lastB!==m.b&&Math.min(m.lastMix,m.mix)>.24
   const changed=m.last!==m.a||displacedBlend
   if(changed){
+   if(torso)matchEntry(m,torso,f,dt)
    m.interrupted=!!(torso&&m.cross<1)
    // Explicit starts, stops and reactions own their momentum.
    if(torso)torso.carry=m.interrupted&&!m.action
    if(m.interrupted)m.old.set(m.cycle)
-   m.cross=m.last?0:1;m.prior=m.last;m.priorB=m.lastB;m.priorMix=m.lastMix
+   m.cross=m.last?0:1;m.prior=m.last;m.priorB=m.lastB;m.priorMix=torso?torso.weight:m.lastMix
+  }
+  if(torso){
+   // A speed threshold can move the blend by nearly half a clip in one
+   // tick. Ease only the torso. The stride and swing use the resolved mix.
+   torso.weight=changed||m.lastB!==m.b?m.mix:
+    torso.weight+(m.mix-torso.weight)*(1-Math.exp(-dt*26))
   }
   m.last=m.a;m.lastB=m.b;m.lastMix=m.mix
   pair(m,m.cycle,m.a,m.b,m.mix,f.phase)
   const duration=.19
+  if(torso){
+   const bias=torso.entry*(1-fade(m.cross+dt/duration,0,1))
+   if(bias||Math.abs(torso.weight-m.mix)>.0001){
+    pair(m,torso.candidate,m.a,m.b,torso.weight,f.phase+bias)
+    for(let i=0;i<13;i++)m.cycle[i]=torso.candidate[i]
+   }
+  }
   if(changed&&torso?.carry){
-   pair(m,torso.from,m.a,m.b,m.mix,dt>0?torso.phase:f.phase)
+   pair(m,torso.from,m.a,m.b,m.mix,dt>0?torso.phase+torso.entry:f.phase)
    for(let i=0;i<torso.offset.length;i++){
     torso.offset[i]=m.old[i]-torso.from[i]
     const incoming=dt>0?(m.cycle[i]-torso.from[i])/dt:0

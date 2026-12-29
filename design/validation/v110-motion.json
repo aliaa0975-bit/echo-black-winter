@@ -1,0 +1,475 @@
+{
+  "method": "Fixed-step 60 Hz forest simulation. 0.36 s sliding height window. Frame deltas of world yaw. JS step time excludes drawing. No hardware FPS measurement.",
+  "ridge": {
+    "maxWorldPathDifferenceM": 0.0,
+    "V109": {
+      "guard": "well-0",
+      "hz": 60,
+      "peakSpeed": 4.118,
+      "yaw": {
+        "pelvis": {
+          "speedRadPerSec": 4.344,
+          "accelerationRadPerSec2": 91.837
+        },
+        "chest": {
+          "speedRadPerSec": 6.923,
+          "accelerationRadPerSec2": 259.583
+        },
+        "head": {
+          "speedRadPerSec": 5.206,
+          "accelerationRadPerSec2": 160.183
+        }
+      },
+      "medianCarryDownDegrees": 53.74,
+      "excessWristReachMm": 35.42,
+      "runClips": [
+        "runOpen",
+        "sideRunLeft",
+        "sideRunRight"
+      ],
+      "searches": [],
+      "phases": {
+        "walk": {
+          "hipSpanMm": 32.415,
+          "headSpanMm": 42.572,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.189,
+          "peakFlatSlipMmPerFrame": 0.464
+        },
+        "accelerate": {
+          "hipSpanMm": 88.567,
+          "headSpanMm": 139.168,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.771
+        },
+        "run": {
+          "hipSpanMm": 52.896,
+          "headSpanMm": 61.646,
+          "maxFlightMs": 50.0,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 1.112
+        },
+        "brake": {
+          "hipSpanMm": 75.055,
+          "headSpanMm": 129.686,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.34
+        },
+        "rest": {
+          "hipSpanMm": 6.608,
+          "headSpanMm": 9.652,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.2,
+          "peakFlatSlipMmPerFrame": 0.0
+        }
+      }
+    },
+    "V110": {
+      "guard": "well-0",
+      "hz": 60,
+      "peakSpeed": 4.118,
+      "yaw": {
+        "pelvis": {
+          "speedRadPerSec": 3.8,
+          "accelerationRadPerSec2": 68.74
+        },
+        "chest": {
+          "speedRadPerSec": 4.36,
+          "accelerationRadPerSec2": 113.493
+        },
+        "head": {
+          "speedRadPerSec": 5.206,
+          "accelerationRadPerSec2": 155.948
+        }
+      },
+      "medianCarryDownDegrees": 36.74,
+      "excessWristReachMm": 0,
+      "runClips": [
+        "runOpen",
+        "sideRunLeft",
+        "sideRunRight"
+      ],
+      "searches": [
+        {
+          "t": 3.117,
+          "offsetSamples": 0,
+          "cost": 1.5527,
+          "unshifted": 1.5527
+        },
+        {
+          "t": 3.583,
+          "offsetSamples": 0,
+          "cost": 0.108,
+          "unshifted": 0.108
+        },
+        {
+          "t": 3.733,
+          "offsetSamples": 0,
+          "cost": 0.2728,
+          "unshifted": 0.2728
+        },
+        {
+          "t": 3.9,
+          "offsetSamples": -1,
+          "cost": 2.0383,
+          "unshifted": 2.3912
+        },
+        {
+          "t": 4.217,
+          "offsetSamples": 0,
+          "cost": 1.8572,
+          "unshifted": 1.8572
+        }
+      ],
+      "phases": {
+        "walk": {
+          "hipSpanMm": 32.415,
+          "headSpanMm": 42.572,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.189,
+          "peakFlatSlipMmPerFrame": 0.464
+        },
+        "accelerate": {
+          "hipSpanMm": 89.727,
+          "headSpanMm": 137.949,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.771
+        },
+        "run": {
+          "hipSpanMm": 46.936,
+          "headSpanMm": 61.601,
+          "maxFlightMs": 50.0,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 1.112
+        },
+        "brake": {
+          "hipSpanMm": 70.359,
+          "headSpanMm": 123.215,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.34
+        },
+        "rest": {
+          "hipSpanMm": 6.608,
+          "headSpanMm": 9.652,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.2,
+          "peakFlatSlipMmPerFrame": 0.0
+        }
+      }
+    },
+    "otherGuard": {
+      "guard": "well-1",
+      "hz": 60,
+      "peakSpeed": 4.118,
+      "yaw": {
+        "pelvis": {
+          "speedRadPerSec": 3.066,
+          "accelerationRadPerSec2": 45.823
+        },
+        "chest": {
+          "speedRadPerSec": 4.072,
+          "accelerationRadPerSec2": 171.308
+        },
+        "head": {
+          "speedRadPerSec": 4.257,
+          "accelerationRadPerSec2": 149.677
+        }
+      },
+      "medianCarryDownDegrees": 39.25,
+      "excessWristReachMm": 0,
+      "runClips": [
+        "jogLoaded",
+        "runAccad",
+        "runLoaded",
+        "sideRunLeft",
+        "sideRunRight"
+      ],
+      "searches": [
+        {
+          "t": 3.117,
+          "offsetSamples": -1,
+          "cost": 1.6644,
+          "unshifted": 1.6719
+        },
+        {
+          "t": 3.467,
+          "offsetSamples": 3,
+          "cost": 6.2568,
+          "unshifted": 10.2884
+        },
+        {
+          "t": 3.517,
+          "offsetSamples": 0,
+          "cost": 0.3212,
+          "unshifted": 0.3212
+        },
+        {
+          "t": 3.733,
+          "offsetSamples": 0,
+          "cost": 1.0991,
+          "unshifted": 1.0991
+        },
+        {
+          "t": 3.9,
+          "offsetSamples": 0,
+          "cost": 3.0163,
+          "unshifted": 3.0163
+        },
+        {
+          "t": 4.217,
+          "offsetSamples": 0,
+          "cost": 1.1086,
+          "unshifted": 1.1086
+        }
+      ],
+      "phases": {
+        "walk": {
+          "hipSpanMm": 51.84,
+          "headSpanMm": 59.234,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.473
+        },
+        "accelerate": {
+          "hipSpanMm": 109.933,
+          "headSpanMm": 180.497,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.906
+        },
+        "run": {
+          "hipSpanMm": 49.415,
+          "headSpanMm": 68.367,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.74
+        },
+        "brake": {
+          "hipSpanMm": 87.218,
+          "headSpanMm": 166.064,
+          "maxFlightMs": 33.33,
+          "minSupportGapMm": 1.19,
+          "peakFlatSlipMmPerFrame": 0.736
+        },
+        "rest": {
+          "hipSpanMm": 21.904,
+          "headSpanMm": 23.627,
+          "maxFlightMs": 0.0,
+          "minSupportGapMm": 1.2,
+          "peakFlatSlipMmPerFrame": 0.0
+        }
+      }
+    }
+  },
+  "liveForest": {
+    "V109": {
+      "actors": [
+        "well-0",
+        "well-1"
+      ],
+      "visible": [
+        "well-0",
+        "well-1"
+      ],
+      "health": 68.95000000000013,
+      "states": [
+        "warm",
+        "patrol",
+        "listen",
+        "overwatch",
+        "search",
+        "recognize",
+        "cover",
+        "hold",
+        "duck",
+        "reload",
+        "peek"
+      ],
+      "clips": [
+        "scan",
+        "walk",
+        "stop",
+        "turn",
+        "stalk",
+        "bank",
+        "backFromIdle",
+        "runOpen",
+        "jogNeutral",
+        "stride",
+        "walkToRun",
+        "kneel",
+        "rise",
+        "crouchToRun",
+        "runLoaded",
+        "runAccad",
+        "jogLoaded",
+        "runToCrouch"
+      ],
+      "ticks": 720,
+      "elapsed": 12.000000000000213,
+      "msPerSimulationStep": 7.39763888878127,
+      "p95": 15.199999988079071,
+      "gl": 0,
+      "heap": 147457840,
+      "phase": "combat",
+      "shots": 60,
+      "firstShotSeconds": 2.367,
+      "shotsWithoutSight": 0,
+      "engine": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        768,
+        448
+      ],
+      "gpuTimer": false,
+      "characterLoadMs": 2809.300000011921,
+      "heapAfterGC": 24891748,
+      "draws": [
+        262,
+        268,
+        274
+      ]
+    },
+    "V110": {
+      "actors": [
+        "well-0",
+        "well-1"
+      ],
+      "visible": [
+        "well-0",
+        "well-1"
+      ],
+      "health": 68.95000000000013,
+      "states": [
+        "warm",
+        "patrol",
+        "listen",
+        "overwatch",
+        "search",
+        "recognize",
+        "cover",
+        "hold",
+        "duck",
+        "reload",
+        "peek"
+      ],
+      "clips": [
+        "scan",
+        "walk",
+        "stop",
+        "turn",
+        "stalk",
+        "bank",
+        "backFromIdle",
+        "runOpen",
+        "jogNeutral",
+        "stride",
+        "walkToRun",
+        "kneel",
+        "rise",
+        "crouchToRun",
+        "runLoaded",
+        "runAccad",
+        "jogLoaded",
+        "runToCrouch"
+      ],
+      "ticks": 720,
+      "elapsed": 12.000000000000213,
+      "msPerSimulationStep": 6.051249999904798,
+      "p95": 13.299999997019768,
+      "gl": 0,
+      "heap": 153200095,
+      "phase": "combat",
+      "shots": 60,
+      "firstShotSeconds": 2.367,
+      "shotsWithoutSight": 0,
+      "engine": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        768,
+        448
+      ],
+      "gpuTimer": false,
+      "characterLoadMs": 1468.300000011921,
+      "heapAfterGC": 24958320,
+      "draws": [
+        262,
+        269,
+        273
+      ]
+    }
+  },
+  "touch": {
+    "approach": {
+      "start": [
+        -31,
+        1.6760714468201947,
+        683.9165582703585
+      ],
+      "phases": [
+        "normal",
+        "suspicious",
+        "normal",
+        "suspicious",
+        "alert",
+        "emergency"
+      ],
+      "observed": {
+        "confirmed": true,
+        "siren": true
+      },
+      "end": [
+        -31,
+        1.6199999999999006,
+        666.781788400662
+      ],
+      "distance": 17.13486161294005,
+      "remainingHealth": 100,
+      "guards": [
+        "well-0",
+        "well-1"
+      ]
+    },
+    "natural": {
+      "bursts": {},
+      "peakSpeed": {
+        "well-0": 3.3241014974669567,
+        "well-1": 3.8510580218814465
+      },
+      "health": 100,
+      "running": true
+    },
+    "liveLane": {
+      "count": 20,
+      "span": 1.750000000000087,
+      "reload": true,
+      "flash": true,
+      "salvo": 0,
+      "ready": 1
+    },
+    "full": {
+      "count": 20,
+      "span": 1.74800000000001,
+      "remaining": 0,
+      "damageBudget": 27.00000000000001,
+      "flash": true,
+      "cases": 40
+    },
+    "reload": true,
+    "fall": {
+      "count": 3,
+      "span": 0.19999999999998863,
+      "remaining": 3,
+      "health": 0,
+      "stopped": true,
+      "flashFrames": 9,
+      "tracers": 3,
+      "damaging": 0
+    },
+    "gl": 0
+  }
+}

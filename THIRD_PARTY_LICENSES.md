@@ -93,3 +93,17 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 ## Browser validation tooling · 28 December
 
 Python Playwright 1.62.0 by Microsoft, [project and licence](https://github.com/microsoft/playwright-python/blob/main/LICENSE), Apache-2.0. Commercial use, adaptation and local testing permitted. The client and system browser are installed QA dependencies only. No third-party binaries or source are distributed by the game, and no client, tracking service or account is added to the web build. Retain the copyright, licence, changed-file notices and applicable NOTICE terms if redistributing the tooling. Used in `tools/npc/field.py` by the offline tests.
+
+## V110 · Research record
+
+No new runtime dependencies, motion clips, models, textures, sounds, video frames or third-party code were imported. The new code in `dist/human` uses ECHO's existing retargeted bank. See the [file and revision notes](design/npc-source-research-ar.md) for the exact functions studied.
+
+| Reference | Rights check | Use in V110 |
+| --- | --- | --- |
+| id Software, DOOM 3 and [RTCW-SP](https://github.com/id-Software/RTCW-SP/blob/70951bc71b730efe6bcb07db7ae76ef0c4ae7c14/README.txt) | GPL source under the respective project notices. RTCW game data is expressly separate, with additional exclusions in the README. | Read movement and perception logic. No copied code, assets or data. |
+| Daniel Holden, [Motion Matching](https://github.com/orangeduck/Motion-Matching), 2021 | MIT demo code. The referenced Ubisoft data has separate noncommercial and no-derivatives restrictions. | Independent local sample search over ECHO data. No demo code or motion data shipped. |
+| [Godot](https://github.com/godotengine/godot/blob/b729a56c899680fdc5093270d727c5c8f31479a9/LICENSE.txt), [pixiv three-vrm](https://github.com/pixiv/three-vrm/blob/d381848d37a6342b9e4b0c1dc94a91e0d0b95648/LICENSE), [Alex Murray ik](https://github.com/TheComet/ik/blob/c472230ecd6958f7a105d7188ebb1e871ef7a8b1/LICENSE), Three.js sample JS | MIT code. Source licences do not confer rights to third-party example models or data. | Studied look direction, reach constraints, pose blending and FABRIK. No additional dependency. |
+| [Blender IK solver](https://github.com/blender/blender/blob/c02872fa9bb10f199691b3a8fba99e81fd78694c/intern/iksolver/intern/IK_QJacobianSolver.cpp) | GPL-2.0-or-later source file. | Read task weighting. No code linked or copied. |
+| Epic Game Animation Sample and the supplied gameplay videos | Public documentation and viewing access only. No content licence assumed. | Visual and architectural comparison only. No media redistributed. |
+
+The [Open Motion Project by ACCAD/The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) and [The 100STYLE Dataset – Ian Mason](https://www.ianxmason.com/100style/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permit commercial use and adaptation with attribution. Existing conversions and clip IDs are recorded above. The [CMU database](https://mocap.cs.cmu.edu/) describes its data as free for all uses. Its FAQ was unavailable on recheck. No standalone or raw motion library is distributed here.
